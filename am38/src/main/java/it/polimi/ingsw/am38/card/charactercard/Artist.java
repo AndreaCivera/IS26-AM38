@@ -7,7 +7,11 @@ public class Artist extends CharacterCard {
         super(era, prestigePoints);
     }
 
-    @Override
+    public Artist() {
+        super();
+    }
+
+        @Override
     public String showType() {
         return "Artist";
     }

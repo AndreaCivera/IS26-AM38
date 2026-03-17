@@ -5,11 +5,17 @@ public abstract class Card {
     private final int era;
     private final int prestigePoints;
 
-    protected Card(int era, int prestigePoints) {
+    public Card(int era, int prestigePoints) {
         this.era = era;
         this.prestigePoints = prestigePoints;
     }
-    public int getEra() {
+
+    public Card() {
+        this.era = 0;
+        this.prestigePoints = 0;
+    }
+
+        public int getEra() {
         return era;
     }
     public int getPrestigePoints() {

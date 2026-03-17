@@ -2,6 +2,10 @@ package it.polimi.ingsw.am38.board;
 
 public class FoodPoint extends Currency{
     private int foodValue;
+
+    public FoodPoint(int foodValue){
+        this.foodValue = foodValue;
+    }
     public int getValue(){
         return foodValue;
     }

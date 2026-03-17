@@ -1,4 +1,7 @@
 ﻿package it.polimi.ingsw.am38.board;
+import it.polimi.ingsw.am38.card.charactercard.*;
+import it.polimi.ingsw.am38.utilities.Name;
+import java.util.HashMap;
 import java.util.Map;
 
 public class ScoringTable{
@@ -10,12 +13,26 @@ public class ScoringTable{
     private Map<String, Integer> numOfInventions;
     private FoodPoint foodDiscountPoints;
 
-    private void setPrestigePoints(PrestigePoint pp){
-        prestigePoints = pp;
+    public ScoringTable(){
+        this.foodPoints = new FoodPoint(0);
+        this.prestigePoints = new PrestigePoint(0);
+        this.foodDiscountPoints = new FoodPoint(0);
+        this.numOfCharacters = new HashMap<>();
+        for (String name : Name.getCharacterNames()){
+            numOfCharacters.put(name,0);
+        }
+        this.numOfInventions = new HashMap<>();
+        for (String name : Name.getInventionNames()){
+            numOfInventions.put(name,0);
+        }
+
+    }
+    private void addPrestigePoints(PrestigePoint pp){
+        prestigePoints.add(pp);
     }
 
-    private void setFoodPoints(FoodPoint fp){
-        foodPoints = fp;
+    public void addFoodPoints(FoodPoint fp){
+        foodPoints.add(fp);
     }
 
     public FoodPoint getFoodPoint(){

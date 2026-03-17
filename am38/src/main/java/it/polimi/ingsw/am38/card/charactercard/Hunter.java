@@ -10,6 +10,11 @@ public class Hunter extends CharacterCard {
         this.immediateFoodGain = immediateFoodGain;
     }
 
+    public Hunter() {
+        super();
+        this.immediateFoodGain = false;
+    }
+
     @Override
     public String showType() {
         return "Hunter";
@@ -22,7 +27,7 @@ public class Hunter extends CharacterCard {
         scoringTable.incrementCharacters(showType());
 
         if (immediateFoodGain == true) {
-            scoringTable.setFoodPoints();
+            scoringTable.addFoodPoints(new FoodPoint(1));
         }
     }
 }

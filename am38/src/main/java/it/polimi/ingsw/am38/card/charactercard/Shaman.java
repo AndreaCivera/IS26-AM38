@@ -5,13 +5,19 @@ import it.polimi.ingsw.am38.board.*;
 public class Shaman extends CharacterCard {
     private final int stars;
 
+
     public Shaman(int era, int prestigePoints, int stars) {
         super(era, prestigePoints);
 
         this.stars = stars;
     }
 
-    @Override
+    public Shaman() {
+        super();
+        this.stars = 0;
+    }
+
+        @Override
     public String showType() {
         return "Shaman";
     }

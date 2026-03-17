@@ -8,14 +8,15 @@ public class Builder extends CharacterCard {
     public Builder(int era, int prestigePoints, int buildingDiscountPoints) {
         super(era, prestigePoints);
 
-        if (buildingDiscountPoints <= 0) {
-            throw new IllegalArgumentException("Building discount points cannot be negative.");
-        }
-
         this.buildingDiscountPoints = buildingDiscountPoints;
     }
 
-    public int getBuildingDiscountPoints() {
+    public Builder() {
+        super();
+        this.buildingDiscountPoints = 0;
+    }
+
+        public int getBuildingDiscountPoints() {
         return buildingDiscountPoints;
     }
 

@@ -9,6 +9,10 @@ public class PlayerHand{
     List<CharacterCard> characterCards;
     List<BuildingCard> buildingCards;
 
+    public PlayerHand(int totemId, ScoringTable scoringTable) {
+        this.totemId = new Totem(totemId);
+        this.scoringTable = scoringTable;
+    }
 
     public Totem getTotem(){
         return totemId;
@@ -26,4 +30,7 @@ public class PlayerHand{
         return scoringTable;
     }
 
+    public void setColor(String color) {
+        totemId.setColor(color);
+    }
 }
