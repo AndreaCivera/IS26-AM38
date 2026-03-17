@@ -1,0 +1,13 @@
+package it.polimi.ingsw.am38.board;
+
+public class FoodPoint extends Currency{
+    private int foodValue;
+    public int getValue(){
+        return foodValue;
+    }
+
+    public void add(FoodPoint foodPoint) {
+        foodValue += foodPoint.getValue();
+
+    }
+}
