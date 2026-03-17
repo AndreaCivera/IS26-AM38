@@ -1,0 +1,17 @@
+package it.polimi.ingsw.am38;
+
+public class Artist extends CharacterCard{
+    public Artist(int era, int prestigePoints) {
+        super(era, prestigePoints);
+    }
+
+    @Override
+    public String showType() {
+        return "Artist";
+    }
+
+    @Override
+    public void onDrawFromCardOnBoard(PlayerHand playerHand) {
+        playerHand.getScoringTable().incrementCharacters(showType());
+    }
+}
