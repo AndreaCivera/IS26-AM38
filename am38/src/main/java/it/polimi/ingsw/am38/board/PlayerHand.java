@@ -1,4 +1,6 @@
 package it.polimi.ingsw.am38.board;
+import java.util.List;
+import it.polimi.ingsw.am38.card.charactercard.CharacterCard;
 
 public class PlayerHand{
 
