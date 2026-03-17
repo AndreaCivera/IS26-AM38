@@ -13,7 +13,7 @@ public class Totem {
         return color;
     }
 
-    public void setColor(String color) {
-        this.color = color;
+    public int getId() {
+        return id;
     }
 }
