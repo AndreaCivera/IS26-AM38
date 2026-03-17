@@ -1,0 +1,25 @@
+public class PlayerHand{
+
+    Totem totemId;
+    ScoringTable scoringTable;
+    List<CharacterCard> characterCards;
+    List<BuildingCard> buildingCards;
+
+
+    public Totem getTotem(){
+        return totemId;
+    }
+
+    public void addCharacterCard(CharacterCard card){
+        characterCards.add(card);
+    }
+
+    public void addBuildingCard(BuildingCard card){
+        buildingCards.add(card);
+    }
+
+    public ScoringTable getScoringTable() {
+        return scoringTable;
+    }
+
+}
