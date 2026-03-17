@@ -1,3 +1,5 @@
+package it.polimi.ingsw.am38.board;
+
 public class PlayerHand{
 
     Totem totemId;
