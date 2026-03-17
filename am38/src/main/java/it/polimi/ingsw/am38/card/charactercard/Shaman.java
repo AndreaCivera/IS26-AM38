@@ -1,6 +1,6 @@
-package it.polimi.ingsw.am38;
+package it.polimi.ingsw.am38.card.charactercard;
 
-public class Shaman extends CharacterCard{
+public class Shaman extends CharacterCard {
     private final int stars;
 
     public Shaman(int era, int prestigePoints, int stars) {

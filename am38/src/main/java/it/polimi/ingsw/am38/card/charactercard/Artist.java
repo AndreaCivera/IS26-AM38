@@ -1,6 +1,6 @@
-package it.polimi.ingsw.am38;
+package it.polimi.ingsw.am38.card.charactercard;
 
-public class Artist extends CharacterCard{
+public class Artist extends CharacterCard {
     public Artist(int era, int prestigePoints) {
         super(era, prestigePoints);
     }

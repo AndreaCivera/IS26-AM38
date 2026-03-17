@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38;
+package it.polimi.ingsw.am38.card;
 
 public abstract class Card {
     private final int era;

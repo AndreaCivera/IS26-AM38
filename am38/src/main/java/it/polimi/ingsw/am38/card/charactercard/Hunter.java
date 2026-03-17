@@ -1,6 +1,6 @@
-package it.polimi.ingsw.am38;
+package it.polimi.ingsw.am38.card.charactercard;
 
-public class Hunter extends CharacterCard{
+public class Hunter extends CharacterCard {
     private final int immediateFoodGain;
 
     public Hunter(int era, int prestigePoints, int immediateFoodGain) {

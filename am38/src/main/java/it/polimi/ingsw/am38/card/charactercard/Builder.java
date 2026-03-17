@@ -1,6 +1,6 @@
-package it.polimi.ingsw.am38;
+package it.polimi.ingsw.am38.card.charactercard;
 
-public class Builder extends CharacterCard{
+public class Builder extends CharacterCard {
     private final int buildingDiscountPoints;
 
     public Builder(int era, int prestigePoints, int buildingDiscountPoints) {
