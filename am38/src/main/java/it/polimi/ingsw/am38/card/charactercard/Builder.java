@@ -1,5 +1,7 @@
 package it.polimi.ingsw.am38.card.charactercard;
 
+import it.polimi.ingsw.am38.board.*;
+
 public class Builder extends CharacterCard {
     private final int buildingDiscountPoints;
 

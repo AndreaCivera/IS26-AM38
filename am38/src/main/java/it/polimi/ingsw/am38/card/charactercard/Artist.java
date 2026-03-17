@@ -1,5 +1,7 @@
 package it.polimi.ingsw.am38.card.charactercard;
 
+import it.polimi.ingsw.am38.board.*;
+
 public class Artist extends CharacterCard {
     public Artist(int era, int prestigePoints) {
         super(era, prestigePoints);

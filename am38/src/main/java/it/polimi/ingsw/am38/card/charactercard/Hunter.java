@@ -1,19 +1,13 @@
 package it.polimi.ingsw.am38.card.charactercard;
+import it.polimi.ingsw.am38.board.*;
 
 public class Hunter extends CharacterCard {
-    private final int immediateFoodGain;
+    private final boolean immediateFoodGain;
 
-    public Hunter(int era, int prestigePoints, int immediateFoodGain) {
+    public Hunter(int era, int prestigePoints, boolean immediateFoodGain) {
         super(era, prestigePoints);
 
-        if (immediateFoodGain < 0) {
-            throw new IllegalArgumentException("Immediate food gain cannot be negative.");
-        }
-
         this.immediateFoodGain = immediateFoodGain;
-    }
-    public int getImmediateFoodGain() {
-        return immediateFoodGain;
     }
 
     @Override
@@ -27,8 +21,8 @@ public class Hunter extends CharacterCard {
 
         scoringTable.incrementCharacters(showType());
 
-        if (immediateFoodGain > 0) {
-            scoringTable.setFoodPoints(immediateFoodGain);
+        if (immediateFoodGain == true) {
+            scoringTable.setFoodPoints();
         }
     }
 }
