@@ -1,4 +1,7 @@
-﻿public ScoringTable{
+﻿package it.polimi.ingsw.am38.board;
+import java.util.Map;
+
+public class ScoringTable{
 
     private FoodPoint foodPoints;
     private PrestigePoint prestigePoints;
@@ -24,19 +27,27 @@
     }
 
     public Integer getNumOfCharacters(){
-        return numOfCharacters;
+        int sumOfCharacters = 0;
+        for (Integer i: numOfCharacters.values()){
+            sumOfCharacters += i;
+        }
+        return sumOfCharacters;
     }
 
     public Integer getNumOfInvention(){
-        return numOfInventions;
+        int sumOfInventions = 0;
+        for (Integer i: numOfInventions.values()){
+            sumOfInventions += i;
+        }
+        return sumOfInventions;
     }
 
     public Integer getNumOfCharacters(String characterType){
-        return numOfCharacters;
+        return numOfCharacters.get(characterType);
     }
 
     public Integer getNumOfInvention(String invention){
-        return numOfInventions;
+        return numOfInventions.get(invention);
     }
 
     public FoodPoint getFoodDiscountPoints(){
@@ -44,7 +55,7 @@
     }
 
     public void incrementCharacters(String charaterType){
-        numOfCharacters++;
+        numOfCharacters.put(charaterType, numOfCharacters.get(charaterType)+1);
     }
 
     public void addShamanStars(Integer ss){
@@ -52,7 +63,7 @@
     }
 
     public void incrementInventions(String invention){
-        // ?
+        numOfInventions.put(invention, numOfInventions.get(invention)+1);
     }
 
 }
