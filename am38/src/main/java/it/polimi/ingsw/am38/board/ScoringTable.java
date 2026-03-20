@@ -27,7 +27,7 @@ public class ScoringTable{
         }
 
     }
-    private void addPrestigePoints(PrestigePoint pp){
+    public void addPrestigePoints(PrestigePoint pp){
         prestigePoints.add(pp);
     }
 
@@ -41,6 +41,10 @@ public class ScoringTable{
 
     public PrestigePoint getPrestigePoint(){
         return prestigePoints;
+    }
+
+    public Integer getShamanStars(){
+        return shamanStars;
     }
 
     public Integer getNumOfCharacters(){
@@ -60,7 +64,7 @@ public class ScoringTable{
     }
 
     public Integer getNumOfCharacters(String characterType){
-        return numOfCharacters.get(characterType);
+        return numOfCharacters.getOrDefault(characterType, 0);
     }
 
     public Integer getNumOfInvention(String invention){
