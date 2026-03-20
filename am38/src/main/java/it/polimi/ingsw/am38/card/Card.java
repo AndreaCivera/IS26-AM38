@@ -8,10 +8,6 @@ public abstract class Card {
         this.era = era;
     }
 
-    public Card() {
-        this.era = 0;
-    }
-
     public int getEra() {
         return era;
     }
@@ -20,7 +16,5 @@ public abstract class Card {
     public String getAttributes(){
         return "PlaceHolder";
     }
-
-
 
 }
