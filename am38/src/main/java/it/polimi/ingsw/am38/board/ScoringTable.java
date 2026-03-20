@@ -25,6 +25,7 @@ public class ScoringTable{
         for (String name : Name.getInventionNames()){
             numOfInventions.put(name,0);
         }
+        this.shamanStars = 0;
 
     }
     public void addPrestigePoints(PrestigePoint pp){
@@ -68,7 +69,8 @@ public class ScoringTable{
     }
 
     public Integer getNumOfInvention(String invention){
-        return numOfInventions.get(invention);
+        //return numOfInventions.get(invention);
+        return numOfInventions.getOrDefault(invention, 0);
     }
 
     public FoodPoint getFoodDiscountPoints(){
@@ -83,8 +85,13 @@ public class ScoringTable{
         shamanStars += ss;
     }
 
-    public void incrementInventions(String invention){
+    /*public void incrementInventions(String invention){
         numOfInventions.put(invention, numOfInventions.get(invention)+1);
+    }*/
+    public void incrementInventions(String invention) {
+        numOfInventions.put(invention, numOfInventions.getOrDefault(invention, 0) + 1);
     }
-
+    public void addFoodDiscountPoints(FoodPoint fp){
+        foodDiscountPoints.add(fp);
+    }
 }

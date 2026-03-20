@@ -3,21 +3,18 @@ package it.polimi.ingsw.am38.card.charactercard;
 import it.polimi.ingsw.am38.board.*;
 
 public class Shaman extends CharacterCard {
-    private final int stars;
+    private final int religionStar;
 
-
-    public Shaman(int era, int prestigePoints, int stars) {
-        super(era, prestigePoints);
-
-        this.stars = stars;
+    public Shaman(Integer era, int religionStar) {
+        super(era);
+        this.religionStar = religionStar;
     }
 
-    public Shaman() {
-        super();
-        this.stars = 0;
+    public int getReligionStar() {
+        return religionStar;
     }
 
-        @Override
+    @Override
     public String showType() {
         return "Shaman";
     }
@@ -26,7 +23,7 @@ public class Shaman extends CharacterCard {
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
         ScoringTable scoringTable = playerHand.getScoringTable();
 
-        scoringTable.incrementCharacters(showType());
-        scoringTable.addShamanStars(stars);
+        scoringTable.incrementCharacters("Shaman");
+        scoringTable.addShamanStars(religionStar);
     }
 }

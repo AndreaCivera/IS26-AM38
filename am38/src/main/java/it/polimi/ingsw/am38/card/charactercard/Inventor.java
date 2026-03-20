@@ -6,8 +6,8 @@ import it.polimi.ingsw.am38.board.ScoringTable;
 public class Inventor extends CharacterCard {
     private final String inventionSymbol;
 
-    public Inventor(int era, int prestigePoints, String inventionSymbol) {
-        super(era, prestigePoints);
+    public Inventor(Integer era, String inventionSymbol) {
+        super(era);
         this.inventionSymbol = inventionSymbol;
     }
 
@@ -24,7 +24,7 @@ public class Inventor extends CharacterCard {
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
         ScoringTable scoringTable = playerHand.getScoringTable();
 
-        scoringTable.incrementCharacters(showType());
+        scoringTable.incrementCharacters("Inventor");
         scoringTable.incrementInventions(inventionSymbol);
     }
 }

@@ -2,17 +2,12 @@ package it.polimi.ingsw.am38.card.charactercard;
 import it.polimi.ingsw.am38.board.*;
 
 public class Hunter extends CharacterCard {
+
     private final boolean immediateFoodGain;
 
-    public Hunter(int era, int prestigePoints, boolean immediateFoodGain) {
-        super(era, prestigePoints);
-
+    public Hunter(Integer era, boolean immediateFoodGain) {
+        super(era);
         this.immediateFoodGain = immediateFoodGain;
-    }
-
-    public Hunter() {
-        super();
-        this.immediateFoodGain = false;
     }
 
     @Override
@@ -24,9 +19,9 @@ public class Hunter extends CharacterCard {
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
         ScoringTable scoringTable = playerHand.getScoringTable();
 
-        scoringTable.incrementCharacters(showType());
+        scoringTable.incrementCharacters("Hunter");
 
-        if (immediateFoodGain == true) {
+        if (immediateFoodGain) {
             scoringTable.addFoodPoints(new FoodPoint(1));
         }
     }

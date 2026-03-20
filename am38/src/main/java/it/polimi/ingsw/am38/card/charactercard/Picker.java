@@ -3,12 +3,8 @@ package it.polimi.ingsw.am38.card.charactercard;
 import it.polimi.ingsw.am38.board.*;
 
 public class Picker extends CharacterCard{
-    public Picker(int era, int prestigePoints) {
-        super(era, prestigePoints);
-    }
-
-    public Picker() {
-        super();
+    public Picker(Integer era) {
+        super(era);
     }
 
     @Override
@@ -18,8 +14,6 @@ public class Picker extends CharacterCard{
 
     @Override
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
-        ScoringTable scoringTable = playerHand.getScoringTable();
-
-        scoringTable.incrementCharacters(showType());
+        playerHand.getScoringTable().incrementCharacters("Picker");
     }
 }
