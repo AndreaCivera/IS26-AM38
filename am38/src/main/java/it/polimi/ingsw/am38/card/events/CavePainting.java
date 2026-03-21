@@ -4,12 +4,14 @@ import it.polimi.ingsw.am38.board.*;
 import it.polimi.ingsw.am38.card.charactercard.CharacterType;
 
 import java.util.List;
+import java.util.Map;
 
 public class CavePainting extends Event{
     private final PrestigePoint prestigePointBonus;
     private final PrestigePoint prestigePointMalus;
     private final Integer maxArtistsForMalus;
     private final Integer minArtistsForBonus;
+
     public CavePainting(
             Integer era,
             Integer prestigePointBonus, Integer prestigePointMalus,
@@ -20,6 +22,7 @@ public class CavePainting extends Event{
         this.maxArtistsForMalus = maxArtistsForMalus;
         this.minArtistsForBonus = minArtistsForBonus;
     }
+
     @Override
     public void apply(List<PlayerHand> players) {
         for(PlayerHand player : players){
@@ -31,6 +34,20 @@ public class CavePainting extends Event{
                 int totalBonus = numArtists * prestigePointBonus.getValue();
                 player.getScoringTable().addPrestigePoints(new  PrestigePoint(totalBonus));
             }
-        };
+        }
+    }
+
+    @Override
+    protected Map<String, Object> buildAttributesMap() {
+        Map<String, Object> attributes = super.buildAttributesMap();
+
+        attributes.put("Event", "CavePainting");
+
+        attributes.put("prestigePointBonus", prestigePointBonus.getValue());
+        attributes.put("prestigePointMalus", prestigePointMalus.getValue());
+        attributes.put("maxArtistsForMalus", maxArtistsForMalus);
+        attributes.put("minArtistsForBonus", minArtistsForBonus);
+
+        return attributes;
     }
 }

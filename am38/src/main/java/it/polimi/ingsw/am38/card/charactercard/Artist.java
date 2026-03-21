@@ -2,6 +2,8 @@ package it.polimi.ingsw.am38.card.charactercard;
 
 import it.polimi.ingsw.am38.board.*;
 
+import java.util.Map;
+
 public class Artist extends CharacterCard {
     public Artist(Integer era){
         super(era);
@@ -10,5 +12,14 @@ public class Artist extends CharacterCard {
     @Override
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
         playerHand.getScoringTable().incrementCharacters(CharacterType.ARTIST);
+    }
+
+    @Override
+    protected Map<String, Object> buildAttributesMap() {
+        Map<String, Object> attributes = super.buildAttributesMap();
+
+        attributes.put("Character", "Artist");
+
+        return attributes;
     }
 }

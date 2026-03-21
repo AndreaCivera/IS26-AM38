@@ -17,11 +17,13 @@ public abstract class Card {
         return era;
     }
 
+
     protected Map<String, Object> buildAttributesMap(){
         Map<String, Object> attributes = new LinkedHashMap<>();
         attributes.put("Era", era);
         return attributes;
     }
+
     public String getAttributes(){
         try{
             return OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(buildAttributesMap());

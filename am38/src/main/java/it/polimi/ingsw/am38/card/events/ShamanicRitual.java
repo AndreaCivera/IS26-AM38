@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.card.events;
 import it.polimi.ingsw.am38.board.*;
 
 import java.util.List;
+import java.util.Map;
 
 public class ShamanicRitual extends Event{
     private final PrestigePoint prestigePointBonus;
@@ -43,5 +44,17 @@ public class ShamanicRitual extends Event{
                 player.getScoringTable().addPrestigePoints(prestigePointMalus);
             }
         }
+    }
+
+    @Override
+    protected Map<String, Object> buildAttributesMap() {
+        Map<String, Object> attributes = super.buildAttributesMap();
+
+        attributes.put("Event", "ShamanicRitual");
+
+        attributes.put("prestigePointBonus", prestigePointBonus.getValue());
+        attributes.put("prestigePointMalus", prestigePointMalus.getValue());
+
+        return attributes;
     }
 }

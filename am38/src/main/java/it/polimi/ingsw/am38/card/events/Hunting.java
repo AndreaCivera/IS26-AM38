@@ -4,6 +4,7 @@ import it.polimi.ingsw.am38.board.*;
 import it.polimi.ingsw.am38.card.charactercard.CharacterType;
 
 import java.util.List;
+import java.util.Map;
 
 public class Hunting extends Event{
     private PrestigePoint prestigePointBonus;
@@ -23,5 +24,17 @@ public class Hunting extends Event{
             player.getScoringTable().addPrestigePoints(new PrestigePoint(totalPrestige));
             player.getScoringTable().addFoodPoints(new FoodPoint(totalFood));
         }
+    }
+
+    @Override
+    protected Map<String, Object> buildAttributesMap() {
+        Map<String, Object> attributes = super.buildAttributesMap();
+
+        attributes.put("Event", "Hunting");
+
+        attributes.put("prestigePointBonus", prestigePointBonus.getValue());
+        attributes.put("foodPointBonus", foodPointBonus.getValue());
+
+        return attributes;
     }
 }

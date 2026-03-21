@@ -4,6 +4,7 @@ import it.polimi.ingsw.am38.board.*;
 import it.polimi.ingsw.am38.card.Card;
 
 import java.util.List;
+import java.util.Map;
 
 public abstract class Event extends Card {
     public Event(Integer era){
@@ -12,4 +13,12 @@ public abstract class Event extends Card {
 
     public abstract void apply(List<PlayerHand> players);
 
+    @Override
+    protected Map<String, Object> buildAttributesMap() {
+        Map<String, Object> attributes = super.buildAttributesMap();
+
+        attributes.put("CardType", "Event");
+
+        return attributes;
+    }
 }

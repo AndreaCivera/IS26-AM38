@@ -6,6 +6,7 @@ import it.polimi.ingsw.am38.board.PrestigePoint;
 import it.polimi.ingsw.am38.card.charactercard.CharacterType;
 
 import java.util.List;
+import java.util.Map;
 
 public class Starvation extends Event{
     private final PrestigePoint prestigePointMalus;
@@ -33,5 +34,16 @@ public class Starvation extends Event{
                 player.getScoringTable().addPrestigePoints(new PrestigePoint(-missingFood * prestigePointMalus.getValue()));
             }
         }
+    }
+
+    @Override
+    protected Map<String, Object> buildAttributesMap() {
+        Map<String, Object> attributes = super.buildAttributesMap();
+
+        attributes.put("Event", "Starvation");
+
+        attributes.put("prestigePointMalus", prestigePointMalus.getValue());
+
+        return attributes;
     }
 }

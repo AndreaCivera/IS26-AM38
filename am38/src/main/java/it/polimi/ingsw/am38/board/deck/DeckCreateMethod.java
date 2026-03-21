@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.board;
+package it.polimi.ingsw.am38.board.deck;
 
 import it.polimi.ingsw.am38.card.Card;
 
