@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.card.events;
 
 import it.polimi.ingsw.am38.board.*;
+import it.polimi.ingsw.am38.card.charactercard.CharacterType;
 
 import java.util.List;
 
@@ -26,7 +27,7 @@ public class CavePainting extends Event{
     @Override
     public void apply(List<PlayerHand> players) {
         for(PlayerHand player : players){
-            Integer numArtists = player.getScoringTable().getNumOfCharacters("Artist");
+            Integer numArtists = player.getScoringTable().getNumOfCharacters(CharacterType.ARTIST);
             if(numArtists <= maxArtistsForMalus){
                 player.getScoringTable().addPrestigePoints(new PrestigePoint(-prestigePointMalus.getValue()));
             }

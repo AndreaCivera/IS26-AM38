@@ -22,7 +22,7 @@ public class Builder extends CharacterCard {
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
         ScoringTable scoringTable = playerHand.getScoringTable();
 
-        scoringTable.incrementCharacters("Builder");
+        scoringTable.incrementCharacters(CharacterType.BUILDER);
         scoringTable.addFoodDiscountPoints(buildingDiscountPoints);
 
         scoringTable.addPrestigePoints(prestigePointBonus);

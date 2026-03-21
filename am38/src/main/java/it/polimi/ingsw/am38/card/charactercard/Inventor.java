@@ -24,7 +24,7 @@ public class Inventor extends CharacterCard {
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
         ScoringTable scoringTable = playerHand.getScoringTable();
 
-        scoringTable.incrementCharacters("Inventor");
+        scoringTable.incrementCharacters(CharacterType.INVENTOR);
         scoringTable.incrementInventions(inventionSymbol);
     }
 }

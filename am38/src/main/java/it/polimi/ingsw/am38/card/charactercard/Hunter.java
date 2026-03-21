@@ -19,7 +19,7 @@ public class Hunter extends CharacterCard {
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
         ScoringTable scoringTable = playerHand.getScoringTable();
 
-        scoringTable.incrementCharacters("Hunter");
+        scoringTable.incrementCharacters(CharacterType.HUNTER);
 
         if (immediateFoodGain) {
             scoringTable.addFoodPoints(new FoodPoint(1));

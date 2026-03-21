@@ -13,6 +13,6 @@ public class Artist extends CharacterCard {
 
     @Override
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
-        playerHand.getScoringTable().incrementCharacters("Artist");
+        playerHand.getScoringTable().incrementCharacters(CharacterType.ARTIST);
     }
 }

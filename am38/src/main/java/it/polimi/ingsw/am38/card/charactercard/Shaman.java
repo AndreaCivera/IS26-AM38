@@ -23,7 +23,7 @@ public class Shaman extends CharacterCard {
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
         ScoringTable scoringTable = playerHand.getScoringTable();
 
-        scoringTable.incrementCharacters("Shaman");
+        scoringTable.incrementCharacters(CharacterType.SHAMAN);
         scoringTable.addShamanStars(religionStar);
     }
 }

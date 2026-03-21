@@ -8,7 +8,7 @@ public class ScoringTable{
 
     private FoodPoint foodPoints;
     private PrestigePoint prestigePoints;
-    private Map<String, Integer> numOfCharacters;
+    private Map<CharacterType, Integer> numOfCharacters;
     private Integer shamanStars;
     private Map<String, Integer> numOfInventions;
     private FoodPoint foodDiscountPoints;
@@ -17,16 +17,15 @@ public class ScoringTable{
         this.foodPoints = new FoodPoint(0);
         this.prestigePoints = new PrestigePoint(0);
         this.foodDiscountPoints = new FoodPoint(0);
-        this.numOfCharacters = new HashMap<>();
-        for (String name : Name.getCharacterNames()){
-            numOfCharacters.put(name,0);
-        }
+        this.shamanStars = 0;
         this.numOfInventions = new HashMap<>();
+        this.numOfCharacters = new HashMap<>();
+        for(CharacterType type: CharacterType.values()){
+            numOfCharacters.put(type, 0);
+        }
         for (String name : Name.getInventionNames()){
             numOfInventions.put(name,0);
         }
-        this.shamanStars = 0;
-
     }
     public void addPrestigePoints(PrestigePoint pp){
         prestigePoints.add(pp);
@@ -64,12 +63,11 @@ public class ScoringTable{
         return sumOfInventions;
     }
 
-    public Integer getNumOfCharacters(String characterType){
+    public Integer getNumOfCharacters(CharacterType characterType){
         return numOfCharacters.getOrDefault(characterType, 0);
     }
 
     public Integer getNumOfInvention(String invention){
-        //return numOfInventions.get(invention);
         return numOfInventions.getOrDefault(invention, 0);
     }
 
@@ -77,17 +75,12 @@ public class ScoringTable{
         return foodDiscountPoints;
     }
 
-    public void incrementCharacters(String charaterType){
-        numOfCharacters.put(charaterType, numOfCharacters.get(charaterType)+1);
+    public void incrementCharacters(CharacterType characterType){
+        numOfCharacters.put(characterType, numOfCharacters.getOrDefault(characterType,0)+1);
     }
-
     public void addShamanStars(Integer ss){
         shamanStars += ss;
     }
-
-    /*public void incrementInventions(String invention){
-        numOfInventions.put(invention, numOfInventions.get(invention)+1);
-    }*/
     public void incrementInventions(String invention) {
         numOfInventions.put(invention, numOfInventions.getOrDefault(invention, 0) + 1);
     }

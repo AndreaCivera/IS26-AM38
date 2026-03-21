@@ -14,6 +14,6 @@ public class Picker extends CharacterCard{
 
     @Override
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
-        playerHand.getScoringTable().incrementCharacters("Picker");
+        playerHand.getScoringTable().incrementCharacters(CharacterType.PICKER);
     }
 }
