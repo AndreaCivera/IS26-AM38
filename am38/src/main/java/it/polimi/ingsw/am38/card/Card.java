@@ -7,6 +7,7 @@ import java.util.Map;
 
 public abstract class Card {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
     private final int era;
 
     public Card(Integer era) {

@@ -1,4 +1,5 @@
-﻿package it.polimi.ingsw.am38.board;
+package it.polimi.ingsw.am38.board;
+
 import it.polimi.ingsw.am38.card.charactercard.*;
 import it.polimi.ingsw.am38.utilities.Name;
 import java.util.HashMap;
@@ -20,9 +21,11 @@ public class ScoringTable{
         this.shamanStars = 0;
         this.numOfInventions = new HashMap<>();
         this.numOfCharacters = new HashMap<>();
+
         for(CharacterType type: CharacterType.values()){
             numOfCharacters.put(type, 0);
         }
+
         for (String name : Name.getInventionNames()){
             numOfInventions.put(name,0);
         }

@@ -7,10 +7,9 @@ public class PlayerHand{
     Totem totemId;
     ScoringTable scoringTable;
     List<CharacterCard> characterCards;
-    List<BuildingCard> buildingCards;
 
     public PlayerHand(int totemId, ScoringTable scoringTable) {
-        this.totemId = new Totem(totemId);
+        this.totemId = new Totem(totemId, this);
         this.scoringTable = scoringTable;
     }
 
@@ -20,10 +19,6 @@ public class PlayerHand{
 
     public void addCharacterCard(CharacterCard card){
         characterCards.add(card);
-    }
-
-    public void addBuildingCard(BuildingCard card){
-        buildingCards.add(card);
     }
 
     public ScoringTable getScoringTable() {

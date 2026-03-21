@@ -4,8 +4,11 @@ public class Totem {
     private String color;
     private final int id;
 
-    public Totem(int id) {
+    final PlayerHand playerHand;
+
+    public Totem(int id, PlayerHand playerHand) {
         this.id = id;
+        this.playerHand = playerHand;
     }
 
     public String getColor() {
