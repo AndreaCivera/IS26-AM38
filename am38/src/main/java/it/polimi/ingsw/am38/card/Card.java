@@ -1,7 +1,12 @@
 package it.polimi.ingsw.am38.card;
 import it.polimi.ingsw.am38.board.*;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public abstract class Card {
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
     private final int era;
 
     public Card(Integer era) {
@@ -11,10 +16,18 @@ public abstract class Card {
     public int getEra() {
         return era;
     }
-    public abstract String showType();
 
-    public String getAttributes(){
-        return "PlaceHolder";
+    protected Map<String, Object> buildAttributesMap(){
+        Map<String, Object> attributes = new LinkedHashMap<>();
+        attributes.put("Era", era);
+        return attributes;
     }
-
+    public String getAttributes(){
+        try{
+            return OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(buildAttributesMap());
+        }
+        catch(JsonProcessingException e){
+            return "{\"Errore\": \"impossibile serializzare gli attributi\"}";
+        }
+    }
 }

@@ -14,11 +14,6 @@ public class Builder extends CharacterCard {
     }
 
     @Override
-    public String showType() {
-        return "Builder";
-    }
-
-    @Override
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
         ScoringTable scoringTable = playerHand.getScoringTable();
 

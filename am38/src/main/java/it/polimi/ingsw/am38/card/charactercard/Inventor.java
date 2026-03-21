@@ -16,11 +16,6 @@ public class Inventor extends CharacterCard {
     }
 
     @Override
-    public String showType() {
-        return "Inventor";
-    }
-
-    @Override
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
         ScoringTable scoringTable = playerHand.getScoringTable();
 

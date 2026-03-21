@@ -8,11 +8,6 @@ public class Picker extends CharacterCard{
     }
 
     @Override
-    public String showType() {
-        return "Picker";
-    }
-
-    @Override
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
         playerHand.getScoringTable().incrementCharacters(CharacterType.PICKER);
     }

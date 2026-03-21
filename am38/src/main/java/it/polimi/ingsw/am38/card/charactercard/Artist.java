@@ -6,10 +6,6 @@ public class Artist extends CharacterCard {
     public Artist(Integer era){
         super(era);
     }
-    @Override
-    public String showType() {
-        return "Artist";
-    }
 
     @Override
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {

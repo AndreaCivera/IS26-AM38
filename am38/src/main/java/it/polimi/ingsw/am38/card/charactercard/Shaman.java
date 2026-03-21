@@ -15,11 +15,6 @@ public class Shaman extends CharacterCard {
     }
 
     @Override
-    public String showType() {
-        return "Shaman";
-    }
-
-    @Override
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
         ScoringTable scoringTable = playerHand.getScoringTable();
 

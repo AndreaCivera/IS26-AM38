@@ -11,11 +11,6 @@ public class Hunter extends CharacterCard {
     }
 
     @Override
-    public String showType() {
-        return "Hunter";
-    }
-
-    @Override
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
         ScoringTable scoringTable = playerHand.getScoringTable();
 

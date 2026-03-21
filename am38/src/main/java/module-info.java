@@ -1,7 +1,8 @@
 module it.polimi.ingsw.am38 {
     requires javafx.controls;
     requires javafx.fxml;
-    requires it.polimi.ingsw.am38;
+    requires com.fasterxml.jackson.databind;
+    requires com.fasterxml.jackson.core;
 
 
     opens it.polimi.ingsw.am38 to javafx.fxml;

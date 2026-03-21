@@ -15,10 +15,6 @@ public class Hunting extends Event{
         this.foodPointBonus = new FoodPoint(foodPointBonus);
     }
     @Override
-    public String showType(){
-        return "Hunting";
-    }
-    @Override
     public void apply(List<PlayerHand> players) {
         for(PlayerHand player : players){
             Integer numHunters = player.getScoringTable().getNumOfCharacters(CharacterType.HUNTER);

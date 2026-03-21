@@ -14,11 +14,6 @@ public class ShamanicRitual extends Event{
         this.prestigePointMalus = new PrestigePoint(prestigePointMalus);
     }
     @Override
-    public String showType(){
-        return "ShamanicRitual";
-    };
-
-    @Override
     public void apply(List<PlayerHand> players){
         int maxShamanStars = Integer.MIN_VALUE;
         int minShamanStars = Integer.MAX_VALUE;

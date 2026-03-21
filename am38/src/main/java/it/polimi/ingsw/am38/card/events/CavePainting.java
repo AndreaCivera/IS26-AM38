@@ -21,10 +21,6 @@ public class CavePainting extends Event{
         this.minArtistsForBonus = minArtistsForBonus;
     }
     @Override
-    public String showType(){
-        return "CavePainting";
-    }
-    @Override
     public void apply(List<PlayerHand> players) {
         for(PlayerHand player : players){
             Integer numArtists = player.getScoringTable().getNumOfCharacters(CharacterType.ARTIST);

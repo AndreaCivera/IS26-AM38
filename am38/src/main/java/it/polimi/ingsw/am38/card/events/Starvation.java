@@ -15,10 +15,6 @@ public class Starvation extends Event{
         this.prestigePointMalus = new PrestigePoint(prestigePointMalus);
     }
     @Override
-    public String showType(){
-        return "Starvation";
-    }
-    @Override
     public void apply(List<PlayerHand> players) {
         for(PlayerHand player : players){
             int totalCharacters= player.getScoringTable().getNumOfCharacters();

@@ -6,17 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Name {
-
-    public static List<String> getCharacterNames(){
-        List<String> characterNames = new ArrayList<>();
-        characterNames.add((new Shaman()).showType());
-        characterNames.add((new Hunter()).showType());
-        characterNames.add((new Builder()).showType());
-        characterNames.add((new Artist()).showType());
-        characterNames.add((new Picker()).showType());
-        return characterNames;
-    }
-
     public static List<String> getInventionNames(){
         List<String> inventionsNames = new ArrayList<>();
         inventionsNames.add("Navigation");
