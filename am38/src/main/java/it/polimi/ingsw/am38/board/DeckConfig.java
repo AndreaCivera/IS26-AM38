@@ -4,11 +4,11 @@ package it.polimi.ingsw.am38.board;
 import java.util.Objects;
 
 public class DeckConfig {
-    Integer numOfPlayer;
-    Integer era;
-    String deckType;
+    private  Integer numOfPlayer;
+    private Integer era;
+    private DeckType deckType;
 
-    public DeckConfig(Integer numOfPlayer, Integer era, String deckType) {
+    public DeckConfig(Integer numOfPlayer, Integer era, DeckType deckType) {
         this.numOfPlayer = numOfPlayer;
         this.era = era;
         this.deckType = deckType;
@@ -22,7 +22,7 @@ public class DeckConfig {
         return era;
     }
 
-    public String getDeckType() {
+    public DeckType getDeckType() {
         return deckType;
     }
 

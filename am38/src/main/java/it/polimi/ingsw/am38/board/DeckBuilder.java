@@ -1,11 +1,30 @@
 package it.polimi.ingsw.am38.board;
 
 import it.polimi.ingsw.am38.card.Card;
+import it.polimi.ingsw.am38.utilities.DeckUtils;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class DeckBuilder {
+
+    private final Map<DeckConfig, DeckCreateMethod> methodConfiguration;
+
+    public DeckBuilder() {
+
+        DeckType deckType = DeckType.PLAYDECK;
+        this.methodConfiguration = new HashMap<DeckConfig,DeckCreateMethod>();
+
+        for(int numOfPlayer = 0; numOfPlayer < 3; numOfPlayer++){
+            int finalNumOfPlayer = numOfPlayer;
+            methodConfiguration.put(new DeckConfig(numOfPlayer, 1, deckType), () -> DeckUtils.createFirstEraDeck(finalNumOfPlayer));
+            methodConfiguration.put(new DeckConfig(numOfPlayer, 2, deckType), () -> DeckUtils.createSecondEraDeck(finalNumOfPlayer));
+            methodConfiguration.put(new DeckConfig(numOfPlayer, 3, deckType), () -> DeckUtils.createThirdEraDeck(finalNumOfPlayer));
+        }
+    }
+
     public List<Card> createDeck(DeckConfig config){
-        return null;
+        return methodConfiguration.get(config).create();
     }
 }
