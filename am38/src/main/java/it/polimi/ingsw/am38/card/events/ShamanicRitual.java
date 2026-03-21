@@ -40,6 +40,7 @@ public class ShamanicRitual extends Event{
                 player.getScoringTable().addPrestigePoints(new PrestigePoint(prestigePointBonus.getValue()));
             }
         }
+
         //Poi assegno tutti i malus
         for(PlayerHand player : players){
             int numShamans = player.getScoringTable().getShamanStars();

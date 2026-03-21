@@ -21,7 +21,7 @@ public class Name {
         List<String> inventionsNames = new ArrayList<>();
         inventionsNames.add("Navigation");
         inventionsNames.add("Fishing");
-        inventionsNames.add("Weaponnry");
+        inventionsNames.add("Weaponry");
         inventionsNames.add("Jewellery");
         inventionsNames.add("Pottery");
         inventionsNames.add("Leatherworking");

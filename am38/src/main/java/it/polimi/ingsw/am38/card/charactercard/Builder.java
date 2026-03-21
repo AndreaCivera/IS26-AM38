@@ -5,9 +5,12 @@ import it.polimi.ingsw.am38.board.*;
 public class Builder extends CharacterCard {
     private final FoodPoint buildingDiscountPoints;
 
-    public Builder(Integer era, FoodPoint buildingDiscountPoints) {
+    private final PrestigePoint prestigePointBonus;
+
+    public Builder(Integer era, FoodPoint buildingDiscountPoints, PrestigePoint prestigePointBonus) {
         super(era);
         this.buildingDiscountPoints = buildingDiscountPoints;
+        this.prestigePointBonus = prestigePointBonus;
     }
 
     @Override
@@ -21,5 +24,7 @@ public class Builder extends CharacterCard {
 
         scoringTable.incrementCharacters("Builder");
         scoringTable.addFoodDiscountPoints(buildingDiscountPoints);
+
+        scoringTable.addPrestigePoints(prestigePointBonus);
     }
 }
