@@ -37,7 +37,7 @@ public class ShamanicRitual extends Event{
         for(PlayerHand player : players){
             int numShamans = player.getScoringTable().getShamanStars();
             if(numShamans == maxShamanStars){
-                player.getScoringTable().addPrestigePoints(new PrestigePoint(prestigePointBonus.getValue()));
+                player.getScoringTable().addPrestigePoints(prestigePointBonus);
             }
         }
 
@@ -45,7 +45,7 @@ public class ShamanicRitual extends Event{
         for(PlayerHand player : players){
             int numShamans = player.getScoringTable().getShamanStars();
             if(numShamans == minShamanStars){
-                player.getScoringTable().addPrestigePoints(new PrestigePoint(-prestigePointMalus.getValue()));
+                player.getScoringTable().addPrestigePoints(prestigePointMalus);
             }
         }
     }

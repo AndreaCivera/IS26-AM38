@@ -11,7 +11,7 @@ public class Deck {
 
     private DeckBuilder deckBuilder;
     
-    public Deck(Integer era, Integer numOfPlayer, String deckType) {
+    public Deck(Integer era, Integer numOfPlayer, DeckType deckType) {
         this.config = new DeckConfig(numOfPlayer,era, deckType);
         this.deckBuilder = new DeckBuilder();
 
@@ -32,5 +32,10 @@ public class Deck {
 
     public Integer getCurrentEra(){
         return config.getEra();
+    }
+
+    public void nextEraDeck(){
+        this.config = new DeckConfig(config.getNumOfPlayer(), config.getEra() + 1, config.getDeckType());
+        this.cardList = deckBuilder.createDeck(config);
     }
 }
