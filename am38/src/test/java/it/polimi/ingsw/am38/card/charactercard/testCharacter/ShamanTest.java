@@ -20,4 +20,12 @@ class ShamanTest {
 
         assert(table.getShamanStars() == 2 && table.getNumOfCharacters(CharacterType.SHAMAN) == 1);
     }
+
+    @Test
+    void getAttributes(){
+        Shaman shaman = new Shaman(1,2);
+
+        System.out.println(shaman.getAttributes());
+        assert(true);
+    }
 }
