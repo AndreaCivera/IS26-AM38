@@ -10,9 +10,12 @@ public class ScoringTable{
     private FoodPoint foodPoints;
     private PrestigePoint prestigePoints;
     private Map<CharacterType, Integer> numOfCharacters;
-    private Integer shamanStars;
+
     private Map<String, Integer> numOfInventions;
     private FoodPoint foodDiscountPoints;
+    private Integer shamanStars;
+    private Boolean drawAdditionalCardModifier;
+    private PrestigePoint bonusEndGamePrestigePoint;
 
     public ScoringTable(){
         this.foodPoints = new FoodPoint(0);
@@ -22,6 +25,7 @@ public class ScoringTable{
         this.numOfInventions = new HashMap<>();
         this.numOfCharacters = new HashMap<>();
 
+        drawAdditionalCardModifier = false;
         for(CharacterType type: CharacterType.values()){
             numOfCharacters.put(type, 0);
         }

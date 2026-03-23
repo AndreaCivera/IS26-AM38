@@ -1,7 +1,8 @@
 package it.polimi.ingsw.am38.board.cardOnBoard;
 import it.polimi.ingsw.am38.board.deck.Deck;
+import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Character;
-import it.polimi.ingsw.am38.card.events.Event
+import it.polimi.ingsw.am38.card.events.Event;
 
 import java.util.ArrayList;
 import java.util.List;
