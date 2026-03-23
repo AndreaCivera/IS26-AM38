@@ -1,7 +1,6 @@
 package it.polimi.ingsw.am38.card.characters;
 
-import it.polimi.ingsw.am38.board.PlayerHand;
-import it.polimi.ingsw.am38.board.ScoringTable;
+import it.polimi.ingsw.am38.board.playerHand.*;
 
 import java.util.Map;
 

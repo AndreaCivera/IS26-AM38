@@ -16,7 +16,7 @@ public class DeckBuilder {
         DeckType deckType = DeckType.PLAYDECK;
         this.methodConfiguration = new HashMap<DeckConfig,DeckCreateMethod>();
 
-        for(int numOfPlayer = 0; numOfPlayer < 3; numOfPlayer++){
+        for(int numOfPlayer = 2; numOfPlayer <= 5; numOfPlayer++){
             int finalNumOfPlayer = numOfPlayer;
             methodConfiguration.put(new DeckConfig(numOfPlayer, 1, deckType), () -> DeckUtils.createFirstEraDeck(finalNumOfPlayer));
             methodConfiguration.put(new DeckConfig(numOfPlayer, 2, deckType), () -> DeckUtils.createSecondEraDeck(finalNumOfPlayer));

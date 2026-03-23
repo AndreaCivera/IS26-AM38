@@ -7,14 +7,21 @@ import java.util.Map;
 
 public class ScoringTable{
 
+    private ModifierTable modifiers;
     private FoodPoint foodPoints;
     private PrestigePoint prestigePoints;
     private Map<CharacterType, Integer> numOfCharacters;
-    private Integer shamanStars;
     private Map<String, Integer> numOfInventions;
+
+    /*
     private FoodPoint foodDiscountPoints;
+    private Integer shamanStars;
+    private Boolean drawAdditionalCardModifier;
+    private PrestigePoint bonusEndGamePrestigePoint;
+    */
 
     public ScoringTable(){
+        this.modifiers = new ModifierTable();
         this.foodPoints = new FoodPoint(0);
         this.prestigePoints = new PrestigePoint(0);
         this.foodDiscountPoints = new FoodPoint(0);
@@ -22,6 +29,7 @@ public class ScoringTable{
         this.numOfInventions = new HashMap<>();
         this.numOfCharacters = new HashMap<>();
 
+        drawAdditionalCardModifier = false;
         for(CharacterType type: CharacterType.values()){
             numOfCharacters.put(type, 0);
         }
