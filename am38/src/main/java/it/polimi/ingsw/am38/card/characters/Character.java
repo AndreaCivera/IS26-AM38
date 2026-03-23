@@ -1,13 +1,13 @@
-package it.polimi.ingsw.am38.card.charactercard;
+package it.polimi.ingsw.am38.card.characters;
 
-import it.polimi.ingsw.am38.board.*;
+import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.card.Card;
 
 import java.util.Map;
 
-public abstract class CharacterCard extends Card {
+public abstract class Character extends Card {
 
-    public CharacterCard(Integer era){
+    public Character(Integer era){
         super(era);
     }
 

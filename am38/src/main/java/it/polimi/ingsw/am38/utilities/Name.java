@@ -1,7 +1,5 @@
 package it.polimi.ingsw.am38.utilities;
 
-import it.polimi.ingsw.am38.card.charactercard.*;
-
 import java.util.ArrayList;
 import java.util.List;
 

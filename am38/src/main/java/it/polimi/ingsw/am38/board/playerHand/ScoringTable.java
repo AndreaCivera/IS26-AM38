@@ -1,6 +1,6 @@
-package it.polimi.ingsw.am38.board;
+package it.polimi.ingsw.am38.board.playerHand;
 
-import it.polimi.ingsw.am38.card.charactercard.*;
+import it.polimi.ingsw.am38.card.characters.*;
 import it.polimi.ingsw.am38.utilities.Name;
 import java.util.HashMap;
 import java.util.Map;

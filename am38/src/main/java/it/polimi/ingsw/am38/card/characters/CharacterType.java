@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.card.charactercard;
+package it.polimi.ingsw.am38.card.characters;
 
 public enum CharacterType {
     ARTIST,

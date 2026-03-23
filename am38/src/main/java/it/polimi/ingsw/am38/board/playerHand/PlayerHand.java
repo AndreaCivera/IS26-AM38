@@ -1,12 +1,13 @@
-package it.polimi.ingsw.am38.board;
+package it.polimi.ingsw.am38.board.playerHand;
 import java.util.List;
-import it.polimi.ingsw.am38.card.charactercard.CharacterCard;
+
+import it.polimi.ingsw.am38.card.characters.Character;
 
 public class PlayerHand{
 
     Totem totemId;
     ScoringTable scoringTable;
-    List<CharacterCard> characterCards;
+    List<Character> characters;
 
     public PlayerHand(int totemId, ScoringTable scoringTable) {
         this.totemId = new Totem(totemId, this);
@@ -17,8 +18,8 @@ public class PlayerHand{
         return totemId;
     }
 
-    public void addCharacterCard(CharacterCard card){
-        characterCards.add(card);
+    public void addCharacterCard(Character card){
+        characters.add(card);
     }
 
     public ScoringTable getScoringTable() {

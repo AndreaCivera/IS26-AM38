@@ -8,8 +8,8 @@ module it.polimi.ingsw.am38 {
 
     opens it.polimi.ingsw.am38 to javafx.fxml;
     exports it.polimi.ingsw.am38;
-    exports it.polimi.ingsw.am38.card.charactercard;
-    opens it.polimi.ingsw.am38.card.charactercard to javafx.fxml;
+    exports it.polimi.ingsw.am38.card.characters;
+    opens it.polimi.ingsw.am38.card.characters to javafx.fxml;
     exports it.polimi.ingsw.am38.card;
     opens it.polimi.ingsw.am38.card to javafx.fxml;
 }

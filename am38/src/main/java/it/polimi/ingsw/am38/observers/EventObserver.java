@@ -1,6 +1,6 @@
 package it.polimi.ingsw.am38.observers;
 
-import it.polimi.ingsw.am38.board.*;
+import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.card.events.*;
 
 import java.util.ArrayList;

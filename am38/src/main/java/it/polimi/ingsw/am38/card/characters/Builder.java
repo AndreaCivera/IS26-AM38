@@ -1,10 +1,13 @@
-package it.polimi.ingsw.am38.card.charactercard;
+package it.polimi.ingsw.am38.card.characters;
 
-import it.polimi.ingsw.am38.board.*;
+import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
+import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
+import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
+import it.polimi.ingsw.am38.board.playerHand.ScoringTable;
 
 import java.util.Map;
 
-public class Builder extends CharacterCard {
+public class Builder extends Character {
     private final FoodPoint buildingDiscountPoints;
     private final PrestigePoint prestigePointBonus;
 

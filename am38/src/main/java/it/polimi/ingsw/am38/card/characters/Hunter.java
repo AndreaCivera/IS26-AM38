@@ -1,9 +1,11 @@
-package it.polimi.ingsw.am38.card.charactercard;
-import it.polimi.ingsw.am38.board.*;
+package it.polimi.ingsw.am38.card.characters;
+import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
+import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
+import it.polimi.ingsw.am38.board.playerHand.ScoringTable;
 
 import java.util.Map;
 
-public class Hunter extends CharacterCard {
+public class Hunter extends Character {
 
     private final boolean immediateFoodGain;
 

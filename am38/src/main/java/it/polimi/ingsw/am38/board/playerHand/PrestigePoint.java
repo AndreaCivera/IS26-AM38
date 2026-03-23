@@ -1,6 +1,6 @@
-package it.polimi.ingsw.am38.board;
+package it.polimi.ingsw.am38.board.playerHand;
 
-public class PrestigePoint extends Currency{
+public class PrestigePoint extends Currency {
     private int prestigeValue;
 
     public PrestigePoint(int prestigeValue){

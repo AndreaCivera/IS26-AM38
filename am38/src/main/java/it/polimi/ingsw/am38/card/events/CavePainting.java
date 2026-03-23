@@ -1,7 +1,6 @@
 package it.polimi.ingsw.am38.card.events;
 
-import it.polimi.ingsw.am38.board.*;
-import it.polimi.ingsw.am38.card.charactercard.CharacterType;
+import it.polimi.ingsw.am38.card.characters.CharacterType;
 
 import java.util.List;
 import java.util.Map;

@@ -1,10 +1,10 @@
-package it.polimi.ingsw.am38.card.charactercard;
+package it.polimi.ingsw.am38.card.characters;
 
-import it.polimi.ingsw.am38.board.*;
+import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 
 import java.util.Map;
 
-public class Artist extends CharacterCard {
+public class Artist extends Character {
     public Artist(Integer era){
         super(era);
     }

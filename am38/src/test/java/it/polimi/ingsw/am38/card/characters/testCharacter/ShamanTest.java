@@ -1,9 +1,9 @@
-package it.polimi.ingsw.am38.card.charactercard.testCharacter;
+package it.polimi.ingsw.am38.card.characters.testCharacter;
 
-import it.polimi.ingsw.am38.board.PlayerHand;
-import it.polimi.ingsw.am38.board.ScoringTable;
-import it.polimi.ingsw.am38.card.charactercard.CharacterType;
-import it.polimi.ingsw.am38.card.charactercard.Shaman;
+import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
+import it.polimi.ingsw.am38.board.playerHand.ScoringTable;
+import it.polimi.ingsw.am38.card.characters.CharacterType;
+import it.polimi.ingsw.am38.card.characters.Shaman;
 import it.polimi.ingsw.am38.utilities.testingMethods.TestGeneratorProp;
 import org.junit.jupiter.api.Test;
 

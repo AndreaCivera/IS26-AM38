@@ -1,6 +1,6 @@
-package it.polimi.ingsw.am38.board;
+package it.polimi.ingsw.am38.board.playerHand;
 
-public class FoodPoint extends Currency{
+public class FoodPoint extends Currency {
     private int foodValue;
 
     public FoodPoint(int foodValue){
