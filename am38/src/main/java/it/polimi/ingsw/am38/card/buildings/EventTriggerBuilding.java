@@ -8,13 +8,13 @@ public enum EventTriggerBuilding {
     ON_EVENT{
         private EventType eventType;
 
-        public EventType getEventType() {
-            return eventType;
+
+        public enum BUILDINGEFFECTTYPE {
+            ARTISTCOUNTER{
+                public final EventType eventType = EventType.STARVATION;
+            },
+
         }
-    }
 
-
-
-
-
+    },
 }

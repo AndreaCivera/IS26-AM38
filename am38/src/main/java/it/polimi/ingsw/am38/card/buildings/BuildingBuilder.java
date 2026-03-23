@@ -5,7 +5,7 @@ import it.polimi.ingsw.am38.card.events.EventType;
 import java.util.Map;
 
 public class BuildingBuilder {
-    Map<EventType, BuildingEffect> eventEffect;
+    Map<BuildingMethods, BuildingEffect> eventEffect;
 
     public BuildingBuilder() {
 

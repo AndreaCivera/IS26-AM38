@@ -10,9 +10,14 @@ public class ModifierKey<T> {
     }
 
     // Chiavi attributi scoring table
-    public static final ModifierKey<Integer> SHAMANICRITUALMULTIPLIER   = new ModifierKey<>("SHAMANICRITUALMULTIPLIER", Integer.class);
-    public static final ModifierKey<Integer> SHAMANSTARS   = new ModifierKey<>("SHAMANSTARS", Integer.class);
-    public static final ModifierKey<Boolean> ACTIVE = new ModifierKey<>("ACTIVE", Boolean.class);
+    public static final ModifierKey<Integer> SHAMANICRITUALMULTIPLIER = new ModifierKey<>("SHAMANICRITUALMULTIPLIER", Integer.class);
+    public static final ModifierKey<Boolean> SHAMANNIMMUNITY = new ModifierKey<>("SHAMANNIMMUNITY", Boolean.class);
+    public static final ModifierKey<Integer> SHAMANSTARS =  new ModifierKey<>("SHAMANSTARS", Integer.class);
+    public static final ModifierKey<Boolean> EXTRACARD = new ModifierKey<>("EXTRACARD", Boolean.class);
+    public static final ModifierKey<Boolean> ISINVENTOR = new ModifierKey<>("ISINVENTOR", Boolean.class);
+    public static final ModifierKey<Integer> SETCHARACTERCOUNTER = new ModifierKey<>("SETCHARACTERCOUNTER", Integer.class);
+    public static final ModifierKey<Integer> BUILDERPRESTIGEPOINT = new ModifierKey<>("BUILDERPRESTIGEPOINT", Integer.class);
+    public static final ModifierKey<Boolean> EXTRAFOODONBIDDINGTRAIL = new ModifierKey<>("EXTRAFOODONBIDDINGTRAIL", Boolean.class);
 
     public Class<T> getType() {
         return type;
