@@ -1,8 +1,8 @@
 package it.polimi.ingsw.am38.card.events;
 
-import it.polimi.ingsw.am38.board.FoodPoint;
-import it.polimi.ingsw.am38.board.PlayerHand;
-import it.polimi.ingsw.am38.board.PrestigePoint;
+import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
+import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
+import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
 
 import java.util.List;

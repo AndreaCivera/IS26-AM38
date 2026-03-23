@@ -18,7 +18,6 @@ public abstract class Card {
         return era;
     }
 
-
     protected Map<String, Object> buildAttributesMap(){
         Map<String, Object> attributes = new LinkedHashMap<>();
         attributes.put("Era", era);
