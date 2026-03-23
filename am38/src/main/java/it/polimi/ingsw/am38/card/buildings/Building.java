@@ -12,7 +12,9 @@ public class Building extends Card {
 
     private FoodPoint requiredFood;
 
-    private static BuildingBuilder
+    private static BuildingBuilder();
+    
+
 
     public PlayerHand getOwner() {
         return owner;

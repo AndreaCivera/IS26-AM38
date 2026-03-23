@@ -6,6 +6,10 @@ import java.util.Map;
 public class ModifierTable {
     private final Map<ModifierKey<?>, Object> map = new HashMap<>();
 
+    public ModifierTable() {
+        map.put(ModifierKey.SHAMANICRITUALMULTIPLIER,0);
+    }
+
     public <T> void put(ModifierKey<T> key, T value) {
         map.put(key, key.getType().cast(value));
     }
