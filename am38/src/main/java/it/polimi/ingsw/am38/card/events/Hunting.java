@@ -12,6 +12,7 @@ import java.util.Map;
 public class Hunting extends Event{
     private PrestigePoint prestigePointBonus;
     private FoodPoint foodPointBonus;
+    private final EventType type = EventType.HUNTING;
 
     public Hunting(Integer era, Integer prestigePointBonus, Integer foodPointBonus) {
         super(era);
@@ -20,15 +21,17 @@ public class Hunting extends Event{
     }
     @Override
     public void apply(List<PlayerHand> players, List<Building> buildings) {
-        for(PlayerHand player : players){
+        for (PlayerHand player : players) {
             Integer numHunters = player.getScoringTable().getNumOfCharacters(CharacterType.HUNTER);
             int totalFood = numHunters * foodPointBonus.getValue();
-            int totalPrestige =  numHunters * prestigePointBonus.getValue();
+            int totalPrestige = numHunters * prestigePointBonus.getValue();
             player.getScoringTable().addPrestigePoints(new PrestigePoint(totalPrestige));
             player.getScoringTable().addFoodPoints(new FoodPoint(totalFood));
         }
 
-        for(Building b : buildings){b.apply()};
+        for (Building b : buildings) {
+            b.apply();
+        }
     }
 
     @Override
@@ -41,5 +44,9 @@ public class Hunting extends Event{
         attributes.put("foodPointBonus", foodPointBonus.getValue());
 
         return attributes;
+    }
+
+    public EventType getType() {
+        return type;
     }
 }

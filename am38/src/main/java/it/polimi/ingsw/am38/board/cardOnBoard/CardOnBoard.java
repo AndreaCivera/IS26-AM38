@@ -2,6 +2,7 @@ package it.polimi.ingsw.am38.board.cardOnBoard;
 
 import it.polimi.ingsw.am38.board.deck.Deck;
 import it.polimi.ingsw.am38.card.Card;
+import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Character;
 import it.polimi.ingsw.am38.card.events.Event;
 
@@ -43,7 +44,7 @@ public class CardOnBoard {
             else{
                 throw new IllegalArgumentException("Invalid Card Type");
             }
-        } while (this.cardFromBottomRow.getCaracters().size() < this.numOfPlayers+1);
+        } while (this.cardFromBottomRow.getCharacters().size() < this.numOfPlayers+1);
 
         refillUpperRow();
 
@@ -74,7 +75,7 @@ public class CardOnBoard {
     }
 
     private void discardBottomRow(){
-        cardFromBottomRow.getCaracters().clear();
+        cardFromBottomRow.getCharacters().clear();
     }
 
     private void moveUpperToBottomRow(){

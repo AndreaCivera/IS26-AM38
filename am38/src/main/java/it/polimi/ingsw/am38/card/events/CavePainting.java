@@ -14,6 +14,8 @@ public class CavePainting extends Event{
     private final Integer maxArtistsForMalus;
     private final Integer minArtistsForBonus;
 
+    private final EventType type = EventType.CAVEPAINTING;
+
     public CavePainting(
             Integer era,
             Integer prestigePointBonus, Integer prestigePointMalus,
@@ -39,10 +41,6 @@ public class CavePainting extends Event{
         }
     }
 
-    @Override
-    public void apply(List<PlayerHand> players, List<Building> buildings) {
-        return
-    }
 
     @Override
     protected Map<String, Object> buildAttributesMap() {
@@ -56,5 +54,9 @@ public class CavePainting extends Event{
         attributes.put("minArtistsForBonus", minArtistsForBonus);
 
         return attributes;
+    }
+
+    public EventType getType() {
+        return type;
     }
 }

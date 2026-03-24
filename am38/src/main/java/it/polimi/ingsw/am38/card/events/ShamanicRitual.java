@@ -11,6 +11,8 @@ public class ShamanicRitual extends Event{
     private final PrestigePoint prestigePointBonus;
     private final PrestigePoint prestigePointMalus;
 
+    private final EventType type = EventType.SHAMANICRITUAL;
+
     public ShamanicRitual(Integer era, Integer prestigePointBonus, Integer prestigePointMalus ) {
         super(era);
         this.prestigePointBonus = new PrestigePoint(prestigePointBonus);
@@ -58,5 +60,9 @@ public class ShamanicRitual extends Event{
         attributes.put("prestigePointMalus", prestigePointMalus.getValue());
 
         return attributes;
+    }
+
+    public EventType getType() {
+        return type;
     }
 }

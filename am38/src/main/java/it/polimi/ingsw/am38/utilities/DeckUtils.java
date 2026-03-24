@@ -1,9 +1,9 @@
 package it.polimi.ingsw.am38.utilities;
 
-import it.polimi.ingsw.am38.board.FoodPoint;
-import it.polimi.ingsw.am38.board.PrestigePoint;
+import it.polimi.ingsw.am38.board.playerHand.*;
 import it.polimi.ingsw.am38.card.Card;
-import it.polimi.ingsw.am38.card.charactercard.*;
+
+import it.polimi.ingsw.am38.card.characters.*;
 import it.polimi.ingsw.am38.card.events.*;
 
 import java.util.LinkedList;

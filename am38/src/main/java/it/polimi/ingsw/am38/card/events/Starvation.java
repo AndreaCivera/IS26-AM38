@@ -11,6 +11,8 @@ import java.util.Map;
 public class Starvation extends Event{
     private final PrestigePoint prestigePointMalus;
 
+    private final EventType type = EventType.STARVATION;
+
     public Starvation(Integer era, Integer prestigePointMalus) {
         super(era);
         this.prestigePointMalus = new PrestigePoint(prestigePointMalus);
@@ -18,7 +20,7 @@ public class Starvation extends Event{
     @Override
     public void apply(List<PlayerHand> players) {
         for(PlayerHand player : players){
-            int totalCharacters= player.getScoringTable().getNumOfCharacters();
+            int totalCharacters= player.getScoringTable().getNumOfCharacters(type);
             int pickers = player.getScoringTable().getNumOfCharacters(CharacterType.PICKER);
             int discount = pickers * 3;
 
@@ -45,5 +47,9 @@ public class Starvation extends Event{
         attributes.put("prestigePointMalus", prestigePointMalus.getValue());
 
         return attributes;
+    }
+
+    public EventType getType() {
+        return type;
     }
 }

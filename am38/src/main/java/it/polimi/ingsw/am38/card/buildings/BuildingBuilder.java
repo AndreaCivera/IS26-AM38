@@ -1,17 +1,50 @@
 package it.polimi.ingsw.am38.card.buildings;
 
-import it.polimi.ingsw.am38.card.events.EventType;
+import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
+import it.polimi.ingsw.am38.card.characters.CharacterType;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class BuildingBuilder {
-    Map<EventTriggerBuilding, BuildingMethods> eventEffect;
+    private Map<BuildingEffectName, BuildingEffect> eventEffect = null;
+    private PlayerHand player;
 
     public BuildingBuilder() {
-        eventEffect = new HashMap<EventTriggerBuilding, BuildingMethods>();
-        eventEffect.put(EventTriggerBuilding.ON_END_GAME.PRESTIGE_POINT_BONUS.)
+        eventEffect = new HashMap<BuildingEffectName,BuildingEffect>();
+
+        // END GAME
+        eventEffect.put(BuildingEffectName.ARTIST_POINT_ENDGAME, (PlayerHand player) -> BuildingMethods.endGameCharacterBonusEffect(player, CharacterType.ARTIST, 4));
+        eventEffect.put(BuildingEffectName.PICKER_POINT_ENDGAME, (PlayerHand player) -> BuildingMethods.endGameCharacterBonusEffect(player, CharacterType.PICKER, 4));
+        eventEffect.put(BuildingEffectName.SHAMAN_POINT_ENDGAME, (PlayerHand player) -> BuildingMethods.endGameCharacterBonusEffect(player, CharacterType.SHAMAN, 4));
+        eventEffect.put(BuildingEffectName.INVENTOR_POINT_ENDGAME, (PlayerHand player) -> BuildingMethods.endGameCharacterBonusEffect(player, CharacterType.INVENTOR, 2));
+        eventEffect.put(BuildingEffectName.HUNTER_POINT_ENDGAME, (PlayerHand player) -> BuildingMethods.endGameCharacterBonusEffect(player, CharacterType.HUNTER, 3));
+        eventEffect.put(BuildingEffectName.BUILDER_POINT_ENDGAME, (PlayerHand player) -> BuildingMethods.endGameCharacterBonusEffect(player, CharacterType.BUILDER, 4));
+        eventEffect.put(BuildingEffectName.PRESTIGE_POINT_ENDGAME, BuildingMethods::endGamePrestigePointBonusEffect);
+        eventEffect.put(BuildingEffectName.DOUBLE_BUILDER_POINT_ENDGAME, BuildingMethods::builderMultiplierPrestigePointEffect);
+        eventEffect.put(BuildingEffectName.SET_CHARACTER_POINT_ENDGAME, BuildingMethods::endGameSetCharacterBonusEffect);
+
+        // ON DRAW
+        eventEffect.put(BuildingEffectName.COUPLE_OF_INVENTORS_BONUS_ENDTURN, BuildingMethods::foodInventorBonusEffect);
+        eventEffect.put(BuildingEffectName.CHARACTER_SET_BONUS_ENDTURN, BuildingMethods::foodBonusForallCharacterSetEffect);
+        eventEffect.put(BuildingEffectName.EXTRA_FOOD_BONUS_ENDTURN, BuildingMethods::isDrawnExtraFoodEffect);
+
+        // ON EVENT
+        eventEffect.put(BuildingEffectName.HUNTING_EVENT, BuildingMethods::huntingMultiplierEffect);
+        eventEffect.put(BuildingEffectName.CAVE_PAINTING_EVENT, BuildingMethods::cavePaintingBonusEffect);
+
+        eventEffect.put(BuildingEffectName.ARTIST_COUNTER_STARVATION_EVENT, (PlayerHand player) -> BuildingMethods.starvationDiscountEffect(player, CharacterType.ARTIST));
+        eventEffect.put(BuildingEffectName.PICKER_COUNTER_STARVATION_EVENT, (PlayerHand player) -> BuildingMethods.starvationDiscountEffect(player, CharacterType.PICKER));
+        eventEffect.put(BuildingEffectName.INVENTOR_COUNTER_STARVATION_EVENT, (PlayerHand player) -> BuildingMethods.starvationDiscountEffect(player, CharacterType.INVENTOR));
+
+        // ON DRAW
+        eventEffect.put(BuildingEffectName.IMMUNITY_SHAMANIC_EVENT_ONDRAW, BuildingMethods::shamannImmunityDiscountEffect);
+        eventEffect.put(BuildingEffectName.EXTRA_CARD_BONUS_ONDRAW, BuildingMethods::extraDrawCardEffect);
+        eventEffect.put(BuildingEffectName.DOUBLE_BONUS_SHAMANIC_EVENT_ONDRAW, BuildingMethods::shamannMultiplierEffect);
+        eventEffect.put(BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW, BuildingMethods::extraShamanStarEffect);
     }
 
-    createEventEffect()
+    public BuildingEffect createEventEffect(BuildingEffectName effect){
+        return eventEffect.get(effect);
+    }
 }

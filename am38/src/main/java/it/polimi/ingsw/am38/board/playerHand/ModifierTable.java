@@ -7,7 +7,15 @@ public class ModifierTable {
     private final Map<ModifierKey<?>, Object> map = new HashMap<>();
 
     public ModifierTable() {
-        map.put(ModifierKey.SHAMANICRITUALMULTIPLIER,0);
+        map.put(ModifierKey.SHAMANICRITUALMULTIPLIER, 1);
+        map.put(ModifierKey.EXTRACARD, false);
+        map.put(ModifierKey.BUILDERPRESTIGEPOINT, new PrestigePoint(0));
+        map.put(ModifierKey.ISINVENTOR, false);
+        map.put(ModifierKey.SHAMANSTARS, 0);
+        map.put(ModifierKey.EXTRAFOODONBIDDINGTRAIL, false);
+        map.put(ModifierKey.SHAMANNIMMUNITY, false);
+        map.put(ModifierKey.SETCHARACTERCOUNTER, 0);
+        map.put(ModifierKey.BONUSBUILDINGENDGAME, new PrestigePoint(0));
     }
 
     public <T> void put(ModifierKey<T> key, T value) {
