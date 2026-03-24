@@ -26,7 +26,7 @@ public class BuildingMethods {
     public void endGameSetCharacterBonusEffect(PlayerHand player) {
         // bonus finale per set di Character
         List<CharacterType> types = BuildingUtils.createCharacterTypesList();
-        Integer min = player.getScoringTable().getNumOfCharacters(types.get(0));
+        Integer min = player.getScoringTable().getNumOfCharacters(types.getFirst());
         for (CharacterType type : types) {
             Integer num = player.getScoringTable().getNumOfCharacters(type);
             if (num < min) {

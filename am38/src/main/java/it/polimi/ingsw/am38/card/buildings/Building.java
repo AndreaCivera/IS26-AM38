@@ -23,4 +23,9 @@ public class Building extends Card {
     public void setOwner(PlayerHand owner) {
         this.owner = owner;
     }
+
+        public void apply (){
+
+    }
+
 }

@@ -35,7 +35,7 @@ public class Deck {
     }
 
     public void nextEraDeck(){
-        this.config = new DeckConfig(config.getNumOfPlayer(), config.getEra() + 1, config.getDeckType());
+        this.config = new DeckConfig(config.getNumOfPlayers(), config.getEra() + 1, config.getDeckType());
         this.cardList = deckBuilder.createDeck(config);
     }
 }

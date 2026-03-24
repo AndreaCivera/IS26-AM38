@@ -2,6 +2,7 @@ package it.polimi.ingsw.am38.card.events;
 
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
+import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
 
 import java.util.List;
@@ -36,6 +37,11 @@ public class CavePainting extends Event{
                 player.getScoringTable().addPrestigePoints(new  PrestigePoint(totalBonus));
             }
         }
+    }
+
+    @Override
+    public void apply(List<PlayerHand> players, List<Building> buildings) {
+        return
     }
 
     @Override

@@ -4,18 +4,18 @@ package it.polimi.ingsw.am38.board.deck;
 import java.util.Objects;
 
 public class DeckConfig {
-    private  Integer numOfPlayer;
+    private  Integer numOfPlayers;
     private Integer era;
     private DeckType deckType;
 
     public DeckConfig(Integer numOfPlayer, Integer era, DeckType deckType) {
-        this.numOfPlayer = numOfPlayer;
+        this.numOfPlayers = numOfPlayer;
         this.era = era;
         this.deckType = deckType;
     }
 
-    public Integer getNumOfPlayer() {
-        return numOfPlayer;
+    public Integer getNumOfPlayers() {
+        return numOfPlayers;
     }
 
     public Integer getEra() {
@@ -28,7 +28,7 @@ public class DeckConfig {
 
     @Override
     public int hashCode(){
-        return Objects.hash(numOfPlayer, era, deckType);
+        return Objects.hash(numOfPlayers, era, deckType);
     }
 
 
@@ -37,7 +37,7 @@ public class DeckConfig {
         if (this == o) return true;
         if (!(o instanceof DeckConfig)) return false;
         DeckConfig that = (DeckConfig) o;
-        return Objects.equals(numOfPlayer, that.numOfPlayer)
+        return Objects.equals(numOfPlayers, that.numOfPlayers)
                 && Objects.equals(era, that.era)
                 && Objects.equals(deckType, that.deckType);
     }

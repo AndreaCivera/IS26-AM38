@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.card.events;
 import it.polimi.ingsw.am38.board.*;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.card.Card;
+import it.polimi.ingsw.am38.card.buildings.Building;
 
 import java.util.List;
 import java.util.Map;
@@ -12,7 +13,12 @@ public abstract class Event extends Card {
         super(era);
     }
 
-    public abstract void apply(List<PlayerHand> players);
+    private EventType eventType;
+    public EventType getEventType() {
+        return eventType;
+    }
+
+    public abstract void apply(List<PlayerHand> players, List<Building> buildings);
 
     @Override
     protected Map<String, Object> buildAttributesMap() {
@@ -22,4 +28,6 @@ public abstract class Event extends Card {
 
         return attributes;
     }
+
+
 }

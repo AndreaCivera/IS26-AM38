@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.card.events;
 import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
+import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
 
 import java.util.List;
@@ -18,7 +19,7 @@ public class Hunting extends Event{
         this.foodPointBonus = new FoodPoint(foodPointBonus);
     }
     @Override
-    public void apply(List<PlayerHand> players) {
+    public void apply(List<PlayerHand> players, List<Building> buildings) {
         for(PlayerHand player : players){
             Integer numHunters = player.getScoringTable().getNumOfCharacters(CharacterType.HUNTER);
             int totalFood = numHunters * foodPointBonus.getValue();
@@ -26,6 +27,8 @@ public class Hunting extends Event{
             player.getScoringTable().addPrestigePoints(new PrestigePoint(totalPrestige));
             player.getScoringTable().addFoodPoints(new FoodPoint(totalFood));
         }
+
+        for(Building b : buildings){b.apply()};
     }
 
     @Override
