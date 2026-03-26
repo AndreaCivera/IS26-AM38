@@ -5,10 +5,7 @@ import it.polimi.ingsw.am38.card.buildings.*;
 import it.polimi.ingsw.am38.card.buildings.onevent.*;
 import it.polimi.ingsw.am38.card.events.*;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class EventObserver {
 
@@ -18,6 +15,10 @@ public class EventObserver {
 
     public EventObserver() {
         this.observerdPlayer = new ArrayList<>();
+        this.buildings = new HashMap<>();
+        for (EventType eventType : EventType.values()) {
+            buildings.put(eventType, new ArrayList<>());
+        }
     }
 
     public List<PlayerHand> getListeners() {

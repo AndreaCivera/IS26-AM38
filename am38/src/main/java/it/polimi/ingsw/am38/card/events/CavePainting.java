@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.card.events;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.card.buildings.Building;
+import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnCavePainting;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
 
 import java.util.List;
@@ -28,7 +29,7 @@ public class CavePainting extends Event{
     }
 
     @Override
-    public void apply(List<PlayerHand> players) {
+    public void apply(List<PlayerHand> players, List<Building> buildings) {
         for(PlayerHand player : players){
             Integer numArtists = player.getScoringTable().getNumOfCharacters(CharacterType.ARTIST);
             if(numArtists <= maxArtistsForMalus){
@@ -38,6 +39,9 @@ public class CavePainting extends Event{
                 int totalBonus = numArtists * prestigePointBonus.getValue();
                 player.getScoringTable().addPrestigePoints(new  PrestigePoint(totalBonus));
             }
+        }
+        for(Building building : buildings){
+            building.applyEffect();
         }
     }
 
@@ -55,8 +59,8 @@ public class CavePainting extends Event{
 
         return attributes;
     }
-
-    public EventType getType() {
+    @Override
+    public EventType getEventType() {
         return type;
     }
 }

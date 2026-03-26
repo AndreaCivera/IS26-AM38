@@ -4,6 +4,8 @@ import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.card.buildings.Building;
+import it.polimi.ingsw.am38.card.buildings.BuildingEffectName;
+import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnHunting;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
 
 import java.util.List;
@@ -28,9 +30,8 @@ public class Hunting extends Event{
             player.getScoringTable().addPrestigePoints(new PrestigePoint(totalPrestige));
             player.getScoringTable().addFoodPoints(new FoodPoint(totalFood));
         }
-
-        for (Building b : buildings) {
-            b.applyEffect();
+        for (Building building : buildings) {
+            building.applyEffect();
         }
     }
 
@@ -45,8 +46,8 @@ public class Hunting extends Event{
 
         return attributes;
     }
-
-    public EventType getType() {
+    @Override
+    public EventType getEventType() {
         return type;
     }
 }

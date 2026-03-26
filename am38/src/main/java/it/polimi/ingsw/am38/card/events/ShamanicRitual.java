@@ -1,8 +1,9 @@
 package it.polimi.ingsw.am38.card.events;
 
-import it.polimi.ingsw.am38.board.*;
+import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
+import it.polimi.ingsw.am38.card.buildings.Building;
 
 import java.util.List;
 import java.util.Map;
@@ -19,13 +20,18 @@ public class ShamanicRitual extends Event{
         this.prestigePointMalus = new PrestigePoint(prestigePointMalus);
     }
     @Override
-    public void apply(List<PlayerHand> players){
+    public void apply(List<PlayerHand> players, List<Building> buildings){
+
+        //prima applico gli effetti delle building ON EVENT
+        for(Building building : buildings){
+            building.applyEffect();
+        }
         int maxShamanStars = Integer.MIN_VALUE;
         int minShamanStars = Integer.MAX_VALUE;
 
         //Ciclo per trovare massimo e minimo numero di stelle
         for(PlayerHand player : players){
-            int shamanStars = player.getScoringTable().getShamanStars();
+            int shamanStars = player.getModifierTable().get(ModifierKey.SHAMANSTARS);
             if(shamanStars > maxShamanStars){
                 maxShamanStars = shamanStars;
             }
@@ -35,17 +41,22 @@ public class ShamanicRitual extends Event{
         }
         //Prima assegno tutti i bonus
         for(PlayerHand player : players){
-            int numShamans = player.getScoringTable().getShamanStars();
-            if(numShamans == maxShamanStars){
-                player.getScoringTable().addPrestigePoints(prestigePointBonus);
+            int numShamansStars = player.getModifierTable().get(ModifierKey.SHAMANSTARS);
+            if(numShamansStars == maxShamanStars){
+                int multiplier = player.getModifierTable().get(ModifierKey.SHAMANICRITUALMULTIPLIER);
+                int totalBonus = prestigePointBonus.getValue() * multiplier;
+                player.getScoringTable().addPrestigePoints(new PrestigePoint(totalBonus));
             }
         }
 
         //Poi assegno tutti i malus
         for(PlayerHand player : players){
-            int numShamans = player.getScoringTable().getShamanStars();
-            if(numShamans == minShamanStars){
-                player.getScoringTable().addPrestigePoints(prestigePointMalus);
+            int numShamansStars = player.getModifierTable().get(ModifierKey.SHAMANSTARS);
+            if(numShamansStars == minShamanStars){
+                boolean immunity = player.getModifierTable().get(ModifierKey.SHAMANNIMMUNITY);
+                if(!immunity){
+                    player.getScoringTable().addPrestigePoints(prestigePointMalus);
+                }
             }
         }
     }
@@ -61,8 +72,8 @@ public class ShamanicRitual extends Event{
 
         return attributes;
     }
-
-    public EventType getType() {
+    @Override
+    public EventType getEventType() {
         return type;
     }
 }

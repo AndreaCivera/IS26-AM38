@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.card.events;
 import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
+import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
 
 import java.util.List;
@@ -18,14 +19,18 @@ public class Starvation extends Event{
         this.prestigePointMalus = new PrestigePoint(prestigePointMalus);
     }
     @Override
-    public void apply(List<PlayerHand> players) {
+    public void apply(List<PlayerHand> players, List<Building> buildings) {
+        // prima applico le building ON EVENT
+        for (Building building : buildings) {
+            building.applyEffect();
+        }
         for(PlayerHand player : players){
-            int totalCharacters= player.getScoringTable().getNumOfCharacters(type);
+            int totalCharacters= player.getScoringTable().getTotalCharacters();
             int pickers = player.getScoringTable().getNumOfCharacters(CharacterType.PICKER);
             int discount = pickers * 3;
 
             int requiredFood = Math.max(0, totalCharacters-discount);
-            int availableFood = player.getScoringTable().getFoodPoint().getValue();
+            int availableFood = player.getScoringTable().getFoodPoints().getValue();
 
             if(availableFood >= requiredFood){
                 player.getScoringTable().addFoodPoints(new FoodPoint(-requiredFood));
@@ -48,8 +53,8 @@ public class Starvation extends Event{
 
         return attributes;
     }
-
-    public EventType getType() {
+    @Override
+    public EventType getEventType() {
         return type;
     }
 }

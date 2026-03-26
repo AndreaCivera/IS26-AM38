@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.board.playerHand;
 
 import it.polimi.ingsw.am38.card.characters.*;
+import it.polimi.ingsw.am38.card.characters.Character;
 import it.polimi.ingsw.am38.utilities.Name;
 import java.util.HashMap;
 import java.util.Map;
@@ -51,6 +52,14 @@ public class ScoringTable{
 
     public void addPrestigePoints(PrestigePoint point){
         this.prestigePoints.add(point);
+    }
+
+    public int getTotalCharacters() {
+        int total = 0;
+        for (Integer count : numOfCharacters.values()) {
+            total += count;
+        }
+        return total;
     }
 
     public Integer getNumOfCharacters(CharacterType type){
