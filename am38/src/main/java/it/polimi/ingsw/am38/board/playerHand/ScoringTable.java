@@ -60,4 +60,12 @@ public class ScoringTable{
     public ModifierTable getModifiers() {
         return modifiers;
     }
+
+    public void incrementCharacters(CharacterType type) {
+        numOfCharacters.put(type, numOfCharacters.get(type) + 1);
+    }
+
+    public void incrementInventions(String inventionSymbol) {
+        numOfInventions.put(inventionSymbol, numOfInventions.get(inventionSymbol) + 1);
+    }
 }
