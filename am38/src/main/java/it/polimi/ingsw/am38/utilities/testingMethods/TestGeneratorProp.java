@@ -1,7 +1,7 @@
 package it.polimi.ingsw.am38.utilities.testingMethods;
 
-import it.polimi.ingsw.am38.board.PlayerHand;
-import it.polimi.ingsw.am38.board.ScoringTable;
+import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
+import it.polimi.ingsw.am38.board.playerHand.ScoringTable;
 
 public class TestGeneratorProp {
     public static PlayerHand createTestPlayerHand(){
