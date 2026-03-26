@@ -35,6 +35,10 @@ public class Builder extends Character {
         Integer current = modifierTable.get(ModifierKey.BUILDERDISCOUNT);
         modifierTable.put(ModifierKey.BUILDERDISCOUNT, current + buildingDiscountPoints.getValue());
 
+        PrestigePoint temp = modifierTable.get(ModifierKey.BUILDERSENDGAMEBONUS);
+        temp.add(prestigePointBonus);
+        modifierTable.put(ModifierKey.BUILDERSENDGAMEBONUS, temp);
+
         scoringTable.addPrestigePoints(prestigePointBonus);
     }
 }

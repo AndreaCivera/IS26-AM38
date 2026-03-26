@@ -16,6 +16,8 @@ public class ModifierTable {
         map.put(ModifierKey.SHAMANNIMMUNITY, false);
         map.put(ModifierKey.SETCHARACTERCOUNTER, 0);
         map.put(ModifierKey.BONUSBUILDINGENDGAME, new PrestigePoint(0));
+        map.put(ModifierKey.BUILDERSENDGAMEBONUS, new PrestigePoint(0));
+
     }
 
     public <T> void put(ModifierKey<T> key, T value) {

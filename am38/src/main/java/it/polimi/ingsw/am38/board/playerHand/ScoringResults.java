@@ -26,4 +26,32 @@ public class ScoringResults {
                 collect(Collectors.toList());
     }
 
+    public List<Totem> getWinners(){
+        List<Totem> winners = new ArrayList<Totem>();
+
+        Comparator<PlayerHand> cmp = Comparator
+                .comparingInt((PlayerHand p) -> p.getScoringTable().getPrestigePoints().getValue())
+                .reversed()
+                .thenComparingInt(p -> p.getScoringTable().getFoodPoints().getValue())
+                .reversed();
+
+
+        PlayerHand best = players.stream()
+                .max(cmp)
+                .orElseThrow(() -> new IllegalArgumentException("Lista vuota"));
+
+
+
+
+        return players.stream()
+                .filter(p ->
+                        p.getScoringTable().getPrestigePoints().getValue() ==
+                                best.getScoringTable().getPrestigePoints().getValue() &&
+                                p.getScoringTable().getFoodPoints().getValue() ==
+                                        best.getScoringTable().getFoodPoints().getValue()
+                )
+                .map(p -> p.getTotem())
+                .toList();
+
+    }
 }
