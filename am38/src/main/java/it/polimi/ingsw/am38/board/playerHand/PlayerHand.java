@@ -3,6 +3,7 @@ import java.util.List;
 
 import it.polimi.ingsw.am38.card.characters.Character;
 import it.polimi.ingsw.am38.observers.initgame.IInitListener;
+import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 
 public class PlayerHand implements IInitListener {
 
@@ -10,9 +11,8 @@ public class PlayerHand implements IInitListener {
     ScoringTable scoringTable;
     List<Character> characters;
 
-    public PlayerHand(int totemId, ScoringTable scoringTable) {
+    public PlayerHand(int totemId) {
         this.totemId = new Totem(totemId, this);
-        this.scoringTable = scoringTable;
     }
 
     public Totem getTotem(){
@@ -29,6 +29,11 @@ public class PlayerHand implements IInitListener {
 
     public void setColor(String color) {
         totemId.setColor(color);
+    }
+
+    @Override
+    public void init(GameConfiguration gameConfiguration) {
+        this.scoringTable = new ScoringTable();
     }
 
     public ModifierTable getModifierTable() {

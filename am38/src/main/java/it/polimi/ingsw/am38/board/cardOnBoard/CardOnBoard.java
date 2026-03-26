@@ -10,7 +10,7 @@ import it.polimi.ingsw.am38.observers.initgame.IInitListener;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CardOnBoard implements IInitListener {
+public class CardOnBoard implements ICardOnBoard{
     private UpperRow cardFromUpperRow;
     private BottomRow cardFromBottomRow;
     private Deck playDeck;

@@ -25,14 +25,14 @@ public abstract class Building extends Card {
         this.requiredFood = requiredFood;
     }
 
-    public void onDraw(PlayerHand player, Observer observer) throws NotEnoughFoodException {
+    public void onDraw(PlayerHand player, BuildingVisitor buildingVisitor) throws NotEnoughFoodException {
         if(player.getScoringTable().getFoodPoints().getValue() >= this.requiredFood.getValue()){
             player.getScoringTable().addFoodPoints(requiredFood);
             setOwner(player);
             PrestigePoint point = player.getModifierTable().get(ModifierKey.BONUSBUILDINGENDGAME);
             point.add(prestigePointBonus);
             player.getModifierTable().put(ModifierKey.BONUSBUILDINGENDGAME, point);
-            // TODO aggiungere VisitorPattern
+            addAsListenerEffect(buildingVisitor);
         }
         else throw new NotEnoughFoodException("Scemo non c'è abbastanza pecunia");
     }
@@ -45,7 +45,7 @@ public abstract class Building extends Card {
         effect.applyEffect(this.owner);
     }
 
-    private abstract void addAsListener(Observer observer);
+    private abstract void addAsListenerEffect(BuildingVisitor buildingVisitor);
 
     @Override
     public String getAttributes(){
