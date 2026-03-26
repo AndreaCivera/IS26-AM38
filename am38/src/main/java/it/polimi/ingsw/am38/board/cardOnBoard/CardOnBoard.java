@@ -5,11 +5,12 @@ import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Character;
 import it.polimi.ingsw.am38.card.events.Event;
+import it.polimi.ingsw.am38.observers.initgame.IInitListener;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class CardOnBoard {
+public class CardOnBoard implements IInitListener {
     private UpperRow cardFromUpperRow;
     private BottomRow cardFromBottomRow;
     private Deck playDeck;

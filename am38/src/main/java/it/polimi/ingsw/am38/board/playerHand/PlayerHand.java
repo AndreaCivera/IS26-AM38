@@ -2,8 +2,9 @@ package it.polimi.ingsw.am38.board.playerHand;
 import java.util.List;
 
 import it.polimi.ingsw.am38.card.characters.Character;
+import it.polimi.ingsw.am38.observers.initgame.IInitListener;
 
-public class PlayerHand{
+public class PlayerHand implements IInitListener {
 
     Totem totemId;
     ScoringTable scoringTable;

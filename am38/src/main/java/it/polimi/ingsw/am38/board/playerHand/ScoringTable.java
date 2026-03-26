@@ -77,4 +77,8 @@ public class ScoringTable{
     public void incrementInventions(String inventionSymbol) {
         numOfInventions.put(inventionSymbol, numOfInventions.get(inventionSymbol) + 1);
     }
+
+    public Integer getNumofInventions(String invention){
+        return numOfInventions.get(invention);
+    }
 }

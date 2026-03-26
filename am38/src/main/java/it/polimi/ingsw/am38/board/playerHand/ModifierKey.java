@@ -19,6 +19,7 @@ public class ModifierKey<T> {
     public static final ModifierKey<Integer> BUILDERDISCOUNT = new ModifierKey<>("BUILDERDISCOUNT", Integer.class);
     public static final ModifierKey<Boolean> EXTRAFOODONBIDDINGTRAIL = new ModifierKey<>("EXTRAFOODONBIDDINGTRAIL", Boolean.class);
     public static final ModifierKey<PrestigePoint> BONUSBUILDINGENDGAME = new ModifierKey<>("BONUSBUILDINGENDGAME", PrestigePoint.class);
+    public static final ModifierKey<PrestigePoint> BUILDERSENDGAMEBONUS = new ModifierKey<>("BUILDERSENDGAMEBONUS", PrestigePoint.class);
 
     public Class<T> getType() {
         return type;
