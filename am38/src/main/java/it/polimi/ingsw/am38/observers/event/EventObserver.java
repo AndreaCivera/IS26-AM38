@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.observers;
+package it.polimi.ingsw.am38.observers.event;
 
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.card.buildings.*;
