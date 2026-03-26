@@ -1,5 +1,7 @@
 package it.polimi.ingsw.am38.card.characters;
 
+import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
+import it.polimi.ingsw.am38.board.playerHand.ModifierTable;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.ScoringTable;
 
@@ -13,16 +15,15 @@ public class Shaman extends Character {
         this.religionStar = religionStar;
     }
 
-    public int getReligionStar() {
-        return religionStar;
-    }
-
     @Override
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
         ScoringTable scoringTable = playerHand.getScoringTable();
+        ModifierTable modifierTable = playerHand.getModifierTable();
 
         scoringTable.incrementCharacters(CharacterType.SHAMAN);
-        scoringTable.addShamanStars(religionStar);
+
+        Integer currentStars = modifierTable.get(ModifierKey.SHAMANSTARS);
+        modifierTable.put(ModifierKey.SHAMANSTARS, currentStars + religionStar);
     }
 
     @Override

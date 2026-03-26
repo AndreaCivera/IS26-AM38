@@ -9,7 +9,7 @@ public class ModifierTable {
     public ModifierTable() {
         map.put(ModifierKey.SHAMANICRITUALMULTIPLIER, 1);
         map.put(ModifierKey.EXTRACARD, false);
-        map.put(ModifierKey.BUILDERPRESTIGEPOINT, new PrestigePoint(0));
+        map.put(ModifierKey.BUILDERDISCOUNT, 0);
         map.put(ModifierKey.ISINVENTOR, false);
         map.put(ModifierKey.SHAMANSTARS, 0);
         map.put(ModifierKey.EXTRAFOODONBIDDINGTRAIL, false);

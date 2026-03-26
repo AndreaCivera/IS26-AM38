@@ -11,13 +11,10 @@ public class Inventor extends Character {
         super(era);
         this.inventionSymbol = inventionSymbol;
     }
-
-    public String getInventionSymbol() {
-        return inventionSymbol;
-    }
-
     @Override
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
+        playerHand.getModifierTable().put(ModifierKey.ISINVENTOR, true);
+
         ScoringTable scoringTable = playerHand.getScoringTable();
 
         scoringTable.incrementCharacters(CharacterType.INVENTOR);

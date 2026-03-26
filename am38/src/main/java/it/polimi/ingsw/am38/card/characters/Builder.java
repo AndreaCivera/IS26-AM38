@@ -1,9 +1,6 @@
 package it.polimi.ingsw.am38.card.characters;
 
-import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
-import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
-import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
-import it.polimi.ingsw.am38.board.playerHand.ScoringTable;
+import it.polimi.ingsw.am38.board.playerHand.*;
 
 import java.util.Map;
 
@@ -31,9 +28,12 @@ public class Builder extends Character {
     @Override
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
         ScoringTable scoringTable = playerHand.getScoringTable();
+        ModifierTable modifierTable = playerHand.getModifierTable();
 
         scoringTable.incrementCharacters(CharacterType.BUILDER);
-        scoringTable.addFoodDiscountPoints(buildingDiscountPoints);
+
+        Integer current = modifierTable.get(ModifierKey.BUILDERDISCOUNT);
+        modifierTable.put(ModifierKey.BUILDERDISCOUNT, current + buildingDiscountPoints.getValue());
 
         scoringTable.addPrestigePoints(prestigePointBonus);
     }
