@@ -30,7 +30,7 @@ public class EventObserver {
         }
     }
     public void applyEvent(Event event){
-        event.apply(observerdPlayer, buildings.get(event));
+        event.apply(observerdPlayer, buildings.get(event.getEventType()));
     }
 
     // Visitor Pattern

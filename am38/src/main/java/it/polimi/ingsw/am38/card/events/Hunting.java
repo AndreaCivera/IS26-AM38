@@ -30,7 +30,7 @@ public class Hunting extends Event{
         }
 
         for (Building b : buildings) {
-            b.apply();
+            b.applyEffect();
         }
     }
 

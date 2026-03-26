@@ -13,10 +13,7 @@ public abstract class Event extends Card {
         super(era);
     }
 
-    private EventType eventType;
-    public EventType getEventType() {
-        return eventType;
-    }
+    public abstract getEventType();
 
     public abstract void apply(List<PlayerHand> players, List<Building> buildings);
 
@@ -28,6 +25,5 @@ public abstract class Event extends Card {
 
         return attributes;
     }
-
 
 }

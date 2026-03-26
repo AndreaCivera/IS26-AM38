@@ -11,5 +11,5 @@ public abstract class BuildingOnEventEffect extends Building {
         super(era, prestigePointBonus, effectName, requiredFood);
     }
 
-    public abstract void accept(EventObserver observer);
+    public abstract void addAsEffectListener(EventObserver observer);
 }

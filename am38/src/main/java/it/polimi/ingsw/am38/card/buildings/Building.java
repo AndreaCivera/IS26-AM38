@@ -14,7 +14,7 @@ public abstract class Building extends Card {
     private PrestigePoint prestigePointBonus;
     private FoodPoint requiredFood;
 
-    BuildingEffect effect;
+    private BuildingEffect effect;
 
     private static BuildingBuilder buildingBuilder = new BuildingBuilder();
 
@@ -41,7 +41,16 @@ public abstract class Building extends Card {
         this.owner = owner;
     }
 
-    public void apply(){
+    public void applyEffect(){
         effect.applyEffect(this.owner);
+    }
+
+    private abstract void addAsListener(Observer observer);
+
+    @Override
+    public String getAttributes(){
+        //TODO
+
+        return "Da Fare";
     }
 }
