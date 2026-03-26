@@ -12,6 +12,6 @@ public class BuildingOnShamanicRitual extends BuildingOnEventEffect {
 
     @Override
     public void addAsEffectListener(EventObserver observer){
-        observer.addListener((BuildingOnShamanicRitual) this);
+        observer.addListenerAsBuilding((BuildingOnShamanicRitual) this);
     }
 }

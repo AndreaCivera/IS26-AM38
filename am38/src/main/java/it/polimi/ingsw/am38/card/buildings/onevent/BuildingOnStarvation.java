@@ -12,6 +12,6 @@ public class BuildingOnStarvation extends BuildingOnEventEffect {
 
     @Override
     public void addAsEffectListener(EventObserver observer) {
-        observer.addListener((BuildingOnStarvation) this);
+        observer.addListenerAsBuilding((BuildingOnStarvation) this);
     }
 }

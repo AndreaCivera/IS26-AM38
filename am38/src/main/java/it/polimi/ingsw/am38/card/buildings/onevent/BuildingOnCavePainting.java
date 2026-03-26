@@ -12,6 +12,6 @@ public class BuildingOnCavePainting extends BuildingOnEventEffect {
 
     @Override
     public void addAsEffectListener(EventObserver observer){
-        observer.addListener((BuildingOnCavePainting) this);
+        observer.addListenerAsBuilding((BuildingOnCavePainting) this);
     }
 }

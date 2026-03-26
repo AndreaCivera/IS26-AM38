@@ -12,6 +12,6 @@ public class BuildingOnHunting extends BuildingOnEventEffect {
 
     @Override
     public void addAsEffectListener(EventObserver observer){
-        observer.addListener((BuildingOnHunting) this);
+        observer.addListenerAsBuilding((BuildingOnHunting) this);
     }
 }
