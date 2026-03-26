@@ -11,20 +11,82 @@ import java.util.List;
 
 public class BuildingMethods {
 
+    // ON DRAW
+    public static void extraShamanStarEffect(PlayerHand player){
+        // Building che quando viene pescata aggiunge 3 stelle sciamano alla PlayerHand
+        Integer stars = player.getScoringTable().get(ModifierKey.SHAMANSTARS);
+        player.getScoringTable().put(ModifierKey.SHAMANSTARS, stars + 3);
+    }
+
+    public static void extraDrawCardEffect(PlayerHand player) {
+        // Building che fa pescare una carta extra alla fine dei turni di tutti i player
+        player.getModifierTable().put(ModifierKey.EXTRACARD, true);
+    }
+
+    public static void shamannImmunityOnLossEffect(PlayerHand player) {
+        // Building che in caso di perdita durante l'evento sciamanico non fa perdere PrestigePoint
+        player.getModifierTable().put(ModifierKey.SHAMANNIMMUNITY, true);
+    }
+
+    public static void shamannMultiplierOnWinEffect(PlayerHand player) {
+        // Building che in caso di vittoria durante l'evento sciamanico raddoppia i punti vinti
+        player.getModifierTable().put(ModifierKey.SHAMANICRITUALMULTIPLIER, 2);
+    }
+
+    // ON EVENT
     public static void starvationDiscountEffect(PlayerHand player, CharacterType type) {
-        // Starvation Effect
+        // Discount on Starvation Effect
         Integer num = player.getScoringTable().getNumOfCharacters(type);
         player.getScoringTable().addFoodPoints(new FoodPoint(num)); //num * 1
     }
 
+    public static void cavePaintingBonusEffect (PlayerHand player) {
+        // Bonus on Cave Painting Effect
+        Integer bonus = player.getScoringTable().getNumOfCharacters(CharacterType.ARTIST);
+        player.getScoringTable().addFoodPoints(new FoodPoint(bonus)); // bonus * 1
+    }
+
+    public static void huntingBonusEffect(PlayerHand player) {
+        // Bonus on Hunting Event
+        Integer num = player.getScoringTable().getNumOfCharacters(CharacterType.HUNTER);
+        player.getScoringTable().addFoodPoints(new FoodPoint(num));
+        player.getScoringTable().addPrestigePoints(new PrestigePoint(num));
+    }
+
+    // On End Turn
+    public static void foodInventorBonusEffect(PlayerHand player) {
+        // Building che per ogni coppia di Inventors con la stessa invenzione aggiunge 3 foodPoint
+        player.getModifierTable().put(ModifierKey.ISINVENTOR, true);
+    }
+
+    public static void foodBonusForAllCharacterSetEffect(PlayerHand player) {
+        // Building che per ogni set di Character composto da quando si pesca la carta aggiunge 5 foodPoint
+        // questa funzione aggiorna solo il counter dei set di Character. Delega l'aggiunta dei foodPoint al chiamante
+        List<CharacterType> types = BuildingUtils.createCharacterTypesList();
+        Integer min = player.getScoringTable().getNumOfCharacters(types.getFirst());
+        for (CharacterType type : types) {
+            Integer num = player.getScoringTable().getNumOfCharacters(type);
+            if (num < min) {
+                min = num;
+            }
+        }
+        player.getModifierTable().put(ModifierKey.SETCHARACTERCOUNTER, min);
+    }
+
+    public static void isDrawnExtraFoodEffect(PlayerHand player) {
+        // Building che incrementa di 1 il bonus che si riceve quando il Totem torna sulla OrderPath
+        player.getModifierTable().put(ModifierKey.EXTRAFOODONBIDDINGTRAIL, true);
+    }
+
+    // ON END GAME
     public static void endGameCharacterBonusEffect(PlayerHand player, CharacterType type, Integer multiplier) {
-        // bonus per tipo di Character
-        Integer num = player.getScoringTable().getNumOfCharacters(type) * multiplier;
+        // Bonus per ogni tipo di Character
+        int num = player.getScoringTable().getNumOfCharacters(type) * multiplier;
         player.getScoringTable().addPrestigePoints(new PrestigePoint(num));
     }
 
     public static void endGameSetCharacterBonusEffect(PlayerHand player) {
-        // bonus finale per set di Character
+        // Bonus per ogni set di Character
         List<CharacterType> types = BuildingUtils.createCharacterTypesList();
         Integer min = player.getScoringTable().getNumOfCharacters(types.getFirst());
         for (CharacterType type : types) {
@@ -37,76 +99,13 @@ public class BuildingMethods {
     }
 
     public static void endGamePrestigePointBonusEffect(PlayerHand player) {
-        // 25 Prestige Point bonus
+        // Bonus di 25 prestigePoint
         player.getScoringTable().addPrestigePoints(new PrestigePoint(25));
     }
 
-    public static void extraDrawCardEffect(PlayerHand player) {
-        // Build che ti fa pescare una carta extra prima della EventApplication
-        player.getModifierTable().put(ModifierKey.EXTRACARD, true);
-    }
-
-    public static void cavePaintingBonusEffect (PlayerHand player) {
-        // food point bonus per ogni artista
-        Integer bonus = player.getScoringTable().getNumOfCharacters(CharacterType.ARTIST);
-        player.getScoringTable().addFoodPoints(new FoodPoint(bonus)); // bonus * 1
-    }
-
     public static void builderMultiplierPrestigePointEffect(PlayerHand player) {
-        // moltiplicatore per i prestige point dei builder
+        // Moltiplicatore per i PrestigePoint dei builder
         Integer num = player.getModifierTable().get(ModifierKey.BUILDERPRESTIGEPOINT);
         player.getScoringTable().addPrestigePoints(new PrestigePoint(num * 2));
-    }
-
-    public static void huntingMultiplierEffect(PlayerHand player) {
-        // prestige point e food point extra per ogni hunter
-        Integer num = player.getScoringTable().getNumOfCharacters(CharacterType.HUNTER);
-        player.getScoringTable().addFoodPoints(new FoodPoint(num));
-        player.getScoringTable().addPrestigePoints(new PrestigePoint(num));
-    }
-
-    public static void shamannMultiplierEffect(PlayerHand player) {
-        // moltiplicatore per i prestige point guadagnati dall'evento sciamanico
-        player.getModifierTable().put(ModifierKey.SHAMANICRITUALMULTIPLIER, 2);
-    }
-
-    public static void shamannImmunityDiscountEffect(PlayerHand player) {
-        // immunità da perdità di punti durante evento sciamanico
-        player.getModifierTable().put(ModifierKey.SHAMANNIMMUNITY, true);
-    }
-
-    public static void addExtraShamannStarEffect(PlayerHand player) {
-        // building che incrementa di 3 le shamann star
-        Integer numOfStar = player.getModifierTable().get(ModifierKey.SHAMANSTARS);
-        player.getModifierTable().put(ModifierKey.SHAMANSTARS, numOfStar + 3);
-    }
-
-    public static void isDrawnExtraFoodEffect(PlayerHand player) {
-        // carta che incrementa di 1 il food point ricevuto dalla bidding trail
-        player.getModifierTable().put(ModifierKey.EXTRAFOODONBIDDINGTRAIL, true);
-    }
-
-    public static void foodBonusForallCharacterSetEffect(PlayerHand player) {
-        // carta che dà 5 food point bonus per ogni set di Character
-        List<CharacterType> types = BuildingUtils.createCharacterTypesList();
-        Integer min = player.getScoringTable().getNumOfCharacters(types.getFirst());
-        for (CharacterType type : types) {
-            Integer num = player.getScoringTable().getNumOfCharacters(type);
-            if (num < min) {
-                min = num;
-            }
-        }
-        player.getModifierTable().put(ModifierKey.SETCHARACTERCOUNTER, min);
-    }
-
-    public static void foodInventorBonusEffect(PlayerHand player) {
-        // carta che per ogni coppia di inventori uguali dà 3 food point
-        player.getModifierTable().put(ModifierKey.ISINVENTOR, true);
-    }
-
-    public static void extraShamanStarEffect(PlayerHand player){
-        Integer stars = player.getScoringTable().get(ModifierKey.SHAMANSTARS);
-
-        player.getScoringTable().put(ModifierKey.SHAMANSTARS, stars + 3);
     }
 }

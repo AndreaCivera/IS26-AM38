@@ -26,11 +26,11 @@ public class BuildingBuilder {
 
         // ON DRAW
         eventEffect.put(BuildingEffectName.COUPLE_OF_INVENTORS_BONUS_ENDTURN, BuildingMethods::foodInventorBonusEffect);
-        eventEffect.put(BuildingEffectName.CHARACTER_SET_BONUS_ENDTURN, BuildingMethods::foodBonusForallCharacterSetEffect);
+        eventEffect.put(BuildingEffectName.CHARACTER_SET_BONUS_ENDTURN, BuildingMethods::foodBonusForAllCharacterSetEffect);
         eventEffect.put(BuildingEffectName.EXTRA_FOOD_BONUS_ENDTURN, BuildingMethods::isDrawnExtraFoodEffect);
 
         // ON EVENT
-        eventEffect.put(BuildingEffectName.HUNTING_EVENT, BuildingMethods::huntingMultiplierEffect);
+        eventEffect.put(BuildingEffectName.HUNTING_EVENT, BuildingMethods::huntingBonusEffect);
         eventEffect.put(BuildingEffectName.CAVE_PAINTING_EVENT, BuildingMethods::cavePaintingBonusEffect);
 
         eventEffect.put(BuildingEffectName.ARTIST_COUNTER_STARVATION_EVENT, (PlayerHand player) -> BuildingMethods.starvationDiscountEffect(player, CharacterType.ARTIST));
@@ -38,9 +38,9 @@ public class BuildingBuilder {
         eventEffect.put(BuildingEffectName.INVENTOR_COUNTER_STARVATION_EVENT, (PlayerHand player) -> BuildingMethods.starvationDiscountEffect(player, CharacterType.INVENTOR));
 
         // ON DRAW
-        eventEffect.put(BuildingEffectName.IMMUNITY_SHAMANIC_EVENT_ONDRAW, BuildingMethods::shamannImmunityDiscountEffect);
+        eventEffect.put(BuildingEffectName.IMMUNITY_SHAMANIC_EVENT_ONDRAW, BuildingMethods::shamannImmunityOnLossEffect);
         eventEffect.put(BuildingEffectName.EXTRA_CARD_BONUS_ONDRAW, BuildingMethods::extraDrawCardEffect);
-        eventEffect.put(BuildingEffectName.DOUBLE_BONUS_SHAMANIC_EVENT_ONDRAW, BuildingMethods::shamannMultiplierEffect);
+        eventEffect.put(BuildingEffectName.DOUBLE_BONUS_SHAMANIC_EVENT_ONDRAW, BuildingMethods::shamannMultiplierOnWinEffect);
         eventEffect.put(BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW, BuildingMethods::extraShamanStarEffect);
     }
 
