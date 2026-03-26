@@ -105,7 +105,7 @@ public class BuildingMethods {
 
     public static void builderMultiplierPrestigePointEffect(PlayerHand player) {
         // Moltiplicatore per i PrestigePoint dei builder
-        Integer num = player.getModifierTable().get(ModifierKey.BUILDERPRESTIGEPOINT);
+        Integer num = player.getModifierTable().get(ModifierKey.BUILDERDISCOUNT);
         player.getScoringTable().addPrestigePoints(new PrestigePoint(num * 2));
     }
 }

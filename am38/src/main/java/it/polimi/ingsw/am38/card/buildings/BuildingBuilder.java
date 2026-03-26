@@ -24,7 +24,7 @@ public class BuildingBuilder {
         eventEffect.put(BuildingEffectName.DOUBLE_BUILDER_POINT_ENDGAME, BuildingMethods::builderMultiplierPrestigePointEffect);
         eventEffect.put(BuildingEffectName.SET_CHARACTER_POINT_ENDGAME, BuildingMethods::endGameSetCharacterBonusEffect);
 
-        // ON DRAW
+        // ON END TURN
         eventEffect.put(BuildingEffectName.COUPLE_OF_INVENTORS_BONUS_ENDTURN, BuildingMethods::foodInventorBonusEffect);
         eventEffect.put(BuildingEffectName.CHARACTER_SET_BONUS_ENDTURN, BuildingMethods::foodBonusForAllCharacterSetEffect);
         eventEffect.put(BuildingEffectName.EXTRA_FOOD_BONUS_ENDTURN, BuildingMethods::isDrawnExtraFoodEffect);
