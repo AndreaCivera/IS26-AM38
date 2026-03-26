@@ -5,6 +5,7 @@ import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.card.buildings.onendgame.BuildingOnEndGameEffect;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
+import it.polimi.ingsw.am38.observers.event.EventObserver;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 
 import java.util.List;

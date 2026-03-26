@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.observers;
+package it.polimi.ingsw.am38.observers.event;
 
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.card.buildings.*;
@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class EventObserver {
+public class EventObserver implements BuildingEventVisitor{
 
     private List<PlayerHand> observerdPlayer;
 
@@ -29,14 +29,14 @@ public class EventObserver {
     }
 
     // Visitor Pattern
-    public void addListenerAsBuilding(BuildingOnStarvation building) {
+    public void addBuildingAsListener(BuildingOnStarvation building) {
         buildings.get(EventType.STARVATION).add(building);
     }
-    public void addListenerAsBuilding(BuildingOnShamanicRitual building) {buildings.get(EventType.SHAMANICRITUAL).add(building);}
-    public void addListenerAsBuilding(BuildingOnHunting building) {
+    public void addBuildingAsListener(BuildingOnShamanicRitual building) {buildings.get(EventType.SHAMANICRITUAL).add(building);}
+    public void addBuildingAsListener(BuildingOnHunting building) {
         buildings.get(EventType.HUNTING).add(building);
     }
-    public void addListenerAsBuilding(BuildingOnCavePainting building) {
+    public void addBuildingAsListener(BuildingOnCavePainting building) {
         buildings.get(EventType.CAVEPAINTING).add(building);
     }
 
