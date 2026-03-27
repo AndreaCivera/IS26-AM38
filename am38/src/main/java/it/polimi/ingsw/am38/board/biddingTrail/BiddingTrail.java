@@ -1,24 +1,93 @@
 package it.polimi.ingsw.am38.board.biddingTrail;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.observers.initgame.IInitListener;
-import it.polimi.ingsw.am38.observers.nextround.INextRoundListener;
+import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 public class BiddingTrail implements IBiddingTrail{
-    private Map<Totem, Action> mapPlayerActions;
+    private List<BiddingCell> biddingCells;
+    private OrderPath orderPath;
 
     public BiddingTrail() {
-        this.mapPlayerActions = new HashMap<>();
+        this.biddingCells = new ArrayList<>();
+        this.orderPath = null;
     }
 
-    public void setPlayerActions(Totem totem, Action action) {
-        this.mapPlayerActions.put(totem, action);
+    private void addCardCell(int position, int bottomCards, int UpperCards){
+        biddingCells.add(new BiddingCell(new Action(position, bottomCards, UpperCards)));
     }
+    private void addFoodCell(int position, int food){
+        biddingCells.add(new BiddingCell(new Action(position, food)));
+    }
+    private void addBaseSet(){
+        addCardCell(1,1,0); //B
+        addCardCell(2,0,1); //C
+        addCardCell(4,1,1); //E
+        addCardCell(5,0,2); //F
+    }
+    private void addThreePlayerSet(){
+        addCardCell(3,2,0); //D
+    }
+    private void addFourPlayerSet(){
+        addCardCell(6,1,2); //G
+    }
+    private void addFivePlayerSet(){
+        addFoodCell(0,3); //A
+    }
+    @Override
+    public void init(GameConfiguration gameConfiguration) {
+        this.biddingCells = new ArrayList<>();
 
-    public Action getPlayerAction(Totem totem) {
-        return this.mapPlayerActions.get(totem);
+        int numPlayers = gameConfiguration.getNumOfPlayer();
+
+        addBaseSet();
+
+        if(numPlayers>=3){ addThreePlayerSet(); }
+        if(numPlayers>=4){ addFourPlayerSet(); }
+        if(numPlayers==5){ addFivePlayerSet(); }
+
+        //Riordino finale secondo l'ordine alfabetico delle celle
+        this.biddingCells.sort(Comparator.comparingInt(cell -> cell.getAction().getPosition()));
+
+        this.orderPath = new OrderPath(numPlayers);
+    }
+    private BiddingCell getCell(int position){
+        for(BiddingCell cell : biddingCells){
+            if(cell.getAction().getPosition()==position){ return cell; }
+        }
+        return null;
+    }
+    @Override
+    public void placeTotem(Totem totem, int position){
+        BiddingCell selectedCell = getCell(position);
+
+        if(selectedCell==null){ throw new IllegalArgumentException("Cell is null"); }
+
+        if(!selectedCell.isFree()){
+            throw new IllegalStateException("Cell is not free");
+        }
+        selectedCell.placeTotem(totem);
+    }
+    @Override
+    public List<Totem> getTotemsOrder(){
+        List<Totem> orderedTotems = new ArrayList<>();
+
+        //Scorro la lista per ottenere l'ordine dei totem nel tracciato
+        for(BiddingCell cell : biddingCells){
+            if(!cell.isFree()){
+                orderedTotems.add(cell.getTotem());
+            }
+        }
+        return orderedTotems;
+    }
+    @Override
+    public void setForNextRound(){
+        //Pulisco il tracciato
+        for(BiddingCell cell : biddingCells){
+            cell.clear();
+        }
     }
 }

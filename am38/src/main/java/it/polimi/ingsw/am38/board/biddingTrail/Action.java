@@ -33,4 +33,6 @@ public class Action {
     public FoodPoint getFoodGains() {
         return foodGains;
     }
+
+    public Integer getPosition() { return position; }
 }

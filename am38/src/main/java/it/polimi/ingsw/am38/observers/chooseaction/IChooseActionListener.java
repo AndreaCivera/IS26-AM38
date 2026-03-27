@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface IChooseActionListener {
     List<Totem> getTotemsOrder();
-    void setTotemsPosition(Totem totem);
+    void placeTotem(Totem totem, int position);
 }

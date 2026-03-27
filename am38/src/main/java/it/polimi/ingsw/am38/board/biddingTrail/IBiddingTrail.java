@@ -9,13 +9,14 @@ import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import java.util.List;
 
 public interface IBiddingTrail extends IInitListener, INextRoundListener, IChooseActionListener{
+    @Override
     void setForNextRound();
 
     @Override
     void init(GameConfiguration gameConfiguration);
 
     @Override
-    void setTotemsPosition(Totem totem);
+    void placeTotem(Totem totem, int position);
 
     @Override
     List<Totem> getTotemsOrder();
