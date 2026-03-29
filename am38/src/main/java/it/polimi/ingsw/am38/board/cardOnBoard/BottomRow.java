@@ -6,30 +6,31 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class BottomRow {
-    private List<Character> characterCard;
+
+    private List<Character> characterCards;
     private List<Event> eventCards;
     private List<Building> buildingCards;
 
     public BottomRow(){
-        this.characterCard = new ArrayList<>();
+        this.characterCards = new ArrayList<>();
         this.eventCards = new ArrayList<>();
         this.buildingCards = new ArrayList<>();
     }
 
     public List<Character> getCharacters(){
-        return this.characterCard;
+        return characterCards;
     }
 
     public List<Event> getEvents(){
-        return this.eventCards;
+        return eventCards;
     }
 
     public List<Building> getBuildings(){
-        return this.buildingCards;
+        return buildingCards;
     }
 
     public void addCard(Character drawnCard){
-        characterCard.add(drawnCard);
+        characterCards.add(drawnCard);
     }
 
     public void addCard(Event drawnCard){
@@ -39,4 +40,5 @@ public class BottomRow {
     public void addCard(Building drawnCard){
         buildingCards.add(drawnCard);
     }
+
 }

@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class UpperRow {
+
     private List<Character> characterCards;
     private List<Event> eventCards;
     private List<Building> buildingCards;
@@ -18,30 +19,31 @@ public class UpperRow {
     }
 
     public List<Character> getCharacters(){
-        return this.characterCards;
+        return characterCards;
     }
 
     public List<Event> getEvents(){
-        return this.eventCards;
+        return eventCards;
     }
 
     public List<Building> getBuildings(){
-        return this.buildingCards;
+        return buildingCards;
     }
 
     public void addCard(Character character){
-        this.characterCards.add(character);
+        characterCards.add(character);
     }
 
     public void addCard(Event event){
-        this.eventCards.add(event);
+        eventCards.add(event);
     }
 
     public void addCard(Building building){
-        this.buildingCards.add(building);
+        buildingCards.add(building);
     }
 
     public void addBuilding(Building building){
-        this.buildingCards.add(building);
+        buildingCards.add(building);
     }
+
 }
