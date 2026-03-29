@@ -12,6 +12,5 @@ public class FoodPoint extends Currency {
 
     public void add(FoodPoint foodPoint) {
         foodValue += foodPoint.getValue();
-
     }
 }

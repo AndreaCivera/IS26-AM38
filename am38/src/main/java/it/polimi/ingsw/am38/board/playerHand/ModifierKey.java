@@ -10,15 +10,15 @@ public class ModifierKey<T> {
     }
 
     // Chiavi attributi scoring table
-    public static final ModifierKey<Integer> SHAMANICRITUALMULTIPLIER = new ModifierKey<>("SHAMANICRITUALMULTIPLIER", Integer.class);
-    public static final ModifierKey<Boolean> SHAMANNIMMUNITY = new ModifierKey<>("SHAMANNIMMUNITY", Boolean.class);
-    public static final ModifierKey<Integer> SHAMANSTARS =  new ModifierKey<>("SHAMANSTARS", Integer.class);
-    public static final ModifierKey<Boolean> EXTRACARD = new ModifierKey<>("EXTRACARD", Boolean.class);
-    public static final ModifierKey<Boolean> ISINVENTOR = new ModifierKey<>("ISINVENTOR", Boolean.class);
-    public static final ModifierKey<Integer> SETCHARACTERCOUNTER = new ModifierKey<>("SETCHARACTERCOUNTER", Integer.class);
-    public static final ModifierKey<Integer> BUILDERPRESTIGEPOINT = new ModifierKey<>("BUILDERPRESTIGEPOINT", Integer.class);
-    public static final ModifierKey<Boolean> EXTRAFOODONBIDDINGTRAIL = new ModifierKey<>("EXTRAFOODONBIDDINGTRAIL", Boolean.class);
-    public static final ModifierKey<PrestigePoint> BONUSBUILDINGENDGAME = new ModifierKey<>("BONUSBUILDINGENDGAME", PrestigePoint.class);
+    public static final ModifierKey<Integer> SHAMANIC_RITUAL_MULTIPLIER = new ModifierKey<>("SHAMANIC_RITUAL_MULTIPLIER", Integer.class);
+    public static final ModifierKey<Boolean> SHAMAN_IMMUNITY = new ModifierKey<>("SHAMAN_IMMUNITY", Boolean.class);
+    public static final ModifierKey<Integer> SHAMAN_STARS =  new ModifierKey<>("SHAMAN_STARS", Integer.class);
+    public static final ModifierKey<Boolean> EXTRA_CARD = new ModifierKey<>("EXTRA_CARD", Boolean.class);
+    public static final ModifierKey<Boolean> IS_INVENTOR = new ModifierKey<>("IS_INVENTOR", Boolean.class);
+    public static final ModifierKey<Integer> SET_CHARACTER_COUNTER = new ModifierKey<>("SET_CHARACTER_COUNTER", Integer.class);
+    public static final ModifierKey<Integer> BUILDER_PRESTIGE_POINT = new ModifierKey<>("BUILDER_PRESTIGE_POINT", Integer.class);
+    public static final ModifierKey<Boolean> EXTRA_FOOD_ON_BIDDING_TRAIL = new ModifierKey<>("EXTRA_FOOD_ON_BIDDING_TRAIL", Boolean.class);
+    public static final ModifierKey<PrestigePoint> BONUS_BUILDING_ENDGAME = new ModifierKey<>("BONUS_BUILDING_ENDGAME", PrestigePoint.class);
 
     public Class<T> getType() {
         return type;

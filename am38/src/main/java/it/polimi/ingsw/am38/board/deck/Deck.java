@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.board.deck;
 
 import it.polimi.ingsw.am38.card.*;
+import it.polimi.ingsw.am38.exceptions.NoValidEraException;
 
 import java.util.Collections;
 import java.util.List;
@@ -22,7 +23,7 @@ public class Deck {
         Collections.shuffle(cardList);
     }
 
-    public Card drawCard(){
+    public Card drawCard() throws NoValidEraException {
         return cardList.removeFirst();
     }
 
@@ -30,8 +31,10 @@ public class Deck {
         return cardList.size();
     }
 
-    public Integer getCurrentEra(){
+    public Integer getCurrentEra() {
+
         return config.getEra();
+
     }
 
     public void nextEraDeck(){
