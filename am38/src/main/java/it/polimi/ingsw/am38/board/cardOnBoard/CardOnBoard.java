@@ -1,15 +1,19 @@
 package it.polimi.ingsw.am38.board.cardOnBoard;
 
 import it.polimi.ingsw.am38.board.deck.Deck;
+import it.polimi.ingsw.am38.board.deck.DeckType;
 import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.card.buildings.Building;
+import it.polimi.ingsw.am38.card.characters.Builder;
 import it.polimi.ingsw.am38.card.characters.Character;
 import it.polimi.ingsw.am38.card.events.Event;
+import it.polimi.ingsw.am38.exceptions.NoValidEraException;
+import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class CardOnBoard {
+public class CardOnBoard implements ICardOnBoard {
     private UpperRow cardFromUpperRow;
     private BottomRow cardFromBottomRow;
     private Deck playDeck;
@@ -55,23 +59,40 @@ public class CardOnBoard {
         }
     }
 
-    public void refillUpperRow(){
+    public void refillUpperRow() {
         /*
         Finché il numero di Character + numero di Event è minore di numOfPlayer + 4 continuo a pescare e metto
         la carta nella lista corrispondente
          */
-        while ((this.cardFromUpperRow.getCharacters().size() + this.cardFromUpperRow.getEvents().size()) <  this.numOfPlayers+4){
+        try {
             Card drawnCard = playDeck.drawCard();
-            if (drawnCard instanceof Character c) {
-                cardFromUpperRow.addCard(c);
+            while ((this.cardFromUpperRow.getCharacters().size() + this.cardFromUpperRow.getEvents().size()) < this.numOfPlayers + 4) {
+
+                try {
+                    drawnCard = playDeck.drawCard();
+                    if (drawnCard instanceof Character c) {
+                        cardFromUpperRow.addCard(c);
+                    } else if (drawnCard instanceof Event e) {
+                        cardFromUpperRow.addCard(e);
+                    }
+                }
             }
-            else if(drawnCard instanceof Event e){
-                cardFromUpperRow.addCard(e);
-            }
-            else{
-                throw new IllegalArgumentException("Invalid Card Type");
-            }
+        } catch (NoValidEraException e) {
+            playDeck.nextEraDeck();
+            buildingDeck.nextEraDeck();
+            moveBuildingUpperToBottom();
+            moveUpperToBottomRow();
         }
+
+
+
+    }
+
+    private void moveBuildingUpperToBottom(){
+        for(Building b : cardFromUpperRow.getBuildings()){
+            cardFromBottomRow.addCard(b);
+        }
+        cardFromUpperRow.getBuildings().clear();
     }
 
     private void discardBottomRow(){
@@ -115,5 +136,22 @@ public class CardOnBoard {
         cards.addAll(cardFromBottomRow.getEvents());
         cards.addAll(cardFromBottomRow.getBuildings());
         return cards;
+    }
+
+
+    @Override
+    public void init(GameConfiguration config) {
+
+        playDeck = new Deck(1, config.getNumOfPlayer(), DeckType.PLAYDECK);
+        buildingDeck = new Deck(1, config.getNumOfPlayer(), DeckType.BUILDINGDECK);
+
+        refillUpperRow();
+
+    }
+
+
+    @Override
+    public void setForNextRound() {
+
     }
 }

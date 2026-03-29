@@ -1,6 +1,10 @@
 package it.polimi.ingsw.am38.board.cardOnBoard;
 
-public interface ICardOnBoard {
-    void init(GameConfig config);      //GameConfig va ancora creata
-    void setForNextTurn();
+import it.polimi.ingsw.am38.observers.initgame.IInitListener;
+import it.polimi.ingsw.am38.observers.nextround.INextRoundListener;
+import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
+
+public interface ICardOnBoard extends IInitListener, INextRoundListener {
+    void init(GameConfiguration config);      //GameConfig va ancora creata
+    void setForNextRound();
 }
