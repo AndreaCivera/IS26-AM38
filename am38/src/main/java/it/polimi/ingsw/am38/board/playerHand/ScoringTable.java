@@ -13,6 +13,8 @@ public class ScoringTable{
     private PrestigePoint prestigePoints;
     private Map<CharacterType, Integer> numOfCharacters;
     private Map<String, Integer> numOfInventions;
+    private Integer shamanStars;
+    private FoodPoint buildingDiscountPoints;
 
     public ScoringTable(){
         this.modifiers = new ModifierTable();
@@ -20,6 +22,8 @@ public class ScoringTable{
         this.prestigePoints = new PrestigePoint(0);
         this.numOfInventions = new HashMap<>();
         this.numOfCharacters = new HashMap<>();
+        this.shamanStars = 0;
+        buildingDiscountPoints = new FoodPoint(0);
 
         for(CharacterType type: CharacterType.values()){
             numOfCharacters.put(type, 0);
@@ -38,6 +42,10 @@ public class ScoringTable{
         return modifiers.get(key);
     }
 
+    public ModifierTable getModifiers() {
+        return modifiers;
+    }
+
     public PrestigePoint getPrestigePoints() {
         return prestigePoints;
     }
@@ -46,13 +54,14 @@ public class ScoringTable{
         return foodPoints;
     }
 
+    public void addPrestigePoints(PrestigePoint point){
+        this.prestigePoints.add(point);
+    }
+
     public void addFoodPoints(FoodPoint food){
         this.foodPoints.add(food);
     }
 
-    public void addPrestigePoints(PrestigePoint point){
-        this.prestigePoints.add(point);
-    }
 
     public int getTotalCharacters() {
         int total = 0;
@@ -66,10 +75,6 @@ public class ScoringTable{
         return numOfCharacters.get(type);
     }
 
-    public ModifierTable getModifiers() {
-        return modifiers;
-    }
-
     public void incrementCharacters(CharacterType type) {
         numOfCharacters.put(type, numOfCharacters.get(type) + 1);
     }
@@ -81,4 +86,10 @@ public class ScoringTable{
     public Integer getNumofInventions(String invention){
         return numOfInventions.get(invention);
     }
+
+    public Integer getShamanStars() { return shamanStars; }
+
+    public FoodPoint getBuildingDiscountPoints() { return buildingDiscountPoints; }
+
+    public void addFoodDiscountPoints(FoodPoint point){ buildingDiscountPoints.add(point); }
 }
