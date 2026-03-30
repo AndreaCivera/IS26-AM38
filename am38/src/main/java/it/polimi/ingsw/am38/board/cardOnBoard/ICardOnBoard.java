@@ -5,10 +5,6 @@ import it.polimi.ingsw.am38.observers.nextround.INextRoundListener;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 
 public interface ICardOnBoard extends IInitListener, INextRoundListener {
-
-    @Override
+    void init(GameConfiguration config);      //GameConfig va ancora creata
     void setForNextRound();
-
-    @Override
-    void init(GameConfiguration gameConfiguration);
 }

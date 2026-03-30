@@ -24,10 +24,10 @@ public class BuildingBuilder {
         eventEffect.put(BuildingEffectName.DOUBLE_BUILDER_POINT_ENDGAME, BuildingMethods::builderMultiplierPrestigePointEffect);
         eventEffect.put(BuildingEffectName.SET_CHARACTER_POINT_ENDGAME, BuildingMethods::endGameSetCharacterBonusEffect);
 
-        // ON END TURN
-        eventEffect.put(BuildingEffectName.COUPLE_OF_INVENTORS_BONUS_ENDTURN, BuildingMethods::foodInventorBonusEffect);
-        eventEffect.put(BuildingEffectName.CHARACTER_SET_BONUS_ENDTURN, BuildingMethods::foodBonusForAllCharacterSetEffect);
-        eventEffect.put(BuildingEffectName.EXTRA_FOOD_BONUS_ENDTURN, BuildingMethods::isDrawnExtraFoodEffect);
+        // ON END TURN -> da sistemare
+        eventEffect.put(BuildingEffectName.COUPLE_OF_INVENTORS_BONUS_ONDRAW, BuildingMethods::foodInventorBonusEffect);
+        eventEffect.put(BuildingEffectName.CHARACTER_SET_BONUS_ONDRAW, BuildingMethods::foodBonusForAllCharacterSetEffect);
+        eventEffect.put(BuildingEffectName.EXTRA_FOOD_BONUS_ONDRAW, BuildingMethods::isDrawnExtraFoodEffect);
 
         // ON EVENT
         eventEffect.put(BuildingEffectName.HUNTING_EVENT, BuildingMethods::huntingBonusEffect);

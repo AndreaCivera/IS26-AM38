@@ -1,23 +1,23 @@
 package it.polimi.ingsw.am38.board.cardOnBoard;
 
 import it.polimi.ingsw.am38.board.deck.Deck;
+import it.polimi.ingsw.am38.board.deck.DeckType;
 import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Character;
 import it.polimi.ingsw.am38.card.events.Event;
-import it.polimi.ingsw.am38.observers.initgame.IInitListener;
+import it.polimi.ingsw.am38.exceptions.NoValidEraException;
+import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class CardOnBoard implements ICardOnBoard{
+public class CardOnBoard implements ICardOnBoard, ICardVisitor {
     private UpperRow cardFromUpperRow;
     private BottomRow cardFromBottomRow;
     private Deck playDeck;
     private Deck buildingDeck;
     private int numOfPlayers;
-
-    //TODO: rivedere il codice per gestire l'edge case in cui c'è il cambio di era
 
     public CardOnBoard(Deck playDeck, Deck buildingDeck, int numOfPlayers) {
         this.playDeck = playDeck;
@@ -27,7 +27,7 @@ public class CardOnBoard implements ICardOnBoard{
         this.numOfPlayers = numOfPlayers;
     }
 
-    public void initTable(){
+    private void initTable(){
         /*
         pesco una carda dal playDeck, vedo di che tipo è e se è Character la metto nella BottomRow, se è Event
         la metto nella UpperRow. Quando nella BottomRow ho un numero di carte pari a numOfPlayer + 1 esco dal while
@@ -39,40 +39,42 @@ public class CardOnBoard implements ICardOnBoard{
             if (drawnCard instanceof Character c) {
                 cardFromBottomRow.addCard(c);
             }
-            else if(drawnCard instanceof Event e){
-                cardFromUpperRow.addCard(e);
+            else {
+                drawnCard.acceptCardParser(this);
             }
-            else{
-                throw new IllegalArgumentException("Invalid Card Type");
-            }
-        } while (this.cardFromBottomRow.getCharacters().size() < this.numOfPlayers+1);
+        } while ( cardFromBottomRow.getCharacters().size() < (numOfPlayers+1) );
 
         refillUpperRow();
 
         while(buildingDeck.size()==0){
-            if (buildingDeck.drawCard() instanceof Building b) {
-                cardFromUpperRow.addCard(b);
-            }
+            buildingDeck.drawCard().acceptCardParser(this);
         }
     }
 
-    public void refillUpperRow(){
+    public void refillUpperRow() {
         /*
         Finché il numero di Character + numero di Event è minore di numOfPlayer + 4 continuo a pescare e metto
         la carta nella lista corrispondente
          */
-        while ((this.cardFromUpperRow.getCharacters().size() + this.cardFromUpperRow.getEvents().size()) <  this.numOfPlayers+4){
-            Card drawnCard = playDeck.drawCard();
-            if (drawnCard instanceof Character c) {
-                cardFromUpperRow.addCard(c);
-            }
-            else if(drawnCard instanceof Event e){
-                cardFromUpperRow.addCard(e);
-            }
-            else{
-                throw new IllegalArgumentException("Invalid Card Type");
+        try{
+            while ( (cardFromUpperRow.getCharacters().size() + cardFromUpperRow.getEvents().size() ) < (numOfPlayers + 4) ){
+                //prova a pescare, se il deck è finito viene lanciata eccezione di nuova era
+                playDeck.drawCard().acceptCardParser(this);
             }
         }
+        catch (NoValidEraException e) { // c'è una nuova era
+            playDeck.nextEraDeck();
+            buildingDeck.nextEraDeck();
+            moveBuildingUpperToBottom(); // sposto edifici sulla riga inferiore
+        }
+
+    }
+
+    private void moveBuildingUpperToBottom(){
+        for(Building b : cardFromUpperRow.getBuildings()){
+            cardFromBottomRow.addCard(b);
+        }
+        cardFromUpperRow.getBuildings().clear();
     }
 
     private void discardBottomRow(){
@@ -116,5 +118,49 @@ public class CardOnBoard implements ICardOnBoard{
         cards.addAll(cardFromBottomRow.getEvents());
         cards.addAll(cardFromBottomRow.getBuildings());
         return cards;
+    }
+
+
+    @Override
+    public void init(GameConfiguration config) {
+
+        playDeck = new Deck(1, config.getNumOfPlayer(), DeckType.PLAYDECK);
+        buildingDeck = new Deck(1, config.getNumOfPlayer(), DeckType.BUILDINGDECK);
+
+        initTable();
+
+    }
+
+
+    @Override
+    public void setForNextRound() { //pagina 6 regole Mesos algoritmo
+
+        // 1. observer risolve eventi
+
+        // 2. scarto carte personaggio ed evento dalla fila inferiore
+        cardFromBottomRow.getCharacters().clear();
+        cardFromBottomRow.getEvents().clear();
+
+        // 3. sposto carte personaggio ed evento fila superiore in fila inferiore
+        moveUpperToBottomRow();
+
+        // 4. ripristina fila superiore
+        refillUpperRow();
+
+    }
+
+    @Override
+    public void addCard(Character character) {
+        cardFromUpperRow.addCard(character);
+    }
+
+    @Override
+    public void addCard(Event event) {
+        cardFromUpperRow.addCard(event);
+    }
+
+    @Override
+    public void addCard(Building building) {
+        cardFromUpperRow.addCard(building);
     }
 }

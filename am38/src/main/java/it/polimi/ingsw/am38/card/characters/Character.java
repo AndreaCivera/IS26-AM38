@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.card.characters;
 
+import it.polimi.ingsw.am38.board.cardOnBoard.ICardVisitor;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.card.Card;
 
@@ -21,6 +22,11 @@ public abstract class Character extends Card {
         attributes.put("CardType", "CharacterCard");
 
         return attributes;
+    }
+
+    @Override
+    public void acceptCardParser(ICardVisitor visitor) {
+        visitor.addCard((Character) this);
     }
 }
 

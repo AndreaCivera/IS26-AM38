@@ -2,6 +2,9 @@ package it.polimi.ingsw.am38.card;
 import it.polimi.ingsw.am38.board.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import it.polimi.ingsw.am38.board.cardOnBoard.ICardVisitor;
+import it.polimi.ingsw.am38.card.characters.Character;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -32,4 +35,6 @@ public abstract class Card {
             return "{\"Errore\": \"impossibile serializzare gli attributi\"}";
         }
     }
+
+    public abstract void acceptCardParser(ICardVisitor visitor);
 }

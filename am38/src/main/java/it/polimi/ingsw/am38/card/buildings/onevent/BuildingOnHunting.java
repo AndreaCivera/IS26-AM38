@@ -4,6 +4,7 @@ import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
 import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.card.buildings.BuildingEffectName;
 import it.polimi.ingsw.am38.observers.event.EventObserver;
+import it.polimi.ingsw.am38.observers.event.IBuildingEventVisitor;
 
 public class BuildingOnHunting extends BuildingOnEventEffect {
     public BuildingOnHunting(Integer era, PrestigePoint prestigePointBonus, BuildingEffectName effectName, FoodPoint requiredFood) {
@@ -13,5 +14,10 @@ public class BuildingOnHunting extends BuildingOnEventEffect {
     @Override
     public void addAsEffectListener(EventObserver observer){
         observer.addBuildingAsListener((BuildingOnHunting) this);
+    }
+
+    @Override
+    public void selectBuildingOnEvent(IBuildingEventVisitor visitor) {
+        visitor.activateBuilding(this);
     }
 }
