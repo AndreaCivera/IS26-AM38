@@ -4,7 +4,6 @@ import it.polimi.ingsw.am38.board.deck.Deck;
 import it.polimi.ingsw.am38.board.deck.DeckType;
 import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.card.buildings.Building;
-import it.polimi.ingsw.am38.card.characters.Builder;
 import it.polimi.ingsw.am38.card.characters.Character;
 import it.polimi.ingsw.am38.card.events.Event;
 import it.polimi.ingsw.am38.exceptions.NoValidEraException;
@@ -13,7 +12,7 @@ import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CardOnBoard implements ICardOnBoard {
+public class CardOnBoard implements ICardOnBoard, ICardVisitor {
     private UpperRow cardFromUpperRow;
     private BottomRow cardFromBottomRow;
     private Deck playDeck;
@@ -158,6 +157,16 @@ public class CardOnBoard implements ICardOnBoard {
 
         // 4. ripristina fila superiore
         refillUpperRow();
+
+    }
+
+    @Override
+    public void addCard(Character character) {
+
+    }
+
+    @Override
+    public void addCard(Event event) {
 
     }
 }

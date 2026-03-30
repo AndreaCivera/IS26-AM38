@@ -7,17 +7,19 @@ import it.polimi.ingsw.am38.card.buildings.BuildingVisitor;
 import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
 import it.polimi.ingsw.am38.card.buildings.onendgame.BuildingOnEndGameEffect;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
+import it.polimi.ingsw.am38.observers.event.EventObserver;
+import it.polimi.ingsw.am38.observers.ondraw.IBuildingOnPlayVisitor;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.observers.*;
 import java.util.List;
 
-public class Observer implements IObserverTurnMachine, BuildingVisitor {
+public class Observer implements IObserverTurnMachine, BuildingVisitor, IBuildingOnPlayVisitor {
     private List<PlayerHand> players;
     private BiddingTrail biddingTrail;
 
     private CardOnBoard cardOnBoard;
 
-    private it.polimi.ingsw.am38.observers.EventObserver eventEnabler;
+    private EventObserver eventEnabler;
     private EndGameObserver endGameEnabler;
 
     GameConfiguration configuration;

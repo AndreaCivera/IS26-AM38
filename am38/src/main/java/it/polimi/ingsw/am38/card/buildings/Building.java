@@ -8,6 +8,7 @@ import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.exceptions.NotEnoughFoodException;
 import it.polimi.ingsw.am38.observers.Observer;
+import it.polimi.ingsw.am38.observers.ondraw.IBuildingOnPlayVisitor;
 
 public abstract class Building extends Card {
     private PlayerHand owner;
@@ -53,4 +54,6 @@ public abstract class Building extends Card {
 
         return "Da Fare";
     }
+
+    public abstract void addBuildingOnPlay(IBuildingOnPlayVisitor visitor);
 }
