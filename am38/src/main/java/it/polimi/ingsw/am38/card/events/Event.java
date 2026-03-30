@@ -15,8 +15,6 @@ public abstract class Event extends Card {
         super(era);
     }
 
-    public abstract EventType getEventType();
-
     public abstract void apply(List<PlayerHand> players, List<Building> buildings);
 
     @Override

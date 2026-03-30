@@ -6,6 +6,7 @@ import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.buildings.BuildingEffectName;
 import it.polimi.ingsw.am38.card.buildings.onendgame.BuildingOnEndGameEffect;
 import it.polimi.ingsw.am38.observers.event.EventObserver;
+import it.polimi.ingsw.am38.observers.event.IBuildingEventVisitor;
 import it.polimi.ingsw.am38.observers.ondraw.IBuildingOnPlayVisitor;
 
 public abstract class BuildingOnEventEffect extends Building {
@@ -19,4 +20,6 @@ public abstract class BuildingOnEventEffect extends Building {
     public void addBuildingOnPlay(IBuildingOnPlayVisitor visitor) {
         visitor.addBuildingAsListener((BuildingOnEventEffect) this);
     }
+
+    public abstract void selectBuildingOnEvent(IBuildingEventVisitor visitor);
 }

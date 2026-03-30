@@ -53,8 +53,4 @@ public class Starvation extends Event{
 
         return attributes;
     }
-    @Override
-    public EventType getEventType() {
-        return type;
-    }
 }

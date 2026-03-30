@@ -5,12 +5,9 @@ import it.polimi.ingsw.am38.card.buildings.*;
 import it.polimi.ingsw.am38.card.buildings.onevent.*;
 import it.polimi.ingsw.am38.card.events.*;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
-public class EventObserver {
+public class EventObserver implements IBuildingEventVisitor{
 
     private List<PlayerHand> observerdPlayer;
 
@@ -45,4 +42,24 @@ public class EventObserver {
         buildings.get(EventType.CAVEPAINTING).add(building);
     }
 
+
+    @Override
+    public void activateBuilding(BuildingOnStarvation buildingOnStarvation) {
+        buildings.computeIfAbsent(EventType.STARVATION,key -> new LinkedList<Building>()).add(buildingOnStarvation);
+    }
+
+    @Override
+    public void activateBuilding(BuildingOnHunting buildingOnHunting) {
+        buildings.computeIfAbsent(EventType.HUNTING,key -> new LinkedList<Building>()).add(buildingOnHunting);
+    }
+
+    @Override
+    public void activateBuilding(BuildingOnCavePainting buildingOnCavePainting) {
+        buildings.computeIfAbsent(EventType.CAVEPAINTING,key -> new LinkedList<Building>()).add(buildingOnCavePainting);
+    }
+
+    @Override
+    public void activateBuilding(BuildingOnShamanicRitual buildingOnShamanicRitual) {
+        buildings.computeIfAbsent(EventType.SHAMANICRITUAL,key -> new LinkedList<Building>()).add(buildingOnShamanicRitual);
+    }
 }
