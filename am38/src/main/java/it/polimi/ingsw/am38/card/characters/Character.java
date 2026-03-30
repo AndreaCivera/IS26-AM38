@@ -24,6 +24,7 @@ public abstract class Character extends Card {
         return attributes;
     }
 
+    @Override
     public void acceptCardParser(ICardVisitor visitor) {
         visitor.addCard((Character) this);
     }
