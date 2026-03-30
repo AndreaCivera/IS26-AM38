@@ -28,6 +28,7 @@ public abstract class Event extends Card {
         return attributes;
     }
 
+    @Override
     public void acceptCardParser(ICardVisitor visitor) {
         visitor.addCard((Event) this);
     }

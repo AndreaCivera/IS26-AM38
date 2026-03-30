@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.card.buildings;
 
 
+import it.polimi.ingsw.am38.board.cardOnBoard.ICardVisitor;
 import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
 import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
@@ -53,6 +54,11 @@ public abstract class Building extends Card {
         //TODO
 
         return "Da Fare";
+    }
+
+    @Override
+    public void acceptCardParser(ICardVisitor visitor) {
+        visitor.addCard((Building) this);
     }
 
     public abstract void addBuildingOnPlay(IBuildingOnPlayVisitor visitor);

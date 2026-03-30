@@ -27,7 +27,7 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
         this.numOfPlayers = numOfPlayers;
     }
 
-    public void initTable(){
+    private void initTable(){
         /*
         pesco una carda dal playDeck, vedo di che tipo è e se è Character la metto nella BottomRow, se è Event
         la metto nella UpperRow. Quando nella BottomRow ho un numero di carte pari a numOfPlayer + 1 esco dal while
@@ -39,20 +39,15 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
             if (drawnCard instanceof Character c) {
                 cardFromBottomRow.addCard(c);
             }
-            else if(drawnCard instanceof Event e){
-                cardFromUpperRow.addCard(e);
-            }
-            else{
-                throw new IllegalArgumentException("Invalid Card Type");
+            else {
+                drawnCard.acceptCardParser(this);
             }
         } while ( cardFromBottomRow.getCharacters().size() < (numOfPlayers+1) );
 
         refillUpperRow();
 
         while(buildingDeck.size()==0){
-            if (buildingDeck.drawCard() instanceof Building b) {
-                cardFromUpperRow.addCard(b);
-            }
+            buildingDeck.drawCard().acceptCardParser(this);
         }
     }
 
@@ -61,16 +56,10 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
         Finché il numero di Character + numero di Event è minore di numOfPlayer + 4 continuo a pescare e metto
         la carta nella lista corrispondente
          */
-
-
         try{
             while ( (cardFromUpperRow.getCharacters().size() + cardFromUpperRow.getEvents().size() ) < (numOfPlayers + 4) ){
-                Card drawnCard = playDeck.drawCard(); //prova a pescare, se il deck è finito viene lanciata eccezione di nuova era
-                if (drawnCard instanceof Character c) {
-                    cardFromUpperRow.addCard(c);
-                } else if (drawnCard instanceof Event e) {
-                    cardFromUpperRow.addCard(e);
-                }
+                //prova a pescare, se il deck è finito viene lanciata eccezione di nuova era
+                playDeck.drawCard().acceptCardParser(this);
             }
         }
         catch (NoValidEraException e) { // c'è una nuova era
@@ -162,11 +151,16 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
 
     @Override
     public void addCard(Character character) {
-
+        cardFromUpperRow.addCard(character);
     }
 
     @Override
     public void addCard(Event event) {
+        cardFromUpperRow.addCard(event);
+    }
 
+    @Override
+    public void addCard(Building building) {
+        cardFromUpperRow.addCard(building);
     }
 }
