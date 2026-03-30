@@ -1,14 +1,10 @@
 package it.polimi.ingsw.am38.utilities;
 
 import it.polimi.ingsw.am38.card.buildings.*;
-import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.function.Supplier;
 
 import static it.polimi.ingsw.am38.card.buildings.BuildingEffectName.*;
 
@@ -56,7 +52,7 @@ public class BuildingUtils {
         List <BuildingEffectName> list = new ArrayList<BuildingEffectName>();
         list.add(COUPLE_OF_INVENTORS_BONUS_ENDTURN);
         list.add(CHARACTER_SET_BONUS_ENDTURN);
-        list.add(EXTRA_FOOD_BONUS_ENDTURN);
+        list.add(EXTRA_FOOD_BONUS_ONDRAW);
         return list;
     }
 }

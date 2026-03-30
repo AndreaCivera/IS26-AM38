@@ -3,9 +3,14 @@ package it.polimi.ingsw.am38.utilities;
 import it.polimi.ingsw.am38.board.playerHand.*;
 import it.polimi.ingsw.am38.card.Card;
 
+import it.polimi.ingsw.am38.card.buildings.BuildingEffectName;
+import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
+import it.polimi.ingsw.am38.card.buildings.onendgame.BuildingOnEndGameEffect;
+import it.polimi.ingsw.am38.card.buildings.onevent.*;
 import it.polimi.ingsw.am38.card.characters.*;
 import it.polimi.ingsw.am38.card.events.*;
 
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -264,4 +269,115 @@ public class DeckUtils {
         if(numOfPlayer.equals(5)) return advancedDeck;
         return null;
     }
+
+    public static List<Card> createFirstBuildingEraDeck(Integer numOfPlayer){
+        List<Card> deck = new LinkedList<Card>();
+
+        deck.add(new BuildingOnDrawEffect(1,new PrestigePoint(2), BuildingEffectName.IMMUNITY_SHAMANIC_EVENT_ONDRAW, new FoodPoint(2)));
+        deck.add(new BuildingOnDrawEffect(1,new PrestigePoint(3), BuildingEffectName.EXTRA_FOOD_BONUS_ONDRAW, new FoodPoint(3)));
+        deck.add(new BuildingOnDrawEffect(1,new PrestigePoint(3), BuildingEffectName.CHARACTER_SET_BONUS_ONDRAW, new FoodPoint(4)));
+        deck.add(new BuildingOnDrawEffect(1,new PrestigePoint(4), BuildingEffectName.COUPLE_OF_INVENTORS_BONUS_ONDRAW, new FoodPoint(3)));
+
+        deck.add(new BuildingOnStarvation(1, new PrestigePoint(3), BuildingEffectName.ARTIST_COUNTER_STARVATION_EVENT, new FoodPoint(5)));
+        deck.add(new BuildingOnStarvation(1, new PrestigePoint(4), BuildingEffectName.PICKER_COUNTER_STARVATION_EVENT, new FoodPoint(4)));
+
+        Integer numOfCard = 0;
+
+        switch (numOfPlayer){
+            case 2:
+                numOfCard = 1;
+                break;
+            case 3:
+                numOfCard = 2;
+                break;
+
+            case 4:
+                numOfCard = 2;
+                break;
+            case 5:
+                numOfCard = 2;
+                break;
+        }
+
+        Collections.shuffle(deck);
+
+
+
+
+        return deck.subList(0,numOfCard);
     }
+
+    public static List<Card> createSecondBuildingEraDeck(Integer numOfPlayer){
+        List<Card> deck = new LinkedList<Card>();
+
+        deck.add(new BuildingOnEndGameEffect(2,new PrestigePoint(4),BuildingEffectName.DOUBLE_BUILDER_POINT_ENDGAME, new FoodPoint(6)));
+        deck.add(new BuildingOnEndGameEffect(2,new PrestigePoint(6),BuildingEffectName.SET_CHARACTER_POINT_ENDGAME, new FoodPoint(5)));
+
+        deck.add(new BuildingOnDrawEffect(2,new PrestigePoint(0), BuildingEffectName.DOUBLE_BONUS_SHAMANIC_EVENT_ONDRAW, new FoodPoint(7)));
+        deck.add(new BuildingOnDrawEffect(2,new PrestigePoint(4), BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW, new FoodPoint(6)));
+
+        deck.add(new BuildingOnStarvation(2,new PrestigePoint(4), BuildingEffectName.INVENTOR_COUNTER_STARVATION_EVENT, new FoodPoint(7)));
+        deck.add(new BuildingOnHunting(2,new PrestigePoint(2), BuildingEffectName.HUNTING_EVENT, new FoodPoint(7)));
+        deck.add(new BuildingOnCavePainting(2,new PrestigePoint(6), BuildingEffectName.CAVE_PAINTING_EVENT, new FoodPoint(5)));
+
+
+        Integer numOfCard = 0;
+
+        switch (numOfPlayer){
+            case 2:
+                numOfCard = 2;
+                break;
+            case 3:
+                numOfCard = 2;
+                break;
+
+            case 4:
+                numOfCard = 3;
+                break;
+
+            case 5:
+                numOfCard = 3;
+        }
+
+        Collections.shuffle(deck);
+        return deck.subList(0,numOfCard);
+    }
+    public static List<Card> createThirdBuildingEraDeck(Integer numOfPlayer){
+        List<Card> deck = new LinkedList<Card>();
+
+        deck.add(new BuildingOnEndGameEffect(3,new PrestigePoint(0),BuildingEffectName.PRESTIGE_POINT_ENDGAME, new FoodPoint(10)));
+        deck.add(new BuildingOnEndGameEffect(3,new PrestigePoint(6),BuildingEffectName.INVENTOR_POINT_ENDGAME, new FoodPoint(6)));
+        deck.add(new BuildingOnEndGameEffect(3,new PrestigePoint(4),BuildingEffectName.ARTIST_POINT_ENDGAME, new FoodPoint(7)));
+        deck.add(new BuildingOnEndGameEffect(3,new PrestigePoint(6),BuildingEffectName.PICKER_POINT_ENDGAME, new FoodPoint(6)));
+        deck.add(new BuildingOnEndGameEffect(3,new PrestigePoint(8),BuildingEffectName.HUNTER_POINT_ENDGAME, new FoodPoint(8)));
+        deck.add(new BuildingOnEndGameEffect(3,new PrestigePoint(3),BuildingEffectName.BUILDER_POINT_ENDGAME, new FoodPoint(3)));
+        deck.add(new BuildingOnEndGameEffect(3,new PrestigePoint(4),BuildingEffectName.SHAMAN_POINT_ENDGAME, new FoodPoint(7)));
+
+        deck.add(new BuildingOnDrawEffect(3,new PrestigePoint(3),BuildingEffectName.EXTRA_CARD_BONUS_ONDRAW, new FoodPoint(9)));
+
+
+        Integer numOfCard = 0;
+
+        switch (numOfPlayer){
+            case 2:
+                numOfCard = 3;
+                break;
+            case 3:
+                numOfCard = 4;
+                break;
+
+            case 4:
+                numOfCard = 4;
+                break;
+
+            case 5:
+                numOfCard = 5;
+        }
+
+        Collections.shuffle(deck);
+        return deck.subList(0,numOfCard);
+    }
+}
+
+
+
