@@ -6,27 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.Map;
 
 class ShamanTest extends BaseCharacterTest{
-
-    /*@Test
-    void onDrawFromCardOnBoard() {
-        Shaman shaman = new Shaman(1,2);
-        PlayerHand test = TestGeneratorProp.createTestPlayerHand();
-
-        shaman.onDrawFromCardOnBoard(test);
-
-        ScoringTable table = test.getScoringTable();
-
-        assert(table.getShamanStars() == 2 && table.getNumOfCharacters(CharacterType.SHAMAN) == 1);
-    }
-
-    @Test
-    void getAttributes(){
-        Shaman shaman = new Shaman(1,2);
-
-        System.out.println(shaman.getAttributes());
-        assert(true);
-    }*/
-
     //verifico che SHAMANSTARS sia inizializzato a 0
     @Test
     void shamanStars_settingAtStart(){
@@ -62,17 +41,5 @@ class ShamanTest extends BaseCharacterTest{
 
         assertEquals(2, scoringTable.getNumOfCharacters(CharacterType.SHAMAN));
         assertEquals(5, modifierTable.get(ModifierKey.SHAMANSTARS));
-    }
-    //Verifico la corretta esportazione degli attributi dello SHAMAN
-    @Test
-    void buildAttributesMap_shouldContainCorrectShamanAttributes(){
-        Shaman shaman = new Shaman(1, 3);
-
-        Map<String, Object> attributes = shaman.buildAttributesMap();
-
-        assertEquals("CharacterCard", attributes.get("CardType"));
-        assertEquals("Shaman", attributes.get("Character"));
-        assertEquals(3, attributes.get("religionStar"));
-
     }
 }

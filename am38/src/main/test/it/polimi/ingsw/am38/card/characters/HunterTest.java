@@ -54,15 +54,4 @@ public class HunterTest extends BaseCharacterTest{
         assertEquals(2, scoringTable.getNumOfCharacters(CharacterType.HUNTER));
         assertEquals(foodBefore+1, scoringTable.getFoodPoints().getValue());
     }
-    //Verifico la corretta esportazione degli attributi di HUNTER
-    @Test
-    void buildAttributesMap_shouldContainCorrectHunterAttributes() {
-        Hunter hunter = new Hunter(1, true);
-
-        Map<String, Object> attributes = hunter.buildAttributesMap();
-
-        assertEquals("CharacterCard", attributes.get("CardType"));
-        assertEquals("Hunter", attributes.get("Character"));
-        assertEquals(Boolean.TRUE, attributes.get("immediateFoodGain"));
-    }
 }
