@@ -12,9 +12,7 @@ public abstract class Character extends Card {
         super(era);
     }
 
-    public void onDrawFromCardOnBoard(PlayerHand playerHand) {
-        // no-op
-    }
+    public abstract void onDrawFromCardOnBoard(PlayerHand playerHand);
 
     protected Map<String, Object> buildAttributesMap() {
         Map<String, Object> attributes = super.buildAttributesMap();

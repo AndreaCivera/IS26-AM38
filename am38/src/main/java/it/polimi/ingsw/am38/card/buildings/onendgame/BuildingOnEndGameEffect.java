@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.card.buildings.onendgame;
 
+import it.polimi.ingsw.am38.board.cardOnBoard.ICardVisitor;
 import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
 import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.card.buildings.Building;
@@ -15,6 +16,5 @@ public class BuildingOnEndGameEffect extends Building {
     public void addBuildingOnPlay(IBuildingOnPlayVisitor visitor) {
         visitor.addBuildingAsListener((BuildingOnEndGameEffect) this);
     }
-
 
 }

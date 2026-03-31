@@ -50,8 +50,8 @@ public class BuildingUtils {
 
     public List<BuildingEffectName> buildingOnEndTurn(){
         List <BuildingEffectName> list = new ArrayList<BuildingEffectName>();
-        list.add(COUPLE_OF_INVENTORS_BONUS_ENDTURN);
-        list.add(CHARACTER_SET_BONUS_ENDTURN);
+        list.add(COUPLE_OF_INVENTORS_BONUS_ONDRAW);
+        list.add(CHARACTER_SET_BONUS_ONDRAW);
         list.add(EXTRA_FOOD_BONUS_ONDRAW);
         return list;
     }
