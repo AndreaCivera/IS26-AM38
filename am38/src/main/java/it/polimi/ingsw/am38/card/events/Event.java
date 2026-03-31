@@ -4,7 +4,9 @@ import it.polimi.ingsw.am38.board.cardOnBoard.ICardVisitor;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.card.buildings.Building;
-import it.polimi.ingsw.am38.observers.event.EventObserver;
+import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
+import it.polimi.ingsw.am38.observers.event.IBuildingEventParserVisitor;
+import it.polimi.ingsw.am38.observers.event.IBuildingOnEventVisitor;
 
 import java.util.List;
 import java.util.Map;
@@ -14,7 +16,7 @@ public abstract class Event extends Card {
         super(era);
     }
 
-    public abstract void apply(List<PlayerHand> players, List<Building> buildings);
+    public abstract void apply(List<PlayerHand> players, List<BuildingOnEventEffect> buildings);
 
     @Override
     protected Map<String, Object> buildAttributesMap() {
@@ -30,6 +32,7 @@ public abstract class Event extends Card {
         visitor.addCard((Event) this);
     }
 
-    public abstract void applyWithObserver(EventObserver observer);
+    // Visitor per parsing degli eventi all'interno dell'event EventObserver
+    public abstract List<BuildingOnEventEffect> chooseBuildingOnEventObserver(IBuildingEventParserVisitor visitor);
 
 }

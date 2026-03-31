@@ -4,7 +4,9 @@ import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.card.buildings.Building;
-import it.polimi.ingsw.am38.observers.event.EventObserver;
+import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
+import it.polimi.ingsw.am38.observers.event.IBuildingEventParserVisitor;
+import it.polimi.ingsw.am38.observers.event.IBuildingOnEventVisitor;
 
 import java.util.List;
 import java.util.Map;
@@ -21,7 +23,7 @@ public class ShamanicRitual extends Event{
         this.prestigePointMalus = new PrestigePoint(prestigePointMalus);
     }
     @Override
-    public void apply(List<PlayerHand> players, List<Building> buildings){
+    public void apply(List<PlayerHand> players, List<BuildingOnEventEffect> buildings){
 
         //prima applico gli effetti delle building ON EVENT
         for(Building building : buildings){
@@ -63,11 +65,6 @@ public class ShamanicRitual extends Event{
     }
 
     @Override
-    public void applyWithObserver(EventObserver observer){
-        apply(observer.getListeners(), observer.getBuildings(EventType.SHAMANICRITUAL));
-    }
-
-    @Override
     protected Map<String, Object> buildAttributesMap() {
         Map<String, Object> attributes = super.buildAttributesMap();
 
@@ -77,5 +74,10 @@ public class ShamanicRitual extends Event{
         attributes.put("prestigePointMalus", prestigePointMalus.getValue());
 
         return attributes;
+    }
+
+    @Override
+    public List<BuildingOnEventEffect> chooseBuildingOnEventObserver(IBuildingEventParserVisitor visitor) {
+        return visitor.selectBuildingOnEvent(this);
     }
 }

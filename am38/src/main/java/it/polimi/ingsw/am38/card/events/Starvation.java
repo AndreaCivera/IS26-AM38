@@ -4,8 +4,10 @@ import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.card.buildings.Building;
+import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
-import it.polimi.ingsw.am38.observers.event.EventObserver;
+import it.polimi.ingsw.am38.observers.event.IBuildingEventParserVisitor;
+import it.polimi.ingsw.am38.observers.event.IBuildingOnEventVisitor;
 
 import java.util.List;
 import java.util.Map;
@@ -20,7 +22,7 @@ public class Starvation extends Event{
         this.prestigePointMalus = new PrestigePoint(prestigePointMalus);
     }
     @Override
-    public void apply(List<PlayerHand> players, List<Building> buildings) {
+    public void apply(List<PlayerHand> players, List<BuildingOnEventEffect> buildings) {
         // prima applico le building ON EVENT
         for (Building building : buildings) {
             building.applyEffect();
@@ -39,14 +41,11 @@ public class Starvation extends Event{
             else{
                 int missingFood = requiredFood - availableFood;
                 player.getScoringTable().addFoodPoints(new FoodPoint(-availableFood));
-                player.getScoringTable().addPrestigePoints(new PrestigePoint(missingFood * prestigePointMalus.getValue()));
+                player.getScoringTable().addPrestigePoints(new PrestigePoint(-missingFood * prestigePointMalus.getValue()));
             }
         }
     }
-    @Override
-    public void applyWithObserver(EventObserver observer){
-        apply(observer.getListeners(), observer.getBuildings(EventType.STARVATION));
-    }
+
     @Override
     protected Map<String, Object> buildAttributesMap() {
         Map<String, Object> attributes = super.buildAttributesMap();
@@ -56,5 +55,10 @@ public class Starvation extends Event{
         attributes.put("prestigePointMalus", prestigePointMalus.getValue());
 
         return attributes;
+    }
+
+    @Override
+    public List<BuildingOnEventEffect> chooseBuildingOnEventObserver(IBuildingEventParserVisitor visitor) {
+        return visitor.selectBuildingOnEvent(this);
     }
 }

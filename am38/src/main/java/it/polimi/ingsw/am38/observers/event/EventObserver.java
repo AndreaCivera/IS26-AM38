@@ -7,11 +7,11 @@ import it.polimi.ingsw.am38.card.events.*;
 
 import java.util.*;
 
-public class EventObserver implements IBuildingEventVisitor{
+public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventParserVisitor {
 
     private List<PlayerHand> observerdPlayer;
 
-    private Map<EventType,List<Building>> buildings;
+    private Map<EventType,List<BuildingOnEventEffect>> buildings;
 
     public EventObserver() {
         this.observerdPlayer = new ArrayList<>();
@@ -21,37 +21,54 @@ public class EventObserver implements IBuildingEventVisitor{
         return Collections.unmodifiableList(observerdPlayer);
     }
 
-    public void addBuildingAsListener(PlayerHand newListener) {
+    public void addPlayerAsListener(PlayerHand newListener) {
         if (!observerdPlayer.contains(newListener)) {
             observerdPlayer.add(newListener);
         }
     }
-   public List<Building> getBuildings(EventType eventType) {
-        return buildings.getOrDefault(eventType, new ArrayList<>());
-   }
 
-   public void applyEvent(Event event){
-        event.applyWithObserver(this);
-   }
-
-
+    // Implementazione di IBuildingOnEventVisitor
     @Override
-    public void activateBuilding(BuildingOnStarvation buildingOnStarvation) {
-        buildings.computeIfAbsent(EventType.STARVATION,key -> new LinkedList<Building>()).add(buildingOnStarvation);
+    public void addBuildingAsListener(BuildingOnStarvation buildingOnStarvation) {
+        buildings.computeIfAbsent(EventType.STARVATION,key -> new LinkedList<BuildingOnEventEffect>()).add(buildingOnStarvation);
     }
 
     @Override
-    public void activateBuilding(BuildingOnHunting buildingOnHunting) {
-        buildings.computeIfAbsent(EventType.HUNTING,key -> new LinkedList<Building>()).add(buildingOnHunting);
+    public void addBuildingAsListener(BuildingOnHunting buildingOnHunting) {
+        buildings.computeIfAbsent(EventType.HUNTING,key -> new LinkedList<BuildingOnEventEffect>()).add(buildingOnHunting);
     }
 
     @Override
-    public void activateBuilding(BuildingOnCavePainting buildingOnCavePainting) {
-        buildings.computeIfAbsent(EventType.CAVEPAINTING,key -> new LinkedList<Building>()).add(buildingOnCavePainting);
+    public void addBuildingAsListener(BuildingOnCavePainting buildingOnCavePainting) {
+        buildings.computeIfAbsent(EventType.CAVEPAINTING,key -> new LinkedList<BuildingOnEventEffect>()).add(buildingOnCavePainting);
     }
 
     @Override
-    public void activateBuilding(BuildingOnShamanicRitual buildingOnShamanicRitual) {
-        buildings.computeIfAbsent(EventType.SHAMANICRITUAL,key -> new LinkedList<Building>()).add(buildingOnShamanicRitual);
+    public void addBuildingAsListener(BuildingOnShamanicRitual buildingOnShamanicRitual) {
+        buildings.computeIfAbsent(EventType.SHAMANICRITUAL,key -> new LinkedList<BuildingOnEventEffect>()).add(buildingOnShamanicRitual);
+    }
+
+    @Override
+    public List<BuildingOnEventEffect> selectBuildingOnEvent(ShamanicRitual shamanicRitual) {
+        return buildings.get(EventType.SHAMANICRITUAL);
+    }
+
+    @Override
+    public List<BuildingOnEventEffect> selectBuildingOnEvent(CavePainting cavePainting) {
+        return buildings.get(EventType.CAVEPAINTING);
+    }
+
+    @Override
+    public List<BuildingOnEventEffect> selectBuildingOnEvent(Hunting hunting) {
+        return buildings.get(EventType.HUNTING);
+    }
+
+    @Override
+    public List<BuildingOnEventEffect> selectBuildingOnEvent(Starvation starvation) {
+        return buildings.get(EventType.STARVATION);
+    }
+
+    public void applyEvent(Event event){
+        event.apply(observerdPlayer,event.chooseBuildingOnEventObserver(this));
     }
 }

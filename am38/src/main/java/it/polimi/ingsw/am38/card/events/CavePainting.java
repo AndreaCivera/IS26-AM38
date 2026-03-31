@@ -3,9 +3,10 @@ package it.polimi.ingsw.am38.card.events;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.card.buildings.Building;
-import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnCavePainting;
+import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
-import it.polimi.ingsw.am38.observers.event.EventObserver;
+import it.polimi.ingsw.am38.observers.event.IBuildingEventParserVisitor;
+import it.polimi.ingsw.am38.observers.event.IBuildingOnEventVisitor;
 
 import java.util.List;
 import java.util.Map;
@@ -30,11 +31,11 @@ public class CavePainting extends Event{
     }
 
     @Override
-    public void apply(List<PlayerHand> players, List<Building> buildings) {
+    public void apply(List<PlayerHand> players, List<BuildingOnEventEffect> buildings) {
         for(PlayerHand player : players){
             Integer numArtists = player.getScoringTable().getNumOfCharacters(CharacterType.ARTIST);
             if(numArtists <= maxArtistsForMalus){
-                player.getScoringTable().addPrestigePoints(prestigePointMalus);
+                player.getScoringTable().addPrestigePoints(new PrestigePoint(-prestigePointMalus.getValue()));
             }
             else if (numArtists>=minArtistsForBonus){
                 int totalBonus = numArtists * prestigePointBonus.getValue();
@@ -46,10 +47,6 @@ public class CavePainting extends Event{
         }
     }
 
-    @Override
-    public void applyWithObserver(EventObserver observer){
-        apply(observer.getListeners(), observer.getBuildings(EventType.CAVEPAINTING));
-    }
 
     @Override
     protected Map<String, Object> buildAttributesMap() {
@@ -64,4 +61,11 @@ public class CavePainting extends Event{
 
         return attributes;
     }
+
+    @Override
+    public List<BuildingOnEventEffect> chooseBuildingOnEventObserver(IBuildingEventParserVisitor visitor) {
+        return visitor.selectBuildingOnEvent(this);
+    }
+
+
 }

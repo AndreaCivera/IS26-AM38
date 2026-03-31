@@ -3,7 +3,7 @@ package it.polimi.ingsw.am38.turnmachine;
 import it.polimi.ingsw.am38.exceptions.NoValidStateException;
 import it.polimi.ingsw.am38.observers.IObserverTurnMachine;
 
-public enum TurnMachineState implements TurnMachineBehaviour{
+public enum TurnMachineState implements ITurnMachineBehaviour {
     INIT_GAME{
         @Override
         public void play(IObserverTurnMachine observerTurnMachine) {

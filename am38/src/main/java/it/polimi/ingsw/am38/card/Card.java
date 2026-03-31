@@ -36,5 +36,9 @@ public abstract class Card {
         }
     }
 
+    public boolean equals(Card card) {
+        return card.getAttributes().equals(this.getAttributes());
+    }
+
     public abstract void acceptCardParser(ICardVisitor visitor);
 }

@@ -74,7 +74,6 @@ public class BiddingTrail implements IBiddingTrail{
     @Override
     public List<Totem> getTotemsOrder(){
         List<Totem> orderedTotems = new ArrayList<>();
-
         //Scorro la lista per ottenere l'ordine dei totem nel tracciato
         for(BiddingCell cell : biddingCells){
             if(!cell.isFree()){
@@ -83,6 +82,7 @@ public class BiddingTrail implements IBiddingTrail{
         }
         return orderedTotems;
     }
+
     @Override
     public void setForNextRound(){
         //Pulisco il tracciato

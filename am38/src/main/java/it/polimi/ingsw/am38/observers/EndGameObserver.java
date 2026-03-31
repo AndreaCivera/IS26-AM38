@@ -59,7 +59,7 @@ public class EndGameObserver {
         players.add(player);
     }
 
-    public void addBuildingListener(BuildingOnEndGameEffect building){
+    public void addBuildingAsListener(BuildingOnEndGameEffect building){
         buildingOnEndGameEffect.add(building);
     }
 

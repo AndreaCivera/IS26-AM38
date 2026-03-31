@@ -4,10 +4,10 @@ import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.card.buildings.Building;
-import it.polimi.ingsw.am38.card.buildings.BuildingEffectName;
-import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnHunting;
+import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
-import it.polimi.ingsw.am38.observers.event.EventObserver;
+import it.polimi.ingsw.am38.observers.event.IBuildingEventParserVisitor;
+import it.polimi.ingsw.am38.observers.event.IBuildingOnEventVisitor;
 
 import java.util.List;
 import java.util.Map;
@@ -23,7 +23,7 @@ public class Hunting extends Event{
         this.foodPointBonus = new FoodPoint(foodPointBonus);
     }
     @Override
-    public void apply(List<PlayerHand> players, List<Building> buildings) {
+    public void apply(List<PlayerHand> players, List<BuildingOnEventEffect> buildings) {
         for (PlayerHand player : players) {
             Integer numHunters = player.getScoringTable().getNumOfCharacters(CharacterType.HUNTER);
             int totalFood = numHunters * foodPointBonus.getValue();
@@ -34,10 +34,6 @@ public class Hunting extends Event{
         for (Building building : buildings) {
             building.applyEffect();
         }
-    }
-    @Override
-    public void applyWithObserver(EventObserver observer){
-        apply(observer.getListeners(), observer.getBuildings(EventType.HUNTING));
     }
 
     @Override
@@ -51,4 +47,11 @@ public class Hunting extends Event{
 
         return attributes;
     }
+
+    @Override
+    public List<BuildingOnEventEffect> chooseBuildingOnEventObserver(IBuildingEventParserVisitor visitor) {
+        return visitor.selectBuildingOnEvent(this);
+    }
+
+
 }
