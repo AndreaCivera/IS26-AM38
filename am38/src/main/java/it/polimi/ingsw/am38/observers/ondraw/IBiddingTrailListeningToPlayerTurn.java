@@ -5,7 +5,5 @@ import it.polimi.ingsw.am38.board.playerHand.Totem;
 import java.util.List;
 
 public interface IBiddingTrailListeningToPlayerTurn {
-    public List<Totem> getTotemsOrder();
-
-
+    List<Totem> getTotemsOrder();
 }
