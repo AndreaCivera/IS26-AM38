@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.board.playerHand;
 import java.util.List;
+import java.util.Random;
 
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Builder;
@@ -11,24 +12,13 @@ public class PlayerHand implements IInitListener {
 
     Totem totemId;
     ScoringTable scoringTable;
-    List<Character> charactersCards;
-    List<Building> buildingCards;
 
-    public PlayerHand(int totemId) {
-        this.totemId = new Totem(totemId, this);
+    public PlayerHand() {
     }
 
     public Totem getTotem(){
         return totemId;
     }
-
-    public void addCharacterCard(Character card){
-
-        charactersCards.add(card);
-
-    }
-
-    public void addBuildingCard(Building building){ buildingCards.add(building); }
 
     public ScoringTable getScoringTable() {
         return scoringTable;
@@ -40,6 +30,9 @@ public class PlayerHand implements IInitListener {
 
     @Override
     public void init(GameConfiguration gameConfiguration) {
+        Random random = new Random(gameConfiguration.getGameId());
+        this.totemId = new Totem(random.nextInt());
+
         this.scoringTable = new ScoringTable();
     }
 

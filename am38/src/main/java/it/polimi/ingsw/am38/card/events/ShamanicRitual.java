@@ -26,9 +26,13 @@ public class ShamanicRitual extends Event{
     public void apply(List<PlayerHand> players, List<BuildingOnEventEffect> buildings){
 
         //prima applico gli effetti delle building ON EVENT
-        for(Building building : buildings){
-            building.applyEffect();
+
+        if(buildings != null && !buildings.isEmpty()){
+            for(Building building : buildings){
+                building.applyEffect();
+            }
         }
+
         int maxShamanStars = Integer.MIN_VALUE;
         int minShamanStars = Integer.MAX_VALUE;
 

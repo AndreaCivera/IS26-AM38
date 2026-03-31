@@ -31,8 +31,11 @@ public class Hunting extends Event{
             player.getScoringTable().addPrestigePoints(new PrestigePoint(totalPrestige));
             player.getScoringTable().addFoodPoints(new FoodPoint(totalFood));
         }
-        for (Building building : buildings) {
-            building.applyEffect();
+
+        if(buildings != null && !buildings.isEmpty()){
+            for (Building building : buildings) {
+                building.applyEffect();
+            }
         }
     }
 

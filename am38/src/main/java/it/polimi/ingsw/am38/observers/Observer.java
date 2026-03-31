@@ -18,7 +18,6 @@ import java.util.List;
 public class Observer implements IObserverTurnMachine, IBuildingOnPlayVisitor {
     private List<PlayerHand> players;
     private BiddingTrail biddingTrail;
-
     private CardOnBoard cardOnBoard;
 
     // Observers
@@ -34,6 +33,21 @@ public class Observer implements IObserverTurnMachine, IBuildingOnPlayVisitor {
 
     public Observer(GameConfiguration configuration) {
         this.configuration = configuration;
+
+        // Inizializing all Observers
+        this.startEnabler = new StartObserver(configuration);
+        this.nextRoundEnabler = new NextRoundObserver();
+        this.endGameEnabler = new EndGameObserver();
+        this.onDrawEnabler = new OnDrawObserver();
+        this.chooseActionEnabler = new ChooseActionObserver();
+
+        this.biddingTrail = new BiddingTrail();
+        //this.cardOnBoard = new CardOnBoard();
+        for(PlayerHand player: players){
+            player = new PlayerHand();
+        }
+        // Redistribuiting All Listener to various observers
+
     }
 
     @Override
@@ -43,8 +57,7 @@ public class Observer implements IObserverTurnMachine, IBuildingOnPlayVisitor {
 
     @Override
     public Integer getCurrentRound() {
-        // TODO
-        return 0;
+        return nextRoundEnabler.getCurrentRound();
     }
 
     @Override
@@ -64,7 +77,7 @@ public class Observer implements IObserverTurnMachine, IBuildingOnPlayVisitor {
 
     @Override
     public void notifyInitGame() {
-        // TODO
+        startEnabler.init();
     }
 
     @Override

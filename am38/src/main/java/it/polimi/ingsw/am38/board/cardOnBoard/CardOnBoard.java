@@ -33,7 +33,6 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
         la metto nella UpperRow. Quando nella BottomRow ho un numero di carte pari a numOfPlayer + 1 esco dal while
         e chiamo la funizone refillUpperRow() e infine aggiungo tutte le building dell'era nella lista di UpperRow
          */
-
         do {
             Card drawnCard = playDeck.drawCard();
             if (drawnCard instanceof Character c) {

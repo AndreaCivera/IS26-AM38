@@ -14,11 +14,14 @@ public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventPar
     private Map<EventType,List<BuildingOnEventEffect>> buildings;
 
     public EventObserver() {
-        this.observerdPlayer = new ArrayList<>();
-    }
+        this.observerdPlayer = new LinkedList<PlayerHand>();
+        this.buildings = new HashMap<EventType, List<BuildingOnEventEffect>>();
+        this.buildings.put(EventType.SHAMANICRITUAL,null);
+        this.buildings.put(EventType.HUNTING,null);
 
-    public List<PlayerHand> getListeners() {
-        return Collections.unmodifiableList(observerdPlayer);
+        this.buildings.put(EventType.CAVEPAINTING,null);
+        this.buildings.put(EventType.STARVATION,null);
+
     }
 
     public void addPlayerAsListener(PlayerHand newListener) {

@@ -24,9 +24,12 @@ public class Starvation extends Event{
     @Override
     public void apply(List<PlayerHand> players, List<BuildingOnEventEffect> buildings) {
         // prima applico le building ON EVENT
-        for (Building building : buildings) {
-            building.applyEffect();
+        if(buildings != null && !buildings.isEmpty()){
+            for (Building building : buildings) {
+                building.applyEffect();
+            }
         }
+
         for(PlayerHand player : players){
             int totalCharacters= player.getScoringTable().getTotalCharacters();
             int pickers = player.getScoringTable().getNumOfCharacters(CharacterType.PICKER);

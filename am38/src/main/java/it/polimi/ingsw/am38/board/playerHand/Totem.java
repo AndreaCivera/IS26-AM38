@@ -4,11 +4,9 @@ public class Totem {
     private String color;   //ha senso il colore? terrei solo id oppure solo colore
     private final int id;
 
-    final PlayerHand playerHand;
-
-    public Totem(int id, PlayerHand playerHand) {
+    public Totem(int id) {
         this.id = id;
-        this.playerHand = playerHand;
+        this.color = "magenta";
     }
 
     public String getColor() {

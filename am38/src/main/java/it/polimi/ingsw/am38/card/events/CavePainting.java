@@ -42,8 +42,11 @@ public class CavePainting extends Event{
                 player.getScoringTable().addPrestigePoints(new  PrestigePoint(totalBonus));
             }
         }
-        for(Building building : buildings){
-            building.applyEffect();
+
+        if(buildings == null && !buildings.isEmpty()){
+            for(Building building : buildings){
+                building.applyEffect();
+            }
         }
     }
 

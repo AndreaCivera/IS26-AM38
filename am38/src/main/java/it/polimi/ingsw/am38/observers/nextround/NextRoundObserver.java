@@ -7,6 +7,16 @@ public class NextRoundObserver {
     INextRoundListener biddingTrail;
     INextRoundListener cardOnBoard;
 
+    Integer currentRound;
+
+    public NextRoundObserver() {
+        this.currentRound = 0;
+    }
+
+    public Integer getCurrentRound() {
+        return currentRound;
+    }
+
     public void addListener(CardOnBoard cardOnBoard) {
         this.cardOnBoard = cardOnBoard;
     }
@@ -16,8 +26,6 @@ public class NextRoundObserver {
     }
 
     public void applySetForNextRound() {
-        // TODO
-
         biddingTrail.setForNextRound();
         cardOnBoard.setForNextRound();
     }
