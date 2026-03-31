@@ -17,14 +17,12 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
     private BottomRow cardFromBottomRow;
     private Deck playDeck;
     private Deck buildingDeck;
-    private int numOfPlayers;
+    private Integer numOfPlayers;
 
-    public CardOnBoard(Deck playDeck, Deck buildingDeck, int numOfPlayers) {
-        this.playDeck = playDeck;
-        this.buildingDeck = buildingDeck;
+    public CardOnBoard(GameConfiguration gameConfiguration) {
         this.cardFromBottomRow = new BottomRow();
         this.cardFromUpperRow = new UpperRow();
-        this.numOfPlayers = numOfPlayers;
+        this.numOfPlayers = gameConfiguration.getNumOfPlayer();
     }
 
     private void initTable(){
@@ -125,9 +123,7 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
 
         playDeck = new Deck(1, config.getNumOfPlayer(), DeckType.PLAYDECK);
         buildingDeck = new Deck(1, config.getNumOfPlayer(), DeckType.BUILDINGDECK);
-
         initTable();
-
     }
 
 
