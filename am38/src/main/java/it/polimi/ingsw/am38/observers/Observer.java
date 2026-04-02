@@ -10,9 +10,10 @@ import it.polimi.ingsw.am38.observers.event.EventObserver;
 import it.polimi.ingsw.am38.observers.initgame.StartObserver;
 import it.polimi.ingsw.am38.observers.nextround.NextRoundObserver;
 import it.polimi.ingsw.am38.observers.ondraw.IBuildingOnPlayVisitor;
-import it.polimi.ingsw.am38.observers.ondraw.OnDrawObserver;
+import it.polimi.ingsw.am38.observers.ondraw.PlayerTurnObserver;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Observer implements IObserverTurnMachine, IBuildingOnPlayVisitor {
@@ -24,7 +25,7 @@ public class Observer implements IObserverTurnMachine, IBuildingOnPlayVisitor {
     private EventObserver eventEnabler;
     private StartObserver startEnabler;
     private EndGameObserver endGameEnabler;
-    private OnDrawObserver  onDrawEnabler;
+    private PlayerTurnObserver playerTurnEnabler;
     private ChooseActionObserver chooseActionEnabler;
     private NextRoundObserver  nextRoundEnabler;
 
@@ -38,16 +39,27 @@ public class Observer implements IObserverTurnMachine, IBuildingOnPlayVisitor {
         this.startEnabler = new StartObserver(configuration);
         this.nextRoundEnabler = new NextRoundObserver();
         this.endGameEnabler = new EndGameObserver();
-        this.onDrawEnabler = new OnDrawObserver();
+        this.playerTurnEnabler = new PlayerTurnObserver();
         this.chooseActionEnabler = new ChooseActionObserver();
+        this.eventEnabler = new EventObserver();
 
         this.biddingTrail = new BiddingTrail();
-        //this.cardOnBoard = new CardOnBoard();
-        for(PlayerHand player: players){
-            player = new PlayerHand();
+        this.cardOnBoard = new CardOnBoard(configuration);
+        this.players = new ArrayList<PlayerHand>();
+        for(int i=0; i<configuration.getNumOfPlayer(); i++) {
+            players.add(new PlayerHand());
         }
-        // Redistribuiting All Listener to various observers
 
+        // Redistribuiting All Listener to various observers
+        startEnabler.addListener(biddingTrail);
+        startEnabler.addListener(cardOnBoard);
+        for(PlayerHand player: players){
+            startEnabler.addListener(player);
+            eventEnabler.addPlayerAsListener(player);
+            endGameEnabler.addPlayerListener(player);
+        }
+
+        eventEnabler.addCardOnBoardAsListener(cardOnBoard);
     }
 
     @Override
@@ -67,7 +79,7 @@ public class Observer implements IObserverTurnMachine, IBuildingOnPlayVisitor {
 
     @Override
     public void notifyEventApplication() {
-        // TODO
+        eventEnabler.applyEvent();
     }
 
     @Override

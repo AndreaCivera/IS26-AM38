@@ -1,5 +1,7 @@
 package it.polimi.ingsw.am38.observers.event;
 
+import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
+import it.polimi.ingsw.am38.board.cardOnBoard.ICardOnBoard;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.card.buildings.*;
 import it.polimi.ingsw.am38.card.buildings.onevent.*;
@@ -10,7 +12,7 @@ import java.util.*;
 public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventParserVisitor {
 
     private List<PlayerHand> observerdPlayer;
-
+    private ICardOnBoard cardOnBoard;
     private Map<EventType,List<BuildingOnEventEffect>> buildings;
 
     public EventObserver() {
@@ -71,7 +73,17 @@ public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventPar
         return buildings.get(EventType.STARVATION);
     }
 
-    public void applyEvent(Event event){
+    private void applyEvent(Event event){
         event.apply(observerdPlayer,event.chooseBuildingOnEventObserver(this));
+    }
+
+    public void applyEvent(){
+        for(Event e: cardOnBoard.getEvents()){
+            this.applyEvent(e);
+        }
+    }
+
+    public void addCardOnBoardAsListener(CardOnBoard cardOnBoard){
+        this.cardOnBoard = cardOnBoard;
     }
 }

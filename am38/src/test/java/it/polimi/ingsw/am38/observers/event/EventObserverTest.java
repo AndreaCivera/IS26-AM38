@@ -38,7 +38,7 @@ class EventObserverTest {
         p3.getScoringTable().addPrestigePoints(new PrestigePoint(5));
 
         Event e = new ShamanicRitual(1, 5,-4);
-        o.applyEvent(e);
+        o.applyEvent();
 
         assert(p1.getScoringTable().getPrestigePoints().getValue() == 10);
         assert(p3.getScoringTable().getPrestigePoints().getValue() == 1);

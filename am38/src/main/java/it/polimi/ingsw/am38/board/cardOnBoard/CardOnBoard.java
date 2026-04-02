@@ -158,4 +158,9 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
     public void addCard(Building building) {
         cardFromUpperRow.addCard(building);
     }
+
+    @Override
+    public List<Event> getEvents() {
+        return cardFromBottomRow.getEvents();
+    }
 }

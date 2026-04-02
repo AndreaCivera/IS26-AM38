@@ -7,7 +7,7 @@ import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
 
 import java.util.List;
 
-public class OnDrawObserver{
+public class PlayerTurnObserver {
     // Observer che fa eseguire i turni dei player
     // Bidding Trail manda la lista di Totem per l'ordine di Turno
     // Bidding Trail è il listener per i PlayerTurn tramite l'interfaccia IPlayerTurn (da implementare)
