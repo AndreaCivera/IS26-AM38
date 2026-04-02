@@ -3,7 +3,7 @@ package it.polimi.ingsw.am38.card.characters;
 import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import java.util.Map;
+
 
 class ShamanTest extends BaseCharacterTest{
 

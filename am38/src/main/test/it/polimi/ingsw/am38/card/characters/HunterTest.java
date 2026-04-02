@@ -3,7 +3,6 @@ package it.polimi.ingsw.am38.card.characters;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.util.Map;
 
 public class HunterTest extends BaseCharacterTest{
 

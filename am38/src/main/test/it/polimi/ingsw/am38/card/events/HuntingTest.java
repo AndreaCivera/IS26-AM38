@@ -18,7 +18,7 @@ public class HuntingTest extends BaseEventTest{
         int prestigeBefore = scoringTable.getPrestigePoints().getValue();
 
         hunting.apply(players,buildings);
-        
+
         assertEquals(foodBefore, scoringTable.getFoodPoints().getValue());
         assertEquals(prestigeBefore, scoringTable.getPrestigePoints().getValue());
     }
