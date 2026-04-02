@@ -2,7 +2,10 @@ package it.polimi.ingsw.am38.board.playerHand;
 
 import it.polimi.ingsw.am38.card.characters.*;
 import it.polimi.ingsw.am38.card.characters.Character;
+import it.polimi.ingsw.am38.utilities.Invention;
 import it.polimi.ingsw.am38.utilities.Name;
+
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -12,7 +15,7 @@ public class ScoringTable{
     private FoodPoint foodPoints;
     private PrestigePoint prestigePoints;
     private Map<CharacterType, Integer> numOfCharacters;
-    private Map<String, Integer> numOfInventions;
+    private Map<Invention, Integer> numOfInventions;
     private Integer shamanStars;
     private FoodPoint buildingDiscountPoints;
 
@@ -20,7 +23,7 @@ public class ScoringTable{
         this.modifiers = new ModifierTable();
         this.foodPoints = new FoodPoint(0);
         this.prestigePoints = new PrestigePoint(0);
-        this.numOfInventions = new HashMap<>();
+        this.numOfInventions = new EnumMap<>(Invention.class);
         this.numOfCharacters = new HashMap<>();
         this.shamanStars = 0;
         buildingDiscountPoints = new FoodPoint(0);
@@ -29,8 +32,8 @@ public class ScoringTable{
             numOfCharacters.put(type, 0);
         }
 
-        for (String name : Name.getInventionNames()){
-            numOfInventions.put(name,0);
+        for (Invention invention : Invention.values()){
+            numOfInventions.put(invention,0);
         }
     }
 
@@ -79,11 +82,11 @@ public class ScoringTable{
         numOfCharacters.put(type, numOfCharacters.get(type) + 1);
     }
 
-    public void incrementInventions(String inventionSymbol) {
-        numOfInventions.put(inventionSymbol, numOfInventions.get(inventionSymbol) + 1);
+    public void incrementInventions(Invention invention) {
+        numOfInventions.put(invention, numOfInventions.get(invention) + 1);
     }
 
-    public Integer getNumofInventions(String invention){
+    public Integer getNumofInventions(Invention invention){
         return numOfInventions.get(invention);
     }
 

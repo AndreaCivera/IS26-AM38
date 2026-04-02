@@ -7,6 +7,7 @@ import it.polimi.ingsw.am38.board.playerHand.ScoringResults;
 import it.polimi.ingsw.am38.card.buildings.*;
 import it.polimi.ingsw.am38.card.buildings.onendgame.BuildingOnEndGameEffect;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
+import it.polimi.ingsw.am38.utilities.Invention;
 import it.polimi.ingsw.am38.utilities.Name;
 
 import java.util.ArrayList;
@@ -36,8 +37,8 @@ public class EndGameObserver {
             Integer numOfInventors = player.getScoringTable().getNumOfCharacters(CharacterType.INVENTOR);
 
             Integer countDifferentInvention = 0;
-            for (String invention : Name.getInventionNames()){
-                if(player.getScoringTable().getNumofInventions(invention).equals(1)){
+            for (Invention invention : Invention.values()){
+                if(player.getScoringTable().getNumofInventions(invention)>0){
                     countDifferentInvention++;
                 }
             }

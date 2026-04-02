@@ -1,16 +1,18 @@
 package it.polimi.ingsw.am38.card.characters;
 
 import it.polimi.ingsw.am38.board.playerHand.*;
+import it.polimi.ingsw.am38.utilities.Invention;
 
 import java.util.Map;
 
 public class Inventor extends Character {
-    private final String inventionSymbol;
+    private final Invention inventionSymbol;
 
-    public Inventor(Integer era, String inventionSymbol) {
+    public Inventor(Integer era, Invention inventionSymbol) {
         super(era);
         this.inventionSymbol = inventionSymbol;
     }
+
     @Override
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
         playerHand.getModifierTable().put(ModifierKey.ISINVENTOR, true);

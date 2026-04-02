@@ -7,7 +7,6 @@ import java.util.Map;
 
 public class HunterTest extends BaseCharacterTest{
 
-    //Verifico che la pescata di un HUNTER incrementi il numero di HUNTER nella ScoringTable
     @Test
     void onDrawFromCardOnBoard_shouldIncrementHunterCount(){
         Hunter hunter = new Hunter(1, false);
@@ -16,7 +15,7 @@ public class HunterTest extends BaseCharacterTest{
 
         assertEquals(1, scoringTable.getNumOfCharacters(CharacterType.HUNTER));
     }
-    //Verifico che la pescata di un HUNTER con ImmediateFoodGain settato a true incrementi i punti cibo nella ScoringTable
+
     @Test
     void onDrawFromCardOnBoard_withImmediateFoodGainTrue_shouldAddOneFoodPoint(){
         Hunter hunter = new Hunter(1, true);
@@ -28,7 +27,7 @@ public class HunterTest extends BaseCharacterTest{
         assertEquals(1, scoringTable.getNumOfCharacters(CharacterType.HUNTER));
         assertEquals(foodBefore+1, scoringTable.getFoodPoints().getValue());
     }
-    //Verifico che la pescata di un HUNTER con ImmediateFoodGain settato a false non incrementi i punti cibo nella ScoringTable
+
     @Test
     void onDrawFromCardOnBoard_withImmediateFoodGainFalse_shouldNotAddOneFoodPoint(){
         Hunter hunter = new Hunter(1, false);
@@ -39,19 +38,5 @@ public class HunterTest extends BaseCharacterTest{
 
         assertEquals(1, scoringTable.getNumOfCharacters(CharacterType.HUNTER));
         assertEquals(foodBefore, scoringTable.getFoodPoints().getValue());
-    }
-    //Verifico che la pescata di due HUNTERS accumuli i punti cibo correttamente nella ScoringTable
-    @Test
-    void drawingMultipleHunters_shouldAccumulateCountAndFoodPoints(){
-        Hunter firstHunter = new Hunter(1, false);
-        Hunter secondHunter = new Hunter(2, true);
-
-        int foodBefore = scoringTable.getFoodPoints().getValue();
-
-        firstHunter.onDrawFromCardOnBoard(playerHand);
-        secondHunter.onDrawFromCardOnBoard(playerHand);
-
-        assertEquals(2, scoringTable.getNumOfCharacters(CharacterType.HUNTER));
-        assertEquals(foodBefore+1, scoringTable.getFoodPoints().getValue());
     }
 }

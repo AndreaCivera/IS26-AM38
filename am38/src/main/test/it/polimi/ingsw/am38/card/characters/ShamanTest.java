@@ -6,12 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.Map;
 
 class ShamanTest extends BaseCharacterTest{
-    //verifico che SHAMANSTARS sia inizializzato a 0
+
     @Test
     void shamanStars_settingAtStart(){
         assertEquals(0, modifierTable.get(ModifierKey.SHAMANSTARS));
     }
-    //Verifico che la pescata di uno SHAMAN incrementi correttamente il contatore nella ScoringTable
+
     @Test
     void onDrawFromCardOnBoard_shouldIncrementShamanCount(){
         Shaman shaman = new Shaman(1, 2);
@@ -19,7 +19,7 @@ class ShamanTest extends BaseCharacterTest{
         shaman.onDrawFromCardOnBoard(playerHand);
         assertEquals(1, scoringTable.getNumOfCharacters(CharacterType.SHAMAN));
     }
-    //Verifico che la pescata di uno SHAMAN incrementi SHAMANSTARS
+
     @Test
     void OnDrawFromCardOnBoard_shouldIncreaseShamanStarsModifier(){
         Shaman shaman = new Shaman(1, 2);
@@ -30,7 +30,7 @@ class ShamanTest extends BaseCharacterTest{
 
         assertEquals(starsBefore + 2, modifierTable.get(ModifierKey.SHAMANSTARS));
     }
-    //Verifico che il numero di SHAMAN e quello di SHAMANSTARS si accumulino correttamente
+
     @Test
     void drawingMultipleShamans_shouldAccumulateReligionStars(){
         Shaman firstShaman =  new Shaman(1, 2);

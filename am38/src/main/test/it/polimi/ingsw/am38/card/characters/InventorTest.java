@@ -1,0 +1,68 @@
+package it.polimi.ingsw.am38.card.characters;
+
+import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
+import it.polimi.ingsw.am38.utilities.Invention;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+public class InventorTest extends BaseCharacterTest {
+
+    @Test
+    void isInventor_shouldStartAsFalse(){
+        assertEquals(false, modifierTable.get(ModifierKey.ISINVENTOR));
+    }
+
+    @Test
+    void onDrawFromCardOnBoard_shouldSetInventorToTrue(){
+        Inventor inventor = new Inventor(1, Invention.NAVIGATION);
+
+        inventor.onDrawFromCardOnBoard(playerHand);
+
+        assertTrue(modifierTable.get(ModifierKey.ISINVENTOR));
+    }
+
+    @Test
+    void onDrawFromCardOnBoard_shouldIncrementInventorCount(){
+        Inventor inventor = new Inventor(1, Invention.NAVIGATION);
+
+        inventor.onDrawFromCardOnBoard(playerHand);
+
+        assertEquals(1, scoringTable.getNumOfCharacters(CharacterType.INVENTOR));
+    }
+
+    @Test
+    void onDrawFromCardOnBoard_shouldRegisterInventionSymbol(){
+        Inventor inventor = new Inventor(1, Invention.NAVIGATION);
+
+        inventor.onDrawFromCardOnBoard(playerHand);
+
+        assertEquals(1, scoringTable.getNumofInventions(Invention.NAVIGATION));
+    }
+
+    @Test
+    void drawingInventorsWithDifferentInventionSymbols_shouldRegisterCorrectlyInventionSymbols(){
+        Inventor firstInventor = new Inventor(1, Invention.NAVIGATION);
+        Inventor secondInventor = new Inventor(2, Invention.BAKERY);
+
+        firstInventor.onDrawFromCardOnBoard(playerHand);
+        secondInventor.onDrawFromCardOnBoard(playerHand);
+
+        assertTrue(modifierTable.get(ModifierKey.ISINVENTOR));
+        assertEquals(2, scoringTable.getNumOfCharacters(CharacterType.INVENTOR));
+        assertEquals(1, scoringTable.getNumofInventions(Invention.NAVIGATION));
+        assertEquals(1, scoringTable.getNumofInventions(Invention.BAKERY));
+    }
+
+    @Test
+    void drawingTwoInventorsWithSameInventionSymbols_shouldRegisterCorrectlyInventionSymbols(){
+        Inventor firstInventor = new Inventor(1, Invention.NAVIGATION);
+        Inventor secondInventor = new Inventor(2, Invention.NAVIGATION);
+
+        firstInventor.onDrawFromCardOnBoard(playerHand);
+        secondInventor.onDrawFromCardOnBoard(playerHand);
+
+        assertEquals(2, scoringTable.getNumOfCharacters(CharacterType.INVENTOR));
+        assertEquals(2, scoringTable.getNumofInventions(Invention.NAVIGATION));
+    }
+}

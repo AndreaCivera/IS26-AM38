@@ -47,7 +47,7 @@ public abstract class Building extends Card {
         effect.applyEffect(this.owner);
     }
 
-    private abstract void addAsListenerEffect(BuildingVisitor buildingVisitor);
+    //private abstract void addAsListenerEffect(BuildingVisitor buildingVisitor);
 
     @Override
     public String getAttributes(){

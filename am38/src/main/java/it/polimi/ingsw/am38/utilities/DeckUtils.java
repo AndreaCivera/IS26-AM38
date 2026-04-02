@@ -44,10 +44,10 @@ public class DeckUtils {
         }
 
         // Inventors
-        basicDeck.add(new Inventor(1, "Navigation"));
-        basicDeck.add(new Inventor(1, "Bakery"));
-        basicDeck.add(new Inventor(1, "Leatherworking"));
-        basicDeck.add(new Inventor(1, "Weaponry"));
+        basicDeck.add(new Inventor(1, Invention.NAVIGATION));
+        basicDeck.add(new Inventor(1, Invention.BAKERY));
+        basicDeck.add(new Inventor(1, Invention.LEATHERWORKING));
+        basicDeck.add(new Inventor(1, Invention.WEAPONRY));
 
         // Events
         basicDeck.add(new Hunting(1, 1,1));
@@ -82,9 +82,9 @@ public class DeckUtils {
         advancedDeck.add(new Artist(1));
 
         // Inventors
-        advancedDeck.add(new Inventor(1,"Knotting"));
-        advancedDeck.add(new Inventor(1,"Music"));
-        advancedDeck.add(new Inventor(1,"Pottery"));
+        advancedDeck.add(new Inventor(1,Invention.KNOTTING));
+        advancedDeck.add(new Inventor(1,Invention.MUSIC));
+        advancedDeck.add(new Inventor(1,Invention.POTTERY));
 
 
 
@@ -122,11 +122,11 @@ public class DeckUtils {
         basicDeck.add(new Picker(2));
 
         // Inventors
-        basicDeck.add(new Inventor(2, "ToyMaking"));
-        basicDeck.add(new Inventor(2, "Pottery"));
-        basicDeck.add(new Inventor(2, "Leatherworking"));
-        basicDeck.add(new Inventor(2, "Music"));
-        basicDeck.add(new Inventor(2, "Knotting"));
+        basicDeck.add(new Inventor(2, Invention.TOYMAKING));
+        basicDeck.add(new Inventor(2, Invention.POTTERY));
+        basicDeck.add(new Inventor(2, Invention.LEATHERWORKING));
+        basicDeck.add(new Inventor(2, Invention.MUSIC));
+        basicDeck.add(new Inventor(2, Invention.KNOTTING));
 
         // Hunters
         basicDeck.add(new Hunter(2, false));
@@ -160,7 +160,7 @@ public class DeckUtils {
         if(numOfPlayer.equals(3)) return advancedDeck;
 
         // Inventors
-        advancedDeck.add(new Inventor(2,"Fishing"));
+        advancedDeck.add(new Inventor(2,Invention.FISHING));
 
         // Hunters
         advancedDeck.add(new Hunter(2,true));
@@ -216,10 +216,10 @@ public class DeckUtils {
         basicDeck.add(new Picker(3));
 
         // Inventors
-        basicDeck.add(new Inventor(3, "ToyMaking"));
-        basicDeck.add(new Inventor(3, "Bakery"));
-        basicDeck.add(new Inventor(3, "Fishing"));
-        basicDeck.add(new Inventor(3, "Jewellery"));
+        basicDeck.add(new Inventor(3, Invention.TOYMAKING));
+        basicDeck.add(new Inventor(3, Invention.BAKERY));
+        basicDeck.add(new Inventor(3, Invention.FISHING));
+        basicDeck.add(new Inventor(3, Invention.JEWELLERY));
 
         // Events
         basicDeck.add(new Hunting(3, 3,1));
@@ -235,8 +235,8 @@ public class DeckUtils {
         if(numOfPlayer.equals(2)) return advancedDeck;
 
         // Inventors
-        advancedDeck.add(new Inventor(3,"Navigation"));
-        advancedDeck.add(new Inventor(3,"Weaponry"));
+        advancedDeck.add(new Inventor(3,Invention.NAVIGATION));
+        advancedDeck.add(new Inventor(3,Invention.WEAPONRY));
 
         // Shamans
         advancedDeck.add(new Shaman(3,2));
@@ -247,7 +247,7 @@ public class DeckUtils {
         advancedDeck.add(new Shaman(3,2));
 
         // Inventors
-        advancedDeck.add(new Inventor(3,"Jewellery"));
+        advancedDeck.add(new Inventor(3, Invention.JEWELLERY));
 
         // Picker
         advancedDeck.add(new Picker(3));
