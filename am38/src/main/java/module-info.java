@@ -4,6 +4,7 @@ module it.polimi.ingsw.am38 {
     requires com.fasterxml.jackson.databind;
     requires com.fasterxml.jackson.core;
     requires junit;
+    requires it.polimi.ingsw.am38;
 
 
     opens it.polimi.ingsw.am38 to javafx.fxml;

@@ -4,6 +4,7 @@ import it.polimi.ingsw.am38.board.cardOnBoard.ICardVisitor;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.card.buildings.Building;
+import it.polimi.ingsw.am38.observers.event.EventObserver;
 
 import java.util.List;
 import java.util.Map;
@@ -28,5 +29,7 @@ public abstract class Event extends Card {
     public void acceptCardParser(ICardVisitor visitor) {
         visitor.addCard((Event) this);
     }
+
+    public abstract void applyWithObserver(EventObserver observer);
 
 }

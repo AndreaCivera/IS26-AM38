@@ -22,7 +22,7 @@ public class StarvationTest extends BaseEventTest{
 
         scoringTable.addFoodPoints(new FoodPoint(5));
 
-        Starvation starvation = new Starvation(1, 2);
+        Starvation starvation = new Starvation(2, -2);
 
         players.add(playerHand);
         starvation.apply(players, buildings);
@@ -43,7 +43,7 @@ public class StarvationTest extends BaseEventTest{
 
         scoringTable.addFoodPoints(new FoodPoint(1));
 
-        Starvation starvation = new Starvation(1, 2);
+        Starvation starvation = new Starvation(2, -2);
         players.add(playerHand);
         starvation.apply(players, buildings);
 
@@ -63,7 +63,7 @@ public class StarvationTest extends BaseEventTest{
 
         scoringTable.addFoodPoints(new FoodPoint(1));
 
-        Starvation starvation = new Starvation(1, 2);
+        Starvation starvation = new Starvation(2, -2);
         players.add(playerHand);
 
         starvation.apply(players, buildings);
@@ -82,7 +82,7 @@ public class StarvationTest extends BaseEventTest{
 
         scoringTable.addFoodPoints(new FoodPoint(3));
 
-        Starvation starvation = new Starvation(1, 2);
+        Starvation starvation = new Starvation(2, -2);
         players.add(playerHand);
 
         starvation.apply(players, buildings);

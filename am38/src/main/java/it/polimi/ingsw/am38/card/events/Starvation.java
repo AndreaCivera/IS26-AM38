@@ -5,6 +5,7 @@ import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
+import it.polimi.ingsw.am38.observers.event.EventObserver;
 
 import java.util.List;
 import java.util.Map;
@@ -38,11 +39,14 @@ public class Starvation extends Event{
             else{
                 int missingFood = requiredFood - availableFood;
                 player.getScoringTable().addFoodPoints(new FoodPoint(-availableFood));
-                player.getScoringTable().addPrestigePoints(new PrestigePoint(-missingFood * prestigePointMalus.getValue()));
+                player.getScoringTable().addPrestigePoints(new PrestigePoint(missingFood * prestigePointMalus.getValue()));
             }
         }
     }
-
+    @Override
+    public void applyWithObserver(EventObserver observer){
+        apply(observer.getListeners(), observer.getBuildings(EventType.STARVATION));
+    }
     @Override
     protected Map<String, Object> buildAttributesMap() {
         Map<String, Object> attributes = super.buildAttributesMap();

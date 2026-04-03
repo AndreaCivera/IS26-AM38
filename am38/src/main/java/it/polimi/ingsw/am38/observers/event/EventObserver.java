@@ -26,10 +26,13 @@ public class EventObserver implements IBuildingEventVisitor{
             observerdPlayer.add(newListener);
         }
     }
-    public void applyEvent(Event event){
-        event.apply(observerdPlayer, buildings.get(event.getEventType()));
-    }
+   public List<Building> getBuildings(EventType eventType) {
+        return buildings.getOrDefault(eventType, new ArrayList<>());
+   }
 
+   public void applyEvent(Event event){
+        event.applyWithObserver(this);
+   }
     // Visitor Pattern
     public void addBuildingAsListener(BuildingOnStarvation building) {
         buildings.get(EventType.STARVATION).add(building);

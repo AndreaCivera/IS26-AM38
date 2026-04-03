@@ -5,6 +5,7 @@ import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnCavePainting;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
+import it.polimi.ingsw.am38.observers.event.EventObserver;
 
 import java.util.List;
 import java.util.Map;
@@ -33,7 +34,7 @@ public class CavePainting extends Event{
         for(PlayerHand player : players){
             Integer numArtists = player.getScoringTable().getNumOfCharacters(CharacterType.ARTIST);
             if(numArtists <= maxArtistsForMalus){
-                player.getScoringTable().addPrestigePoints(new PrestigePoint(-prestigePointMalus.getValue()));
+                player.getScoringTable().addPrestigePoints(prestigePointMalus);
             }
             else if (numArtists>=minArtistsForBonus){
                 int totalBonus = numArtists * prestigePointBonus.getValue();
@@ -45,6 +46,10 @@ public class CavePainting extends Event{
         }
     }
 
+    @Override
+    public void applyWithObserver(EventObserver observer){
+        apply(observer.getListeners(), observer.getBuildings(EventType.CAVEPAINTING));
+    }
 
     @Override
     protected Map<String, Object> buildAttributesMap() {

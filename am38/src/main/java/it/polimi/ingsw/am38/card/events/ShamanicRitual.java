@@ -4,6 +4,7 @@ import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.card.buildings.Building;
+import it.polimi.ingsw.am38.observers.event.EventObserver;
 
 import java.util.List;
 import java.util.Map;
@@ -59,6 +60,11 @@ public class ShamanicRitual extends Event{
                 }
             }
         }
+    }
+
+    @Override
+    public void applyWithObserver(EventObserver observer){
+        apply(observer.getListeners(), observer.getBuildings(EventType.SHAMANICRITUAL));
     }
 
     @Override
