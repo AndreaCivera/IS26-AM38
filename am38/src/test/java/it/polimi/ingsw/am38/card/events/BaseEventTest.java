@@ -4,6 +4,8 @@ import it.polimi.ingsw.am38.board.playerHand.ModifierTable;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.ScoringTable;
 import it.polimi.ingsw.am38.card.buildings.Building;
+import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
+import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 
 import java.util.ArrayList;
@@ -23,18 +25,19 @@ public class BaseEventTest {
     protected ModifierTable thirdModifierTable;
 
     protected List<PlayerHand> players;
-    protected List<Building> buildings;
+    protected List<BuildingOnEventEffect> buildings;
 
     @BeforeEach
     public void setUp() {
-        playerHand = new PlayerHand(1);
-        playerHand.init(null);
+        GameConfiguration gameConfiguration = new GameConfiguration(3,69, "Mesos non fa paura");
+        playerHand = new PlayerHand();
+        playerHand.init(gameConfiguration);
 
-        secondPlayerHand = new PlayerHand(2);
-        secondPlayerHand.init(null);
+        secondPlayerHand = new PlayerHand();
+        secondPlayerHand.init(gameConfiguration);
 
-        thirdPlayerHand = new PlayerHand(3);
-        thirdPlayerHand.init(null);
+        thirdPlayerHand = new PlayerHand();
+        thirdPlayerHand.init(gameConfiguration);
 
         scoringTable = playerHand.getScoringTable();
         secondScoringTable = secondPlayerHand.getScoringTable();

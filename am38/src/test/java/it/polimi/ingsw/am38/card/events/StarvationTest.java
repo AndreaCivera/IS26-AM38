@@ -90,4 +90,6 @@ public class StarvationTest extends BaseEventTest{
         assertEquals(3,scoringTable.getFoodPoints().getValue());
         assertEquals(0,scoringTable.getPrestigePoints().getValue());
     }
+
+
 }

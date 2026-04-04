@@ -18,6 +18,7 @@ public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventPar
     public EventObserver() {
         this.observerdPlayer = new LinkedList<PlayerHand>();
         this.buildings = new HashMap<EventType, List<BuildingOnEventEffect>>();
+
         this.buildings.put(EventType.SHAMANICRITUAL,null);
         this.buildings.put(EventType.HUNTING,null);
 

@@ -14,6 +14,7 @@ public class HuntingTest extends BaseEventTest{
 
         players.add(playerHand);
 
+
         int foodBefore = scoringTable.getFoodPoints().getValue();
         int prestigeBefore = scoringTable.getPrestigePoints().getValue();
 
