@@ -16,7 +16,7 @@ import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Observer implements IObserverTurnMachine, IBuildingOnPlayVisitor {
+public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisitor {
     private List<PlayerHand> players;
     private BiddingTrail biddingTrail;
     private CardOnBoard cardOnBoard;
@@ -32,7 +32,7 @@ public class Observer implements IObserverTurnMachine, IBuildingOnPlayVisitor {
     GameConfiguration configuration;
 
 
-    public Observer(GameConfiguration configuration) {
+    public ToGameState(GameConfiguration configuration) {
         this.configuration = configuration;
 
         // Inizializing all Observers

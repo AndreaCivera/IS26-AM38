@@ -1,97 +1,126 @@
 package it.polimi.ingsw.am38.turnmachine;
 
-import it.polimi.ingsw.am38.exceptions.NoValidStateException;
-import it.polimi.ingsw.am38.observers.IObserverTurnMachine;
+import it.polimi.ingsw.am38.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.card.Card;
+import it.polimi.ingsw.am38.observers.GameState;
+import it.polimi.ingsw.am38.observers.ITurnMachineToGameState;
 
-public enum TurnMachineState implements ITurnMachineBehaviour {
+import java.util.List;
+
+public enum TurnMachineState implements IControllerToTurnMachineState {
+
     INIT_GAME{
         @Override
-        public void play(IObserverTurnMachine observerTurnMachine) {
-            observerTurnMachine.notifyInitGame();
+        public void addPlayer(ColorType color, String playerName) {
+            gameState.notifyAddPlayer(color,playerName);
         }
 
         @Override
-        public TurnMachineState next(IObserverTurnMachine observerTurnMachine) {
-            return CHOOSE_ACTION;
+        public void startGame(GameConfiguration gameConfiguration){
+            gameState.notifyStartGame(gameConfiguration);
+            transitionToNextState();
+        }
+
+        @Override
+        void transitionToNextState(){
+            turnMachineNextStateSetter.setNextState(CHOOSE_ACTION, "UpdatedState");
         }
     },
 
 
     CHOOSE_ACTION{
         @Override
-        public void play(IObserverTurnMachine observerTurnMachine) {
-            observerTurnMachine.notifyChoseAction();
+        public void setPosition(Totem totem, Integer position){
+                gameState.notifySetPosition(totem, position);
+                if(!gameState.validRemainingPlayer()){
+                    transitionToNextState();
+                }
         }
 
         @Override
-        public TurnMachineState next(IObserverTurnMachine observerTurnMachine) {
-            return PLAYER_TURN;
+        public void transitionToNextState(){
+            turnMachineNextStateSetter.setNextState(PLAYER_TURN, "UpdatedState");
         }
     },
 
     PLAYER_TURN{
         @Override
-        public void play(IObserverTurnMachine observerTurnMachine) {
-            observerTurnMachine.notifyPlayerTurn();
+        public void chooseCard(List<Card> selectedCard, Totem totem){
+            gameState.notifyChooseCard(selectedCard,totem);
+            if(!gameState.validRemainingPlayer()){
+                transitionToNextState();
+            }
         }
 
         @Override
-        public TurnMachineState next(IObserverTurnMachine observerTurnMachine) {
-            return EVENT_APPLICATION;
+        public void transitionToNextState(){
+            TurnMachineState nextState = EVENT_APPLICATION;
+            turnMachineNextStateSetter.setNextState(nextState, "UpdatedState");
+            nextState.transitionToNextState();
         }
     },
 
     EVENT_APPLICATION{
         @Override
-        public void play(IObserverTurnMachine observerTurnMachine) {
-            observerTurnMachine.notifyEventApplication();
+        public void transitionToNextState(){
+            applyEvent();
+            TurnMachineState nextState = NEXT_ROUND;
+            turnMachineNextStateSetter.setNextState(nextState,"UpdatedState");
+            nextState.transitionToNextState();
         }
 
-        @Override
-        public TurnMachineState next(IObserverTurnMachine observerTurnMachine) {
-            return NEXT_ROUND;
+        private void applyEvent(){
+            gameState.notifyEventApplication();
         }
     },
 
     NEXT_ROUND{
         @Override
-        public void play(IObserverTurnMachine observerTurnMachine) {
-            observerTurnMachine.notifyNextRound();
-        }
+        public void transitionToNextState(){
+            gameState.notifyEndRound();
+            TurnMachineState nextState;
 
-        @Override
-        public TurnMachineState next(IObserverTurnMachine observerTurnMachine) {
-            if(observerTurnMachine.getCurrentRound().equals(10)){
-                return END_GAME;
-            } else if (observerTurnMachine.getCurrentRound() < 10) {
-                return INIT_GAME;
+            if(gameState.getCurrentRound().equals(10)){
+                nextState = END_GAME;
+                turnMachineNextStateSetter.setNextState(nextState,"UpdatedState");
+                nextState.transitionToNextState();
             }
-            else throw new NoValidStateException("Stato Puzzone non trovato");
+            else {
+                nextState = CHOOSE_ACTION;
+                turnMachineNextStateSetter.setNextState(nextState,"UpdatedState");
+            }
         }
-
     },
 
     END_GAME{
         @Override
-        public void play(IObserverTurnMachine observerTurnMachine) {
-            observerTurnMachine.notifyEndGame();
-        }
-
-        @Override
-        public TurnMachineState next(IObserverTurnMachine observerTurnMachine) throws NoValidStateException {
-            return IDLE;
+        public void transitionToNextState(){
+            TurnMachineState nextState = IDLE;
+            turnMachineNextStateSetter.setNextState(IDLE,gameState.getFinalResult());
+            nextState.transitionToNextState();
         }
     },
 
     IDLE{
         @Override
-        public TurnMachineState next(IObserverTurnMachine observerTurnMachine) throws NoValidStateException {
-            return IDLE;
+        public void transitionToNextState(){
+            turnMachineNextStateSetter.setNextState(IDLE,"GameEnd");
         }
+    };
 
-        @Override
-        public void play(IObserverTurnMachine observerTurnMachine) {
-            return;
-        }
-    },
+    private static ITurnMachineToGameState gameState;
+
+    public void setTurnMachineNextStateSetter(ITurnMachineNextStateSetter turnMachineNextStateSetter) {
+        TurnMachineState.turnMachineNextStateSetter = turnMachineNextStateSetter;
+    }
+
+    private static ITurnMachineNextStateSetter turnMachineNextStateSetter;
+
+    public void setGameState(GameState gameState) {
+        this.gameState = gameState;
+    }
+
+    private static UpdaterMerger merger = new UpdaterMerger();
+    abstract void transitionToNextState();
 }
