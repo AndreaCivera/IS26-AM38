@@ -33,17 +33,6 @@ public class EventObserver implements IBuildingEventVisitor{
    public void applyEvent(Event event){
         event.applyWithObserver(this);
    }
-    // Visitor Pattern
-    public void addBuildingAsListener(BuildingOnStarvation building) {
-        buildings.get(EventType.STARVATION).add(building);
-    }
-    public void addBuildingAsListener(BuildingOnShamanicRitual building) {buildings.get(EventType.SHAMANICRITUAL).add(building);}
-    public void addBuildingAsListener(BuildingOnHunting building) {
-        buildings.get(EventType.HUNTING).add(building);
-    }
-    public void addBuildingAsListener(BuildingOnCavePainting building) {
-        buildings.get(EventType.CAVEPAINTING).add(building);
-    }
 
 
     @Override
