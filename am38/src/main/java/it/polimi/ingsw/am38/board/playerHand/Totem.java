@@ -1,12 +1,13 @@
 package it.polimi.ingsw.am38.board.playerHand;
 
 public class Totem {
-    private String color;   //ha senso il colore? terrei solo id oppure solo colore
+    private String color;
     private final int id;
+    private final String playerName;
 
-    public Totem(int id) {
+    public Totem(int id, String playerName) {
         this.id = id;
-        this.color = "magenta";
+        this.playerName = playerName;
     }
 
     public String getColor() {

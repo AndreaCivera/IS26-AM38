@@ -1,29 +1,82 @@
 package it.polimi.ingsw.am38.turnmachine;
 
-import it.polimi.ingsw.am38.exceptions.NoValidStateException;
-import it.polimi.ingsw.am38.observers.IObserverTurnMachine;
-import it.polimi.ingsw.am38.observers.Observer;
+import it.polimi.ingsw.am38.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.card.Card;
+import it.polimi.ingsw.am38.controller.IControllerToTurnMachine;
+import it.polimi.ingsw.am38.exceptions.*;
+import it.polimi.ingsw.am38.observers.GameState;
 
-public class TurnMachine{
-    private IObserverTurnMachine observerTurnMachine;
-    private ITurnMachineBehaviour state;
+import java.util.List;
 
-    public TurnMachine(GameConfiguration configuration) {
+public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextStateSetter{
+    private TurnMachineState state;
+    private IVirtualView virtualView;
+
+    public TurnMachine() {
         this.state = TurnMachineState.IDLE;
-
-        this.observerTurnMachine = new Observer(configuration);
+        state.setGameState(new GameState());
+        state.setTurnMachineNextStateSetter(this);
     }
 
-    public void start(){
-        state = TurnMachineState.INIT_GAME;
-        while(!state.equals(TurnMachineState.IDLE)){
-            state.play(observerTurnMachine);
-            try{
-                state = state.next(observerTurnMachine);
-            }
-            catch(NoValidStateException e){
-                System.out.println("Invalid State Accepted");
-            }
+
+    // IController interface implementation
+    @Override
+    public void addPlayer(ColorType color, String name) {
+        try{
+            state.addPlayer(color, name);
         }
+        catch(NoValidColorException e){
+            // TODO: Messaggio Json
+            virtualView.updateView("No valid color found");
+        } catch (NoValidActionInStateException e) {
+            virtualView.updateView("No valid action found");
+        }
+    };
+
+    @Override
+    public void startGame(GameConfiguration gameConfiguration){
+        try {
+            state.startGame(gameConfiguration);
+        }
+        catch(NoValidActionInStateException e){
+            virtualView.updateView("No valid action found");
+        }
+    };
+
+    @Override
+    public void setPosition(Totem totem, Integer position){
+        try{
+            state.setPosition(totem, position);
+        }
+        catch (NoValidPositionException e){
+            virtualView.updateView("No valid position found");
+        } catch (NoCurrentPlayerActionException e) {
+            virtualView.updateView("No current player action found");
+        }
+        catch (NoValidActionInStateException e){
+            virtualView.updateView("No valid action found");
+        }
+    };
+
+    @Override
+    public void chooseCard(List<Card> selectedCard, Totem totem){
+        try{
+            state.chooseCard(selectedCard, totem);
+        }
+        catch(NoCurrentPlayerActionException e){
+            virtualView.updateView("No current player action found");
+        } catch (NoValidDrawnCardException e) {
+            virtualView.updateView("No valid drawn card found");
+        } catch (NoValidActionInStateException e) {
+            virtualView.updateView("No valid action found");
+        }
+    };
+
+    public void setNextState(TurnMachineState nextState, String updatedState){
+        this.state = nextState;
+        virtualView.updateView(updatedState);
     }
+
+
 }

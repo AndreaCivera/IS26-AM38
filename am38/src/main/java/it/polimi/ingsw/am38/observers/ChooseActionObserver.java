@@ -2,7 +2,6 @@ package it.polimi.ingsw.am38.observers;
 
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.controller.IController;
 import it.polimi.ingsw.am38.observers.chooseaction.IChooseActionListener;
 
 public class ChooseActionObserver {
