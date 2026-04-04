@@ -4,7 +4,10 @@ import it.polimi.ingsw.am38.board.playerHand.ModifierTable;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.ScoringTable;
 import it.polimi.ingsw.am38.card.buildings.Building;
+import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
+import it.polimi.ingsw.am38.card.buildings.onendgame.BuildingOnEndGameEffect;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
+import it.polimi.ingsw.am38.observers.ondraw.IBuildingOnPlayVisitor;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 
@@ -26,6 +29,8 @@ public class BaseEventTest {
 
     protected List<PlayerHand> players;
     protected List<BuildingOnEventEffect> buildings;
+
+    protected IBuildingOnPlayVisitor noOpBuildingVisitor;
 
     @BeforeEach
     public void setUp() {
@@ -49,5 +54,20 @@ public class BaseEventTest {
 
         players = new ArrayList<>();
         buildings = new ArrayList<>();
+
+        noOpBuildingVisitor = new IBuildingOnPlayVisitor() {
+            @Override
+            public void addBuildingAsListener(BuildingOnEventEffect building) {
+                //no op;
+            }
+            @Override
+            public void addBuildingAsListener(BuildingOnDrawEffect building){
+                //no op;
+            }
+            @Override
+            public void addBuildingAsListener(BuildingOnEndGameEffect building){
+                //no op;
+            }
+        };
     }
 }

@@ -1,5 +1,9 @@
 package it.polimi.ingsw.am38.card.events;
 
+import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
+import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
+import it.polimi.ingsw.am38.card.buildings.BuildingEffectName;
+import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnHunting;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
 import it.polimi.ingsw.am38.card.characters.Hunter;
 import org.junit.jupiter.api.Test;
@@ -65,8 +69,8 @@ public class HuntingTest extends BaseEventTest{
         Hunter secondPlayerHunter2 = new Hunter(1,false);
 
         firstPlayerHunter.onDrawFromCardOnBoard(playerHand);
-        secondPlayerHunter1.onDrawFromCardOnBoard(playerHand);
-        secondPlayerHunter2.onDrawFromCardOnBoard(playerHand);
+        secondPlayerHunter1.onDrawFromCardOnBoard(secondPlayerHand);
+        secondPlayerHunter2.onDrawFromCardOnBoard(secondPlayerHand);
 
         Hunting hunting = new Hunting(1,1,1);
         players.add(playerHand);
@@ -79,5 +83,33 @@ public class HuntingTest extends BaseEventTest{
 
         assertEquals(2, secondScoringTable.getFoodPoints().getValue());
         assertEquals(2, secondScoringTable.getPrestigePoints().getValue());
+    }
+
+    @Test
+    void applyWithBuildingOnHunting_shouldAddExtraFoodAndPrestigePoints(){
+        Hunter firstHunter = new Hunter(1,false);
+        Hunter secondHunter = new Hunter(1,false);
+
+        firstHunter.onDrawFromCardOnBoard(playerHand);
+        secondHunter.onDrawFromCardOnBoard(playerHand);
+
+        BuildingOnHunting building = new BuildingOnHunting(
+                1,
+                new PrestigePoint(0),
+                BuildingEffectName.HUNTING_EVENT,
+                new FoodPoint(0)
+        );
+
+        building.onDraw(playerHand,noOpBuildingVisitor);
+        buildings.add(building);
+
+        Hunting hunting = new Hunting(1,1,1);
+        players.add(playerHand);
+
+        hunting.apply(players,buildings);
+
+        assertEquals(2, scoringTable.getNumOfCharacters(CharacterType.HUNTER));
+        assertEquals(4, scoringTable.getFoodPoints().getValue());
+        assertEquals(4, scoringTable.getPrestigePoints().getValue());
     }
 }

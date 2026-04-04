@@ -1,5 +1,9 @@
 package it.polimi.ingsw.am38.card.events;
 
+import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
+import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
+import it.polimi.ingsw.am38.card.buildings.BuildingEffectName;
+import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnCavePainting;
 import it.polimi.ingsw.am38.card.characters.Artist;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
 import org.junit.jupiter.api.Test;
@@ -37,5 +41,32 @@ public class CavePaintingTest extends BaseEventTest{
         cavePainting.apply(players,buildings);
         assertEquals(2, scoringTable.getNumOfCharacters(CharacterType.ARTIST));
         assertEquals(4, scoringTable.getPrestigePoints().getValue());
+    }
+
+    @Test
+    void applyWithBuildingsOnCavePainting_shouldAddExtraFoodPoints(){
+        Artist firstArtist = new Artist(1);
+        Artist secondArtist = new Artist(1);
+
+        firstArtist.onDrawFromCardOnBoard(playerHand);
+        secondArtist.onDrawFromCardOnBoard(playerHand);
+
+        BuildingOnCavePainting building = new BuildingOnCavePainting(
+                1,
+                new PrestigePoint(0),
+                BuildingEffectName.CAVE_PAINTING_EVENT,
+                new FoodPoint(0)
+        );
+        building.onDraw(playerHand, noOpBuildingVisitor);
+        buildings.add(building);
+
+        CavePainting cavePainting = new CavePainting(2, 2, -2, 1, 2);
+        players.add(playerHand);
+
+        cavePainting.apply(players,buildings);
+
+        assertEquals(2, scoringTable.getNumOfCharacters(CharacterType.ARTIST));
+        assertEquals(4, scoringTable.getPrestigePoints().getValue());
+        assertEquals(2, scoringTable.getFoodPoints().getValue());
     }
 }

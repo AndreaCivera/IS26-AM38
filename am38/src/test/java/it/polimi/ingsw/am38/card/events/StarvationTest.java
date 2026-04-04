@@ -1,9 +1,16 @@
 package it.polimi.ingsw.am38.card.events;
 
 import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
+import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
+import it.polimi.ingsw.am38.card.buildings.Building;
+import it.polimi.ingsw.am38.card.buildings.BuildingEffectName;
+import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnStarvation;
 import it.polimi.ingsw.am38.card.characters.Artist;
 import it.polimi.ingsw.am38.card.characters.Hunter;
+import it.polimi.ingsw.am38.card.characters.Inventor;
 import it.polimi.ingsw.am38.card.characters.Picker;
+import it.polimi.ingsw.am38.exceptions.NotEnoughFoodException;
+import it.polimi.ingsw.am38.utilities.Invention;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -90,6 +97,63 @@ public class StarvationTest extends BaseEventTest{
         assertEquals(3,scoringTable.getFoodPoints().getValue());
         assertEquals(0,scoringTable.getPrestigePoints().getValue());
     }
+    @Test
+    void applyWithArtistCounterStarvationBuilding_shouldReduceRequiredFood() throws NotEnoughFoodException {
+        Artist firstArtist = new Artist(1);
+        Artist secondArtist = new Artist(1);
+        Hunter hunter = new Hunter(1, false);
 
+        firstArtist.onDrawFromCardOnBoard(playerHand);
+        secondArtist.onDrawFromCardOnBoard(playerHand);
+        hunter.onDrawFromCardOnBoard(playerHand);
 
+        scoringTable.addFoodPoints(new FoodPoint(1));
+
+        BuildingOnStarvation building = new BuildingOnStarvation(
+                1,
+                new PrestigePoint(0),
+                BuildingEffectName.ARTIST_COUNTER_STARVATION_EVENT,
+                new FoodPoint(0)
+        );
+        building.onDraw(playerHand, noOpBuildingVisitor);
+        buildings.add(building);
+
+        Starvation starvation = new Starvation(2, -2);
+
+        players.add(playerHand);
+        starvation.apply(players, buildings);
+
+        assertEquals(0,scoringTable.getFoodPoints().getValue());
+        assertEquals(0,scoringTable.getPrestigePoints().getValue());
+    }
+    @Test
+    void applyWithInventorCounterStarvationBuilding_shouldReduceRequiredFood() throws NotEnoughFoodException {
+        Inventor firstInventor = new Inventor(1, Invention.NAVIGATION);
+        Inventor secondInventor = new Inventor(1, Invention.BAKERY);
+        Hunter hunter = new Hunter(1, false);
+
+        firstInventor.onDrawFromCardOnBoard(playerHand);
+        secondInventor.onDrawFromCardOnBoard(playerHand);
+        hunter.onDrawFromCardOnBoard(playerHand);
+
+        scoringTable.addFoodPoints(new FoodPoint(1));
+
+        BuildingOnStarvation building = new BuildingOnStarvation(
+                1,
+                new PrestigePoint(0),
+                BuildingEffectName.INVENTOR_COUNTER_STARVATION_EVENT,
+                new FoodPoint(0)
+        );
+
+        building.onDraw(playerHand, noOpBuildingVisitor);
+        buildings.add(building);
+
+        Starvation starvation = new Starvation(2, -2);
+        players.add(playerHand);
+
+        starvation.apply(players, buildings);
+
+        assertEquals(0, scoringTable.getFoodPoints().getValue());
+        assertEquals(0, scoringTable.getPrestigePoints().getValue());
+    }
 }
