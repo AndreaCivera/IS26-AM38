@@ -42,8 +42,4 @@ public class UpperRow {
         buildingCards.add(building);
     }
 
-    public void addBuilding(Building building){
-        buildingCards.add(building);
-    }
-
 }

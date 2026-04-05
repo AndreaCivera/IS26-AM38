@@ -22,6 +22,8 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
     public CardOnBoard(GameConfiguration gameConfiguration) {
         this.cardFromBottomRow = new BottomRow();
         this.cardFromUpperRow = new UpperRow();
+        this.playDeck = new Deck(1,gameConfiguration.getNumOfPlayer(),DeckType.PLAYDECK);
+        this.buildingDeck = new Deck(1, gameConfiguration.getNumOfPlayer(), DeckType.BUILDINGDECK);
         this.numOfPlayers = gameConfiguration.getNumOfPlayer();
     }
 
@@ -67,18 +69,15 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
 
     }
 
-    private void moveBuildingUpperToBottom(){
         for(Building b : cardFromUpperRow.getBuildings()){
             cardFromBottomRow.addCard(b);
         }
         cardFromUpperRow.getBuildings().clear();
     }
 
-    private void discardBottomRow(){
         cardFromBottomRow.getCharacters().clear();
     }
 
-    private void moveUpperToBottomRow(){
         for(Character c : cardFromUpperRow.getCharacters()){
             cardFromBottomRow.addCard(c);
         }
@@ -89,7 +88,6 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
         cardFromUpperRow.getEvents().clear();
     }
 
-    private void onChangeEra(){
         /*
         Funzione che al cambio di era sposta le building dalla UpperRow nella BottomRow cancellando eventualmente
         le building già presenti nella BottomRow
@@ -162,5 +160,21 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
     @Override
     public List<Event> getEvents() {
         return cardFromBottomRow.getEvents();
+    }
+
+    public Deck getBuildingDeck() {
+        return buildingDeck;
+    }
+
+    public Deck getPlayDeck() {
+        return playDeck;
+    }
+
+    public BottomRow getBottomRow() {
+        return cardFromBottomRow;
+    }
+
+    public UpperRow getUpperRow() {
+        return cardFromUpperRow;
     }
 }

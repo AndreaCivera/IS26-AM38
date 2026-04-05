@@ -14,7 +14,7 @@ public class DeckBuilder {
     public DeckBuilder() {
 
         DeckType deckType = DeckType.PLAYDECK;
-        this.methodConfiguration = new HashMap<DeckConfig,DeckCreateMethod>();
+        methodConfiguration = new HashMap<DeckConfig,DeckCreateMethod>();
 
         for(int numOfPlayer = 2; numOfPlayer <= 5; numOfPlayer++){
             int finalNumOfPlayer = numOfPlayer;
@@ -36,5 +36,9 @@ public class DeckBuilder {
 
     public List<Card> createDeck(DeckConfig config){
         return methodConfiguration.get(config).create();
+    }
+
+    public Map<DeckConfig, DeckCreateMethod> getMethodConfiguration() {
+        return methodConfiguration;
     }
 }

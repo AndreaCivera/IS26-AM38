@@ -4,7 +4,8 @@ package it.polimi.ingsw.am38.board.deck;
 import java.util.Objects;
 
 public class DeckConfig {
-    private  Integer numOfPlayers;
+
+    private Integer numOfPlayers;
     private Integer era;
     private DeckType deckType;
 

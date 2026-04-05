@@ -13,10 +13,10 @@ public class Deck {
     private DeckBuilder deckBuilder;
     
     public Deck(Integer era, Integer numOfPlayer, DeckType deckType) {
-        this.config = new DeckConfig(numOfPlayer,era, deckType);
-        this.deckBuilder = new DeckBuilder();
+        config = new DeckConfig(numOfPlayer,era, deckType);
+        deckBuilder = new DeckBuilder();
 
-        this.cardList = deckBuilder.createDeck(config);
+        cardList = deckBuilder.createDeck(config);
     }
 
     public void shuffle(){
@@ -38,7 +38,19 @@ public class Deck {
     }
 
     public void nextEraDeck(){
-        this.config = new DeckConfig(config.getNumOfPlayers(), config.getEra() + 1, config.getDeckType());
+        this.config = new DeckConfig(config.getNumOfPlayers(), (config.getEra() >= 3) ? 3 : config.getEra() + 1, config.getDeckType());
         this.cardList = deckBuilder.createDeck(config);
+    }
+
+    public DeckBuilder getDeckBuilder() {
+        return deckBuilder;
+    }
+
+    public DeckConfig getConfig() {
+        return config;
+    }
+
+    public List<Card> getCardList() {
+        return cardList;
     }
 }
