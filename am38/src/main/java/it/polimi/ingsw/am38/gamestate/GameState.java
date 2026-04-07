@@ -5,7 +5,6 @@ import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
 import it.polimi.ingsw.am38.card.buildings.onendgame.BuildingOnEndGameEffect;
@@ -45,9 +44,17 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         this.cardOnBoard = new CardOnBoard();
 
         this.eventEnabler = new EventObserver();
+        eventEnabler.addCardOnBoardAsListener(cardOnBoard);
+
         this.endGameEnabler = new EndGameObserver();
+
         this.nextRoundEnabler = new NextRoundObserver();
+        nextRoundEnabler.addCardOnBoardAsListener(cardOnBoard);
+        nextRoundEnabler.addBiddingTrailAsListener(biddingTrail);
+
         this.playerTurnEnabler = new PlayerTurnObserver(this);
+        playerTurnEnabler.addCardOnBoardAsListener(cardOnBoard);
+        playerTurnEnabler.addBiddingTrailAsListener(biddingTrail);
 
         this.colors = ColorType.getColors();
         this.playerOrder = new ArrayList<>();

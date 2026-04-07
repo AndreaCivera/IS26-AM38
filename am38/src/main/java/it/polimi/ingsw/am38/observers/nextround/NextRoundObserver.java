@@ -17,11 +17,11 @@ public class NextRoundObserver {
         return currentRound;
     }
 
-    public void addListener(CardOnBoard cardOnBoard) {
+    public void addCardOnBoardAsListener(CardOnBoard cardOnBoard) {
         this.cardOnBoard = cardOnBoard;
     }
 
-    public void addListener(BiddingTrail biddingTrail) {
+    public void addBiddingTrailAsListener(BiddingTrail biddingTrail) {
         this.biddingTrail = biddingTrail;
     }
 

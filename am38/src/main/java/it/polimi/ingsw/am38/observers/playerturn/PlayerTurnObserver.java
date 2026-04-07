@@ -24,15 +24,15 @@ public class PlayerTurnObserver {
         this.playerHands = new ArrayList<>();
     }
 
-    public void addListener(BiddingTrail biddingTrail){
+    public void addBiddingTrailAsListener(BiddingTrail biddingTrail){
         this.biddingTrail =  biddingTrail;
     }
 
-    public void addListener(PlayerHand p){
+    public void addPlayerAsListener(PlayerHand p){
         this.playerHands.add(p);
     }
 
-    public void addListener(CardOnBoard c){this.cardOnBoard = c;}
+    public void addCardOnBoardAsListener(CardOnBoard c){this.cardOnBoard = c;}
 
     public void addBuildingAsListener(BuildingOnDrawEffect b){
         buildingsOnDrawEffect.add(b);
