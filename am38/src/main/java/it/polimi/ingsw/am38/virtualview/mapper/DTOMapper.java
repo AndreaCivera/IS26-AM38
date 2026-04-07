@@ -99,4 +99,14 @@ public class DTOMapper {
                 modifiers
         );
     }
+    public static FinalResultDTO mapFinalResult(List<PlayerHand> players){
+        List<PlayerResultDTO> ranking = players.stream()
+                .map(player -> new PlayerResultDTO(
+                        player.getTotem().toString(),
+                        player.getScoringTable().getPrestigePoints().getValue()
+                ))
+                .sorted((p1,p2)-> p2.score().compareTo(p1.score()))
+                .toList();
+        return new FinalResultDTO(ranking);
+    }
 }
