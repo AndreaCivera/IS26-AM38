@@ -13,7 +13,7 @@ public class ModifierTable {
         map.put(ModifierKey.ISINVENTOR, false);
         map.put(ModifierKey.SHAMANSTARS, 0);
         map.put(ModifierKey.EXTRAFOODONBIDDINGTRAIL, false);
-        map.put(ModifierKey.SHAMANNIMMUNITY, false);
+        map.put(ModifierKey.SHAMANIMMUNITY, false);
         map.put(ModifierKey.SETCHARACTERCOUNTER, 0);
         map.put(ModifierKey.BONUSBUILDINGENDGAME, new PrestigePoint(0));
         map.put(ModifierKey.BUILDERSENDGAMEBONUS, new PrestigePoint(0));

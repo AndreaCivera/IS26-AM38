@@ -25,7 +25,7 @@ public interface ITurnMachineToGameState {
     void notifyEndRound();
 
     String getFinalResult();
-    String getUpdatedBiddinTrail();
+    String getUpdatedBiddingTrail();
     String getUpdatedPlayerhand(Totem totem);
     String getUpdatedCardOnBoard();
 }

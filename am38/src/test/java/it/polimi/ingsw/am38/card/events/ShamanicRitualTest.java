@@ -116,7 +116,7 @@ public class ShamanicRitualTest extends BaseEventTest{
         firstPlayerShaman.onDrawFromCardOnBoard(playerHand);
         secondPlayerShaman.onDrawFromCardOnBoard(playerHand);
 
-        secondModifierTable.put(ModifierKey.SHAMANNIMMUNITY, true);
+        secondModifierTable.put(ModifierKey.SHAMANIMMUNITY, true);
 
         ShamanicRitual shamanicRitual = new ShamanicRitual(1, 5,-3);
         players.add(playerHand);

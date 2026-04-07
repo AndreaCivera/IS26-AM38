@@ -25,7 +25,7 @@ public class BuildingMethods {
 
     public static void shamannImmunityOnLossEffect(PlayerHand player) {
         // Building che in caso di perdita durante l'evento sciamanico non fa perdere PrestigePoint
-        player.getModifierTable().put(ModifierKey.SHAMANNIMMUNITY, true);
+        player.getModifierTable().put(ModifierKey.SHAMANIMMUNITY, true);
     }
 
     public static void shamannMultiplierOnWinEffect(PlayerHand player) {

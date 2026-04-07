@@ -6,7 +6,6 @@ import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
 import it.polimi.ingsw.am38.observers.event.IBuildingEventParserVisitor;
-import it.polimi.ingsw.am38.observers.event.IBuildingOnEventVisitor;
 
 import java.util.List;
 import java.util.Map;
@@ -60,7 +59,7 @@ public class ShamanicRitual extends Event{
         for(PlayerHand player : players){
             int numShamansStars = player.getModifierTable().get(ModifierKey.SHAMANSTARS);
             if(numShamansStars == minShamanStars){
-                boolean immunity = player.getModifierTable().get(ModifierKey.SHAMANNIMMUNITY);
+                boolean immunity = player.getModifierTable().get(ModifierKey.SHAMANIMMUNITY);
                 if(!immunity){
                     player.getScoringTable().addPrestigePoints(prestigePointMalus);
                 }

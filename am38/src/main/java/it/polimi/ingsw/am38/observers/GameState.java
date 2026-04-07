@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.observers;
 import it.polimi.ingsw.am38.board.biddingTrail.BiddingTrail;
 import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
+import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
 import it.polimi.ingsw.am38.card.buildings.onendgame.BuildingOnEndGameEffect;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
@@ -12,9 +13,16 @@ import it.polimi.ingsw.am38.observers.nextround.NextRoundObserver;
 import it.polimi.ingsw.am38.observers.ondraw.IBuildingOnPlayVisitor;
 import it.polimi.ingsw.am38.observers.ondraw.PlayerTurnObserver;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
+import it.polimi.ingsw.am38.utilities.JsonUtils;
+import it.polimi.ingsw.am38.virtualview.DTO.BiddingTrailDTO;
+import it.polimi.ingsw.am38.virtualview.DTO.CardOnBoardDTO;
+import it.polimi.ingsw.am38.virtualview.DTO.PlayerHandDTO;
+import it.polimi.ingsw.am38.virtualview.mapper.DTOMapper;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static it.polimi.ingsw.am38.utilities.JsonUtils.toJson;
 
 public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisitor {
     private List<PlayerHand> players;
@@ -32,7 +40,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     GameConfiguration configuration;
 
 
-    public ToGameState(GameConfiguration configuration) {
+    public GameState(GameConfiguration configuration) {
         this.configuration = configuration;
 
         // Inizializing all Observers
@@ -113,5 +121,25 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     public void addBuildingAsListener(BuildingOnEventEffect buildingOnEventEffect) {
         // Parsing delle Building per effetto applicazione del visitor pattern
         buildingOnEventEffect.addAsEffectListener(eventEnabler);
+    }
+    @Override
+    public String getUpdatedCardOnBoard() {
+        CardOnBoardDTO dto = DTOMapper.mapCardOnBoard(cardOnBoard);
+        return toJson(dto);
+    }
+    @Override
+    public String getUpdatedBiddingTrail(){
+        BiddingTrailDTO dto = DTOMapper.mapBiddingTrail(biddingTrail);
+        return toJson(dto);
+    }
+    @Override
+    public String getUpdatedPlayerhand(Totem totem) {
+        PlayerHand player = players.stream()
+                .filter(p -> p.getTotem().equals(totem))
+                .findFirst()
+                .orElseThrow();
+
+        PlayerHandDTO dto = DTOMapper.mapPlayerHand(player);
+        return JsonUtils.toJson(dto);
     }
 }

@@ -3,6 +3,9 @@ package it.polimi.ingsw.am38.board.biddingTrail;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.NoValidPositionException;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
+import it.polimi.ingsw.am38.utilities.JsonUtils;
+import it.polimi.ingsw.am38.virtualview.DTO.BiddingTrailDTO;
+import it.polimi.ingsw.am38.virtualview.mapper.DTOMapper;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -90,5 +93,8 @@ public class BiddingTrail implements IBiddingTrail{
         for(BiddingCell cell : biddingCells){
             cell.clear();
         }
+    }
+    public List<BiddingCell> getBiddingCells() {
+        return new ArrayList<>(biddingCells);
     }
 }
