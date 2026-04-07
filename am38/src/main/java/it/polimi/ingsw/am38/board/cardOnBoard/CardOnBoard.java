@@ -22,6 +22,8 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
     public CardOnBoard(GameConfiguration gameConfiguration) {
         this.cardFromBottomRow = new BottomRow();
         this.cardFromUpperRow = new UpperRow();
+        this.playDeck = new Deck(1,gameConfiguration.getNumOfPlayer(),DeckType.PLAYDECK);
+        this.buildingDeck = new Deck(1, gameConfiguration.getNumOfPlayer(), DeckType.BUILDINGDECK);
         this.numOfPlayers = gameConfiguration.getNumOfPlayer();
     }
 
@@ -162,5 +164,21 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
     @Override
     public List<Event> getEvents() {
         return cardFromBottomRow.getEvents();
+    }
+
+    public Deck getBuildingDeck() {
+        return buildingDeck;
+    }
+
+    public Deck getPlayDeck() {
+        return playDeck;
+    }
+
+    public BottomRow getBottomRow() {
+        return cardFromBottomRow;
+    }
+
+    public UpperRow getUpperRow() {
+        return cardFromUpperRow;
     }
 }
