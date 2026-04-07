@@ -20,10 +20,9 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
     private Deck buildingDeck;
     private Integer numOfPlayers;
 
-    public CardOnBoard(GameConfiguration gameConfiguration) {
+    public CardOnBoard() {
         this.cardFromBottomRow = new BottomRow();
         this.cardFromUpperRow = new UpperRow();
-        this.numOfPlayers = gameConfiguration.getNumOfPlayer();
     }
 
     private void initTable(){
@@ -122,6 +121,7 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
         playDeck = new Deck(1, config.getNumOfPlayer(), DeckType.PLAYDECK);
         buildingDeck = new Deck(1, config.getNumOfPlayer(), DeckType.BUILDINGDECK);
         initTable();
+        this.numOfPlayers = config.getNumOfPlayer();
     }
 
 

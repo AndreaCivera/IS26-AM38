@@ -10,14 +10,20 @@ import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
 import it.polimi.ingsw.am38.card.buildings.onendgame.BuildingOnEndGameEffect;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
 import it.polimi.ingsw.am38.card.characters.Characters;
-import it.polimi.ingsw.am38.exceptions.NoCurrentPlayerActionException;
-import it.polimi.ingsw.am38.exceptions.NoValidColorException;
 import it.polimi.ingsw.am38.observers.endgame.EndGameObserver;
 import it.polimi.ingsw.am38.observers.event.EventObserver;
 import it.polimi.ingsw.am38.observers.nextround.NextRoundObserver;
 import it.polimi.ingsw.am38.observers.playerturn.IBuildingOnPlayVisitor;
 import it.polimi.ingsw.am38.observers.playerturn.PlayerTurnObserver;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
+import it.polimi.ingsw.am38.exceptions.*;
+import it.polimi.ingsw.am38.utilities.JsonUtils;
+import it.polimi.ingsw.am38.virtualview.DTO.BiddingTrailDTO;
+import it.polimi.ingsw.am38.virtualview.DTO.CardOnBoardDTO;
+import it.polimi.ingsw.am38.virtualview.DTO.FinalResultDTO;
+import it.polimi.ingsw.am38.virtualview.DTO.PlayerHandDTO;
+import it.polimi.ingsw.am38.virtualview.mapper.DTOMapper;
+
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -110,6 +116,10 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         else throw new NoCurrentPlayerActionException();
     }
 
+    @Override
+    public Boolean validRemainingPlayer() {
+        return !playerOrder.isEmpty();
+    }
 
     @Override
     public void notifyChooseCard(List<Characters> selectedCharacters, List<Building> selectedBuildings, Totem totem) {
@@ -128,43 +138,40 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         eventEnabler.applyEvent();
     }
 
-
+    @Override
+    public Integer getCurrentRound() {
+        return nextRoundEnabler.getCurrentRound();
+    }
 
     @Override
     public void notifyEndRound() {
         nextRoundEnabler.applySetForNextRound();
     }
-
-    // TODO: da aggiungere tutta la logica per mandare gli update di gioco
+    
     // Metodi che ritornano lo stato di gioco
     @Override
-    public String getFinalResult() {
-        endGameEnabler.applyEndGameScoring();
-        return "";
+    public String getUpdatedCardOnBoard() {
+        CardOnBoardDTO dto = DTOMapper.mapCardOnBoard(cardOnBoard);
+        return JsonUtils.toJson(dto);
     }
-
     @Override
-    public String getUpdatedBiddinTrail() {
-        return "";
+    public String getUpdatedBiddingTrail(){
+        BiddingTrailDTO dto = DTOMapper.mapBiddingTrail(biddingTrail);
+        return JsonUtils.toJson(dto);
     }
-
     @Override
     public String getUpdatedPlayerhand(Totem totem) {
-        return "";
-    }
+        PlayerHand player = players.stream()
+                .filter(p -> p.getTotem().equals(totem))
+                .findFirst()
+                .orElseThrow();
 
-    @Override
-    public String getUpdatedCardOnBoard() {
-        return "";
+        PlayerHandDTO dto = DTOMapper.mapPlayerHand(player);
+        return JsonUtils.toJson(dto);
     }
-
     @Override
-    public Boolean validRemainingPlayer() {
-        return !playerOrder.isEmpty();
-    }
-
-    @Override
-    public Integer getCurrentRound() {
-        return nextRoundEnabler.getCurrentRound();
+    public String getFinalResult() {
+        FinalResultDTO dto = DTOMapper.mapFinalResult(players);
+        return JsonUtils.toJson(dto);
     }
 }
