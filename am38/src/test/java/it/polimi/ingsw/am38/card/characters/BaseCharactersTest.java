@@ -6,7 +6,7 @@ import it.polimi.ingsw.am38.board.playerHand.ScoringTable;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 
-public class BaseCharacterTest {
+public class BaseCharactersTest {
     protected PlayerHand playerHand;
     protected ScoringTable scoringTable;
     protected ModifierTable modifierTable;

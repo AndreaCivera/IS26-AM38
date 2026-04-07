@@ -4,6 +4,7 @@ module it.polimi.ingsw.am38 {
     requires com.fasterxml.jackson.databind;
     requires com.fasterxml.jackson.core;
     requires junit;
+    requires java.xml;
     requires it.polimi.ingsw.am38;
 
 

@@ -86,8 +86,6 @@ public class DeckUtils {
         advancedDeck.add(new Inventor(1,Invention.MUSIC));
         advancedDeck.add(new Inventor(1,Invention.POTTERY));
 
-
-
         if(numOfPlayer.equals(4)) return advancedDeck;
 
         // Builders
@@ -300,10 +298,6 @@ public class DeckUtils {
         }
 
         Collections.shuffle(deck);
-
-
-
-
         return deck.subList(0,numOfCard);
     }
 

@@ -6,9 +6,9 @@ import it.polimi.ingsw.am38.card.Card;
 
 import java.util.Map;
 
-public abstract class Character extends Card {
+public abstract class Characters extends Card {
 
-    public Character(Integer era){
+    public Characters(Integer era){
         super(era);
     }
 
@@ -24,7 +24,7 @@ public abstract class Character extends Card {
 
     @Override
     public void acceptCardParser(ICardVisitor visitor) {
-        visitor.addCard((Character) this);
+        visitor.addCard(this);
     }
 }
 

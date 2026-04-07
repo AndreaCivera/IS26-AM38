@@ -4,7 +4,7 @@ import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 
 import java.util.Map;
 
-public class Picker extends Character {
+public class Picker extends Characters {
     public Picker(Integer era) {
         super(era);
     }

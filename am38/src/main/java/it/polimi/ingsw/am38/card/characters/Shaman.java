@@ -7,7 +7,7 @@ import it.polimi.ingsw.am38.board.playerHand.ScoringTable;
 
 import java.util.Map;
 
-public class Shaman extends Character {
+public class Shaman extends Characters {
     private final int religionStar;
 
     public Shaman(Integer era, int religionStar) {

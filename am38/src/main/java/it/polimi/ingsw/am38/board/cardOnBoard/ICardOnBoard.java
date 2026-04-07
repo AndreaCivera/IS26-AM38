@@ -1,11 +1,17 @@
 package it.polimi.ingsw.am38.board.cardOnBoard;
 
+import it.polimi.ingsw.am38.board.biddingTrail.Action;
+import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.observers.event.ICardOnBoardListeningToEvent;
-import it.polimi.ingsw.am38.observers.initgame.IInitListener;
 import it.polimi.ingsw.am38.observers.nextround.INextRoundListener;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
+import it.polimi.ingsw.am38.card.characters.Characters;
 
-public interface ICardOnBoard extends IInitListener, INextRoundListener, ICardOnBoardListeningToEvent {
+import java.util.List;
+
+public interface ICardOnBoard extends INextRoundListener, ICardOnBoardListeningToEvent{
     void init(GameConfiguration config);      //GameConfig va ancora creata
     void setForNextRound();
+
+    void drawSetOfCard(Action action, List<Characters> selectedCharacters, List<Building> selectedBuildings);
 }

@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-class ShamanTest extends BaseCharacterTest{
+class ShamanTest extends BaseCharactersTest {
 
     @Test
     void shamanStars_settingAtStart(){

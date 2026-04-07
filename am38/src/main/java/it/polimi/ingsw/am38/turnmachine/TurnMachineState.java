@@ -3,8 +3,10 @@ package it.polimi.ingsw.am38.turnmachine;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.card.Card;
-import it.polimi.ingsw.am38.observers.GameState;
-import it.polimi.ingsw.am38.observers.ITurnMachineToGameState;
+import it.polimi.ingsw.am38.card.buildings.Building;
+import it.polimi.ingsw.am38.card.characters.Characters;
+import it.polimi.ingsw.am38.gamestate.GameState;
+import it.polimi.ingsw.am38.gamestate.ITurnMachineToGameState;
 
 import java.util.List;
 
@@ -46,8 +48,8 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
 
     PLAYER_TURN{
         @Override
-        public void chooseCard(List<Card> selectedCard, Totem totem){
-            gameState.notifyChooseCard(selectedCard,totem);
+        public void chooseCard(List<Characters> selectedCharacters, List<Building> selectedBuildings, Totem totem){
+            gameState.notifyChooseCard(selectedCharacters,selectedBuildings,totem);
             if(!gameState.validRemainingPlayer()){
                 transitionToNextState();
             }

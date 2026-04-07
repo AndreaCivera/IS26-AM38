@@ -1,24 +1,24 @@
 package it.polimi.ingsw.am38.board.cardOnBoard;
 import it.polimi.ingsw.am38.card.buildings.Building;
-import it.polimi.ingsw.am38.card.characters.Character;
+import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.card.events.Event;
 import java.util.ArrayList;
 import java.util.List;
 
 public class BottomRow {
 
-    private List<Character> characterCards;
+    private List<Characters> charactersCards;
     private List<Event> eventCards;
     private List<Building> buildingCards;
 
     public BottomRow(){
-        this.characterCards = new ArrayList<>();
+        this.charactersCards = new ArrayList<>();
         this.eventCards = new ArrayList<>();
         this.buildingCards = new ArrayList<>();
     }
 
-    public List<Character> getCharacters(){
-        return characterCards;
+    public List<Characters> getCharacters(){
+        return charactersCards;
     }
 
     public List<Event> getEvents(){
@@ -29,8 +29,8 @@ public class BottomRow {
         return buildingCards;
     }
 
-    public void addCard(Character drawnCard){
-        characterCards.add(drawnCard);
+    public void addCard(Characters drawnCard){
+        charactersCards.add(drawnCard);
     }
 
     public void addCard(Event drawnCard){

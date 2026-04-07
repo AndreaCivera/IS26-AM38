@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class InventorTest extends BaseCharacterTest {
+public class InventorTest extends BaseCharactersTest {
 
     @Test
     void isInventor_shouldStartAsFalse(){

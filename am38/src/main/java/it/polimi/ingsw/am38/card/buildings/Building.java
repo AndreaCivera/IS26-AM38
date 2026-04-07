@@ -8,7 +8,7 @@ import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.exceptions.NotEnoughFoodException;
-import it.polimi.ingsw.am38.observers.ondraw.IBuildingOnPlayVisitor;
+import it.polimi.ingsw.am38.observers.playerturn.IBuildingOnPlayVisitor;
 
 public abstract class Building extends Card {
     private PlayerHand owner;

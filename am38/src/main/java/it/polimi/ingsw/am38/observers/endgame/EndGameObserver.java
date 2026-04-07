@@ -1,14 +1,13 @@
-package it.polimi.ingsw.am38.observers;
+package it.polimi.ingsw.am38.observers.endgame;
 
 import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
-import it.polimi.ingsw.am38.board.playerHand.ScoringResults;
 import it.polimi.ingsw.am38.card.buildings.*;
 import it.polimi.ingsw.am38.card.buildings.onendgame.BuildingOnEndGameEffect;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
+import it.polimi.ingsw.am38.observers.endgame.scoringresults.ScoringResults;
 import it.polimi.ingsw.am38.utilities.Invention;
-import it.polimi.ingsw.am38.utilities.Name;
 
 import java.util.ArrayList;
 import java.util.List;
