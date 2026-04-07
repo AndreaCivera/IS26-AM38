@@ -1,24 +1,28 @@
 package it.polimi.ingsw.am38.board.playerHand;
 
+import java.math.BigInteger;
+import java.security.SecureRandom;
+
 public class Totem {
-    private String color;
-    private final int id;
+    private final ColorType color;
+
+    private final BigInteger id;
+
     private final String playerName;
 
-    public Totem(int id, String playerName) {
-        this.id = id;
+    public Totem(String playerName, ColorType color) {
         this.playerName = playerName;
+        this.color = color;
+
+        SecureRandom random = new SecureRandom();
+        this.id = new BigInteger(1024, random);;
     }
 
-    public String getColor() {
+    public ColorType getColor() {
         return color;
     }
 
-    public void setColor(String color) {
-        this.color = color;
-    }
-
     public int getId() {
-        return id;
+        return id.intValue();
     }
 }

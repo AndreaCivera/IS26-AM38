@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.observers.ondraw;
+package it.polimi.ingsw.am38.observers.playerturn;
 
 import it.polimi.ingsw.am38.board.biddingTrail.BiddingTrail;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
@@ -15,6 +15,14 @@ public class PlayerTurnObserver {
     private List<BuildingOnDrawEffect> buildingsOnDrawEffect;
     private IBiddingTrailListeningToPlayerTurn biddingTrail;
     private List<PlayerHand> playerHands;
+
+
+
+    private Integer currentTurn;
+
+    public PlayerTurnObserver(Integer currentTurn) {
+        this.currentTurn = 0;
+    }
 
     public void addListener(BiddingTrail biddingTrail){
         this.biddingTrail =  biddingTrail;
@@ -37,10 +45,16 @@ public class PlayerTurnObserver {
         for (PlayerHand p : playerHands){
             playerTurn(p);
         }
+
+        currentTurn++;
     }
 
     private void playerTurn(PlayerHand playerHand){
 
+    }
+
+    public Integer getCurrentTurn() {
+        return currentTurn;
     }
 
     public void addBuildingAsListener(BuildingOnDrawEffect b){

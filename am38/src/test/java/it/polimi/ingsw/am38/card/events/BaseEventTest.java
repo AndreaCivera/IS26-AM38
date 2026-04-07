@@ -3,11 +3,10 @@ package it.polimi.ingsw.am38.card.events;
 import it.polimi.ingsw.am38.board.playerHand.ModifierTable;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.ScoringTable;
-import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
 import it.polimi.ingsw.am38.card.buildings.onendgame.BuildingOnEndGameEffect;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
-import it.polimi.ingsw.am38.observers.ondraw.IBuildingOnPlayVisitor;
+import it.polimi.ingsw.am38.observers.playerturn.IBuildingOnPlayVisitor;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 

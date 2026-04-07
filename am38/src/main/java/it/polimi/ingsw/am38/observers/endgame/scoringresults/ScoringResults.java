@@ -1,4 +1,7 @@
-package it.polimi.ingsw.am38.board.playerHand;
+package it.polimi.ingsw.am38.observers.endgame.scoringresults;
+
+import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
+import it.polimi.ingsw.am38.board.playerHand.Totem;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -19,14 +22,14 @@ public class ScoringResults {
         return scoringMap;
     }
 
-    public List<Totem> getOrder(){
+    private List<Totem> getOrder(){
         return players.stream().
                 sorted(Comparator.comparingInt(player -> player.getScoringTable().getPrestigePoints().getValue())).
                 map(PlayerHand::getTotem).
                 collect(Collectors.toList());
     }
 
-    public List<Totem> getWinners(){
+    private List<Totem> getWinners(){
         List<Totem> winners = new ArrayList<Totem>();
 
         Comparator<PlayerHand> cmp = Comparator
@@ -52,6 +55,11 @@ public class ScoringResults {
                 )
                 .map(p -> p.getTotem())
                 .toList();
+    }
 
+    public ScoringResultsRecord getRecord(){
+        List<Totem> winners = getWinners();
+        List<Totem> order = getOrder();
+        return new ScoringResultsRecord(winners, order);
     }
 }

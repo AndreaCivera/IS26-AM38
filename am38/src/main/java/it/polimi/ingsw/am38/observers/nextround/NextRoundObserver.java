@@ -28,5 +28,6 @@ public class NextRoundObserver {
     public void applySetForNextRound() {
         biddingTrail.setForNextRound();
         cardOnBoard.setForNextRound();
+        currentRound++;
     }
 }

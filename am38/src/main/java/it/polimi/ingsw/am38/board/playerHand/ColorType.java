@@ -1,9 +1,22 @@
 package it.polimi.ingsw.am38.board.playerHand;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public enum ColorType {
     YELLOW,
     ORANGE,
     CYAN,
     BLACK,
-    WHITE
+    WHITE;
+
+    public static List<ColorType>  getColors() {
+        List<ColorType> colors = new ArrayList<ColorType>();
+        colors.add(YELLOW);
+        colors.add(ORANGE);
+        colors.add(CYAN);
+        colors.add(BLACK);
+        colors.add(WHITE);
+        return colors;
+    }
 }

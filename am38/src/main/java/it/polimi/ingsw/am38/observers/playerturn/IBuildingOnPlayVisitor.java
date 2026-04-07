@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.observers.ondraw;
+package it.polimi.ingsw.am38.observers.playerturn;
 
 import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
 import it.polimi.ingsw.am38.card.buildings.onendgame.BuildingOnEndGameEffect;

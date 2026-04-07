@@ -4,9 +4,8 @@ import it.polimi.ingsw.am38.board.cardOnBoard.ICardVisitor;
 import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
 import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.card.buildings.BuildingEffectName;
-import it.polimi.ingsw.am38.observers.event.EventObserver;
 import it.polimi.ingsw.am38.observers.event.IBuildingOnEventVisitor;
-import it.polimi.ingsw.am38.observers.ondraw.IBuildingOnPlayVisitor;
+import it.polimi.ingsw.am38.observers.playerturn.IBuildingOnPlayVisitor;
 
 public class BuildingOnCavePainting extends BuildingOnEventEffect {
     public BuildingOnCavePainting(Integer era, PrestigePoint prestigePointBonus, BuildingEffectName effectName, FoodPoint requiredFood) {

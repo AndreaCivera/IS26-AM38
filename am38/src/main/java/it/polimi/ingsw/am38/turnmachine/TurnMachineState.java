@@ -3,8 +3,8 @@ package it.polimi.ingsw.am38.turnmachine;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.card.Card;
-import it.polimi.ingsw.am38.observers.GameState;
-import it.polimi.ingsw.am38.observers.ITurnMachineToGameState;
+import it.polimi.ingsw.am38.gamestate.GameState;
+import it.polimi.ingsw.am38.gamestate.ITurnMachineToGameState;
 
 import java.util.List;
 

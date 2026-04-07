@@ -1,11 +1,8 @@
-package it.polimi.ingsw.am38.observers;
+package it.polimi.ingsw.am38.gamestate;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.card.Card;
-import it.polimi.ingsw.am38.exceptions.NoCurrentPlayerActionException;
-import it.polimi.ingsw.am38.exceptions.NoValidDrawnCardException;
-import it.polimi.ingsw.am38.exceptions.NoValidPositionException;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 
 import java.util.List;
