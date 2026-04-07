@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class HunterTest extends BaseCharacterTest{
+public class HunterTest extends BaseCharactersTest {
 
     @Test
     void onDrawFromCardOnBoard_shouldIncrementHunterCount(){

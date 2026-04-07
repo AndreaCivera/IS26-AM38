@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class ArtistTest extends BaseCharacterTest{
+class ArtistTest extends BaseCharactersTest {
 
     @Test
     void onDrawFromCardOnBoard_shouldIncrementArtistCount(){

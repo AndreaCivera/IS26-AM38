@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class BuilderTest extends BaseCharacterTest{
+public class BuilderTest extends BaseCharactersTest {
 
     @Test
     void builderDiscount_shouldStartAtZero(){

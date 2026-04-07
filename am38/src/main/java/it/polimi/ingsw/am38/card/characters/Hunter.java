@@ -5,7 +5,7 @@ import it.polimi.ingsw.am38.board.playerHand.ScoringTable;
 
 import java.util.Map;
 
-public class Hunter extends Character {
+public class Hunter extends Characters {
 
     private final boolean immediateFoodGain;
 

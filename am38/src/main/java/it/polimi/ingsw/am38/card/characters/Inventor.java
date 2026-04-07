@@ -5,7 +5,7 @@ import it.polimi.ingsw.am38.utilities.Invention;
 
 import java.util.Map;
 
-public class Inventor extends Character {
+public class Inventor extends Characters {
     private final Invention inventionSymbol;
 
     public Inventor(Integer era, Invention inventionSymbol) {

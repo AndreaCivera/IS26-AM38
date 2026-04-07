@@ -1,12 +1,6 @@
 package it.polimi.ingsw.am38.board.playerHand;
-import java.util.List;
-import java.util.Random;
 
-import it.polimi.ingsw.am38.card.buildings.Building;
-import it.polimi.ingsw.am38.card.characters.Builder;
-import it.polimi.ingsw.am38.card.characters.Character;
 import it.polimi.ingsw.am38.observers.initgame.IInitListener;
-import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 
 public class PlayerHand {
 

@@ -1,9 +1,7 @@
 package it.polimi.ingsw.am38.board.playerHand;
 
 import it.polimi.ingsw.am38.card.characters.*;
-import it.polimi.ingsw.am38.card.characters.Character;
 import it.polimi.ingsw.am38.utilities.Invention;
-import it.polimi.ingsw.am38.utilities.Name;
 
 import java.util.EnumMap;
 import java.util.HashMap;

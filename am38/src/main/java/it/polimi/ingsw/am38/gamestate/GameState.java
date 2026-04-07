@@ -6,9 +6,11 @@ import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.card.Card;
+import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
 import it.polimi.ingsw.am38.card.buildings.onendgame.BuildingOnEndGameEffect;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
+import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.exceptions.NoCurrentPlayerActionException;
 import it.polimi.ingsw.am38.exceptions.NoValidColorException;
 import it.polimi.ingsw.am38.observers.endgame.EndGameObserver;
@@ -39,11 +41,13 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
     public GameState() {
         this.players = new LinkedList<>();
+        this.biddingTrail = new BiddingTrail();
+        this.cardOnBoard = new CardOnBoard();
 
         this.eventEnabler = new EventObserver();
         this.endGameEnabler = new EndGameObserver();
         this.nextRoundEnabler = new NextRoundObserver();
-        this.playerTurnEnabler = playerTurnEnabler;
+        this.playerTurnEnabler = new PlayerTurnObserver(this);
 
         this.colors = ColorType.getColors();
         this.playerOrder = new ArrayList<>();
@@ -92,21 +96,24 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
     @Override
     public void notifySetPosition(Totem totem, Integer position) {
-        if(!totem.equals(playerOrder.getFirst())) {
+        if(totem.equals(playerOrder.getFirst())) {
             biddingTrail.placeTotem(totem, position);
             playerOrder.remove(totem);
         }
         else throw new NoCurrentPlayerActionException();
     }
 
-    @Override
-    public Boolean validRemainingPlayer() {
-        return !playerOrder.isEmpty();
-    }
 
     @Override
-    public void notifyChooseCard(List<Card> selectedCard, Totem totem) {
-        //TODO da finire
+    public void notifyChooseCard(List<Characters> selectedCharacters, List<Building> selectedBuildings, Totem totem) {
+        if(validRemainingPlayer()){
+            playerOrder = biddingTrail.getTotemsOrder();
+        }
+
+        if (totem.equals(playerOrder.getFirst())) {
+            playerTurnEnabler.applyPlayerTurn(selectedCharacters, selectedBuildings, totem);
+            playerOrder.remove(totem);
+        }
     }
 
     @Override
@@ -114,10 +121,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         eventEnabler.applyEvent();
     }
 
-    @Override
-    public Integer getCurrentRound() {
-        return nextRoundEnabler.getCurrentRound();
-    }
+
 
     @Override
     public void notifyEndRound() {
@@ -145,5 +149,15 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     @Override
     public String getUpdatedCardOnBoard() {
         return "";
+    }
+
+    @Override
+    public Boolean validRemainingPlayer() {
+        return !playerOrder.isEmpty();
+    }
+
+    @Override
+    public Integer getCurrentRound() {
+        return nextRoundEnabler.getCurrentRound();
     }
 }

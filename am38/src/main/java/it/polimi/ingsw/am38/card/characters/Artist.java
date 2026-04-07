@@ -4,7 +4,7 @@ import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 
 import java.util.Map;
 
-public class Artist extends Character {
+public class Artist extends Characters {
     public Artist(Integer era){
         super(era);
     }

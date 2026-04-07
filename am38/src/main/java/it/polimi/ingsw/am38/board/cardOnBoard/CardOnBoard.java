@@ -4,7 +4,7 @@ import it.polimi.ingsw.am38.board.deck.Deck;
 import it.polimi.ingsw.am38.board.deck.DeckType;
 import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.card.buildings.Building;
-import it.polimi.ingsw.am38.card.characters.Character;
+import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.card.events.Event;
 import it.polimi.ingsw.am38.exceptions.NoValidEraException;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
@@ -33,7 +33,7 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
          */
         do {
             Card drawnCard = playDeck.drawCard();
-            if (drawnCard instanceof Character c) {
+            if (drawnCard instanceof Characters c) {
                 cardFromBottomRow.addCard(c);
             }
             else {
@@ -79,7 +79,7 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
     }
 
     private void moveUpperToBottomRow(){
-        for(Character c : cardFromUpperRow.getCharacters()){
+        for(Characters c : cardFromUpperRow.getCharacters()){
             cardFromBottomRow.addCard(c);
         }
         cardFromUpperRow.getCharacters().clear();
@@ -145,8 +145,8 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
     }
 
     @Override
-    public void addCard(Character character) {
-        cardFromUpperRow.addCard(character);
+    public void addCard(Characters characters) {
+        cardFromUpperRow.addCard(characters);
     }
 
     @Override

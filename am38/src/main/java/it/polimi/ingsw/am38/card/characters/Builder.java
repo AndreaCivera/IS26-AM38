@@ -4,7 +4,7 @@ import it.polimi.ingsw.am38.board.playerHand.*;
 
 import java.util.Map;
 
-public class Builder extends Character {
+public class Builder extends Characters {
     private final FoodPoint buildingDiscountPoints;
     private final PrestigePoint prestigePointBonus;
 

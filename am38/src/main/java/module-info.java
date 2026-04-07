@@ -5,6 +5,7 @@ module it.polimi.ingsw.am38 {
     requires com.fasterxml.jackson.core;
     requires junit;
     requires it.polimi.ingsw.am38;
+    requires java.xml;
 
 
     opens it.polimi.ingsw.am38 to javafx.fxml;

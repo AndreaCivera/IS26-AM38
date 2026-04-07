@@ -1,27 +1,27 @@
 package it.polimi.ingsw.am38.observers.playerturn;
 
 import it.polimi.ingsw.am38.board.biddingTrail.BiddingTrail;
+import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
+import it.polimi.ingsw.am38.card.characters.Characters;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class PlayerTurnObserver {
-    // Observer che fa eseguire i turni dei player
-    // Bidding Trail manda la lista di Totem per l'ordine di Turno
-    // Bidding Trail è il listener per i PlayerTurn tramite l'interfaccia IPlayerTurn (da implementare)
-
     private List<BuildingOnDrawEffect> buildingsOnDrawEffect;
     private IBiddingTrailListeningToPlayerTurn biddingTrail;
     private List<PlayerHand> playerHands;
+    private ICardOnBoardListeningToPLayerTurn cardOnBoard;
+    private IBuildingOnPlayVisitor visitor;
 
-
-
-    private Integer currentTurn;
-
-    public PlayerTurnObserver(Integer currentTurn) {
-        this.currentTurn = 0;
+    public PlayerTurnObserver(IBuildingOnPlayVisitor visitor) {
+        this.visitor = visitor;
+        this.buildingsOnDrawEffect = new ArrayList<>();
+        this.playerHands = new ArrayList<>();
     }
 
     public void addListener(BiddingTrail biddingTrail){
@@ -32,32 +32,39 @@ public class PlayerTurnObserver {
         this.playerHands.add(p);
     }
 
-    public void applyPlayerTurn(){
-        Totem t;
-        List<PlayerHand> temp;
-        for (int i = 0; i < biddingTrail.getTotemsOrder().size(); i++){
-            t = biddingTrail.getTotemsOrder().get(i);
-            // temp.add(playerHands.)
-            // Ordine in locale della PlayerHand come la lista di Totem
-
-        }
-
-        for (PlayerHand p : playerHands){
-            playerTurn(p);
-        }
-
-        currentTurn++;
-    }
-
-    private void playerTurn(PlayerHand playerHand){
-
-    }
-
-    public Integer getCurrentTurn() {
-        return currentTurn;
-    }
+    public void addListener(CardOnBoard c){this.cardOnBoard = c;}
 
     public void addBuildingAsListener(BuildingOnDrawEffect b){
         buildingsOnDrawEffect.add(b);
+    }
+
+    public void applyPlayerTurn(List<Characters> selectedCharacters, List<Building> selectedBuildings, Totem totem){
+        cardOnBoard.drawSetOfCard(biddingTrail.getAction(totem), selectedCharacters, selectedBuildings);
+
+        PlayerHand player = playerHands.stream()
+                .filter(p -> p.getTotem().equals(totem))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Totem not found"));
+
+        // Parsing delle building
+        for(Building b: selectedBuildings){
+            b.onDraw(player,visitor);
+        }
+
+        for(BuildingOnDrawEffect b: buildingsOnDrawEffect){
+            b.applyEffect();
+        }
+
+        buildingsOnDrawEffect.clear();
+
+        for(Characters character : selectedCharacters){
+            character.onDrawFromCardOnBoard(player);
+            resolveOnDrawBuildingEffect(player);
+        }
+
+    }
+
+    private void resolveOnDrawBuildingEffect(PlayerHand player){
+        // TODO da fare
     }
 }
