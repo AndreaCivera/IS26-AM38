@@ -109,14 +109,14 @@ class CardOnBoardTest {
     void setForNextTurn(){
 
         // Bottom
-        Character c1 = new Hunter(2, false);
+        Characters c1 = new Hunter(2, false);
         Event e1 = new Hunting(2, 3, 1);
 
         cardOnBoard.getBottomRow().addCard(c1);
         cardOnBoard.getBottomRow().addCard(e1);
 
         // Upper
-        Character c2 = new Inventor(1, Invention.BAKERY);
+        Characters c2 = new Inventor(1, Invention.BAKERY);
         Event e2 = new ShamanicRitual(2, 10, -5);
 
         cardOnBoard.getUpperRow().addCard(c2);
@@ -176,8 +176,8 @@ class CardOnBoardTest {
     @Test
     void discardBottomRow(){
 
-        Character character1 = new Hunter(2,false);
-        Character character2 = new Inventor(1, Invention.BAKERY);
+        Characters character1 = new Hunter(2,false);
+        Characters character2 = new Inventor(1, Invention.BAKERY);
 
         bottomRow.addCard(character1);
         bottomRow.addCard(character2);
@@ -200,6 +200,7 @@ class CardOnBoardTest {
         cardOnBoard.addCard(building1);
         cardOnBoard.addCard(building2);
 
+        // TODO per testare i metodi move puoi ricondurti a casi particolari di metodi pubblici come setForNextRound()
         cardOnBoard.moveBuildingUpperToBottom();
 
         assertAll(
@@ -211,8 +212,8 @@ class CardOnBoardTest {
 
     @Test
     void showUpperRow(){
-        Character character1 = new Hunter(2,false);
-        Character character2 = new Inventor(1, Invention.BAKERY);
+        Characters character1 = new Hunter(2,false);
+        Characters character2 = new Inventor(1, Invention.BAKERY);
         Event event1 = new ShamanicRitual(2,10,-5);
         Event event2 = new Hunting(2,3,1);
         Building building1 = new BuildingOnDrawEffect(2,new PrestigePoint(4), BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW,new FoodPoint(6));

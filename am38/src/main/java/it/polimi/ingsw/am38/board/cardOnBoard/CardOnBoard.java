@@ -1,13 +1,14 @@
 package it.polimi.ingsw.am38.board.cardOnBoard;
 
+import it.polimi.ingsw.am38.board.biddingTrail.Action;
 import it.polimi.ingsw.am38.board.deck.Deck;
 import it.polimi.ingsw.am38.board.deck.DeckType;
 import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.card.buildings.Building;
-import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.card.events.Event;
 import it.polimi.ingsw.am38.exceptions.NoValidEraException;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
+import it.polimi.ingsw.am38.card.characters.Characters;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -74,10 +75,6 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
         cardFromUpperRow.getBuildings().clear();
     }
 
-    private void discardBottomRow(){
-        cardFromBottomRow.getCharacters().clear();
-    }
-
     private void moveUpperToBottomRow(){
         for(Characters c : cardFromUpperRow.getCharacters()){
             cardFromBottomRow.addCard(c);
@@ -89,6 +86,7 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
         cardFromUpperRow.getEvents().clear();
     }
 
+    // TODO già implementato riga 63 metodo refilUpperRow()
     private void onChangeEra(){
         /*
         Funzione che al cambio di era sposta le building dalla UpperRow nella BottomRow cancellando eventualmente
@@ -142,6 +140,31 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
         // 4. ripristina fila superiore
         refillUpperRow();
 
+    }
+
+    public UpperRow getUpperRow() {
+        return cardFromUpperRow;
+    }
+
+    public BottomRow getBottomRow() {
+        return cardFromBottomRow;
+    }
+
+    public Deck getPlayDeck() {
+        return playDeck;
+    }
+
+    public Deck getBuildingDeck() {
+        return buildingDeck;
+    }
+
+    public Integer getNumOfPlayers() {
+        return numOfPlayers;
+    }
+
+    @Override
+    public void drawSetOfCard(Action action, List<Characters> selectedCharacters, List<Building> selectedBuildings) {
+        // TODO
     }
 
     @Override
