@@ -8,7 +8,7 @@ import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.ScoringTable;
 import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.card.buildings.Building;
-import it.polimi.ingsw.am38.card.characters.Character;
+import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
 import it.polimi.ingsw.am38.card.events.Event;
 import it.polimi.ingsw.am38.utilities.Invention;
@@ -23,7 +23,7 @@ public class DTOMapper {
     public static CardDTO mapCardToCardDTO(Card card){
         String category;
 
-        if(card instanceof Character){
+        if(card instanceof Characters){
             category = "Character";
         } else if(card instanceof Event){
             category = "Event";
