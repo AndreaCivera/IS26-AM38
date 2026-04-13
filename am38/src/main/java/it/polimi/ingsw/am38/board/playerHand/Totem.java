@@ -4,10 +4,9 @@ import java.math.BigInteger;
 import java.security.SecureRandom;
 
 public class Totem {
+
     private final ColorType color;
-
     private final BigInteger id;
-
     private final String playerName;
 
     public Totem(String playerName, ColorType color) {
@@ -15,7 +14,7 @@ public class Totem {
         this.color = color;
 
         SecureRandom random = new SecureRandom();
-        this.id = new BigInteger(1024, random);;
+        this.id = new BigInteger(1024, random);
     }
 
     public ColorType getColor() {
@@ -24,5 +23,9 @@ public class Totem {
 
     public int getId() {
         return id.intValue();
+    }
+
+    public String getPlayerName() {
+        return playerName;
     }
 }

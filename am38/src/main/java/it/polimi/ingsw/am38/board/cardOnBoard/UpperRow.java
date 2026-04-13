@@ -30,8 +30,8 @@ public class UpperRow {
         return buildingCards;
     }
 
-    public void addCard(Characters characters){
-        charactersCards.add(characters);
+    public void addCard(Characters character){
+        charactersCards.add(character);
     }
 
     public void addCard(Event event){

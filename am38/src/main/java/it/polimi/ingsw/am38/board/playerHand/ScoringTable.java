@@ -84,6 +84,10 @@ public class ScoringTable{
         numOfInventions.put(invention, numOfInventions.get(invention) + 1);
     }
 
+    public void addShamanStars(Integer shamanStars){
+        this.shamanStars += shamanStars;
+    }
+
     public Integer getNumofInventions(Invention invention){
         return numOfInventions.get(invention);
     }
@@ -93,4 +97,12 @@ public class ScoringTable{
     public FoodPoint getBuildingDiscountPoints() { return buildingDiscountPoints; }
 
     public void addFoodDiscountPoints(FoodPoint point){ buildingDiscountPoints.add(point); }
+
+    public Map<CharacterType, Integer> getNumOfCharactersMap() {
+        return numOfCharacters;
+    }
+
+    public Map<Invention, Integer> getNumOfInventionsMap() {
+        return numOfInventions;
+    }
 }

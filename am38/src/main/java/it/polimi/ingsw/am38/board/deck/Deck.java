@@ -13,7 +13,7 @@ public class Deck {
     private DeckBuilder deckBuilder;
     
     public Deck(Integer era, Integer numOfPlayer, DeckType deckType) {
-        config = new DeckConfig(numOfPlayer,era, deckType);
+        config = new DeckConfig(numOfPlayer, era, deckType);
         deckBuilder = new DeckBuilder();
 
         cardList = deckBuilder.createDeck(config);

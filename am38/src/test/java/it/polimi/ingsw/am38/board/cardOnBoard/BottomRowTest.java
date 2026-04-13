@@ -8,7 +8,7 @@ import it.polimi.ingsw.am38.card.buildings.BuildingEffectName;
 import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnCavePainting;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
-import it.polimi.ingsw.am38.card.characters.Character;
+import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.card.characters.Hunter;
 import it.polimi.ingsw.am38.card.characters.Inventor;
 import it.polimi.ingsw.am38.card.characters.Shaman;
@@ -44,10 +44,10 @@ class BottomRowTest {
     @Test
     void addCharacterCard(){
 
-        Character character1 = new Hunter(2,false);
-        Character character2 = new Inventor(1, Invention.BAKERY);
+        Characters character1 = new Hunter(2,false);
+        Characters character2 = new Inventor(1, Invention.BAKERY);
 
-        List<Character> characters = List.of(character1, character2);
+        List<Characters> characters = List.of(character1, character2);
 
         bottomRow.addCard(character1);
         bottomRow.addCard(character2);
@@ -100,3 +100,4 @@ class BottomRowTest {
     }
 
 }
+

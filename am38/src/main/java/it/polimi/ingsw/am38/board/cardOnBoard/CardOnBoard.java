@@ -6,14 +6,18 @@ import it.polimi.ingsw.am38.board.deck.DeckType;
 import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.events.Event;
+import it.polimi.ingsw.am38.exceptions.NoActionAllowedException;
+import it.polimi.ingsw.am38.exceptions.NoValidDrawnCardException;
 import it.polimi.ingsw.am38.exceptions.NoValidEraException;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.card.characters.Characters;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 public class CardOnBoard implements ICardOnBoard, ICardVisitor {
+
     private UpperRow cardFromUpperRow;
     private BottomRow cardFromBottomRow;
     private Deck playDeck;
@@ -43,7 +47,7 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
 
         refillUpperRow();
 
-        while(buildingDeck.size()==0){
+        while( buildingDeck.size() != 0 ){  //if it is not empty then draw
             buildingDeck.drawCard().acceptCardParser(this);
         }
     }
@@ -52,7 +56,7 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
         /*
         Finché il numero di Character + numero di Event è minore di numOfPlayer + 4 continuo a pescare e metto
         la carta nella lista corrispondente
-         */
+        */
         try{
             while ( (cardFromUpperRow.getCharacters().size() + cardFromUpperRow.getEvents().size() ) < (numOfPlayers + 4) ){
                 //prova a pescare, se il deck è finito viene lanciata eccezione di nuova era
@@ -67,13 +71,14 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
 
     }
 
-    private void moveBuildingUpperToBottom(){
+    public void moveBuildingUpperToBottom(){
         for(Building b : cardFromUpperRow.getBuildings()){
             cardFromBottomRow.addCard(b);
         }
         cardFromUpperRow.getBuildings().clear();
     }
 
+    //move characters and events to bottom
     private void moveUpperToBottomRow(){
         for(Characters c : cardFromUpperRow.getCharacters()){
             cardFromBottomRow.addCard(c);
@@ -85,12 +90,13 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
         cardFromUpperRow.getEvents().clear();
     }
 
-    // TODO già implementato riga 63 metodo refilUpperRow()
     private void onChangeEra(){
+
         /*
         Funzione che al cambio di era sposta le building dalla UpperRow nella BottomRow cancellando eventualmente
         le building già presenti nella BottomRow
          */
+
         cardFromBottomRow.getBuildings().clear();
         for (Building b : cardFromUpperRow.getBuildings()){
             cardFromBottomRow.addCard(b);
@@ -120,8 +126,9 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
 
         playDeck = new Deck(1, config.getNumOfPlayer(), DeckType.PLAYDECK);
         buildingDeck = new Deck(1, config.getNumOfPlayer(), DeckType.BUILDINGDECK);
-        initTable();
         this.numOfPlayers = config.getNumOfPlayer();
+        initTable();
+
     }
 
 
@@ -164,7 +171,49 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
 
     @Override
     public void drawSetOfCard(Action action, List<Characters> selectedCharacters, List<Building> selectedBuildings) {
-        // TODO
+
+        List<Characters> sC = new ArrayList<>(selectedCharacters);
+        List<Building> sB = new ArrayList<>(selectedBuildings);
+
+        List<Characters> sC2 = new ArrayList<>(selectedCharacters);
+        List<Building> sB2 = new ArrayList<>(selectedBuildings);
+
+        int numUpperDrawn = action.getNumOfCardsFromUpperRow();
+        int numBottomDrawn = action.getNumOfCardsFromBottomRow();
+
+        int upperDrawn = 0;
+        int bottomDrawn = 0;
+
+        for(Characters c : sC){
+            if( upperDrawn < numUpperDrawn && cardFromUpperRow.getCharacters().remove(c)){
+                upperDrawn++;
+                sC2.remove(c);
+            }
+        }
+
+        for(Building b : sB){
+            if( upperDrawn < numUpperDrawn &&  cardFromUpperRow.getBuildings().remove(b)){
+                upperDrawn++;
+                sB2.remove(b);
+            }
+        }
+
+        for(Characters c : sC2){
+            if( bottomDrawn < numBottomDrawn && cardFromBottomRow.getCharacters().remove(c)){
+                bottomDrawn++;
+            }
+        }
+
+        for(Building b : sB2){
+            if( bottomDrawn < numBottomDrawn && cardFromBottomRow.getBuildings().remove(b)){
+                bottomDrawn++;
+            }
+        }
+
+        if( upperDrawn < numUpperDrawn || bottomDrawn < numBottomDrawn){
+            throw new NoValidDrawnCardException();
+        }
+
     }
 
     @Override

@@ -1,6 +1,5 @@
 package it.polimi.ingsw.am38.board.playerHand;
 
-import it.polimi.ingsw.am38.observers.initgame.IInitListener;
 
 public class PlayerHand {
 
@@ -9,6 +8,7 @@ public class PlayerHand {
 
     public PlayerHand(Totem totemId) {
         this.totemId = totemId;
+        scoringTable = new ScoringTable();
     }
 
     public Totem getTotem(){
@@ -22,4 +22,5 @@ public class PlayerHand {
     public ModifierTable getModifierTable() {
         return scoringTable.getModifiers();
     }
+
 }

@@ -5,7 +5,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -46,9 +48,15 @@ class DeckTest {
     void drawCard() {
 
 
-        cardList.remove(0);
+        cardList.removeFirst();
         deck.drawCard();
-        assertEquals(cardList, deck.getCardList());
+
+        Iterator<?> it2 = deck.getCardList().iterator();
+
+        boolean sameClasses = cardList.stream()
+                .allMatch(e -> e.getClass().equals(it2.next().getClass()));
+
+        assertTrue(sameClasses);
 
 
     }

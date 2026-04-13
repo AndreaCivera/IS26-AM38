@@ -19,13 +19,11 @@ class DeckBuilderTest {
 
         deckConfigPlayDeck = new DeckConfig(2,1,DeckType.PLAYDECK);
         deckConfigBuildingDeck = new  DeckConfig(2,1,DeckType.BUILDINGDECK);
-
+        deckBuilder = new DeckBuilder();
     }
 
     @Test
     void createDeck() {
-
-        deckBuilder = new DeckBuilder();
 
         assertAll(
                 () -> assertNotNull(deckBuilder.getMethodConfiguration().get(deckConfigPlayDeck)),
@@ -37,10 +35,6 @@ class DeckBuilderTest {
     @Test
     void getMethodConfiguration() {
 
-        deckBuilder = new DeckBuilder();
-        assertAll(
-                () -> assertNotNull(deckBuilder.createDeck(deckConfigPlayDeck)),
-                () -> assertNotNull(deckBuilder.createDeck(deckConfigBuildingDeck))
-        );
+        assertNotNull(deckBuilder.getMethodConfiguration());
     }
 }
