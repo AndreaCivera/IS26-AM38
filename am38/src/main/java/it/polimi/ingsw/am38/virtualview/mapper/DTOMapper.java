@@ -87,8 +87,8 @@ public class DTOMapper {
                 scoringTable.getTotalCharacters(),
                 charactersByType,
                 inventionsByType,
-                scoringTable.getShamanStars(),
-                scoringTable.getBuildingDiscountPoints().getValue(),
+                modifierTable.get(ModifierKey.SHAMANSTARS),
+                modifierTable.get(ModifierKey.BUILDERDISCOUNT),
                 modifiers
         );
     }

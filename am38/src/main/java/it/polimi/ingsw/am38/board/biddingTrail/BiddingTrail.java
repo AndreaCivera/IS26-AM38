@@ -97,4 +97,12 @@ public class BiddingTrail implements IBiddingTrail{
     public List<BiddingCell> getBiddingCells() {
         return new ArrayList<>(biddingCells);
     }
+
+    @Override
+    public Action getAction(Totem totem) {
+        for(BiddingCell cell : biddingCells){
+            if(cell.getTotem().equals(totem)){ return cell.getAction(); }
+        }
+        throw  new IllegalArgumentException("No matching cell found");
+    }
 }

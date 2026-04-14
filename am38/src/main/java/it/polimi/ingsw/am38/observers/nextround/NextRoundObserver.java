@@ -29,6 +29,8 @@ public class NextRoundObserver {
         this.biddingTrail = biddingTrail;
     }
 
+    //TO DO: assegnazione dei cosciotti ai player
+
     public void applySetForNextRound() {
         biddingTrail.setForNextRound();
         cardOnBoard.setForNextRound();
