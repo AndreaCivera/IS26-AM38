@@ -14,7 +14,6 @@ public class ScoringTable{
     private PrestigePoint prestigePoints;
     private Map<CharacterType, Integer> numOfCharacters;
     private Map<Invention, Integer> numOfInventions;
-    private Integer shamanStars;
     private FoodPoint buildingDiscountPoints;
 
     public ScoringTable(){
@@ -23,7 +22,6 @@ public class ScoringTable{
         this.prestigePoints = new PrestigePoint(0);
         this.numOfInventions = new EnumMap<>(Invention.class);
         this.numOfCharacters = new HashMap<>();
-        this.shamanStars = 0;
         buildingDiscountPoints = new FoodPoint(0);
 
         for(CharacterType type: CharacterType.values()){
@@ -82,20 +80,10 @@ public class ScoringTable{
         numOfInventions.put(invention, numOfInventions.get(invention) + 1);
     }
 
-    public void addShamanStars(Integer shamanStars){
-        this.shamanStars += shamanStars;
-    }
-
     public Integer getNumofInventions(Invention invention){
 
         return numOfInventions.getOrDefault( invention, 0);
     }
-
-    public Integer getShamanStars() { return shamanStars; }
-
-    public FoodPoint getBuildingDiscountPoints() { return buildingDiscountPoints; }
-
-    public void addFoodDiscountPoints(FoodPoint point){ buildingDiscountPoints.add(point); }
 
     public Map<CharacterType, Integer> getNumOfCharactersMap() {
         return numOfCharacters;
