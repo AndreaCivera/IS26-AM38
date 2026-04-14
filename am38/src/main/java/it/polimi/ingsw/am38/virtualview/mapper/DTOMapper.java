@@ -76,16 +76,9 @@ public class DTOMapper {
                         invention -> scoringTable.getNumofInventions(invention)
                 ));
         ModifierDTO modifiers = new ModifierDTO(
-                modifierTable.get(ModifierKey.SHAMANICRITUALMULTIPLIER),
                 modifierTable.get(ModifierKey.EXTRACARD),
                 modifierTable.get(ModifierKey.BUILDERDISCOUNT),
-                modifierTable.get(ModifierKey.ISINVENTOR),
-                modifierTable.get(ModifierKey.SHAMANSTARS),
-                modifierTable.get(ModifierKey.EXTRAFOODONBIDDINGTRAIL),
-                modifierTable.get(ModifierKey.SHAMANIMMUNITY),
-                modifierTable.get(ModifierKey.SETCHARACTERFLAG),
-                modifierTable.get(ModifierKey.BONUSBUILDINGENDGAME).getValue(),
-                modifierTable.get(ModifierKey.BUILDERSENDGAMEBONUS).getValue()
+                modifierTable.get(ModifierKey.SHAMANSTARS)
         );
         return new PlayerHandDTO(
                 playerHand.getTotem().toString(),
