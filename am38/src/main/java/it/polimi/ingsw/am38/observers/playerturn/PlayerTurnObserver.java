@@ -2,10 +2,7 @@ package it.polimi.ingsw.am38.observers.playerturn;
 
 import it.polimi.ingsw.am38.board.biddingTrail.BiddingTrail;
 import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
-import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
-import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
-import it.polimi.ingsw.am38.board.playerHand.ScoringTable;
-import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.board.playerHand.*;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
@@ -14,6 +11,8 @@ import it.polimi.ingsw.am38.utilities.Invention;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
 
 public class PlayerTurnObserver {
     private List<BuildingOnDrawEffect> buildingsOnDrawEffect;
@@ -61,20 +60,10 @@ public class PlayerTurnObserver {
 
         buildingsOnDrawEffect.clear();
 
-        for(Characters character : selectedCharacters){
-            Integer setOfInventors;
-            Integer setOfCharacters;
-
-            character.onDrawFromCardOnBoard(player);
-            resolveOnDrawBuildingEffect(player);
-        }
+        drawCharacter(selectedCharacters,player);
 
         // Building che mi fa pescare una carta extra a fine turno
         if (player.getModifierTable().get(ModifierKey.EXTRACARD)) visitor.extraCardBuildingEffect(player.getTotem());
-    }
-
-    private void resolveOnDrawBuildingEffect(PlayerHand player){
-        // TODO da fare
     }
 
     private void drawCharacter(List<Characters> selectedCharacters, PlayerHand player){
@@ -90,8 +79,51 @@ public class PlayerTurnObserver {
         }
 
         if(player.getScoringTable().get(ModifierKey.SETCHARACTERFLAG)){
-            for(CharacterType c : scoringTable.getNumOfCharactersMap().keySet()){
+            OptionalInt minSet = scoringTable.getNumOfCharactersMap()
+                    .keySet()
+                    .stream()
+                    .mapToInt(c -> player.getScoringTable().getNumOfCharacters(c))
+                    .min();
 
+            if(minSet.isPresent()){
+                setOfCharacters = minSet.getAsInt();
+            }
+            else {
+                setOfCharacters = 0;
+            }
+
+            for(Characters character : selectedCharacters){
+                character.onDrawFromCardOnBoard(player);
+            }
+
+            if(player.getModifierTable().get(ModifierKey.ISINVENTOR)){
+                Integer newSetOfInvention = 0;
+                for(Invention i : scoringTable.getNumOfInventionsMap().keySet()){
+                    newSetOfInvention += player.getScoringTable().getNumofInventions(i) / 2;
+                }
+                if(newSetOfInvention > setOfCoupleOfInvention){
+                    scoringTable.addFoodPoints(new FoodPoint(3));
+                }
+            }
+
+            if(player.getScoringTable().get(ModifierKey.SETCHARACTERFLAG)){
+                Integer newSetOfCharacters = 0;
+                OptionalInt newMinSet = scoringTable.getNumOfCharactersMap()
+                        .keySet()
+                        .stream()
+                        .mapToInt(c -> player.getScoringTable().getNumOfCharacters(c))
+                        .min();
+
+                if(newMinSet.isPresent()){
+                    newSetOfCharacters = newMinSet.getAsInt();
+                }
+                else {
+                    newSetOfCharacters = 0;
+                }
+
+                if(newSetOfCharacters > setOfCharacters){
+                    scoringTable.addFoodPoints(new FoodPoint(5));
+                }
             }
 
         }
