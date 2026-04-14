@@ -8,7 +8,7 @@ public record ModifierDTO(
         Integer shamanStars,
         Boolean extraFoodOnBiddingTrail,
         Boolean shamanImmunity,
-        Integer setCharacterCounter,
+        Boolean setCharacterFlag,
         Integer bonusBuildingEndGame,
         Integer buildersEndGameBonus
 ) {

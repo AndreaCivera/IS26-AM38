@@ -83,7 +83,7 @@ public class DTOMapper {
                 modifierTable.get(ModifierKey.SHAMANSTARS),
                 modifierTable.get(ModifierKey.EXTRAFOODONBIDDINGTRAIL),
                 modifierTable.get(ModifierKey.SHAMANIMMUNITY),
-                modifierTable.get(ModifierKey.SETCHARACTERCOUNTER),
+                modifierTable.get(ModifierKey.SETCHARACTERFLAG),
                 modifierTable.get(ModifierKey.BONUSBUILDINGENDGAME).getValue(),
                 modifierTable.get(ModifierKey.BUILDERSENDGAMEBONUS).getValue()
         );

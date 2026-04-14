@@ -174,4 +174,9 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         FinalResultDTO dto = DTOMapper.mapFinalResult(players);
         return JsonUtils.toJson(dto);
     }
+
+    @Override
+    public void extraCardBuildingEffect(Totem totem) {
+        playerOrder.add(totem);
+    }
 }

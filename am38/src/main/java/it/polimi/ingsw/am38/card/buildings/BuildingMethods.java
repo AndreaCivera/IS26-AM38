@@ -62,15 +62,7 @@ public class BuildingMethods {
     public static void foodBonusForAllCharacterSetEffect(PlayerHand player) {
         // Building che per ogni set di Character composto da quando si pesca la carta aggiunge 5 foodPoint
         // questa funzione aggiorna solo il counter dei set di Character. Delega l'aggiunta dei foodPoint al chiamante
-        List<CharacterType> types = BuildingUtils.createCharacterTypesList();
-        Integer min = player.getScoringTable().getNumOfCharacters(types.getFirst());
-        for (CharacterType type : types) {
-            Integer num = player.getScoringTable().getNumOfCharacters(type);
-            if (num < min) {
-                min = num;
-            }
-        }
-        player.getModifierTable().put(ModifierKey.SETCHARACTERCOUNTER, min);
+        player.getModifierTable().put(ModifierKey.SETCHARACTERFLAG, true);
     }
 
     public static void isDrawnExtraFoodEffect(PlayerHand player) {
