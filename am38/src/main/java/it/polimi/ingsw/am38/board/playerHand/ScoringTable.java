@@ -29,10 +29,6 @@ public class ScoringTable{
         for(CharacterType type: CharacterType.values()){
             numOfCharacters.put(type, 0);
         }
-
-        for (Invention invention : Invention.values()){
-            numOfInventions.put(invention,0);
-        }
     }
 
     public <T> void put(ModifierKey<T> key, T value) {
@@ -77,10 +73,12 @@ public class ScoringTable{
     }
 
     public void incrementCharacters(CharacterType type) {
+        numOfCharacters.computeIfAbsent(type, t -> 0);
         numOfCharacters.put(type, numOfCharacters.get(type) + 1);
     }
 
     public void incrementInventions(Invention invention) {
+        numOfInventions.computeIfAbsent(invention, i -> 0);
         numOfInventions.put(invention, numOfInventions.get(invention) + 1);
     }
 
@@ -89,7 +87,8 @@ public class ScoringTable{
     }
 
     public Integer getNumofInventions(Invention invention){
-        return numOfInventions.get(invention);
+
+        return numOfInventions.getOrDefault( invention, 0);
     }
 
     public Integer getShamanStars() { return shamanStars; }
