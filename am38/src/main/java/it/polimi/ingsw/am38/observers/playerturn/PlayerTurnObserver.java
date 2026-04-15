@@ -24,11 +24,13 @@ public class PlayerTurnObserver {
     private List<PlayerHand> playerHands;
     private ICardOnBoardListeningToPlayerTurn cardOnBoard;
     private IBuildingOnPlayVisitor visitor;
+    private Totem extraCardTotem;
 
     public PlayerTurnObserver(IBuildingOnPlayVisitor visitor) {
         this.visitor = visitor;
         this.buildingsOnDrawEffect = new ArrayList<>();
         this.playerHands = new ArrayList<>();
+        this.extraCardTotem = null;
     }
 
     public void addBiddingTrailAsListener(BiddingTrail biddingTrail){
@@ -70,9 +72,6 @@ public class PlayerTurnObserver {
 
             drawCharacter(selectedCharacters,player);
 
-            // Building che mi fa pescare una carta extra a fine turno
-            if (player.getModifierTable().get(ModifierKey.EXTRACARD)) visitor.extraCardBuildingEffect(player.getTotem());
-
         }
 
         else{
@@ -82,7 +81,19 @@ public class PlayerTurnObserver {
             else throw new NoValidDrawnCardException();
         }
 
+        //If the player owns the EXTRACARD building, we do not apply the effect immediately
+        if (player.getModifierTable().get(ModifierKey.EXTRACARD)) {
+            extraCardTotem = player.getTotem();
+        }
+        boolean isLast = isLastTotemInBiddingTrail(totem);
         applyOrderPathReturn(player);
+
+        //If all the players have completed their turn and there is a pending EXTRACARD effect, we now apply it by
+        //re-adding the player at the end of the turn order
+        if(isLast && extraCardTotem != null){
+            visitor.extraCardBuildingEffect(extraCardTotem);
+            extraCardTotem = null;
+        }
     }
 
     private void drawCharacter(List<Characters> selectedCharacters, PlayerHand player){
@@ -172,5 +183,29 @@ public class PlayerTurnObserver {
                 player.getScoringTable().addPrestigePoints(new PrestigePoint(-2));
             }
         }
+    }
+    private boolean isLastTotemInBiddingTrail(Totem totem){
+        List<Totem> order = biddingTrail.getTotemsOrder();
+        return !order.isEmpty() && order.getLast().equals(totem);
+    }
+    public void applyExtraCardTurn(List<Characters> selectedCharacters, List<Building> selectedBuildings, Totem totem){
+        PlayerHand player = playerHands.stream()
+                .filter(p-> p.getTotem().equals(totem))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Invalid Totem"));
+
+        Action extraCardAction = new Action(-1, 0, 1);
+
+        cardOnBoard.drawSetOfCard(extraCardAction, selectedCharacters, selectedBuildings);
+
+        for(Building b:  selectedBuildings){
+            b.onDraw(player, visitor);
+        }
+
+        for(BuildingOnDrawEffect b: buildingsOnDrawEffect){
+            b.applyEffect();
+        }
+        drawCharacter(selectedCharacters, player);
+        buildingsOnDrawEffect.clear();
     }
 }
