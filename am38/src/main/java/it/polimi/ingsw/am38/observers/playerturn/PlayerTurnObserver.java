@@ -2,6 +2,8 @@ package it.polimi.ingsw.am38.observers.playerturn;
 
 import it.polimi.ingsw.am38.board.biddingTrail.Action;
 import it.polimi.ingsw.am38.board.biddingTrail.BiddingTrail;
+import it.polimi.ingsw.am38.board.biddingTrail.OrderPath;
+import it.polimi.ingsw.am38.board.biddingTrail.OrderPathCell;
 import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
 import it.polimi.ingsw.am38.board.playerHand.*;
 import it.polimi.ingsw.am38.card.buildings.Building;
@@ -79,6 +81,8 @@ public class PlayerTurnObserver {
             }
             else throw new NoValidDrawnCardException();
         }
+
+        applyOrderPathReturn(player);
     }
 
     private void drawCharacter(List<Characters> selectedCharacters, PlayerHand player){
@@ -143,5 +147,30 @@ public class PlayerTurnObserver {
 
         }
 
+    }
+
+    private void applyOrderPathReturn(PlayerHand player){
+        int assignedIndex = biddingTrail.placeTotemBackToOrderPath(player.getTotem());
+        OrderPath orderPath = biddingTrail.getOrderPath();
+        OrderPathCell assignedCell = orderPath.getOrderPathCell(assignedIndex);
+
+        int cellBonus = assignedCell.getFoodGains().getValue();
+
+        if(cellBonus>0){
+            player.getScoringTable().addFoodPoints(new FoodPoint(cellBonus));
+
+            if(player.getModifierTable().get(ModifierKey.EXTRAFOODONBIDDINGTRAIL)){
+                player.getScoringTable().addFoodPoints(new FoodPoint(1));
+            }
+        } else if(orderPath.isLastIndex(assignedIndex)){
+            int currentFood = player.getScoringTable().getFoodPoints().getValue();
+
+            if(currentFood>0){
+                player.getScoringTable().addFoodPoints(new FoodPoint(-1));
+            }
+            else{
+                player.getScoringTable().addPrestigePoints(new PrestigePoint(-2));
+            }
+        }
     }
 }

@@ -23,15 +23,18 @@ public class BiddingTrail implements IBiddingTrail{
     private void addCardCell(int position, int bottomCards, int UpperCards){
         biddingCells.add(new BiddingCell(new Action(position, bottomCards, UpperCards)));
     }
+
     private void addFoodCell(int position, int food){
         biddingCells.add(new BiddingCell(new Action(position, food)));
     }
+
     private void addBaseSet(){
         addCardCell(1,1,0); //B
         addCardCell(2,0,1); //C
         addCardCell(4,1,1); //E
         addCardCell(5,0,2); //F
     }
+
     private void addThreePlayerSet(){
         addCardCell(3,2,0); //D
     }
@@ -41,6 +44,7 @@ public class BiddingTrail implements IBiddingTrail{
     private void addFivePlayerSet(){
         addFoodCell(0,3); //A
     }
+
     @Override
     public void init(GameConfiguration gameConfiguration) {
         this.biddingCells = new ArrayList<>();
@@ -58,12 +62,14 @@ public class BiddingTrail implements IBiddingTrail{
 
         this.orderPath = new OrderPath(numPlayers);
     }
+
     private BiddingCell getCell(int position){
         for(BiddingCell cell : biddingCells){
             if(cell.getAction().getPosition()==position){ return cell; }
         }
         return null;
     }
+
     @Override
     public void placeTotem(Totem totem, int position){
         BiddingCell selectedCell = getCell(position);
@@ -75,6 +81,7 @@ public class BiddingTrail implements IBiddingTrail{
         }
         selectedCell.placeTotem(totem);
     }
+
     @Override
     public List<Totem> getTotemsOrder(){
         List<Totem> orderedTotems = new ArrayList<>();
@@ -93,7 +100,12 @@ public class BiddingTrail implements IBiddingTrail{
         for(BiddingCell cell : biddingCells){
             cell.clear();
         }
+        if(orderPath!=null){
+            orderPath.clear();
+        }
     }
+
+
     public List<BiddingCell> getBiddingCells() {
         return new ArrayList<>(biddingCells);
     }
@@ -101,8 +113,20 @@ public class BiddingTrail implements IBiddingTrail{
     @Override
     public Action getAction(Totem totem) {
         for(BiddingCell cell : biddingCells){
-            if(cell.getTotem().equals(totem)){ return cell.getAction(); }
+            if(!cell.isFree() && cell.getTotem().equals(totem)){
+                return cell.getAction(); }
         }
         throw  new IllegalArgumentException("No matching cell found");
+    }
+
+    public OrderPath getOrderPath() {
+        return orderPath;
+    }
+
+    public int placeTotemBackToOrderPath(Totem totem){
+        if(orderPath==null){
+            throw  new IllegalStateException("Order path is not initialized");
+        }
+        return orderPath.placeTotem(totem);
     }
 }
