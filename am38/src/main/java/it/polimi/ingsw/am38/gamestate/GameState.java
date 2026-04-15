@@ -43,6 +43,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
     List<ColorType> colors;
     List<Totem> playerOrder;
+    private Totem extraCardPlayer;
 
     public GameState() {
         this.players = new LinkedList<>();
@@ -64,6 +65,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
         this.colors = ColorType.getColors();
         this.playerOrder = new ArrayList<>();
+        this.extraCardPlayer = null;
     }
 
     // Parsing delle Building con Visitor Pattern (implementazione di IBuildingOnPlayVisitor)
@@ -95,6 +97,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
             // Aggiunta agli Observer
             endGameEnabler.addPlayerListener(newPlayer);
             eventEnabler.addPlayerAsListener(newPlayer);
+            playerTurnEnabler.addPlayerAsListener(newPlayer);
         }
         else throw new NoValidColorException();
     }
@@ -123,12 +126,24 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
     @Override
     public void notifyChooseCard(List<Characters> selectedCharacters, List<Building> selectedBuildings, Totem totem) {
-        if(validRemainingPlayer()){
+        if(playerOrder == null || playerOrder.isEmpty()){
             playerOrder = biddingTrail.getTotemsOrder();
         }
 
         if (totem.equals(playerOrder.getFirst())) {
-            playerTurnEnabler.applyPlayerTurn(selectedCharacters, selectedBuildings, totem);
+
+            //Distinguish between a normal turn and the extra turn granted by EXTRACARD
+            boolean isExtraCardTurn = extraCardPlayer != null && extraCardPlayer.equals(totem);
+
+            if(isExtraCardTurn){
+                validateExtraCardChoice(selectedCharacters, selectedBuildings);
+                //Special extra turn: the player may draw exactly one card from the upper row only
+                playerTurnEnabler.applyExtraCardTurn(selectedCharacters, selectedBuildings, totem);
+                extraCardPlayer = null;
+            }
+            else{
+                playerTurnEnabler.applyPlayerTurn(selectedCharacters, selectedBuildings, totem);
+            }
             playerOrder.remove(totem);
         }
     }
@@ -177,6 +192,16 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
     @Override
     public void extraCardBuildingEffect(Totem totem) {
+        extraCardPlayer = totem;
         playerOrder.add(totem);
+    }
+
+    //During an EXTRACARD turn, the player must select exactly one card
+    private void validateExtraCardChoice(List<Characters> selectedCharacters, List<Building> selectedBuildings) {
+        int totalSelected = selectedCharacters.size() + selectedBuildings.size();
+
+        if(totalSelected != 1){
+            throw new NoValidDrawnCardException();
+        }
     }
 }
