@@ -88,6 +88,16 @@ public class BiddingTrail implements IBiddingTrail{
     }
 
     @Override
+    public Action getAction(Totem totem) {
+        for(BiddingCell cell : biddingCells){
+            if(cell.getTotem().equals(totem)){
+                return cell.getAction();
+            }
+        }
+        throw new IllegalArgumentException();
+    }
+
+    @Override
     public void setForNextRound(){
         //Pulisco il tracciato
         for(BiddingCell cell : biddingCells){
