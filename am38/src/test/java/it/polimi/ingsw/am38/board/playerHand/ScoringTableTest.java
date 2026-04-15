@@ -119,7 +119,7 @@ class ScoringTableTest {
 
     }
 
-    @Test
+    /*@Test
     void getShamanStars() {
 
         assertNotNull(scoringTable.getShamanStars());
@@ -133,9 +133,9 @@ class ScoringTableTest {
 
         assertEquals(3, scoringTable.getShamanStars());
 
-    }
+    }*/
 
-    @Test
+    /*@Test
     void getBuildingDiscountPoints() {
 
         assertNotNull(scoringTable.getBuildingDiscountPoints());
@@ -150,6 +150,6 @@ class ScoringTableTest {
         assertEquals(3,scoringTable.getBuildingDiscountPoints().getValue());
 
     }
-
+*/
 
 }
