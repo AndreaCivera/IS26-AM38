@@ -12,10 +12,6 @@ public enum BuildingEffectName {
     DOUBLE_BUILDER_POINT_ENDGAME,
     SET_CHARACTER_POINT_ENDGAME,
 
-    // DA SISTEMARE -> Aggiungere come metodi che settano dei booleani
-    CHARACTER_SET_BONUS_ONDRAW,
-    COUPLE_OF_INVENTORS_BONUS_ONDRAW,
-
     // Event
     HUNTING_EVENT,
     CAVE_PAINTING_EVENT,
@@ -29,4 +25,6 @@ public enum BuildingEffectName {
     EXTRA_SHAMAN_STAR_ONDRAW,
     EXTRA_CARD_BONUS_ONDRAW,
     EXTRA_FOOD_BONUS_ONDRAW,
+    CHARACTER_SET_BONUS_ONDRAW,
+    COUPLE_OF_INVENTORS_BONUS_ONDRAW,
 }

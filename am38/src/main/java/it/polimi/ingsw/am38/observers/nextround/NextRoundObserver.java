@@ -9,7 +9,6 @@ import java.util.List;
 public class NextRoundObserver {
     INextRoundListener biddingTrail;
     INextRoundListener cardOnBoard;
-    List<PlayerHand> players;
 
     Integer currentRound;
 
