@@ -21,11 +21,26 @@ public class Totem {
         return color;
     }
 
-    public int getId() {
-        return id.intValue();
+    public BigInteger getId() {
+        return id;
     }
 
     public String getPlayerName() {
         return playerName;
     }
+
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Totem totem = (Totem) o;
+        return id.equals(totem.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id.hashCode();
+    }
+
 }
