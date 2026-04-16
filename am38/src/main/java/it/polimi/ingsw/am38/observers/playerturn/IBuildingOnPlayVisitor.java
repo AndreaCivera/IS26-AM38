@@ -10,5 +10,4 @@ public interface IBuildingOnPlayVisitor {
     public void addBuildingAsListener(BuildingOnEndGameEffect buildingOnEndGameEffect);
     public void addBuildingAsListener(BuildingOnEventEffect buildingOnEventEffect);
 
-    void extraCardBuildingEffect(Totem totem);
 }

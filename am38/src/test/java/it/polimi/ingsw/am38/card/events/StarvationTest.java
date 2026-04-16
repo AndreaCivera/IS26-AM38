@@ -10,6 +10,7 @@ import it.polimi.ingsw.am38.card.characters.Hunter;
 import it.polimi.ingsw.am38.card.characters.Inventor;
 import it.polimi.ingsw.am38.card.characters.Picker;
 import it.polimi.ingsw.am38.exceptions.NotEnoughFoodException;
+import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.utilities.Invention;
 import org.junit.jupiter.api.Test;
 
@@ -19,9 +20,9 @@ public class StarvationTest extends BaseEventTest{
 
     @Test
     void applyWithEnoughFood_shouldSubtractRequiredFoodOnly(){
-        Hunter firstHunter =  new Hunter(1, false);
-        Hunter secondHunter = new Hunter(1,false);
-        Artist artist = new Artist(1);
+        Hunter firstHunter =  new Hunter(1, false, CardId.TEST_UNIT);
+        Hunter secondHunter = new Hunter(1,false, CardId.TEST_UNIT);
+        Artist artist = new Artist(1, CardId.TEST_UNIT);
 
         firstHunter.onDrawFromCardOnBoard(playerHand);
         secondHunter.onDrawFromCardOnBoard(playerHand);
@@ -29,7 +30,7 @@ public class StarvationTest extends BaseEventTest{
 
         scoringTable.addFoodPoints(new FoodPoint(5));
 
-        Starvation starvation = new Starvation(2, -2);
+        Starvation starvation = new Starvation(2, -2, CardId.TEST_UNIT);
 
         players.add(playerHand);
         starvation.apply(players, buildings);
@@ -40,9 +41,9 @@ public class StarvationTest extends BaseEventTest{
 
     @Test
     void applyWithNotEnoughFood_shouldSpendAllFoodAndSubtractPrestigePoints(){
-        Hunter firstHunter =  new Hunter(1, false);
-        Hunter secondHunter = new Hunter(1,false);
-        Artist artist = new Artist(1);
+        Hunter firstHunter =  new Hunter(1, false, CardId.TEST_UNIT);
+        Hunter secondHunter = new Hunter(1,false, CardId.TEST_UNIT);
+        Artist artist = new Artist(1, CardId.TEST_UNIT);
 
         firstHunter.onDrawFromCardOnBoard(playerHand);
         secondHunter.onDrawFromCardOnBoard(playerHand);
@@ -50,7 +51,7 @@ public class StarvationTest extends BaseEventTest{
 
         scoringTable.addFoodPoints(new FoodPoint(1));
 
-        Starvation starvation = new Starvation(2, -2);
+        Starvation starvation = new Starvation(2, -2, CardId.TEST_UNIT);
         players.add(playerHand);
         starvation.apply(players, buildings);
 
@@ -60,9 +61,9 @@ public class StarvationTest extends BaseEventTest{
 
     @Test
     void applyWithPicker_shouldApplyDiscountOfThreeFood(){
-        Hunter hunter =  new Hunter(1, false);
-        Artist artist = new Artist(1);
-        Picker picker = new Picker(1);
+        Hunter hunter =  new Hunter(1, false,CardId.TEST_UNIT);
+        Artist artist = new Artist(1, CardId.TEST_UNIT);
+        Picker picker = new Picker(1, CardId.TEST_UNIT);
 
         hunter.onDrawFromCardOnBoard(playerHand);
         artist.onDrawFromCardOnBoard(playerHand);
@@ -70,7 +71,7 @@ public class StarvationTest extends BaseEventTest{
 
         scoringTable.addFoodPoints(new FoodPoint(1));
 
-        Starvation starvation = new Starvation(2, -2);
+        Starvation starvation = new Starvation(2, -2, CardId.TEST_UNIT);
         players.add(playerHand);
 
         starvation.apply(players, buildings);
@@ -81,15 +82,15 @@ public class StarvationTest extends BaseEventTest{
 
     @Test
     void applyWithPicker_shouldNotMakeRequiredFoodNegative(){
-        Picker firstPicker = new Picker(1);
-        Picker secondPicker = new Picker(1);
+        Picker firstPicker = new Picker(1, CardId.TEST_UNIT);
+        Picker secondPicker = new Picker(1, CardId.TEST_UNIT);
 
         firstPicker.onDrawFromCardOnBoard(playerHand);
         secondPicker.onDrawFromCardOnBoard(playerHand);
 
         scoringTable.addFoodPoints(new FoodPoint(3));
 
-        Starvation starvation = new Starvation(2, -2);
+        Starvation starvation = new Starvation(2, -2, CardId.TEST_UNIT);
         players.add(playerHand);
 
         starvation.apply(players, buildings);
@@ -99,9 +100,9 @@ public class StarvationTest extends BaseEventTest{
     }
     @Test
     void applyWithArtistCounterStarvationBuilding_shouldReduceRequiredFood() throws NotEnoughFoodException {
-        Artist firstArtist = new Artist(1);
-        Artist secondArtist = new Artist(1);
-        Hunter hunter = new Hunter(1, false);
+        Artist firstArtist = new Artist(1, CardId.TEST_UNIT);
+        Artist secondArtist = new Artist(1, CardId.TEST_UNIT);
+        Hunter hunter = new Hunter(1, false, CardId.TEST_UNIT);
 
         firstArtist.onDrawFromCardOnBoard(playerHand);
         secondArtist.onDrawFromCardOnBoard(playerHand);
@@ -118,7 +119,7 @@ public class StarvationTest extends BaseEventTest{
         building.onDraw(playerHand, noOpBuildingVisitor);
         buildings.add(building);
 
-        Starvation starvation = new Starvation(2, -2);
+        Starvation starvation = new Starvation(2, -2, CardId.TEST_UNIT);
 
         players.add(playerHand);
         starvation.apply(players, buildings);
@@ -128,9 +129,9 @@ public class StarvationTest extends BaseEventTest{
     }
     @Test
     void applyWithInventorCounterStarvationBuilding_shouldReduceRequiredFood() throws NotEnoughFoodException {
-        Inventor firstInventor = new Inventor(1, Invention.NAVIGATION);
-        Inventor secondInventor = new Inventor(1, Invention.BAKERY);
-        Hunter hunter = new Hunter(1, false);
+        Inventor firstInventor = new Inventor(1, Invention.NAVIGATION, CardId.TEST_UNIT);
+        Inventor secondInventor = new Inventor(1, Invention.BAKERY, CardId.TEST_UNIT);
+        Hunter hunter = new Hunter(1, false, CardId.TEST_UNIT);
 
         firstInventor.onDrawFromCardOnBoard(playerHand);
         secondInventor.onDrawFromCardOnBoard(playerHand);
@@ -148,7 +149,7 @@ public class StarvationTest extends BaseEventTest{
         building.onDraw(playerHand, noOpBuildingVisitor);
         buildings.add(building);
 
-        Starvation starvation = new Starvation(2, -2);
+        Starvation starvation = new Starvation(2, -2, CardId.TEST_UNIT);
         players.add(playerHand);
 
         starvation.apply(players, buildings);

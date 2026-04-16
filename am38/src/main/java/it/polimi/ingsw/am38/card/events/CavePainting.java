@@ -7,6 +7,7 @@ import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
 import it.polimi.ingsw.am38.observers.event.IBuildingEventParserVisitor;
 import it.polimi.ingsw.am38.observers.event.IBuildingOnEventVisitor;
+import it.polimi.ingsw.am38.utilities.CardId;
 
 import java.util.List;
 import java.util.Map;
@@ -22,8 +23,9 @@ public class CavePainting extends Event{
     public CavePainting(
             Integer era,
             Integer prestigePointBonus, Integer prestigePointMalus,
-            Integer maxArtistsForMalus, Integer minArtistsForBonus) {
-        super(era);
+            Integer maxArtistsForMalus, Integer minArtistsForBonus,
+            CardId cardId) {
+        super(era, cardId);
         this.prestigePointBonus = new PrestigePoint(prestigePointBonus);
         this.prestigePointMalus = new PrestigePoint(prestigePointMalus);
         this.maxArtistsForMalus = maxArtistsForMalus;

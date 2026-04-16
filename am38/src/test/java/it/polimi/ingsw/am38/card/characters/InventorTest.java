@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.card.characters;
 
 import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
+import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.utilities.Invention;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,7 +16,7 @@ public class InventorTest extends BaseCharactersTest {
 
     @Test
     void onDrawFromCardOnBoard_shouldSetInventorToTrue(){
-        Inventor inventor = new Inventor(1, Invention.NAVIGATION);
+        Inventor inventor = new Inventor(1, Invention.NAVIGATION, CardId.TEST_UNIT);
 
         inventor.onDrawFromCardOnBoard(playerHand);
 
@@ -24,7 +25,7 @@ public class InventorTest extends BaseCharactersTest {
 
     @Test
     void onDrawFromCardOnBoard_shouldIncrementInventorCount(){
-        Inventor inventor = new Inventor(1, Invention.NAVIGATION);
+        Inventor inventor = new Inventor(1, Invention.NAVIGATION, CardId.TEST_UNIT);
 
         inventor.onDrawFromCardOnBoard(playerHand);
 
@@ -33,7 +34,7 @@ public class InventorTest extends BaseCharactersTest {
 
     @Test
     void onDrawFromCardOnBoard_shouldRegisterInventionSymbol(){
-        Inventor inventor = new Inventor(1, Invention.NAVIGATION);
+        Inventor inventor = new Inventor(1, Invention.NAVIGATION, CardId.TEST_UNIT);
 
         inventor.onDrawFromCardOnBoard(playerHand);
 
@@ -42,8 +43,8 @@ public class InventorTest extends BaseCharactersTest {
 
     @Test
     void drawingInventorsWithDifferentInventionSymbols_shouldRegisterCorrectlyInventionSymbols(){
-        Inventor firstInventor = new Inventor(1, Invention.NAVIGATION);
-        Inventor secondInventor = new Inventor(2, Invention.BAKERY);
+        Inventor firstInventor = new Inventor(1, Invention.NAVIGATION, CardId.TEST_UNIT);
+        Inventor secondInventor = new Inventor(2, Invention.BAKERY, CardId.TEST_UNIT);
 
         firstInventor.onDrawFromCardOnBoard(playerHand);
         secondInventor.onDrawFromCardOnBoard(playerHand);
@@ -56,8 +57,8 @@ public class InventorTest extends BaseCharactersTest {
 
     @Test
     void drawingTwoInventorsWithSameInventionSymbols_shouldRegisterCorrectlyInventionSymbols(){
-        Inventor firstInventor = new Inventor(1, Invention.NAVIGATION);
-        Inventor secondInventor = new Inventor(2, Invention.NAVIGATION);
+        Inventor firstInventor = new Inventor(1, Invention.NAVIGATION, CardId.TEST_UNIT);
+        Inventor secondInventor = new Inventor(2, Invention.NAVIGATION, CardId.TEST_UNIT);
 
         firstInventor.onDrawFromCardOnBoard(playerHand);
         secondInventor.onDrawFromCardOnBoard(playerHand);

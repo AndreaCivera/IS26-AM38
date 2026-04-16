@@ -1,12 +1,13 @@
 package it.polimi.ingsw.am38.card.characters;
 
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
+import it.polimi.ingsw.am38.utilities.CardId;
 
 import java.util.Map;
 
 public class Artist extends Characters {
-    public Artist(Integer era){
-        super(era);
+    public Artist(Integer era, CardId cardId) {
+        super(era, cardId);
     }
 
     @Override

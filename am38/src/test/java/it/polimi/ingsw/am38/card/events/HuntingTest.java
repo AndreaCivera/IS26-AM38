@@ -6,6 +6,7 @@ import it.polimi.ingsw.am38.card.buildings.BuildingEffectName;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnHunting;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
 import it.polimi.ingsw.am38.card.characters.Hunter;
+import it.polimi.ingsw.am38.utilities.CardId;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -14,7 +15,7 @@ public class HuntingTest extends BaseEventTest{
 
     @Test
     void applyWithNoHunters_shouldNotAddFoodOrPrestigePoints(){
-        Hunting hunting = new Hunting(1,1,1);
+        Hunting hunting = new Hunting(1,1,1, CardId.TEST_UNIT);
 
         players.add(playerHand);
 
@@ -30,10 +31,10 @@ public class HuntingTest extends BaseEventTest{
 
     @Test
     void applyWithOneHunter_shouldAddCorrectFoodAndPrestigePoints(){
-        Hunter hunter = new Hunter(1,false);
+        Hunter hunter = new Hunter(1,false, CardId.TEST_UNIT);
         hunter.onDrawFromCardOnBoard(playerHand);
 
-        Hunting hunting = new Hunting(1,1,1);
+        Hunting hunting = new Hunting(1,1,1, CardId.TEST_UNIT);
         players.add(playerHand);
 
         hunting.apply(players,buildings);
@@ -45,15 +46,15 @@ public class HuntingTest extends BaseEventTest{
 
     @Test
     void applyWithMultipleHunters_shouldAddCorrectFoodAndPrestigePoints(){
-        Hunter firstHunter = new Hunter(1,false);
-        Hunter secondHunter = new Hunter(2,false);
-        Hunter thirdHunter = new Hunter(3,false);
+        Hunter firstHunter = new Hunter(1,false, CardId.TEST_UNIT);
+        Hunter secondHunter = new Hunter(2,false, CardId.TEST_UNIT);
+        Hunter thirdHunter = new Hunter(3,false, CardId.TEST_UNIT);
 
         firstHunter.onDrawFromCardOnBoard(playerHand);
         secondHunter.onDrawFromCardOnBoard(playerHand);
         thirdHunter.onDrawFromCardOnBoard(playerHand);
 
-        Hunting hunting = new Hunting(1,1,1);
+        Hunting hunting = new Hunting(1,1,1,CardId.TEST_UNIT);
         players.add(playerHand);
         hunting.apply(players,buildings);
 
@@ -64,15 +65,15 @@ public class HuntingTest extends BaseEventTest{
 
     @Test
     void applyWithMultiplePlayers_shouldApplyEffectToEachPlayerIndependently(){
-        Hunter firstPlayerHunter = new Hunter(1,false);
-        Hunter secondPlayerHunter1 = new Hunter(1,false);
-        Hunter secondPlayerHunter2 = new Hunter(1,false);
+        Hunter firstPlayerHunter = new Hunter(1,false,CardId.TEST_UNIT);
+        Hunter secondPlayerHunter1 = new Hunter(1,false, CardId.TEST_UNIT);
+        Hunter secondPlayerHunter2 = new Hunter(1,false, CardId.TEST_UNIT);
 
         firstPlayerHunter.onDrawFromCardOnBoard(playerHand);
         secondPlayerHunter1.onDrawFromCardOnBoard(secondPlayerHand);
         secondPlayerHunter2.onDrawFromCardOnBoard(secondPlayerHand);
 
-        Hunting hunting = new Hunting(1,1,1);
+        Hunting hunting = new Hunting(1,1,1, CardId.TEST_UNIT);
         players.add(playerHand);
         players.add(secondPlayerHand);
 
@@ -87,8 +88,8 @@ public class HuntingTest extends BaseEventTest{
 
     @Test
     void applyWithBuildingOnHunting_shouldAddExtraFoodAndPrestigePoints(){
-        Hunter firstHunter = new Hunter(1,false);
-        Hunter secondHunter = new Hunter(1,false);
+        Hunter firstHunter = new Hunter(1,false, CardId.TEST_UNIT);
+        Hunter secondHunter = new Hunter(1,false, CardId.TEST_UNIT);
 
         firstHunter.onDrawFromCardOnBoard(playerHand);
         secondHunter.onDrawFromCardOnBoard(playerHand);
@@ -103,7 +104,7 @@ public class HuntingTest extends BaseEventTest{
         building.onDraw(playerHand,noOpBuildingVisitor);
         buildings.add(building);
 
-        Hunting hunting = new Hunting(1,1,1);
+        Hunting hunting = new Hunting(1,1,1, CardId.TEST_UNIT);
         players.add(playerHand);
 
         hunting.apply(players,buildings);

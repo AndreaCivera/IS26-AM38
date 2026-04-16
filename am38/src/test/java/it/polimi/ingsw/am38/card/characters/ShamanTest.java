@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.card.characters;
 
 import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
+import it.polimi.ingsw.am38.utilities.CardId;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -14,7 +15,7 @@ class ShamanTest extends BaseCharactersTest {
 
     @Test
     void onDrawFromCardOnBoard_shouldIncrementShamanCount(){
-        Shaman shaman = new Shaman(1, 2);
+        Shaman shaman = new Shaman(1, 2, CardId.TEST_UNIT);
 
         shaman.onDrawFromCardOnBoard(playerHand);
         assertEquals(1, scoringTable.getNumOfCharacters(CharacterType.SHAMAN));
@@ -22,7 +23,7 @@ class ShamanTest extends BaseCharactersTest {
 
     @Test
     void OnDrawFromCardOnBoard_shouldIncreaseShamanStarsModifier(){
-        Shaman shaman = new Shaman(1, 2);
+        Shaman shaman = new Shaman(1, 2, CardId.TEST_UNIT);
 
         Integer starsBefore = modifierTable.get(ModifierKey.SHAMANSTARS);
 
@@ -33,8 +34,8 @@ class ShamanTest extends BaseCharactersTest {
 
     @Test
     void drawingMultipleShamans_shouldAccumulateReligionStars(){
-        Shaman firstShaman =  new Shaman(1, 2);
-        Shaman secondShaman =  new Shaman(1, 3);
+        Shaman firstShaman =  new Shaman(1, 2, CardId.TEST_UNIT);
+        Shaman secondShaman =  new Shaman(1, 3, CardId.TEST_UNIT);
 
         firstShaman.onDrawFromCardOnBoard(playerHand);
         secondShaman.onDrawFromCardOnBoard(playerHand);

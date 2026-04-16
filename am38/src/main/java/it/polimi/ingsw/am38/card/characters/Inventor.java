@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.card.characters;
 
 import it.polimi.ingsw.am38.board.playerHand.*;
+import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.utilities.Invention;
 
 import java.util.Map;
@@ -8,8 +9,8 @@ import java.util.Map;
 public class Inventor extends Characters {
     private final Invention inventionSymbol;
 
-    public Inventor(Integer era, Invention inventionSymbol) {
-        super(era);
+    public Inventor(Integer era, Invention inventionSymbol, CardId cardId) {
+        super(era, cardId);
         this.inventionSymbol = inventionSymbol;
     }
 

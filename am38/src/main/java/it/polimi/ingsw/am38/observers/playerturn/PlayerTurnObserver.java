@@ -85,15 +85,8 @@ public class PlayerTurnObserver {
         if (player.getModifierTable().get(ModifierKey.EXTRACARD)) {
             extraCardTotem = player.getTotem();
         }
-        boolean isLast = isLastTotemInBiddingTrail(totem);
-        applyOrderPathReturn(player);
 
-        //If all the players have completed their turn and there is a pending EXTRACARD effect, we now apply it by
-        //re-adding the player at the end of the turn order
-        if(isLast && extraCardTotem != null){
-            visitor.extraCardBuildingEffect(extraCardTotem);
-            extraCardTotem = null;
-        }
+        applyOrderPathReturn(player);
     }
 
     private void drawCharacter(List<Characters> selectedCharacters, PlayerHand player){
@@ -188,6 +181,7 @@ public class PlayerTurnObserver {
         List<Totem> order = biddingTrail.getTotemsOrder();
         return !order.isEmpty() && order.getLast().equals(totem);
     }
+
     public void applyExtraCardTurn(List<Characters> selectedCharacters, List<Building> selectedBuildings, Totem totem){
         PlayerHand player = playerHands.stream()
                 .filter(p-> p.getTotem().equals(totem))

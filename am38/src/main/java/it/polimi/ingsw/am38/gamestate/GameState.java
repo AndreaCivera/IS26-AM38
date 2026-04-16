@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.gamestate;
 import it.polimi.ingsw.am38.board.biddingTrail.BiddingTrail;
 import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.card.buildings.Building;
@@ -128,6 +129,15 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     public void notifyChooseCard(List<Characters> selectedCharacters, List<Building> selectedBuildings, Totem totem) {
         if(playerOrder == null || playerOrder.isEmpty()){
             playerOrder = biddingTrail.getTotemsOrder();
+            for(PlayerHand player: players){
+                if(player.getModifierTable().get(ModifierKey.EXTRACARD)){
+                    playerOrder.add(player.getTotem());
+                    if(extraCardPlayer == null){
+                        extraCardPlayer = player.getTotem();
+                    }
+                    break;
+                }
+            }
         }
 
         if (totem.equals(playerOrder.getFirst())) {
@@ -190,11 +200,6 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         return JsonUtils.toJson(dto);
     }
 
-    @Override
-    public void extraCardBuildingEffect(Totem totem) {
-        extraCardPlayer = totem;
-        playerOrder.add(totem);
-    }
 
     //During an EXTRACARD turn, the player must select exactly one card
     private void validateExtraCardChoice(List<Characters> selectedCharacters, List<Building> selectedBuildings) {

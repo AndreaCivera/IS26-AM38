@@ -12,6 +12,7 @@ import it.polimi.ingsw.am38.card.characters.Inventor;
 import it.polimi.ingsw.am38.card.events.Event;
 import it.polimi.ingsw.am38.card.events.Hunting;
 import it.polimi.ingsw.am38.card.events.ShamanicRitual;
+import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.utilities.Invention;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,8 +39,8 @@ class UpperRowTest {
     @Test
     void addCharacterCard(){
 
-        Characters character1 = new Hunter(2,false);
-        Characters character2 = new Inventor(1, Invention.BAKERY);
+        Characters character1 = new Hunter(2,false, CardId.TEST_UNIT);
+        Characters character2 = new Inventor(1, Invention.BAKERY, CardId.TEST_UNIT);
 
         List<Characters> characters = List.of(character1, character2);
 
@@ -60,8 +61,8 @@ class UpperRowTest {
     @Test
     void addEventCard(){
 
-        Event event1 = new ShamanicRitual(2,10,-5);
-        Event event2 = new Hunting(2,3,1);
+        Event event1 = new ShamanicRitual(2,10,-5, CardId.TEST_UNIT);
+        Event event2 = new Hunting(2,3,1, CardId.TEST_UNIT);
 
         List<Event> events = List.of(event1, event2);
 

@@ -19,9 +19,6 @@ class EventObserverTest {
         PlayerHand p3 = new PlayerHand(3);
 
         GameConfiguration gameConfiguration = new GameConfiguration(3,99,"HelloGame");
-        p1.init(gameConfiguration);
-        p2.init(gameConfiguration);
-        p3.init(gameConfiguration);
 
         EventObserver o = new EventObserver();
 
@@ -51,9 +48,6 @@ class EventObserverTest {
         PlayerHand p3 = new PlayerHand(3);
 
         GameConfiguration gameConfiguration = new GameConfiguration(3,99,"HelloGame");
-        p1.init(gameConfiguration);
-        p2.init(gameConfiguration);
-        p3.init(gameConfiguration);
 
         EventObserver o = new EventObserver();
 

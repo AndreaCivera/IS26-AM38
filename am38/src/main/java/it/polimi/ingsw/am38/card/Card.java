@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.card;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.am38.board.cardOnBoard.ICardVisitor;
+import it.polimi.ingsw.am38.utilities.CardId;
 
 
 import java.util.LinkedHashMap;
@@ -12,11 +13,15 @@ import java.util.Objects;
 public abstract class Card {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
+    private final CardId cardId;
+
     private final int era;
 
-    public Card(Integer era) {
+    public Card(Integer era, CardId cardId) {
         this.era = era;
+        this.cardId = cardId;
     }
+
 
     public int getEra() {
         return era;

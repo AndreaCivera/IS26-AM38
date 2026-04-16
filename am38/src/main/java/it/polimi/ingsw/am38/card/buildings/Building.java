@@ -9,6 +9,7 @@ import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.exceptions.NotEnoughFoodException;
 import it.polimi.ingsw.am38.observers.playerturn.IBuildingOnPlayVisitor;
+import it.polimi.ingsw.am38.utilities.CardId;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -23,8 +24,8 @@ public abstract class Building extends Card {
 
     private static BuildingBuilder buildingBuilder = new BuildingBuilder();
 
-    public Building(Integer era, PrestigePoint prestigePointBonus, BuildingEffectName effectName, FoodPoint requiredFood) {
-        super(era);
+    public Building(Integer era, PrestigePoint prestigePointBonus, BuildingEffectName effectName, FoodPoint requiredFood, CardId cardId) {
+        super(era, cardId);
         this.prestigePointBonus = prestigePointBonus;
         this.effect = buildingBuilder.createEventEffect(effectName);
         this.requiredFood = requiredFood;

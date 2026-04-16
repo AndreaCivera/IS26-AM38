@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.card.characters;
 import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
 import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
 import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
+import it.polimi.ingsw.am38.utilities.CardId;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -21,7 +22,7 @@ public class BuilderTest extends BaseCharactersTest {
 
     @Test
     void onDrawFromCardOnBoard_shouldIncrementBuilderCount(){
-        Builder builder = new Builder(1, new FoodPoint(2), new PrestigePoint(3));
+        Builder builder = new Builder(1, new FoodPoint(2), new PrestigePoint(3), CardId.TEST_UNIT);
 
         builder.onDrawFromCardOnBoard(playerHand);
 
@@ -30,7 +31,7 @@ public class BuilderTest extends BaseCharactersTest {
 
     @Test
     void onDrawFromCardOnBoard_shouldIncreaseBuilderDiscount(){
-        Builder builder = new Builder(1, new FoodPoint(2), new PrestigePoint(3));
+        Builder builder = new Builder(1, new FoodPoint(2), new PrestigePoint(3), CardId.TEST_UNIT);
 
         builder.onDrawFromCardOnBoard(playerHand);
 
@@ -39,7 +40,7 @@ public class BuilderTest extends BaseCharactersTest {
 
     @Test
     void onDrawFromCardOnBoard_shouldIncreaseBuilderEndGameBonus(){
-        Builder builder = new Builder(1, new FoodPoint(2), new PrestigePoint(3));
+        Builder builder = new Builder(1, new FoodPoint(2), new PrestigePoint(3), CardId.TEST_UNIT);
 
         builder.onDrawFromCardOnBoard(playerHand);
 
@@ -48,8 +49,8 @@ public class BuilderTest extends BaseCharactersTest {
 
     @Test
     void drawingMultipleBuilders_shouldAccumulateDiscountAndEndGameBonus(){
-        Builder firstBuilder = new Builder(1, new FoodPoint(2), new PrestigePoint(3));
-        Builder secondBuilder = new Builder(2, new FoodPoint(1), new PrestigePoint(4));
+        Builder firstBuilder = new Builder(1, new FoodPoint(2), new PrestigePoint(3), CardId.TEST_UNIT);
+        Builder secondBuilder = new Builder(2, new FoodPoint(1), new PrestigePoint(4), CardId.TEST_UNIT);
 
         firstBuilder.onDrawFromCardOnBoard(playerHand);
         secondBuilder.onDrawFromCardOnBoard(playerHand);

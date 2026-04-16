@@ -6,6 +6,7 @@ import it.polimi.ingsw.am38.card.buildings.BuildingEffectName;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnCavePainting;
 import it.polimi.ingsw.am38.card.characters.Artist;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
+import it.polimi.ingsw.am38.utilities.CardId;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -14,11 +15,11 @@ public class CavePaintingTest extends BaseEventTest{
 
     @Test
     void applyWithNumOfArtistEqualToMaxArtistsForMalus_shouldSubstractPrestigePoints(){
-        Artist artist = new Artist(1);
+        Artist artist = new Artist(1, CardId.TEST_UNIT);
 
         artist.onDrawFromCardOnBoard(playerHand);
 
-        CavePainting cavePainting = new CavePainting(2, 2, -2, 1, 2);
+        CavePainting cavePainting = new CavePainting(2, 2, -2, 1, 2, CardId.TEST_UNIT);
         players.add(playerHand);
 
         cavePainting.apply(players,buildings);
@@ -29,13 +30,13 @@ public class CavePaintingTest extends BaseEventTest{
 
     @Test
     void applyWithNumOfArtistEqualToMinArtistsForBonus_shouldAddPrestigePoints(){
-        Artist firstArtist = new Artist(1);
-        Artist secondArtist = new Artist(1);
+        Artist firstArtist = new Artist(1, CardId.TEST_UNIT);
+        Artist secondArtist = new Artist(1, CardId.TEST_UNIT);
 
         firstArtist.onDrawFromCardOnBoard(playerHand);
         secondArtist.onDrawFromCardOnBoard(playerHand);
 
-        CavePainting cavePainting = new CavePainting(2, 2, -2, 1, 2);
+        CavePainting cavePainting = new CavePainting(2, 2, -2, 1, 2,CardId.TEST_UNIT);
         players.add(playerHand);
 
         cavePainting.apply(players,buildings);
@@ -45,8 +46,8 @@ public class CavePaintingTest extends BaseEventTest{
 
     @Test
     void applyWithBuildingsOnCavePainting_shouldAddExtraFoodPoints(){
-        Artist firstArtist = new Artist(1);
-        Artist secondArtist = new Artist(1);
+        Artist firstArtist = new Artist(1,CardId.TEST_UNIT);
+        Artist secondArtist = new Artist(1, CardId.TEST_UNIT);
 
         firstArtist.onDrawFromCardOnBoard(playerHand);
         secondArtist.onDrawFromCardOnBoard(playerHand);
@@ -60,7 +61,7 @@ public class CavePaintingTest extends BaseEventTest{
         building.onDraw(playerHand, noOpBuildingVisitor);
         buildings.add(building);
 
-        CavePainting cavePainting = new CavePainting(2, 2, -2, 1, 2);
+        CavePainting cavePainting = new CavePainting(2, 2, -2, 1, 2, CardId.TEST_UNIT);
         players.add(playerHand);
 
         cavePainting.apply(players,buildings);

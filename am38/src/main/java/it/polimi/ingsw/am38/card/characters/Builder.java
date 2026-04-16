@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.card.characters;
 
 import it.polimi.ingsw.am38.board.playerHand.*;
+import it.polimi.ingsw.am38.utilities.CardId;
 
 import java.util.Map;
 
@@ -8,8 +9,8 @@ public class Builder extends Characters {
     private final FoodPoint buildingDiscountPoints;
     private final PrestigePoint prestigePointBonus;
 
-    public Builder(Integer era, FoodPoint buildingDiscountPoints, PrestigePoint prestigePointBonus) {
-        super(era);
+    public Builder(Integer era, FoodPoint buildingDiscountPoints, PrestigePoint prestigePointBonus, CardId cardId) {
+        super(era, cardId);
         this.buildingDiscountPoints = buildingDiscountPoints;
         this.prestigePointBonus = prestigePointBonus;
     }

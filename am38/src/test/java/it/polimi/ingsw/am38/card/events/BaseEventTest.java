@@ -1,8 +1,6 @@
 package it.polimi.ingsw.am38.card.events;
 
-import it.polimi.ingsw.am38.board.playerHand.ModifierTable;
-import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
-import it.polimi.ingsw.am38.board.playerHand.ScoringTable;
+import it.polimi.ingsw.am38.board.playerHand.*;
 import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
 import it.polimi.ingsw.am38.card.buildings.onendgame.BuildingOnEndGameEffect;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
@@ -34,14 +32,14 @@ public class BaseEventTest {
     @BeforeEach
     public void setUp() {
         GameConfiguration gameConfiguration = new GameConfiguration(3,69, "Mesos non fa paura");
-        playerHand = new PlayerHand();
-        playerHand.init(gameConfiguration);
+        Totem totem1 = new Totem("First", ColorType.ORANGE);
+        playerHand = new PlayerHand(totem1);
 
-        secondPlayerHand = new PlayerHand();
-        secondPlayerHand.init(gameConfiguration);
+        Totem totem2 = new Totem("Second", ColorType.ORANGE);
+        secondPlayerHand = new PlayerHand(totem2);
 
-        thirdPlayerHand = new PlayerHand();
-        thirdPlayerHand.init(gameConfiguration);
+        Totem totem3 = new Totem("Third", ColorType.ORANGE);
+        thirdPlayerHand = new PlayerHand(totem3);
 
         scoringTable = playerHand.getScoringTable();
         secondScoringTable = secondPlayerHand.getScoringTable();

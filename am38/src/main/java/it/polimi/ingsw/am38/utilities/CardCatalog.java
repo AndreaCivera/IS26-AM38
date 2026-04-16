@@ -1,11 +1,15 @@
-package it.polimi.ingsw.am38.card;
+package it.polimi.ingsw.am38.utilities;
 
 import it.polimi.ingsw.am38.board.playerHand.*;
+import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.card.buildings.BuildingEffectName;
 import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
+import it.polimi.ingsw.am38.card.buildings.onendgame.BuildingOnEndGameEffect;
 import it.polimi.ingsw.am38.card.buildings.onevent.*;
 import it.polimi.ingsw.am38.card.characters.*;
 import it.polimi.ingsw.am38.card.events.*;
+import it.polimi.ingsw.am38.utilities.CardId;
+import it.polimi.ingsw.am38.utilities.Invention;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -16,65 +20,399 @@ public final class CardCatalog {
 
     static {
 
-        // ===== ERA 1 – CHARACTERS =====
+        // =======================================================
+        // ======================= ERA 1 =========================
+        // =======================================================
+
+        // ================= BUILDERS =================
         CARDS.put(CardId.BUILDER_E1_FOOD_MINUS_2_PRESTIGE_0,
-                new Builder( 1,
-                        new FoodPoint(-2), new PrestigePoint(0)));
+                new Builder(1, new FoodPoint(-2), new PrestigePoint(0),
+                        CardId.BUILDER_E1_FOOD_MINUS_2_PRESTIGE_0));
 
         CARDS.put(CardId.BUILDER_E1_FOOD_MINUS_1_PRESTIGE_3,
-                new Builder( 1,
-                        new FoodPoint(-1), new PrestigePoint(3)));
+                new Builder(1, new FoodPoint(-1), new PrestigePoint(3),
+                        CardId.BUILDER_E1_FOOD_MINUS_1_PRESTIGE_3));
 
         CARDS.put(CardId.BUILDER_E1_FOOD_MINUS_1_PRESTIGE_2,
-                new Builder(CardId.BUILDER_E1_FOOD_MINUS_1_PRESTIGE_2, 1,
-                        new FoodPoint(-1), new PrestigePoint(2)));
+                new Builder(1, new FoodPoint(-1), new PrestigePoint(2),
+                        CardId.BUILDER_E1_FOOD_MINUS_1_PRESTIGE_2));
 
         CARDS.put(CardId.BUILDER_E1_FOOD_MINUS_2_PRESTIGE_1,
-                new Builder(CardId.BUILDER_E1_FOOD_MINUS_2_PRESTIGE_1, 1,
-                        new FoodPoint(-2), new PrestigePoint(1)));
+                new Builder(1, new FoodPoint(-2), new PrestigePoint(1),
+                        CardId.BUILDER_E1_FOOD_MINUS_2_PRESTIGE_1));
 
-        CARDS.put(CardId.SHAMAN_E1_STAR_1, new Shaman(CardId.SHAMAN_E1_STAR_1, 1, 1));
-        CARDS.put(CardId.SHAMAN_E1_STAR_2, new Shaman(CardId.SHAMAN_E1_STAR_2, 1, 2));
 
-        CARDS.put(CardId.HUNTER_E1_NO_BONUS, new Hunter(CardId.HUNTER_E1_NO_BONUS, 1, false));
-        CARDS.put(CardId.HUNTER_E1_WITH_BONUS, new Hunter(CardId.HUNTER_E1_WITH_BONUS, 1, true));
+        // ================= SHAMANS =================
+        CARDS.put(CardId.SHAMAN_E1_STAR_1,
+                new Shaman(1, 1, CardId.SHAMAN_E1_STAR_1));
 
-        CARDS.put(CardId.ARTIST_E1, new Artist(CardId.ARTIST_E1, 1));
-        CARDS.put(CardId.PICKER_E1, new Picker(CardId.PICKER_E1, 1));
+        CARDS.put(CardId.SHAMAN_E1_STAR_2,
+                new Shaman(1, 2, CardId.SHAMAN_E1_STAR_2));
 
-        CARDS.put(CardId.INVENTOR_E1_NAVIGATION, new Inventor(CardId.INVENTOR_E1_NAVIGATION, 1, Invention.NAVIGATION));
-        CARDS.put(CardId.INVENTOR_E1_BAKERY, new Inventor(CardId.INVENTOR_E1_BAKERY, 1, Invention.BAKERY));
-        CARDS.put(CardId.INVENTOR_E1_LEATHERWORKING, new Inventor(CardId.INVENTOR_E1_LEATHERWORKING, 1, Invention.LEATHERWORKING));
-        CARDS.put(CardId.INVENTOR_E1_WEAPONRY, new Inventor(CardId.INVENTOR_E1_WEAPONRY, 1, Invention.WEAPONRY));
-        CARDS.put(CardId.INVENTOR_E1_KNOTTING, new Inventor(CardId.INVENTOR_E1_KNOTTING, 1, Invention.KNOTTING));
-        CARDS.put(CardId.INVENTOR_E1_MUSIC, new Inventor(CardId.INVENTOR_E1_MUSIC, 1, Invention.MUSIC));
-        CARDS.put(CardId.INVENTOR_E1_POTTERY, new Inventor(CardId.INVENTOR_E1_POTTERY, 1, Invention.POTTERY));
 
-        // ===== ERA 1 – EVENTS =====
-        CARDS.put(CardId.EVENT_E1_HUNTING, new Hunting(CardId.EVENT_E1_HUNTING, 1, 1, 1));
-        CARDS.put(CardId.EVENT_E1_SHAMANIC_RITUAL, new ShamanicRitual(CardId.EVENT_E1_SHAMANIC_RITUAL, 1, 5, -3));
-        CARDS.put(CardId.EVENT_E1_CAVE_PAINTING, new CavePainting(CardId.EVENT_E1_CAVE_PAINTING, 1, 1, -2, 0, 1));
-        CARDS.put(CardId.EVENT_E1_STARVATION, new Starvation(CardId.EVENT_E1_STARVATION, 1, -1));
+        // ================= HUNTERS =================
+        CARDS.put(CardId.HUNTER_E1_NO_BONUS,
+                new Hunter(1, false, CardId.HUNTER_E1_NO_BONUS));
 
-        // ===== BUILDINGS E1 =====
+        CARDS.put(CardId.HUNTER_E1_WITH_BONUS,
+                new Hunter(1, true, CardId.HUNTER_E1_WITH_BONUS));
+
+
+        // ================= ARTIST =================
+        CARDS.put(CardId.ARTIST_E1,
+                new Artist(1, CardId.ARTIST_E1));
+
+
+        // ================= PICKER =================
+        CARDS.put(CardId.PICKER_E1,
+                new Picker(1, CardId.PICKER_E1));
+
+
+        // ================= INVENTORS =================
+        CARDS.put(CardId.INVENTOR_E1_NAVIGATION,
+                new Inventor(1, Invention.NAVIGATION, CardId.INVENTOR_E1_NAVIGATION));
+
+        CARDS.put(CardId.INVENTOR_E1_BAKERY,
+                new Inventor(1, Invention.BAKERY, CardId.INVENTOR_E1_BAKERY));
+
+        CARDS.put(CardId.INVENTOR_E1_LEATHERWORKING,
+                new Inventor(1, Invention.LEATHERWORKING, CardId.INVENTOR_E1_LEATHERWORKING));
+
+        CARDS.put(CardId.INVENTOR_E1_WEAPONRY,
+                new Inventor(1, Invention.WEAPONRY, CardId.INVENTOR_E1_WEAPONRY));
+
+        CARDS.put(CardId.INVENTOR_E1_KNOTTING,
+                new Inventor(1, Invention.KNOTTING, CardId.INVENTOR_E1_KNOTTING));
+
+        CARDS.put(CardId.INVENTOR_E1_MUSIC,
+                new Inventor(1, Invention.MUSIC, CardId.INVENTOR_E1_MUSIC));
+
+        CARDS.put(CardId.INVENTOR_E1_POTTERY,
+                new Inventor(1, Invention.POTTERY, CardId.INVENTOR_E1_POTTERY));
+
+
+        // ================= EVENTS =================
+        CARDS.put(CardId.EVENT_E1_HUNTING,
+                new Hunting(1, 1, 1, CardId.EVENT_E1_HUNTING));
+
+        CARDS.put(CardId.EVENT_E1_SHAMANIC_RITUAL,
+                new ShamanicRitual(1, 5, -3, CardId.EVENT_E1_SHAMANIC_RITUAL));
+
+        CARDS.put(CardId.EVENT_E1_CAVE_PAINTING,
+                new CavePainting(1, 1, -2, 0, 1, CardId.EVENT_E1_CAVE_PAINTING));
+
+        CARDS.put(CardId.EVENT_E1_STARVATION,
+                new Starvation(1, -1, CardId.EVENT_E1_STARVATION));
+
+
+        // ================= BUILDINGS =================
         CARDS.put(CardId.BUILDING_E1_IMMUNITY_SHAMANIC_ONDRAW,
-                new BuildingOnDrawEffect(
-                        CardId.BUILDING_E1_IMMUNITY_SHAMANIC_ONDRAW,
-                        1, new PrestigePoint(2),
+                new BuildingOnDrawEffect(1,
+                        new PrestigePoint(2),
                         BuildingEffectName.IMMUNITY_SHAMANIC_EVENT_ONDRAW,
-                        new FoodPoint(2)
-                ));
+                        new FoodPoint(2),
+                        CardId.BUILDING_E1_IMMUNITY_SHAMANIC_ONDRAW));
 
         CARDS.put(CardId.BUILDING_E1_EXTRA_FOOD_ONDRAW,
-                new BuildingOnDrawEffect(
-                        CardId.BUILDING_E1_EXTRA_FOOD_ONDRAW,
-                        1, new PrestigePoint(3),
+                new BuildingOnDrawEffect(1,
+                        new PrestigePoint(3),
                         BuildingEffectName.EXTRA_FOOD_BONUS_ONDRAW,
-                        new FoodPoint(3)
-                ));
+                        new FoodPoint(3),
+                        CardId.BUILDING_E1_EXTRA_FOOD_ONDRAW));
 
-        // 👉 Continua ESATTAMENTE allo stesso modo per E2 ed E3
-        // (lo schema è identico, cambia solo l’era e i parametri)
+        CARDS.put(CardId.BUILDING_E1_CHARACTER_SET_ONDRAW,
+                new BuildingOnDrawEffect(1,
+                        new PrestigePoint(3),
+                        BuildingEffectName.CHARACTER_SET_BONUS_ONDRAW,
+                        new FoodPoint(4),
+                        CardId.BUILDING_E1_CHARACTER_SET_ONDRAW));
+
+        CARDS.put(CardId.BUILDING_E1_COUPLE_INVENTORS_ONDRAW,
+                new BuildingOnDrawEffect(1,
+                        new PrestigePoint(4),
+                        BuildingEffectName.COUPLE_OF_INVENTORS_BONUS_ONDRAW,
+                        new FoodPoint(3),
+                        CardId.BUILDING_E1_COUPLE_INVENTORS_ONDRAW));
+
+        CARDS.put(CardId.BUILDING_E1_ARTIST_COUNTER_STARVATION,
+                new BuildingOnStarvation(1,
+                        new PrestigePoint(3),
+                        BuildingEffectName.ARTIST_COUNTER_STARVATION_EVENT,
+                        new FoodPoint(5),
+                        CardId.BUILDING_E1_ARTIST_COUNTER_STARVATION));
+
+        CARDS.put(CardId.BUILDING_E1_PICKER_COUNTER_STARVATION,
+                new BuildingOnStarvation(1,
+                        new PrestigePoint(4),
+                        BuildingEffectName.PICKER_COUNTER_STARVATION_EVENT,
+                        new FoodPoint(4),
+                        CardId.BUILDING_E1_PICKER_COUNTER_STARVATION));
+        // =======================================================
+        // ======================= ERA 2 =========================
+        // =======================================================
+
+    // -------- BUILDERS --------
+        CARDS.put(CardId.BUILDER_E2_FOOD_MINUS_2_PRESTIGE_3,
+                new Builder(2, new FoodPoint(-2), new PrestigePoint(3),
+                        CardId.BUILDER_E2_FOOD_MINUS_2_PRESTIGE_3));
+
+        CARDS.put(CardId.BUILDER_E2_FOOD_MINUS_2_PRESTIGE_1,
+                new Builder(2, new FoodPoint(-2), new PrestigePoint(1),
+                        CardId.BUILDER_E2_FOOD_MINUS_2_PRESTIGE_1));
+
+        CARDS.put(CardId.BUILDER_E2_FOOD_MINUS_1_PRESTIGE_4,
+                new Builder(2, new FoodPoint(-1), new PrestigePoint(4),
+                        CardId.BUILDER_E2_FOOD_MINUS_1_PRESTIGE_4));
+
+        CARDS.put(CardId.BUILDER_E2_FOOD_MINUS_1_PRESTIGE_2,
+                new Builder(2, new FoodPoint(-1), new PrestigePoint(2),
+                        CardId.BUILDER_E2_FOOD_MINUS_1_PRESTIGE_2));
+
+
+// -------- SHAMANS --------
+        CARDS.put(CardId.SHAMAN_E2_STAR_1,
+                new Shaman(2, 1, CardId.SHAMAN_E2_STAR_1));
+
+        CARDS.put(CardId.SHAMAN_E2_STAR_2,
+                new Shaman(2, 2, CardId.SHAMAN_E2_STAR_2));
+
+
+// -------- HUNTERS --------
+        CARDS.put(CardId.HUNTER_E2_NO_BONUS,
+                new Hunter(2, false, CardId.HUNTER_E2_NO_BONUS));
+
+        CARDS.put(CardId.HUNTER_E2_WITH_BONUS,
+                new Hunter(2, true, CardId.HUNTER_E2_WITH_BONUS));
+
+
+    // -------- ARTIST --------
+        CARDS.put(CardId.ARTIST_E2,
+                new Artist(2, CardId.ARTIST_E2));
+
+
+    // -------- PICKER --------
+        CARDS.put(CardId.PICKER_E2,
+                new Picker(2, CardId.PICKER_E2));
+
+
+// -------- INVENTORS --------
+        CARDS.put(CardId.INVENTOR_E2_TOYMAKING,
+                new Inventor(2, Invention.TOYMAKING, CardId.INVENTOR_E2_TOYMAKING));
+
+        CARDS.put(CardId.INVENTOR_E2_POTTERY,
+                new Inventor(2, Invention.POTTERY, CardId.INVENTOR_E2_POTTERY));
+
+        CARDS.put(CardId.INVENTOR_E2_LEATHERWORKING,
+                new Inventor(2, Invention.LEATHERWORKING, CardId.INVENTOR_E2_LEATHERWORKING));
+
+        CARDS.put(CardId.INVENTOR_E2_MUSIC,
+                new Inventor(2, Invention.MUSIC, CardId.INVENTOR_E2_MUSIC));
+
+        CARDS.put(CardId.INVENTOR_E2_KNOTTING,
+                new Inventor(2, Invention.KNOTTING, CardId.INVENTOR_E2_KNOTTING));
+
+        CARDS.put(CardId.INVENTOR_E2_FISHING,
+                new Inventor(2, Invention.FISHING, CardId.INVENTOR_E2_FISHING));
+
+
+// -------- EVENTS --------
+        CARDS.put(CardId.EVENT_E2_HUNTING,
+                new Hunting(2, 2, 1, CardId.EVENT_E2_HUNTING));
+
+        CARDS.put(CardId.EVENT_E2_SHAMANIC_RITUAL,
+                new ShamanicRitual(2, 10, -5, CardId.EVENT_E2_SHAMANIC_RITUAL));
+
+        CARDS.put(CardId.EVENT_E2_CAVE_PAINTING,
+                new CavePainting(2, 2, -2, 1, 2, CardId.EVENT_E2_CAVE_PAINTING));
+
+        CARDS.put(CardId.EVENT_E2_STARVATION,
+                new Starvation(2, -2, CardId.EVENT_E2_STARVATION));
+
+
+// -------- BUILDINGS ERA 2 --------
+        CARDS.put(CardId.BUILDING_E2_DOUBLE_BUILDER_ENDGAME,
+                new BuildingOnEndGameEffect(2,
+                        new PrestigePoint(4),
+                        BuildingEffectName.DOUBLE_BUILDER_POINT_ENDGAME,
+                        new FoodPoint(6),
+                        CardId.BUILDING_E2_DOUBLE_BUILDER_ENDGAME));
+
+        CARDS.put(CardId.BUILDING_E2_SET_CHARACTER_ENDGAME,
+                new BuildingOnEndGameEffect(2,
+                        new PrestigePoint(6),
+                        BuildingEffectName.SET_CHARACTER_POINT_ENDGAME,
+                        new FoodPoint(5),
+                        CardId.BUILDING_E2_SET_CHARACTER_ENDGAME));
+
+        CARDS.put(CardId.BUILDING_E2_DOUBLE_SHAMANIC_ONDRAW,
+                new BuildingOnDrawEffect(2,
+                        new PrestigePoint(0),
+                        BuildingEffectName.DOUBLE_BONUS_SHAMANIC_EVENT_ONDRAW,
+                        new FoodPoint(7),
+                        CardId.BUILDING_E2_DOUBLE_SHAMANIC_ONDRAW));
+
+        CARDS.put(CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW,
+                new BuildingOnDrawEffect(2,
+                        new PrestigePoint(4),
+                        BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW,
+                        new FoodPoint(6),
+                        CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW));
+
+        CARDS.put(CardId.BUILDING_E2_INVENTOR_COUNTER_STARVATION,
+                new BuildingOnStarvation(2,
+                        new PrestigePoint(4),
+                        BuildingEffectName.INVENTOR_COUNTER_STARVATION_EVENT,
+                        new FoodPoint(7),
+                        CardId.BUILDING_E2_INVENTOR_COUNTER_STARVATION));
+
+        CARDS.put(CardId.BUILDING_E2_HUNTING_EVENT,
+                new BuildingOnHunting(2,
+                        new PrestigePoint(2),
+                        BuildingEffectName.HUNTING_EVENT,
+                        new FoodPoint(7),
+                        CardId.BUILDING_E2_HUNTING_EVENT));
+
+        CARDS.put(CardId.BUILDING_E2_CAVE_PAINTING_EVENT,
+                new BuildingOnCavePainting(2,
+                        new PrestigePoint(6),
+                        BuildingEffectName.CAVE_PAINTING_EVENT,
+                        new FoodPoint(5),
+                        CardId.BUILDING_E2_CAVE_PAINTING_EVENT));
+
+    // =======================================================
+    // ======================= ERA 3 =========================
+    // =======================================================
+
+    // -------- BUILDERS --------
+        CARDS.put(CardId.BUILDER_E3_FOOD_MINUS_1_PRESTIGE_5,
+                new Builder(3, new FoodPoint(-1), new PrestigePoint(5),
+                        CardId.BUILDER_E3_FOOD_MINUS_1_PRESTIGE_5));
+
+        CARDS.put(CardId.BUILDER_E3_FOOD_MINUS_2_PRESTIGE_3,
+                new Builder(3, new FoodPoint(-2), new PrestigePoint(3),
+                        CardId.BUILDER_E3_FOOD_MINUS_2_PRESTIGE_3));
+
+        CARDS.put(CardId.BUILDER_E3_FOOD_MINUS_2_PRESTIGE_2,
+                new Builder(3, new FoodPoint(-2), new PrestigePoint(2),
+                        CardId.BUILDER_E3_FOOD_MINUS_2_PRESTIGE_2));
+
+
+// -------- SHAMANS --------
+        CARDS.put(CardId.SHAMAN_E3_STAR_2,
+                new Shaman(3, 2, CardId.SHAMAN_E3_STAR_2));
+
+        CARDS.put(CardId.SHAMAN_E3_STAR_3,
+                new Shaman(3, 3, CardId.SHAMAN_E3_STAR_3));
+
+
+// -------- HUNTERS --------
+        CARDS.put(CardId.HUNTER_E3_NO_BONUS,
+                new Hunter(3, false, CardId.HUNTER_E3_NO_BONUS));
+
+        CARDS.put(CardId.HUNTER_E3_WITH_BONUS,
+                new Hunter(3, true, CardId.HUNTER_E3_WITH_BONUS));
+
+
+// -------- ARTIST --------
+        CARDS.put(CardId.ARTIST_E3,
+                new Artist(3, CardId.ARTIST_E3));
+
+
+// -------- PICKER --------
+        CARDS.put(CardId.PICKER_E3,
+                new Picker(3, CardId.PICKER_E3));
+
+
+// -------- INVENTORS --------
+        CARDS.put(CardId.INVENTOR_E3_TOYMAKING,
+                new Inventor(3, Invention.TOYMAKING, CardId.INVENTOR_E3_TOYMAKING));
+
+        CARDS.put(CardId.INVENTOR_E3_BAKERY,
+                new Inventor(3, Invention.BAKERY, CardId.INVENTOR_E3_BAKERY));
+
+        CARDS.put(CardId.INVENTOR_E3_FISHING,
+                new Inventor(3, Invention.FISHING, CardId.INVENTOR_E3_FISHING));
+
+        CARDS.put(CardId.INVENTOR_E3_JEWELLERY,
+                new Inventor(3, Invention.JEWELLERY, CardId.INVENTOR_E3_JEWELLERY));
+
+        CARDS.put(CardId.INVENTOR_E3_NAVIGATION,
+                new Inventor(3, Invention.NAVIGATION, CardId.INVENTOR_E3_NAVIGATION));
+
+        CARDS.put(CardId.INVENTOR_E3_WEAPONRY,
+                new Inventor(3, Invention.WEAPONRY, CardId.INVENTOR_E3_WEAPONRY));
+
+
+        // -------- EVENTS --------
+        CARDS.put(CardId.EVENT_E3_HUNTING,
+                new Hunting(3, 3, 1, CardId.EVENT_E3_HUNTING));
+
+        CARDS.put(CardId.EVENT_E3_SHAMANIC_RITUAL,
+                new ShamanicRitual(3, 15, -7, CardId.EVENT_E3_SHAMANIC_RITUAL));
+
+        CARDS.put(CardId.EVENT_E3_CAVE_PAINTING,
+                new CavePainting(3, 3, -2, 2, 3, CardId.EVENT_E3_CAVE_PAINTING));
+
+        CARDS.put(CardId.EVENT_E3_STARVATION,
+                new Starvation(3, -3, CardId.EVENT_E3_STARVATION));
+
+
+        // -------- BUILDINGS ERA 3 --------
+        CARDS.put(CardId.BUILDING_E3_PRESTIGE_ENDGAME,
+                new BuildingOnEndGameEffect(3,
+                        new PrestigePoint(0),
+                        BuildingEffectName.PRESTIGE_POINT_ENDGAME,
+                        new FoodPoint(10),
+                        CardId.BUILDING_E3_PRESTIGE_ENDGAME));
+
+        CARDS.put(CardId.BUILDING_E3_INVENTOR_ENDGAME,
+                new BuildingOnEndGameEffect(3,
+                        new PrestigePoint(6),
+                        BuildingEffectName.INVENTOR_POINT_ENDGAME,
+                        new FoodPoint(6),
+                        CardId.BUILDING_E3_INVENTOR_ENDGAME));
+
+        CARDS.put(CardId.BUILDING_E3_ARTIST_ENDGAME,
+                new BuildingOnEndGameEffect(3,
+                        new PrestigePoint(4),
+                        BuildingEffectName.ARTIST_POINT_ENDGAME,
+                        new FoodPoint(7),
+                        CardId.BUILDING_E3_ARTIST_ENDGAME));
+
+        CARDS.put(CardId.BUILDING_E3_PICKER_ENDGAME,
+                new BuildingOnEndGameEffect(3,
+                        new PrestigePoint(6),
+                        BuildingEffectName.PICKER_POINT_ENDGAME,
+                        new FoodPoint(6),
+                        CardId.BUILDING_E3_PICKER_ENDGAME));
+
+        CARDS.put(CardId.BUILDING_E3_HUNTER_ENDGAME,
+                new BuildingOnEndGameEffect(3,
+                        new PrestigePoint(8),
+                        BuildingEffectName.HUNTER_POINT_ENDGAME,
+                        new FoodPoint(8),
+                        CardId.BUILDING_E3_HUNTER_ENDGAME));
+
+        CARDS.put(CardId.BUILDING_E3_BUILDER_ENDGAME,
+                new BuildingOnEndGameEffect(3,
+                        new PrestigePoint(3),
+                        BuildingEffectName.BUILDER_POINT_ENDGAME,
+                        new FoodPoint(3),
+                        CardId.BUILDING_E3_BUILDER_ENDGAME));
+
+        CARDS.put(CardId.BUILDING_E3_SHAMAN_ENDGAME,
+                new BuildingOnEndGameEffect(3,
+                        new PrestigePoint(4),
+                        BuildingEffectName.SHAMAN_POINT_ENDGAME,
+                        new FoodPoint(7),
+                        CardId.BUILDING_E3_SHAMAN_ENDGAME));
+
+        CARDS.put(CardId.BUILDING_E3_EXTRA_CARD_ONDRAW,
+                new BuildingOnDrawEffect(3,
+                        new PrestigePoint(3),
+                        BuildingEffectName.EXTRA_CARD_BONUS_ONDRAW,
+                        new FoodPoint(9),
+                        CardId.BUILDING_E3_EXTRA_CARD_ONDRAW));
     }
 
     private CardCatalog() {}

@@ -4,14 +4,15 @@ import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
 import it.polimi.ingsw.am38.board.playerHand.ModifierTable;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.ScoringTable;
+import it.polimi.ingsw.am38.utilities.CardId;
 
 import java.util.Map;
 
 public class Shaman extends Characters {
     private final int religionStar;
 
-    public Shaman(Integer era, int religionStar) {
-        super(era);
+    public Shaman(Integer era, int religionStar, CardId cardId) {
+        super(era, cardId);
         this.religionStar = religionStar;
     }
 

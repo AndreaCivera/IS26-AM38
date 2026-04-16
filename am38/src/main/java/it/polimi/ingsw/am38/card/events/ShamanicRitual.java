@@ -6,6 +6,7 @@ import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
 import it.polimi.ingsw.am38.observers.event.IBuildingEventParserVisitor;
+import it.polimi.ingsw.am38.utilities.CardId;
 
 import java.util.List;
 import java.util.Map;
@@ -16,8 +17,8 @@ public class ShamanicRitual extends Event{
 
     private final EventType type = EventType.SHAMANICRITUAL;
 
-    public ShamanicRitual(Integer era, Integer prestigePointBonus, Integer prestigePointMalus ) {
-        super(era);
+    public ShamanicRitual(Integer era, Integer prestigePointBonus, Integer prestigePointMalus, CardId cardId) {
+        super(era, cardId);
         this.prestigePointBonus = new PrestigePoint(prestigePointBonus);
         this.prestigePointMalus = new PrestigePoint(prestigePointMalus);
     }

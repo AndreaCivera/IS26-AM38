@@ -8,6 +8,7 @@ import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
 import it.polimi.ingsw.am38.observers.event.IBuildingEventParserVisitor;
 import it.polimi.ingsw.am38.observers.event.IBuildingOnEventVisitor;
+import it.polimi.ingsw.am38.utilities.CardId;
 
 import java.util.List;
 import java.util.Map;
@@ -17,8 +18,8 @@ public class Hunting extends Event{
     private FoodPoint foodPointBonus;
     private final EventType type = EventType.HUNTING;
 
-    public Hunting(Integer era, Integer prestigePointBonus, Integer foodPointBonus) {
-        super(era);
+    public Hunting(Integer era, Integer prestigePointBonus, Integer foodPointBonus, CardId cardId) {
+        super(era, cardId);
         this.prestigePointBonus = new PrestigePoint(prestigePointBonus);
         this.foodPointBonus = new FoodPoint(foodPointBonus);
     }

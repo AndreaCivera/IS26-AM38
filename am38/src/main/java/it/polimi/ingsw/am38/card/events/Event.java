@@ -7,13 +7,14 @@ import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
 import it.polimi.ingsw.am38.observers.event.IBuildingEventParserVisitor;
 import it.polimi.ingsw.am38.observers.event.IBuildingOnEventVisitor;
+import it.polimi.ingsw.am38.utilities.CardId;
 
 import java.util.List;
 import java.util.Map;
 
 public abstract class Event extends Card {
-    public Event(Integer era){
-        super(era);
+    public Event(Integer era, CardId cardId) {
+        super(era, cardId);
     }
 
     public abstract void apply(List<PlayerHand> players, List<BuildingOnEventEffect> buildings);
