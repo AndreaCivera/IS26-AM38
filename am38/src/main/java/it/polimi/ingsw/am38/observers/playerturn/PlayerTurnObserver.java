@@ -24,13 +24,11 @@ public class PlayerTurnObserver {
     private List<PlayerHand> playerHands;
     private ICardOnBoardListeningToPlayerTurn cardOnBoard;
     private IBuildingOnPlayVisitor visitor;
-    private Totem extraCardTotem;
 
     public PlayerTurnObserver(IBuildingOnPlayVisitor visitor) {
         this.visitor = visitor;
         this.buildingsOnDrawEffect = new ArrayList<>();
         this.playerHands = new ArrayList<>();
-        this.extraCardTotem = null;
     }
 
     public void addBiddingTrailAsListener(BiddingTrail biddingTrail){
@@ -60,6 +58,7 @@ public class PlayerTurnObserver {
 
 
             // Parsing delle building
+            //Buildings are applied immediately on draw, before resolving characters of the same turn
             for(Building b: selectedBuildings){
                 b.onDraw(player,visitor);
             }
@@ -79,11 +78,6 @@ public class PlayerTurnObserver {
                 player.getScoringTable().addFoodPoints(action.getFoodGains());
             }
             else throw new NoValidDrawnCardException();
-        }
-
-        //If the player owns the EXTRACARD building, we do not apply the effect immediately
-        if (player.getModifierTable().get(ModifierKey.EXTRACARD)) {
-            extraCardTotem = player.getTotem();
         }
 
         applyOrderPathReturn(player);
@@ -176,10 +170,6 @@ public class PlayerTurnObserver {
                 player.getScoringTable().addPrestigePoints(new PrestigePoint(-2));
             }
         }
-    }
-    private boolean isLastTotemInBiddingTrail(Totem totem){
-        List<Totem> order = biddingTrail.getTotemsOrder();
-        return !order.isEmpty() && order.getLast().equals(totem);
     }
 
     public void applyExtraCardTurn(List<Characters> selectedCharacters, List<Building> selectedBuildings, Totem totem){

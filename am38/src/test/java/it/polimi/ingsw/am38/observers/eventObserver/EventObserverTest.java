@@ -1,14 +1,13 @@
-package it.polimi.ingsw.am38.observers.event;
+package it.polimi.ingsw.am38.observers.eventObserver;
 
 import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.card.events.Event;
 import it.polimi.ingsw.am38.card.events.ShamanicRitual;
+import it.polimi.ingsw.am38.observers.event.EventObserver;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class EventObserverTest {
 
