@@ -7,6 +7,7 @@ import it.polimi.ingsw.am38.board.cardOnBoard.ICardVisitor;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 public abstract class Card {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
@@ -36,8 +37,17 @@ public abstract class Card {
         }
     }
 
-    public boolean equals(Card card) {
-        return card.getAttributes().equals(this.getAttributes());
+    //Logical equality between cards: same class and same identifying attributes
+    public final boolean equals(Object object) {
+        if(this == object) return true;
+        if(object == null || getClass() != object.getClass()) return false;
+        Card other = (Card) object;
+        return Objects.equals(this.buildAttributesMap(), other.buildAttributesMap());
+    }
+
+    @Override
+    public final int hashCode() {
+        return Objects.hash(getClass(), buildAttributesMap());
     }
 
     public abstract void acceptCardParser(ICardVisitor visitor);

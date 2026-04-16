@@ -43,7 +43,7 @@ public class Hunting extends Event{
     protected Map<String, Object> buildAttributesMap() {
         Map<String, Object> attributes = super.buildAttributesMap();
 
-        attributes.put("Event", "Hunting");
+        attributes.put("EventType", EventType.HUNTING);
 
         attributes.put("prestigePointBonus", prestigePointBonus.getValue());
         attributes.put("foodPointBonus", foodPointBonus.getValue());

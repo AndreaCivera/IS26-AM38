@@ -27,7 +27,7 @@ public class Inventor extends Characters {
     protected Map<String, Object> buildAttributesMap() {
         Map<String, Object> attributes = super.buildAttributesMap();
 
-        attributes.put("Character", "Inventor");
+        attributes.put("CharacterType", CharacterType.INVENTOR);
         attributes.put("inventionSymbol",inventionSymbol);
 
         return attributes;

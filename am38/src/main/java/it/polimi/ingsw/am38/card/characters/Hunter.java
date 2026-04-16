@@ -29,7 +29,7 @@ public class Hunter extends Characters {
     protected Map<String, Object> buildAttributesMap() {
         Map<String, Object> attributes = super.buildAttributesMap();
 
-        attributes.put("Character", "Hunter");
+        attributes.put("CharacterType", CharacterType.HUNTER);
         attributes.put("immediateFoodGain",immediateFoodGain);
 
         return attributes;

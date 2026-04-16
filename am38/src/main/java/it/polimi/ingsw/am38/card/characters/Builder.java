@@ -18,7 +18,7 @@ public class Builder extends Characters {
     protected Map<String, Object> buildAttributesMap() {
         Map<String, Object> attributes = super.buildAttributesMap();
 
-        attributes.put("Character", "Builder");
+        attributes.put("CharacterType", CharacterType.BUILDER);
         attributes.put("buildingDiscountPoints",buildingDiscountPoints.getValue());
         attributes.put("prestigePointBonus",prestigePointBonus.getValue());
 

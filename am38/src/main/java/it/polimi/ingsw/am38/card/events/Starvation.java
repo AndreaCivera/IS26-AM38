@@ -53,7 +53,7 @@ public class Starvation extends Event{
     protected Map<String, Object> buildAttributesMap() {
         Map<String, Object> attributes = super.buildAttributesMap();
 
-        attributes.put("Event", "Starvation");
+        attributes.put("EventType", EventType.STARVATION);
 
         attributes.put("prestigePointMalus", prestigePointMalus.getValue());
 
