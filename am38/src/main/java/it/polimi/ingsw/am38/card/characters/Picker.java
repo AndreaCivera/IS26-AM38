@@ -18,7 +18,7 @@ public class Picker extends Characters {
     protected Map<String, Object> buildAttributesMap() {
         Map<String, Object> attributes = super.buildAttributesMap();
 
-        attributes.put("Character", "Picker");
+        attributes.put("CharacterType", CharacterType.PICKER);
 
         return attributes;
     }

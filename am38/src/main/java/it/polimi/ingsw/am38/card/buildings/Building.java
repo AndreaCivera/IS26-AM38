@@ -10,12 +10,16 @@ import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.exceptions.NotEnoughFoodException;
 import it.polimi.ingsw.am38.observers.playerturn.IBuildingOnPlayVisitor;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public abstract class Building extends Card {
     private PlayerHand owner;
     private PrestigePoint prestigePointBonus;
     private FoodPoint requiredFood;
 
     private BuildingEffect effect;
+    private BuildingEffectName effectName;
 
     private static BuildingBuilder buildingBuilder = new BuildingBuilder();
 
@@ -24,6 +28,7 @@ public abstract class Building extends Card {
         this.prestigePointBonus = prestigePointBonus;
         this.effect = buildingBuilder.createEventEffect(effectName);
         this.requiredFood = requiredFood;
+        this.effectName = effectName;
     }
 
     public void onDraw(PlayerHand player, IBuildingOnPlayVisitor buildingVisitor) throws NotEnoughFoodException {
@@ -48,16 +53,19 @@ public abstract class Building extends Card {
 
 
     @Override
-    public String getAttributes(){
-        //TODO
-
-        return "Da Fare";
-    }
-
-    @Override
     public void acceptCardParser(ICardVisitor visitor){
         visitor.addCard(this);
     }
 
     public abstract void addBuildingOnPlay(IBuildingOnPlayVisitor visitor);
+
+    @Override
+    protected Map<String, Object> buildAttributesMap(){
+        Map<String, Object> attributes = super.buildAttributesMap();
+        attributes.put("CardType", "Building");
+        attributes.put("PrestigePointBonus", prestigePointBonus.getValue());
+        attributes.put("RequiredFood", requiredFood.getValue());
+        attributes.put("EffectName", effectName);
+        return attributes;
+    }
 }

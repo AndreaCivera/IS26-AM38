@@ -18,7 +18,7 @@ public class Artist extends Characters {
     protected Map<String, Object> buildAttributesMap() {
         Map<String, Object> attributes = super.buildAttributesMap();
 
-        attributes.put("Character", "Artist");
+        attributes.put("CharacterType", CharacterType.ARTIST);
 
         return attributes;
     }

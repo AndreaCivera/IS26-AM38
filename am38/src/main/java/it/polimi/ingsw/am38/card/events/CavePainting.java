@@ -55,7 +55,7 @@ public class CavePainting extends Event{
     protected Map<String, Object> buildAttributesMap() {
         Map<String, Object> attributes = super.buildAttributesMap();
 
-        attributes.put("Event", "CavePainting");
+        attributes.put("EventType", EventType.CAVEPAINTING);
 
         attributes.put("prestigePointBonus", prestigePointBonus.getValue());
         attributes.put("prestigePointMalus", prestigePointMalus.getValue());

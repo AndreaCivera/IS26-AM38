@@ -71,7 +71,7 @@ public class ShamanicRitual extends Event{
     protected Map<String, Object> buildAttributesMap() {
         Map<String, Object> attributes = super.buildAttributesMap();
 
-        attributes.put("Event", "ShamanicRitual");
+        attributes.put("EventType", EventType.SHAMANICRITUAL);
 
         attributes.put("prestigePointBonus", prestigePointBonus.getValue());
         attributes.put("prestigePointMalus", prestigePointMalus.getValue());

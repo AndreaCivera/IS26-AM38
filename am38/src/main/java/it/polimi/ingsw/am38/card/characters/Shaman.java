@@ -30,7 +30,7 @@ public class Shaman extends Characters {
     protected Map<String, Object> buildAttributesMap() {
         Map<String, Object> attributes = super.buildAttributesMap();
 
-        attributes.put("Character", "Shaman");
+        attributes.put("CharacterType", CharacterType.SHAMAN);
         attributes.put("religionStar", religionStar);
 
         return attributes;
