@@ -6,6 +6,7 @@ import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
+import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.ServerMessage;
 
 import java.util.List;
 
@@ -22,9 +23,4 @@ public interface ITurnMachineToGameState {
     Integer getCurrentRound();
 
     void notifyEndRound();
-
-    String getFinalResult();
-    String getUpdatedBiddingTrail();
-    String getUpdatedPlayerhand(Totem totem);
-    String getUpdatedCardOnBoard();
 }
