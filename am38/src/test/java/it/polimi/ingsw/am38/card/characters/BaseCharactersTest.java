@@ -11,10 +11,7 @@ public class BaseCharactersTest {
 
     @BeforeEach
     public void setUp() {
-        GameConfiguration gameConfiguration = new GameConfiguration(2, 104,"marco puzza");
-        Totem totem = new Totem("Totem", ColorType.BLACK);
-        playerHand = new PlayerHand(totem);
-
+        playerHand = new PlayerHand(new Totem("TonyPitony", ColorType.BLACK));
         scoringTable = playerHand.getScoringTable();
         modifierTable = playerHand.getModifierTable();
     }

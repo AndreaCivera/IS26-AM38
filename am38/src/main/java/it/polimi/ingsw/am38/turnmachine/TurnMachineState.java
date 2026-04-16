@@ -2,7 +2,6 @@ package it.polimi.ingsw.am38.turnmachine;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.gamestate.GameState;
@@ -99,7 +98,7 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
         @Override
         public void transitionToNextState(){
             TurnMachineState nextState = IDLE;
-            turnMachineNextStateSetter.setNextState(IDLE,gameState.getFinalResult());
+            turnMachineNextStateSetter.setNextState(IDLE,"FinalResult");
             nextState.transitionToNextState();
         }
     },
@@ -123,6 +122,5 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
         this.gameState = gameState;
     }
 
-    private static UpdaterMerger merger = new UpdaterMerger();
     abstract void transitionToNextState();
 }

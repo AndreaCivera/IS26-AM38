@@ -11,12 +11,16 @@ import it.polimi.ingsw.am38.exceptions.NoValidDrawnCardException;
 import it.polimi.ingsw.am38.exceptions.NoValidEraException;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.card.characters.Characters;
+import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
+import it.polimi.ingsw.am38.virtualview.DTO.CardOnBoardDTO;
+import it.polimi.ingsw.am38.virtualview.DTO.IDTOObject;
+import it.polimi.ingsw.am38.virtualview.mapper.DTOVisitor;
 
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-public class CardOnBoard implements ICardOnBoard, ICardVisitor {
+public class CardOnBoard implements ICardOnBoard, ICardVisitor, IDTOObject {
 
     private UpperRow cardFromUpperRow;
     private BottomRow cardFromBottomRow;
@@ -234,5 +238,24 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
     @Override
     public List<Event> getEvents() {
         return cardFromBottomRow.getEvents();
+    }
+
+    @Override
+    public void toDTO(DTOVisitor visitor) {
+        cardFromBottomRow.toDTO(visitor);
+        List<CardDTO> upperRow = (List<CardDTO>) visitor;
+
+        cardFromBottomRow.toDTO(visitor);
+        List<CardDTO> bottomRow = (List<CardDTO>) visitor;
+
+        CardOnBoardDTO cardOnBoardDTO =
+                new CardOnBoardDTO(
+                        upperRow,
+                        bottomRow,
+                        playDeck.getCurrentEra(),
+                        playDeck.size()
+                );
+
+        visitor.setResult(cardOnBoardDTO);
     }
 }

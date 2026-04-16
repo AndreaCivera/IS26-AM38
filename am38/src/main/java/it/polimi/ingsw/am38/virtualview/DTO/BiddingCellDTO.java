@@ -5,6 +5,6 @@ public record BiddingCellDTO(
         Integer numOfCardsFromUpperRow,
         Integer numOfCardFromBottomRow,
         Integer foodGains,
-        String totem
+        TotemDTO totem
 ) {
 }

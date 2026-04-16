@@ -3,7 +3,7 @@ package it.polimi.ingsw.am38.virtualview.DTO;
 import java.util.Map;
 
 public record PlayerHandDTO(
-        String totem,
+        TotemDTO totem,
         Integer foodPoints,
         Integer prestigePoints,
         Integer totalCharacters,

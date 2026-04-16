@@ -21,7 +21,6 @@ import it.polimi.ingsw.am38.exceptions.*;
 import it.polimi.ingsw.am38.utilities.JsonUtils;
 import it.polimi.ingsw.am38.virtualview.DTO.BiddingTrailDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.CardOnBoardDTO;
-import it.polimi.ingsw.am38.virtualview.DTO.FinalResultDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.PlayerHandDTO;
 import it.polimi.ingsw.am38.virtualview.mapper.DTOMapper;
 
@@ -171,33 +170,6 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     @Override
     public void notifyEndRound() {
         nextRoundEnabler.applySetForNextRound();
-    }
-    
-    // Metodi che ritornano lo stato di gioco
-    @Override
-    public String getUpdatedCardOnBoard() {
-        CardOnBoardDTO dto = DTOMapper.mapCardOnBoard(cardOnBoard);
-        return JsonUtils.toJson(dto);
-    }
-    @Override
-    public String getUpdatedBiddingTrail(){
-        BiddingTrailDTO dto = DTOMapper.mapBiddingTrail(biddingTrail);
-        return JsonUtils.toJson(dto);
-    }
-    @Override
-    public String getUpdatedPlayerhand(Totem totem) {
-        PlayerHand player = players.stream()
-                .filter(p -> p.getTotem().equals(totem))
-                .findFirst()
-                .orElseThrow();
-
-        PlayerHandDTO dto = DTOMapper.mapPlayerHand(player);
-        return JsonUtils.toJson(dto);
-    }
-    @Override
-    public String getFinalResult() {
-        FinalResultDTO dto = DTOMapper.mapFinalResult(players);
-        return JsonUtils.toJson(dto);
     }
 
 
