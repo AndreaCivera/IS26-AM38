@@ -60,16 +60,19 @@ public class CardEqualityTest {
                 1,
                 new PrestigePoint(5),
                 BuildingEffectName.ARTIST_COUNTER_STARVATION_EVENT,
-                new FoodPoint(2)
-        ){
+                new FoodPoint(2),
+                CardId.BUILDING_E1_ARTIST_COUNTER_STARVATION
+        ) {
             @Override
-            public void addBuildingOnPlay(IBuildingOnPlayVisitor visitor){}
+            public void addBuildingOnPlay(IBuildingOnPlayVisitor visitor) {
+            }
         };
         Building b2 = new Building(
                 1,
                 new PrestigePoint(5),
                 BuildingEffectName.ARTIST_COUNTER_STARVATION_EVENT,
-                new FoodPoint(2)
+                new FoodPoint(2),
+                CardId.BUILDING_E1_ARTIST_COUNTER_STARVATION
         ){
             @Override
             public void addBuildingOnPlay(IBuildingOnPlayVisitor visitor){}

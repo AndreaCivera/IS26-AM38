@@ -114,7 +114,8 @@ public class StarvationTest extends BaseEventTest{
                 1,
                 new PrestigePoint(0),
                 BuildingEffectName.ARTIST_COUNTER_STARVATION_EVENT,
-                new FoodPoint(0)
+                new FoodPoint(0),
+                CardId.BUILDING_E1_ARTIST_COUNTER_STARVATION
         );
         building.onDraw(playerHand, noOpBuildingVisitor);
         buildings.add(building);
@@ -140,10 +141,11 @@ public class StarvationTest extends BaseEventTest{
         scoringTable.addFoodPoints(new FoodPoint(1));
 
         BuildingOnStarvation building = new BuildingOnStarvation(
-                1,
+                2,
                 new PrestigePoint(0),
                 BuildingEffectName.INVENTOR_COUNTER_STARVATION_EVENT,
-                new FoodPoint(0)
+                new FoodPoint(0),
+                CardId.BUILDING_E2_INVENTOR_COUNTER_STARVATION
         );
 
         building.onDraw(playerHand, noOpBuildingVisitor);

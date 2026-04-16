@@ -95,10 +95,11 @@ public class HuntingTest extends BaseEventTest{
         secondHunter.onDrawFromCardOnBoard(playerHand);
 
         BuildingOnHunting building = new BuildingOnHunting(
-                1,
+                2,
                 new PrestigePoint(0),
                 BuildingEffectName.HUNTING_EVENT,
-                new FoodPoint(0)
+                new FoodPoint(0),
+                CardId.BUILDING_E2_HUNTING_EVENT
         );
 
         building.onDraw(playerHand,noOpBuildingVisitor);

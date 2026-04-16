@@ -53,10 +53,11 @@ public class CavePaintingTest extends BaseEventTest{
         secondArtist.onDrawFromCardOnBoard(playerHand);
 
         BuildingOnCavePainting building = new BuildingOnCavePainting(
-                1,
+                2,
                 new PrestigePoint(0),
                 BuildingEffectName.CAVE_PAINTING_EVENT,
-                new FoodPoint(0)
+                new FoodPoint(0),
+                CardId.BUILDING_E2_CAVE_PAINTING_EVENT
         );
         building.onDraw(playerHand, noOpBuildingVisitor);
         buildings.add(building);
