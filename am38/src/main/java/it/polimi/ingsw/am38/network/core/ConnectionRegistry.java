@@ -4,9 +4,10 @@ import it.polimi.ingsw.am38.board.playerHand.Totem;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ConnectionRegistry {
-    private Map<Totem, IClientConnection> connections = new HashMap<>();
+    private final Map<Totem, IClientConnection> connections = new ConcurrentHashMap<>();
 
     public void register(Totem totem, IClientConnection connection) {
         connections.put(totem, connection);
