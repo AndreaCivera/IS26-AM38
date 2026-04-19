@@ -1,9 +1,9 @@
 package it.polimi.ingsw.am38.virtualview.message;
 
 import it.polimi.ingsw.am38.observers.endgame.scoringresults.ScoringResults;
-import it.polimi.ingsw.am38.turnmachine.IVirtualView;
+import it.polimi.ingsw.am38.network.api.IVirtualView;
 
-public class GameEndedMessage implements IServerMessage{
+public class GameEndedMessage implements IServerMessage {
     private ScoringResults scoringResults;
 
     @Override
