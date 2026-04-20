@@ -5,6 +5,7 @@ import it.polimi.ingsw.am38.card.characters.Shaman;
 import it.polimi.ingsw.am38.utilities.CardId;
 import org.junit.jupiter.api.Test;
 
+import static java.lang.IO.println;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class ShamanicRitualTest extends BaseEventTest{
@@ -34,8 +35,8 @@ public class ShamanicRitualTest extends BaseEventTest{
         Shaman thirdPlayerShaman = new Shaman(1,1, CardId.TEST_UNIT);
 
         firstPlayerShaman.onDrawFromCardOnBoard(playerHand);
-        secondPlayerShaman.onDrawFromCardOnBoard(playerHand);
-        thirdPlayerShaman.onDrawFromCardOnBoard(playerHand);
+        secondPlayerShaman.onDrawFromCardOnBoard(secondPlayerHand);
+        thirdPlayerShaman.onDrawFromCardOnBoard(thirdPlayerHand);
 
         ShamanicRitual ritual = new ShamanicRitual(1, 5,-3, CardId.TEST_UNIT);
         players.add(playerHand);
@@ -77,7 +78,7 @@ public class ShamanicRitualTest extends BaseEventTest{
         Shaman secondPlayerShaman = new Shaman(1,2, CardId.TEST_UNIT);
 
         firstPlayerShaman.onDrawFromCardOnBoard(playerHand);
-        secondPlayerShaman.onDrawFromCardOnBoard(playerHand);
+        secondPlayerShaman.onDrawFromCardOnBoard(secondPlayerHand);
 
         ShamanicRitual ritual = new ShamanicRitual(1, 5,-3, CardId.TEST_UNIT);
         players.add(playerHand);

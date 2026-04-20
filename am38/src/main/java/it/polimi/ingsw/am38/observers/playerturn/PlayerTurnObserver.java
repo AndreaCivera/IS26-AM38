@@ -73,13 +73,6 @@ public class PlayerTurnObserver {
 
         }
 
-        else{
-            if(selectedCharacters.isEmpty() && selectedBuildings.isEmpty()){
-                player.getScoringTable().addFoodPoints(action.getFoodGains());
-            }
-            else throw new NoValidDrawnCardException();
-        }
-
         applyOrderPathReturn(player);
     }
 
@@ -95,7 +88,7 @@ public class PlayerTurnObserver {
             }
         }
 
-        if(player.getScoringTable().get(ModifierKey.SETCHARACTERFLAG)){
+        if(player.getScoringTable().get(ModifierKey.SETCHARACTERFLAG).equals(true)){
             OptionalInt minSet = scoringTable.getNumOfCharactersMap()
                     .keySet()
                     .stream()

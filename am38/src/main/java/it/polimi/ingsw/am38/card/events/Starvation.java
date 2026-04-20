@@ -45,7 +45,7 @@ public class Starvation extends Event{
             else{
                 int missingFood = requiredFood - availableFood;
                 player.getScoringTable().addFoodPoints(new FoodPoint(-availableFood));
-                player.getScoringTable().addPrestigePoints(new PrestigePoint(-missingFood * prestigePointMalus.getValue()));
+                player.getScoringTable().addPrestigePoints(new PrestigePoint(missingFood * prestigePointMalus.getValue()));
             }
         }
     }

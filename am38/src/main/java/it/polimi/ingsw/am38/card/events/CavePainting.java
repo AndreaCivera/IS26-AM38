@@ -37,7 +37,7 @@ public class CavePainting extends Event{
         for(PlayerHand player : players){
             Integer numArtists = player.getScoringTable().getNumOfCharacters(CharacterType.ARTIST);
             if(numArtists <= maxArtistsForMalus){
-                player.getScoringTable().addPrestigePoints(new PrestigePoint(-prestigePointMalus.getValue()));
+                player.getScoringTable().addPrestigePoints(new PrestigePoint(prestigePointMalus.getValue()));
             }
             else if (numArtists>=minArtistsForBonus){
                 int totalBonus = numArtists * prestigePointBonus.getValue();
@@ -45,7 +45,7 @@ public class CavePainting extends Event{
             }
         }
 
-        if(buildings == null && !buildings.isEmpty()){
+        if(buildings != null && !buildings.isEmpty()){
             for(Building building : buildings){
                 building.applyEffect();
             }
