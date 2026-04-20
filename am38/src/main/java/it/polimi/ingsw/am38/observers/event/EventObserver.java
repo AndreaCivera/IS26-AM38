@@ -3,7 +3,6 @@ package it.polimi.ingsw.am38.observers.event;
 import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
 import it.polimi.ingsw.am38.board.cardOnBoard.ICardOnBoard;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
-import it.polimi.ingsw.am38.card.buildings.*;
 import it.polimi.ingsw.am38.card.buildings.onevent.*;
 import it.polimi.ingsw.am38.card.events.*;
 
@@ -11,25 +10,25 @@ import java.util.*;
 
 public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventParserVisitor {
 
-    private List<PlayerHand> observerdPlayer;
+    private List<PlayerHand> observedPlayer;
     private ICardOnBoard cardOnBoard;
     private Map<EventType,List<BuildingOnEventEffect>> buildings;
 
     public EventObserver() {
-        this.observerdPlayer = new LinkedList<PlayerHand>();
+        this.observedPlayer = new LinkedList<PlayerHand>();
         this.buildings = new HashMap<EventType, List<BuildingOnEventEffect>>();
 
-        this.buildings.put(EventType.SHAMANICRITUAL,null);
-        this.buildings.put(EventType.HUNTING,null);
+        this.buildings.put(EventType.SHAMANICRITUAL, new LinkedList<>());
+        this.buildings.put(EventType.HUNTING,new LinkedList<>());
 
-        this.buildings.put(EventType.CAVEPAINTING,null);
-        this.buildings.put(EventType.STARVATION,null);
+        this.buildings.put(EventType.CAVEPAINTING,new LinkedList<>());
+        this.buildings.put(EventType.STARVATION,new LinkedList<>());
 
     }
 
     public void addPlayerAsListener(PlayerHand newListener) {
-        if (!observerdPlayer.contains(newListener)) {
-            observerdPlayer.add(newListener);
+        if (!observedPlayer.contains(newListener)) {
+            observedPlayer.add(newListener);
         }
     }
 
@@ -75,7 +74,7 @@ public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventPar
     }
 
     private void applyEvent(Event event){
-        event.apply(observerdPlayer,event.chooseBuildingOnEventObserver(this));
+        event.apply(observedPlayer,event.chooseBuildingOnEventObserver(this));
     }
 
     public void applyEvent(){

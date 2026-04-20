@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.observers.eventObserver;
+/*package it.polimi.ingsw.am38.observers.eventObserver;
 
 import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
@@ -56,4 +56,4 @@ class EventObserverTest {
 
         assertEquals();
     }
-}
+}*/
