@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 public class DTOMapper implements IDTOProducer {
-    private static DTOVisitor dtoVisitor = new DTOVisitor();
+    private static final DTOVisitor dtoVisitor = new DTOVisitor();
 
     @Override
     public CardDTO getDTO(Card card){

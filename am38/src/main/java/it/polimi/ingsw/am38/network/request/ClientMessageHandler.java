@@ -1,0 +1,28 @@
+
+package it.polimi.ingsw.am38.network.request;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import it.polimi.ingsw.am38.exceptions.InvalidFormatActionException;
+import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.ClientMessage;
+
+public class ClientMessageHandler {
+    private final ObjectMapper mapper;
+    private final MessageQueue queue;
+
+    public ClientMessageHandler(MessageQueue queue) {
+        this.mapper = new ObjectMapper();
+        this.queue = queue;
+    }
+
+    public void handle(String action) throws InvalidFormatActionException {
+        try {
+            ClientMessage message =
+                    mapper.readValue(action, ClientMessage.class);
+
+            queue.enqueue(message);
+        } catch (JsonProcessingException e) {
+            throw new InvalidFormatActionException();
+        }
+    }
+}
