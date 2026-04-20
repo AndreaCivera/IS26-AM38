@@ -1,8 +1,6 @@
 package it.polimi.ingsw.am38.network.core;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-
-import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 

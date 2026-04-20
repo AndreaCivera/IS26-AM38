@@ -5,13 +5,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.ServerMessage;
 
 public class ServerUpdateMapper {
-    private final ObjectMapper mapper;
+    private static final ObjectMapper mapper = new ObjectMapper();
 
-    public ServerUpdateMapper(ObjectMapper mapper) {
-        this.mapper = mapper;
-    }
-
-    public String convertServerMessage(ServerMessage serverMessage) {
+    public static String convertServerMessage(ServerMessage serverMessage) {
         try {
             return mapper.writeValueAsString(serverMessage);
         } catch (JsonProcessingException e) {

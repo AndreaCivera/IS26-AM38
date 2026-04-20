@@ -4,7 +4,6 @@ import it.polimi.ingsw.am38.network.api.IVirtualServer;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
-import java.io.ObjectInputStream;
 import java.net.Socket;
 
 public class SocketVirtualServerProxy  implements IVirtualServer {
