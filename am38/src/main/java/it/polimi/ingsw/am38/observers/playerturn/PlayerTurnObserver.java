@@ -52,6 +52,11 @@ public class PlayerTurnObserver {
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Totem not found"));
 
+        if(action.getFoodGains().getValue() > 0 &&
+                (!selectedCharacters.isEmpty() || !selectedBuildings.isEmpty())){
+            throw new NoValidDrawnCardException();
+        }
+
         if(action.getFoodGains().getValue() == 0){
             cardOnBoard.drawSetOfCard(biddingTrail.getAction(totem), selectedCharacters, selectedBuildings);
 
@@ -88,55 +93,55 @@ public class PlayerTurnObserver {
             }
         }
 
-        if(player.getScoringTable().get(ModifierKey.SETCHARACTERFLAG).equals(true)){
+        if(player.getScoringTable().get(ModifierKey.SETCHARACTERFLAG).equals(true)) {
             OptionalInt minSet = scoringTable.getNumOfCharactersMap()
                     .keySet()
                     .stream()
                     .mapToInt(c -> player.getScoringTable().getNumOfCharacters(c))
                     .min();
 
-            if(minSet.isPresent()){
+            if (minSet.isPresent()) {
                 setOfCharacters = minSet.getAsInt();
-            }
-            else {
+            } else {
                 setOfCharacters = 0;
             }
-
-            for(Characters character : selectedCharacters){
-                character.onDrawFromCardOnBoard(player);
-            }
-
-            if(player.getModifierTable().get(ModifierKey.ISINVENTOR)){
-                Integer newSetOfInvention = 0;
-                for(Invention i : scoringTable.getNumOfInventionsMap().keySet()){
-                    newSetOfInvention += player.getScoringTable().getNumofInventions(i) / 2;
-                }
-                if(newSetOfInvention > setOfCoupleOfInvention){
-                    scoringTable.addFoodPoints(new FoodPoint(3));
-                }
-            }
-
-            if(player.getScoringTable().get(ModifierKey.SETCHARACTERFLAG)){
-                Integer newSetOfCharacters = 0;
-                OptionalInt newMinSet = scoringTable.getNumOfCharactersMap()
-                        .keySet()
-                        .stream()
-                        .mapToInt(c -> player.getScoringTable().getNumOfCharacters(c))
-                        .min();
-
-                if(newMinSet.isPresent()){
-                    newSetOfCharacters = newMinSet.getAsInt();
-                }
-                else {
-                    newSetOfCharacters = 0;
-                }
-
-                if(newSetOfCharacters > setOfCharacters){
-                    scoringTable.addFoodPoints(new FoodPoint(5));
-                }
-            }
-
         }
+
+        for(Characters character : selectedCharacters){
+            character.onDrawFromCardOnBoard(player);
+        }
+
+        if(player.getModifierTable().get(ModifierKey.ISINVENTOR)){
+            Integer newSetOfInvention = 0;
+            for(Invention i : scoringTable.getNumOfInventionsMap().keySet()){
+                newSetOfInvention += player.getScoringTable().getNumofInventions(i) / 2;
+            }
+            if(newSetOfInvention > setOfCoupleOfInvention){
+                scoringTable.addFoodPoints(new FoodPoint(3));
+            }
+        }
+
+        if(player.getScoringTable().get(ModifierKey.SETCHARACTERFLAG)){
+            Integer newSetOfCharacters = 0;
+            OptionalInt newMinSet = scoringTable.getNumOfCharactersMap()
+                    .keySet()
+                    .stream()
+                    .mapToInt(c -> player.getScoringTable().getNumOfCharacters(c))
+                    .min();
+
+            if(newMinSet.isPresent()){
+                newSetOfCharacters = newMinSet.getAsInt();
+            }
+            else {
+                newSetOfCharacters = 0;
+            }
+
+            if(newSetOfCharacters > setOfCharacters){
+                scoringTable.addFoodPoints(new FoodPoint(5));
+            }
+        }
+
+
 
     }
 

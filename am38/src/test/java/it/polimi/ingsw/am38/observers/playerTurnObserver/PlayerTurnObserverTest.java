@@ -243,7 +243,7 @@ public class PlayerTurnObserverTest {
                 totem
         );
 
-        assertEquals(initialFood+3,  playerHand.getScoringTable().getFoodPoints().getValue());
+        assertEquals(initialFood+4,  playerHand.getScoringTable().getFoodPoints().getValue());
 
     }
 
