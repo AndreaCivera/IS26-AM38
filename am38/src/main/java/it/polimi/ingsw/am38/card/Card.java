@@ -11,7 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-public abstract class Card implements IDTOObject{
+public abstract class Card implements IDTOObject<CardDTO>{
     private final CardId cardId;
 
     private final int era;
@@ -21,8 +21,8 @@ public abstract class Card implements IDTOObject{
         this.cardId = cardId;
     }
 
-    public void toDTO(DTOVisitor dtoVisitor) {
-        dtoVisitor.setResult(new CardDTO(cardId));
+    public CardDTO toDTO(DTOVisitor dtoVisitor) {
+        return new CardDTO(this.cardId);
     }
 
     protected Map<String, Object> buildAttributesMap(){

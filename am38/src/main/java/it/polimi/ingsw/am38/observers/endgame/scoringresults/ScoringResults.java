@@ -10,7 +10,7 @@ import it.polimi.ingsw.am38.virtualview.mapper.DTOVisitor;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class ScoringResults implements IDTOObject {
+public class ScoringResults implements IDTOObject<ScoringResultsDTO> {
     private List<PlayerHand> players;
 
     public ScoringResults(List<PlayerHand> players) {
@@ -62,12 +62,11 @@ public class ScoringResults implements IDTOObject {
     }
 
     @Override
-    public void toDTO(DTOVisitor visitor) {
-        visitor.setResult(
-                new ScoringResultsDTO(
-                        getWinners(),
-                        getOrder()
-                )
-        );
+    public ScoringResultsDTO toDTO(DTOVisitor visitor) {
+        return
+            new ScoringResultsDTO(
+                    getWinners(),
+                    getOrder()
+            );
     }
 }

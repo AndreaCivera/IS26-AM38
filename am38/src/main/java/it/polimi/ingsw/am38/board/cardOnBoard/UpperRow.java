@@ -10,7 +10,7 @@ import it.polimi.ingsw.am38.virtualview.mapper.DTOVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
-public class UpperRow implements IDTOObject {
+public class UpperRow {
 
     private List<Characters> charactersCards;
     private List<Event> eventCards;
@@ -44,23 +44,5 @@ public class UpperRow implements IDTOObject {
 
     public void addCard(Building building){
         buildingCards.add(building);
-    }
-
-    @Override
-    public void toDTO(DTOVisitor visitor) {
-        List<Card> cards = new ArrayList<>();
-        cards.addAll(charactersCards);
-        cards.addAll(eventCards);
-        cards.addAll(buildingCards);
-
-        List<CardDTO> cardDTOS =
-                cards.stream()
-                        .map(card -> {
-                            card.toDTO(visitor);
-                            return (CardDTO) visitor.getResult();
-                        })
-                        .toList();
-
-        visitor.setResult(cardDTOS);
     }
 }

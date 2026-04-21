@@ -18,11 +18,6 @@ import it.polimi.ingsw.am38.observers.playerturn.IBuildingOnPlayVisitor;
 import it.polimi.ingsw.am38.observers.playerturn.PlayerTurnObserver;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.exceptions.*;
-import it.polimi.ingsw.am38.utilities.JsonUtils;
-import it.polimi.ingsw.am38.virtualview.DTO.BiddingTrailDTO;
-import it.polimi.ingsw.am38.virtualview.DTO.CardOnBoardDTO;
-import it.polimi.ingsw.am38.virtualview.DTO.PlayerHandDTO;
-import it.polimi.ingsw.am38.virtualview.mapper.DTOMapper;
 
 
 import java.util.ArrayList;
