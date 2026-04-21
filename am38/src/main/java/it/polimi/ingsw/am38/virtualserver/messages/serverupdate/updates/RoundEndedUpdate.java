@@ -1,11 +1,8 @@
 package it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates;
 
-import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.turnmachine.IVirtualView;
 import it.polimi.ingsw.am38.virtualview.DTO.CardOnBoardDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
-import it.polimi.ingsw.am38.virtualview.message.IServerMessage;
 
 import java.util.List;
 

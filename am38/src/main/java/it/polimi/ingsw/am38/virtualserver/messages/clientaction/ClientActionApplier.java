@@ -13,8 +13,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
-public class ClientActionApplier {
+public class ClientActionApplier implements Consumer<ClientMessage> {
 
     private final Map<Class<?>, IHandleRequestMethod<?>> handlers = new HashMap<>();
 
@@ -28,31 +29,31 @@ public class ClientActionApplier {
 
         handlers.put(
                 AddPlayerRequest.class,
-                (IHandleRequestMethod<AddPlayerRequest>) this::handle
+                (IHandleRequestMethod<AddPlayerRequest>) this::accept
         );
 
         handlers.put(
                 ChooseCardRequest.class,
-                (IHandleRequestMethod<ChooseCardRequest>) this::handle
+                (IHandleRequestMethod<ChooseCardRequest>) this::accept
         );
 
 
         handlers.put(
                 ReadyToPlayRequest.class,
-                (IHandleRequestMethod<ReadyToPlayRequest>) this::handle
+                (IHandleRequestMethod<ReadyToPlayRequest>) this::accept
         );
 
         handlers.put(
                 SetPositionRequest.class,
-                (IHandleRequestMethod<SetPositionRequest>) this::handle
+                (IHandleRequestMethod<SetPositionRequest>) this::accept
         );
     }
-    private void handle(AddPlayerRequest message) {
+    private void accept(AddPlayerRequest message) {
 
         controller.addPlayer(message.getColor(), message.getPlayerName());
     };
 
-    private void handle(ChooseCardRequest message) {
+    private void accept(ChooseCardRequest message) {
         List<CardId> cardIds = message.getCardIds();
         List<Characters> selectedCharacters = new ArrayList<>();
         List<Building>  selectedBuildings = new ArrayList<>();
@@ -69,17 +70,18 @@ public class ClientActionApplier {
         controller.chooseCard(selectedCharacters, selectedBuildings, message.getTotem());
     }
 
-    private void handle(ReadyToPlayRequest message){
+    private void accept(ReadyToPlayRequest message){
         connectionHandler.acceptPlayer(message.getTotem());
     }
 
-    private void handle(SetPositionRequest message) {
+    private void accept(SetPositionRequest message) {
         controller.setPosition(message.getTotem(), message.getPosition());
     }
 
 
     @SuppressWarnings("unchecked")
-    public void handle(ClientMessage message) {
+    @Override
+    public void accept(ClientMessage message) {
 
         IHandleRequestMethod<ClientMessage> handler =
                 (IHandleRequestMethod<ClientMessage>)
@@ -94,5 +96,4 @@ public class ClientActionApplier {
 
         handler.handle(message);
     }
-
 }

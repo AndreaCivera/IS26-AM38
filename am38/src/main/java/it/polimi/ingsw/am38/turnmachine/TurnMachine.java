@@ -2,12 +2,12 @@ package it.polimi.ingsw.am38.turnmachine;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.controller.IControllerToTurnMachine;
 import it.polimi.ingsw.am38.exceptions.*;
 import it.polimi.ingsw.am38.gamestate.GameState;
+import it.polimi.ingsw.am38.network.api.IVirtualView;
 
 import java.util.List;
 
