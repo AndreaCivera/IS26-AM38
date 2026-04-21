@@ -27,5 +27,5 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
                 name = "SET_POSITION"
         )
 })
-public abstract class ClientMessage {
+public abstract class ClientGameMessage {
 }

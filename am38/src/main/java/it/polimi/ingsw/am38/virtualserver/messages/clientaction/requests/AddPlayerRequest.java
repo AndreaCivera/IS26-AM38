@@ -2,7 +2,7 @@ package it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 
-public class AddPlayerRequest extends ClientMessage {
+public class AddPlayerRequest extends ClientGameMessage {
     private final ColorType color;
     private final String playerName;
 

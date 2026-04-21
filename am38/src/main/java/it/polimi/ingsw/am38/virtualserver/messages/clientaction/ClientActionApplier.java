@@ -80,10 +80,10 @@ public class ClientActionApplier implements IMessageReceiver{
 
 
     @SuppressWarnings("unchecked")
-    public void handle(ClientMessage message) {
+    public void handle(ClientGameMessage message) {
 
-        IHandleRequestMethod<ClientMessage> handler =
-                (IHandleRequestMethod<ClientMessage>)
+        IHandleRequestMethod<ClientGameMessage> handler =
+                (IHandleRequestMethod<ClientGameMessage>)
                         handlers.get(message.getClass());
 
         if (handler == null) {

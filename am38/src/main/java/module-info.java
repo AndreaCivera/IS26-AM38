@@ -6,6 +6,9 @@ module it.polimi.ingsw.am38 {
     requires junit;
     requires java.xml;
     requires java.sql;
+    requires com.fasterxml.jackson.annotation;
+    requires it.polimi.ingsw.am38;
+    requires java.rmi;
 
     opens it.polimi.ingsw.am38 to javafx.fxml;
     exports it.polimi.ingsw.am38;

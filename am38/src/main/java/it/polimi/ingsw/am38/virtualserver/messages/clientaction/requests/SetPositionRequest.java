@@ -2,7 +2,7 @@ package it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 
-public class SetPositionRequest extends ClientMessage {
+public class SetPositionRequest extends ClientGameMessage {
     private final Totem totem;
     private final Integer position;
 

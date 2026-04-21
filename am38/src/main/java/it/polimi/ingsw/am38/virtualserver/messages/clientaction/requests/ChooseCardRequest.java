@@ -6,7 +6,7 @@ import it.polimi.ingsw.am38.utilities.CardId;
 
 import java.util.List;
 
-public class ChooseCardRequest extends ClientMessage {
+public class ChooseCardRequest extends ClientGameMessage {
     private final List<CardId> cardIds;
     private final Totem  totem;
 

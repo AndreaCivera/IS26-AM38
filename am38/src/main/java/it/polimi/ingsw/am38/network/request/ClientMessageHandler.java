@@ -4,7 +4,7 @@ package it.polimi.ingsw.am38.network.request;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.am38.exceptions.InvalidFormatActionException;
-import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.ClientMessage;
+import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.ClientGameMessage;
 
 public class ClientMessageHandler {
     private final ObjectMapper mapper;
@@ -17,8 +17,8 @@ public class ClientMessageHandler {
 
     public void handle(String action) throws InvalidFormatActionException {
         try {
-            ClientMessage message =
-                    mapper.readValue(action, ClientMessage.class);
+            ClientGameMessage message =
+                    mapper.readValue(action, ClientGameMessage.class);
 
             queue.enqueue(message);
         } catch (JsonProcessingException e) {
