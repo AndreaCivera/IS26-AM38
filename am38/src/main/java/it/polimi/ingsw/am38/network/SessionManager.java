@@ -2,19 +2,22 @@ package it.polimi.ingsw.am38.network;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.update.IConnection;
 
 import java.util.concurrent.ConcurrentHashMap;
 
 public class SessionManager {
     private final ConcurrentHashMap<Totem, IConnection> sessions = new ConcurrentHashMap<>();
+    private ConcurrentHashMap<Totem, PlayerState> totemState = new ConcurrentHashMap<>();
 
     public boolean isConnected(Totem totemId) {
         return sessions.containsKey(totemId);
     }
 
-    public void addPlayer(Totem totemId, IConnection connection) {
+    public synchronized void addPlayer(Totem totemId, IConnection connection) {
         sessions.put(totemId, connection);
+        totemState.put(totemId, PlayerState.WAITING_FOR_PLAY);
     }
 
     public void removePlayer(Totem totemId) {
@@ -29,5 +32,9 @@ public class SessionManager {
     public boolean isAlreadyChosen(ColorType colorType, String playerName) {
         return sessions.keySet().stream()
                     .anyMatch(totem -> totem.getColor().equals(colorType) || totem.getPlayerName().equals(playerName));
+    }
+
+    public synchronized void setState(Totem totem, PlayerState playerState) {
+        totemState.put(totem, playerState);
     }
 }

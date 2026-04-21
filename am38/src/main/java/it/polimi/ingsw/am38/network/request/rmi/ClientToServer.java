@@ -1,7 +1,9 @@
 package it.polimi.ingsw.am38.network.request.rmi;
 
-import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.ClientGameMessage;
+import it.polimi.ingsw.am38.exceptions.InvalidFormatActionException;
+import it.polimi.ingsw.am38.network.message.ClientNetworkMessage;
+import it.polimi.ingsw.am38.network.update.ClientCallback;
 
 public interface ClientToServer {
-    void sendAction(ClientGameMessage message);
+    void sendAction(ClientNetworkMessage message, ClientCallback callback) throws InvalidFormatActionException;
 }

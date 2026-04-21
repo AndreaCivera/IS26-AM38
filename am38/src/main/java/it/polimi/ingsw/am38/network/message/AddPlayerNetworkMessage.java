@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.network.message;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.board.playerHand.Totem;
 
 public class AddPlayerNetworkMessage extends ClientNetworkMessage {
     private final ColorType color;

@@ -2,7 +2,7 @@ package it.polimi.ingsw.am38.network.update;
 
 import java.rmi.RemoteException;
 
-public class RMIConnection implements Connection {
+public class RMIConnection implements IConnection {
 
     private final ClientCallback callback;
 

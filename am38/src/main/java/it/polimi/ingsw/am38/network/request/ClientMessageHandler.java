@@ -17,9 +17,7 @@ public class ClientMessageHandler {
 
     public void handle(String action) throws InvalidFormatActionException {
         try {
-            ClientGameMessage message =
-                    mapper.readValue(action, ClientGameMessage.class);
-
+            ClientGameMessage message = mapper.readValue(action, ClientGameMessage.class);
             queue.enqueue(message);
         } catch (JsonProcessingException e) {
             throw new InvalidFormatActionException();
