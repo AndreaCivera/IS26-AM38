@@ -11,16 +11,16 @@ import it.polimi.ingsw.am38.exceptions.NoValidDrawnCardException;
 import it.polimi.ingsw.am38.exceptions.NoValidEraException;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.card.characters.Characters;
+import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.CardOnBoardDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.IDTOObject;
 import it.polimi.ingsw.am38.virtualview.mapper.DTOVisitor;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
-public class CardOnBoard implements ICardOnBoard, ICardVisitor, IDTOObject {
+public class CardOnBoard implements ICardOnBoard, ICardVisitor, IDTOObject<CardOnBoardDTO>{
 
     private UpperRow cardFromUpperRow;
     private BottomRow cardFromBottomRow;
@@ -241,21 +241,30 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor, IDTOObject {
     }
 
     @Override
-    public void toDTO(DTOVisitor visitor) {
-        cardFromBottomRow.toDTO(visitor);
-        List<CardDTO> upperRow = (List<CardDTO>) visitor;
+    public CardOnBoardDTO toDTO(DTOVisitor visitor) {
+        List<CardDTO> bottomRowDTO = new ArrayList<>();
+        List<Card> bottomRowCard = showBottomRow();
 
-        cardFromBottomRow.toDTO(visitor);
-        List<CardDTO> bottomRow = (List<CardDTO>) visitor;
+        for(Card c : bottomRowCard){
+            bottomRowDTO.add(c.toDTO(visitor));
+        }
+
+
+        List<Card> upperRowCard  = showUpperRow();
+        List<CardDTO> upperRowDTO = new ArrayList<>();
+
+        for(Card c : upperRowCard){
+            upperRowDTO.add(c.toDTO(visitor));
+        }
 
         CardOnBoardDTO cardOnBoardDTO =
                 new CardOnBoardDTO(
-                        upperRow,
-                        bottomRow,
+                        upperRowDTO,
+                        bottomRowDTO,
                         playDeck.getCurrentEra(),
                         playDeck.size()
                 );
 
-        visitor.setResult(cardOnBoardDTO);
+        return  cardOnBoardDTO;
     }
 }

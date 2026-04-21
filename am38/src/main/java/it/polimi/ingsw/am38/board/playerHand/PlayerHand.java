@@ -14,7 +14,7 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-public class PlayerHand implements IDTOObject {
+public class PlayerHand implements IDTOObject<PlayerHandDTO>{
 
     Totem totemId;
     ScoringTable scoringTable;
@@ -38,7 +38,7 @@ public class PlayerHand implements IDTOObject {
 
 
     @Override
-    public void toDTO(DTOVisitor visitor) {
+    public PlayerHandDTO toDTO(DTOVisitor visitor) {
         ModifierTable modifierTable = getModifierTable();
 
         Map<String, Integer> charactersByType = Arrays.stream(CharacterType.values())
@@ -57,7 +57,7 @@ public class PlayerHand implements IDTOObject {
                 modifierTable.get(ModifierKey.SHAMANSTARS)
 
         );
-        visitor.setResult(
+        return
                 new PlayerHandDTO(
                 new TotemDTO(totemId),
                 scoringTable.getFoodPoints().getValue(),
@@ -68,7 +68,6 @@ public class PlayerHand implements IDTOObject {
                 modifierTable.get(ModifierKey.SHAMANSTARS),
                 modifierTable.get(ModifierKey.BUILDERDISCOUNT),
                 modifiers
-                )
-        );
+                );
     }
 }
