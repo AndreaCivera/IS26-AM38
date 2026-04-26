@@ -23,58 +23,47 @@ public class ServerBootstrap {
 
     public void start() throws Exception {
 
-        // Carico config (NON statica)
+        // Carico config
         ConfigLoader config = new ConfigLoader("config.properties");
 
         // Componenti condivisi
         SessionManager sessionManager = new SessionManager();
         ClientMessageHandler messageHandler = new ClientMessageHandler();
 
-        // Socket server (se abilitato)
-        if (config.getBoolean("network.enable.socket")) {
+        // Socket server
 
-            ExecutorService socketPool =
-                    Executors.newFixedThreadPool(
-                            config.getInt("network.max.clients")
-                    );
+        ExecutorService socketPool =
+                Executors.newFixedThreadPool(
+                        config.getInt("network.max.clients")
+                );
 
-            SocketServer socketServer = new SocketServer(
-                    config.getInt("socket.server.port"),
-                    sessionManager,
-                    messageHandler,
-                    socketPool
-            );
+        SocketServer socketServer = new SocketServer(
+                config.getInt("socket.server.port"),
+                sessionManager,
+                messageHandler,
+                socketPool
+        );
 
-            new Thread(socketServer::start, "SocketServer-Thread").start();
-        }
+        new Thread(socketServer::start, "SocketServer-Thread").start();
 
-        // RMI server (se abilitato)
-        if (config.getBoolean("network.enable.rmi")) {
+        //RMI Server
+        System.setProperty("rmi.server.hostname", config.getString("rmi.server.hostname"));
 
-            System.setProperty(
-                    "rmi.server.hostname",
-                    config.getString("rmi.server.hostname")
-            );
+        LocateRegistry.createRegistry(config.getInt("rmi.registry.port"));
 
-            LocateRegistry.createRegistry(
-                    config.getInt("rmi.registry.port")
-            );
+        ServerNetwork rmiServer = new RMIServer();
 
-            ServerNetwork rmiServer = new RMIServer();
+        String rmiUrl = "rmi://"
+                + config.getString("rmi.server.hostname")
+                + ":"
+                + config.getInt("rmi.registry.port")
+                + "/"
+                + config.getString("rmi.service.name");
 
-            UnicastRemoteObject.exportObject(
-                    rmiServer,
-                    config.getInt("rmi.server.port")
-            );
+        Naming.rebind(rmiUrl, rmiServer);
 
-            Naming.rebind(
-                    config.getString("rmi.service.name"),
-                    rmiServer
-            );
+        System.out.println("RMI bound su: " + rmiUrl);
 
-            System.out.println("RMI Server avviato");
-        }
-
-        System.out.println("Server avviato correttamente");
+        System.out.println("RMI Server avviato");
     }
 }

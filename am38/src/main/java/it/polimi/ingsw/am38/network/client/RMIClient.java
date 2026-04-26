@@ -21,12 +21,10 @@ public class RMIClient {
             String service = config.getString("rmi.service.name");
 
             // 2. Lookup RMI
-            String url = "rmi://" + host + ":" +
-                    registryPort + "/" + service;
+            String url = "rmi://" + host + ":" + registryPort + "/" + service;
 
-            System.out.println("🔌 Connessione a: " + url);
-            ServerNetwork server =
-                    (ServerNetwork) Naming.lookup(url);
+            System.out.println("Connessione a: " + url);
+            ServerNetwork server = (ServerNetwork) Naming.lookup(url);
 
             // 3. Crea callback client
             ClientCallback callback = new TestClientCallback();
