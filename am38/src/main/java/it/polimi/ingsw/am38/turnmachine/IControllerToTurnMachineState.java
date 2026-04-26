@@ -14,11 +14,11 @@ public interface IControllerToTurnMachineState {
     };
 
     default void setPosition(Totem totem, Integer position){
-        throw  new GameException(ErrorType.NO_ACTION_ALLOWED);
+        throw  new GameException("Marco ha programmato qui",ErrorType.NO_ACTION_ALLOWED, totem);
     };
 
     default void chooseCard(List<Characters> selectedCharacters, List<Building> selectedBuildings, Totem totem){
-        throw  new GameException(ErrorType.NO_ACTION_ALLOWED);
+        throw  new GameException("Il visitor non delude mai",ErrorType.NO_ACTION_ALLOWED, totem);
     };
 
 }

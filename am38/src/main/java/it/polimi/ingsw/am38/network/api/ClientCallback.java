@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.network.api;
 
+import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.GameStateDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.ScoringResultsDTO;
@@ -14,6 +15,8 @@ public interface ClientCallback extends Remote {
     void onRoundEnded(GameStateDTO gameStateDTO);
     void onEndGame(ScoringResultsDTO scoringResultsDTO);
     void onChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList);
+    void onAddNewPlayer(TotemDTO totemDTO);
+    void onNewStatePlayer(TotemDTO totemDTO, PlayerState playerState);
 
     void close();
 

@@ -1,38 +1,23 @@
 package it.polimi.ingsw.am38.network.server;
 
 import it.polimi.ingsw.am38.network.ConfigLoader;
-import it.polimi.ingsw.am38.network.SessionManager;
-import it.polimi.ingsw.am38.network.api.ServerNetwork;
-import it.polimi.ingsw.am38.network.client.ClientMessageHandler;
+import it.polimi.ingsw.am38.network.connection.SessionManager;
+import it.polimi.ingsw.am38.network.request.MessageQueue;
 
 import java.rmi.Naming;
 import java.rmi.registry.LocateRegistry;
-import java.rmi.server.UnicastRemoteObject;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class ServerBootstrap {
-
-    public static void main(String[] args) {
-        try {
-            new ServerBootstrap().start();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    public void start() throws Exception {
+    public static void start(MessageQueue messageQueue, SessionManager sessionManager) throws Exception {
 
         // Carico config
         ConfigLoader config = new ConfigLoader("config.properties");
 
-        // Componenti condivisi
-        SessionManager sessionManager = new SessionManager();
-        ClientMessageHandler messageHandler = new ClientMessageHandler();
-
         // Socket server
         ExecutorService socketPool = Executors.newFixedThreadPool(config.getInt("network.max.clients"));
-        SocketServer socketServer = new SocketServer(config.getInt("socket.server.port"), sessionManager, messageHandler, socketPool);
+        SocketServer socketServer = new SocketServer(config.getInt("socket.server.port"), sessionManager, messageQueue,socketPool);
         new Thread(socketServer::start, "SocketServer-Thread").start();
 
         //RMI Server
@@ -40,8 +25,7 @@ public class ServerBootstrap {
 
         LocateRegistry.createRegistry(config.getInt("rmi.registry.port"));
 
-        ServerNetwork rmiServer = new RMIServer();
-
+        RmiClientHandler rmiServer = new RmiClientHandler(sessionManager, messageQueue);
         String rmiUrl = "rmi://"
                 + config.getString("rmi.server.hostname")
                 + ":"
@@ -50,8 +34,6 @@ public class ServerBootstrap {
                 + config.getString("rmi.service.name");
 
         Naming.rebind(rmiUrl, rmiServer);
-
-        System.out.println("RMI bound su: " + rmiUrl);
 
         System.out.println("RMI Server avviato");
     }

@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.turnmachine;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Characters;
+import it.polimi.ingsw.am38.gamestate.GameState;
 import it.polimi.ingsw.am38.gamestate.ITurnMachineToGameState;
 import it.polimi.ingsw.am38.network.update.IVirtualView;
 
@@ -109,8 +110,9 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
 
     private static ITurnMachineNextStateSetter turnMachineNextStateSetter;
 
-    public void setGameGameVirtualView(IVirtualView iVirtualView) {
-        this.gameView = iVirtualView;
+    public void setGameGameVirtualView(GameState gameState, IVirtualView gameView) {
+        this.gameView = gameView;
+        this.gameState = gameState;
     }
 
     abstract void transitionToNextState();

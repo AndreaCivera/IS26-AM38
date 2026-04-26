@@ -1,7 +1,7 @@
 package it.polimi.ingsw.am38.network.server;
 
-import it.polimi.ingsw.am38.network.SessionManager;
-import it.polimi.ingsw.am38.network.client.ClientMessageHandler;
+import it.polimi.ingsw.am38.network.connection.SessionManager;
+import it.polimi.ingsw.am38.network.request.MessageQueue;
 import it.polimi.ingsw.am38.network.request.socket.SocketClientHandler;
 
 import java.io.IOException;
@@ -14,16 +14,16 @@ public class SocketServer {
 
     private final int port;
     private final SessionManager sessionManager;
-    private final ClientMessageHandler messageHandler;
+    private final MessageQueue messageQueue;
     private final ExecutorService pool;
 
     private volatile boolean running = true;
     private ServerSocket serverSocket;
 
-    public SocketServer(int port, SessionManager sessionManager, ClientMessageHandler messageHandler, ExecutorService socketPool) throws IOException {
+    public SocketServer(int port, SessionManager sessionManager, MessageQueue messageQueue, ExecutorService socketPool) throws IOException {
         this.port = port;
         this.sessionManager = sessionManager;
-        this.messageHandler = messageHandler;
+        this.messageQueue = messageQueue;
         this.pool = Executors.newCachedThreadPool();
     }
 
@@ -35,7 +35,7 @@ public class SocketServer {
             while (running) {
                 try {
                     Socket socket = ss.accept();
-                    SocketClientHandler handler = new SocketClientHandler(socket, messageHandler, sessionManager);
+                    SocketClientHandler handler = new SocketClientHandler(socket, messageQueue, sessionManager);
                     pool.submit(handler);
                 } catch (Exception clientEx) {
                     if (running) {

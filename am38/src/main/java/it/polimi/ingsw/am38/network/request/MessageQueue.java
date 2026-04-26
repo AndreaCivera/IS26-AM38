@@ -6,7 +6,6 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 
 public class MessageQueue {
-
     private final BlockingQueue<ClientGameMessage> queue = new LinkedBlockingQueue<>();
 
     public void enqueue(ClientGameMessage msg) {

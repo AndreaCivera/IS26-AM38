@@ -2,6 +2,7 @@ package it.polimi.ingsw.am38.network.update;
 
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.api.ClientCallback;
+import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.GameStateDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.ScoringResultsDTO;
@@ -40,6 +41,16 @@ public class RMIConnection implements IConnection {
     @Override
     public void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList) {
         callback.onChooseCard(totemDTO, cardDTOList);
+    }
+
+    @Override
+    public void updateAddNewPlayer(TotemDTO totemDTO) {
+        callback.onAddNewPlayer(totemDTO);
+    }
+
+    @Override
+    public void updatePlayerState(TotemDTO totemDTO, PlayerState playerState) {
+        callback.onNewStatePlayer(totemDTO, playerState);
     }
 
     @Override

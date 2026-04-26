@@ -3,10 +3,11 @@ package it.polimi.ingsw.am38.network.request.socket;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.network.SessionManager;
+import it.polimi.ingsw.am38.network.connection.SessionManager;
 import it.polimi.ingsw.am38.network.message.*;
-import it.polimi.ingsw.am38.network.client.ClientMessageHandler;
+import it.polimi.ingsw.am38.network.request.MessageQueue;
 import it.polimi.ingsw.am38.network.update.TCPConnection;
+import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.ClientGameMessage;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -15,14 +16,16 @@ import java.net.Socket;
 
 public class SocketClientHandler implements Runnable {
     private final BufferedReader in;
-    private final ClientMessageHandler handler;
+    private final MessageQueue messageQueue;
     private final SessionManager sessionManager;
     private final ObjectMapper mapper = new ObjectMapper();
-    private Socket socket;
+    private final Socket socket;
+    private final PrintWriter out;
 
-    public SocketClientHandler(Socket socket, ClientMessageHandler handler, SessionManager sessionManager) throws Exception {
+    public SocketClientHandler(Socket socket, MessageQueue messageQueue, SessionManager sessionManager) throws Exception {
         this.in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-        this.handler = handler;
+        this.out = new PrintWriter(socket.getOutputStream(), true);
+        this.messageQueue = messageQueue;
         this.sessionManager = sessionManager;
         this.socket = socket;
     }
@@ -37,8 +40,10 @@ public class SocketClientHandler implements Runnable {
                     ClientNetworkMessage clientNetworkMessage = mapper.readValue(msg, ClientNetworkMessage.class);
 
                     if(clientNetworkMessage instanceof ClientGameNetworkMessage){
-                        handler.handle(((ClientGameNetworkMessage) clientNetworkMessage).getJsonGameMessage());
+                        ClientGameMessage message = mapper.readValue(((ClientGameNetworkMessage) clientNetworkMessage).getJsonGameMessage(), ClientGameMessage.class);
+                        messageQueue.enqueue(message);
                     }
+
                     if(clientNetworkMessage instanceof AddPlayerNetworkMessage){
                         ColorType colorType = ((AddPlayerNetworkMessage) clientNetworkMessage).getColor();
                         String playerName = ((AddPlayerNetworkMessage) clientNetworkMessage).getPlayerName();
@@ -46,8 +51,8 @@ public class SocketClientHandler implements Runnable {
                             sessionManager.addPlayer(new Totem(playerName, colorType), new TCPConnection(this.socket,new PrintWriter(socket.getOutputStream(), true)));
                         }
                         else{
-                            PrintWriter printWriter = new PrintWriter(socket.getOutputStream(), true);
-                            printWriter.println("You are already chosen");
+                            out.println("You are already chosen");
+
                             socket.close();
                         }
                     }
@@ -60,9 +65,6 @@ public class SocketClientHandler implements Runnable {
                         else {
                             socket.close();
                         }
-                    }
-                    if (clientNetworkMessage instanceof ClientGameNetworkMessage) {
-                        handler.handle(msg);
                     }
                 }
                 catch (Exception e) {

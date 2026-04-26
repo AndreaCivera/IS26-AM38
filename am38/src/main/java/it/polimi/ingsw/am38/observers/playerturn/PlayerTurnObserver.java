@@ -10,6 +10,7 @@ import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
 import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.exceptions.NoValidActionException;
 import it.polimi.ingsw.am38.utilities.Invention;
 import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.errortype.ErrorType;
 
@@ -52,7 +53,12 @@ public class PlayerTurnObserver {
                 .orElseThrow(() -> new IllegalArgumentException("Totem not found"));
 
         if(action.getFoodGains().getValue() == 0){
-            cardOnBoard.drawSetOfCard(biddingTrail.getAction(totem), selectedCharacters, selectedBuildings);
+            try{
+                cardOnBoard.drawSetOfCard(biddingTrail.getAction(totem), selectedCharacters, selectedBuildings);
+            }
+            catch(NoValidActionException e){
+                throw new GameException(e.getMessage(),ErrorType.NO_VALID_DRAWN_CARD, totem);
+            }
 
 
 
@@ -76,7 +82,7 @@ public class PlayerTurnObserver {
             if(selectedCharacters.isEmpty() && selectedBuildings.isEmpty()){
                 player.getScoringTable().addFoodPoints(action.getFoodGains());
             }
-            else throw new GameException(ErrorType.NO_VALID_DRAWN_CARD);
+            else throw new GameException("Mesos fa schifo",ErrorType.NO_VALID_DRAWN_CARD, totem);
         }
 
         applyOrderPathReturn(player);
@@ -179,7 +185,13 @@ public class PlayerTurnObserver {
 
         Action extraCardAction = new Action(-1, 0, 1);
 
-        cardOnBoard.drawSetOfCard(extraCardAction, selectedCharacters, selectedBuildings);
+        try{
+            cardOnBoard.drawSetOfCard(extraCardAction, selectedCharacters, selectedBuildings);
+
+        }
+        catch(NoValidActionException e){
+            throw new GameException(e.getMessage(), ErrorType.NO_VALID_DRAWN_CARD, totem);
+        }
 
         for(Building b:  selectedBuildings){
             b.onDraw(player, visitor);

@@ -13,6 +13,7 @@ import it.polimi.ingsw.am38.board.playerHand.Totem;
 
 @JsonSubTypes({
         @JsonSubTypes.Type(value = NewPlayerConnectedUpdate.class, name = "NEW_PLAYER_CONNECTED"),
+        @JsonSubTypes.Type(value = NewPlayerStateUpdate.class, name = "NEW_PLAYER_STATE"),
         @JsonSubTypes.Type(value = RoundEndedUpdate.class, name = "ROUND_ENDED"),
         @JsonSubTypes.Type(value = EndGameScoringUpdate.class, name = "END_GAME_SCORING"),
         @JsonSubTypes.Type(value = StartGameUpdate.class, name = "ALL_GAME_UPDATE"),

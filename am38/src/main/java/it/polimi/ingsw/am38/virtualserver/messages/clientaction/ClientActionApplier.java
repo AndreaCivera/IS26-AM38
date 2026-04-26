@@ -4,10 +4,13 @@ import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.controller.IControllerToTurnMachine;
+import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.request.IMessageReceiver;
+import it.polimi.ingsw.am38.network.update.IVirtualView;
+import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
+import it.polimi.ingsw.am38.turnmachine.TurnMachine;
 import it.polimi.ingsw.am38.utilities.CardCatalog;
 import it.polimi.ingsw.am38.utilities.CardId;
-import it.polimi.ingsw.am38.virtualserver.IConnectionHandler;
 import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.*;
 
 import java.util.ArrayList;
@@ -16,31 +19,15 @@ import java.util.List;
 import java.util.Map;
 
 public class ClientActionApplier implements IMessageReceiver{
-
     private final Map<Class<?>, IHandleRequestMethod<?>> handlers = new HashMap<>();
 
     private final IControllerToTurnMachine controller;
-    private final IConnectionHandler connectionHandler;
 
-    public ClientActionApplier(IControllerToTurnMachine controller, IConnectionHandler connectionHandler) {
-
-        this.controller = controller;
-        this.connectionHandler = connectionHandler;
-
-        handlers.put(
-                AddPlayerRequest.class,
-                (IHandleRequestMethod<AddPlayerRequest>) this::handle
-        );
-
+    public ClientActionApplier(IVirtualView iVirtualView) {
+        this.controller = new TurnMachine(iVirtualView);
         handlers.put(
                 ChooseCardRequest.class,
                 (IHandleRequestMethod<ChooseCardRequest>) this::handle
-        );
-
-
-        handlers.put(
-                ReadyToPlayRequest.class,
-                (IHandleRequestMethod<ReadyToPlayRequest>) this::handle
         );
 
         handlers.put(
@@ -48,9 +35,6 @@ public class ClientActionApplier implements IMessageReceiver{
                 (IHandleRequestMethod<SetPositionRequest>) this::handle
         );
     }
-    private void handle(AddPlayerRequest message) {
-        connectionHandler.handle(message);
-    };
 
     private void handle(ChooseCardRequest message) {
         List<CardId> cardIds = message.getCardIds();
@@ -69,30 +53,30 @@ public class ClientActionApplier implements IMessageReceiver{
         controller.chooseCard(selectedCharacters, selectedBuildings, message.getTotem());
     }
 
-    private void handle(ReadyToPlayRequest message){
-        connectionHandler.handle(message);
-    }
-
     private void handle(SetPositionRequest message) {
         controller.setPosition(message.getTotem(), message.getPosition());
     }
 
 
     @SuppressWarnings("unchecked")
-    public void handle(ClientGameMessage message) {
+    public void handle(ClientGameMessage message) throws GameException {
+            IHandleRequestMethod<ClientGameMessage> handler =
+                    (IHandleRequestMethod<ClientGameMessage>)
+                            handlers.get(message.getClass());
 
-        IHandleRequestMethod<ClientGameMessage> handler =
-                (IHandleRequestMethod<ClientGameMessage>)
-                        handlers.get(message.getClass());
+            if (handler == null) {
+                throw new IllegalArgumentException(
+                        "No handler registered for message type: "
+                                + message.getClass().getSimpleName()
+                );
+            }
 
-        if (handler == null) {
-            throw new IllegalArgumentException(
-                    "No handler registered for message type: "
-                            + message.getClass().getSimpleName()
-            );
-        }
+            handler.handle(message);
+    }
 
-        handler.handle(message);
+    @Override
+    public void startGame(GameConfiguration gameConfiguration) {
+        controller.startGame(gameConfiguration);
     }
 
 }

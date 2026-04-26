@@ -3,14 +3,15 @@ package it.polimi.ingsw.am38.turnmachine;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 
 import java.util.List;
+import java.util.UUID;
 
 public class GameConfiguration {
     private final Integer numOfPlayer;
-    private final Integer gameId;
+    private final UUID gameId;
     private final String gameName;
     private final List<Totem> totems;
 
-    public GameConfiguration(Integer numOfPlayer, Integer gameId, String gameName, List<Totem> totems) {
+    public GameConfiguration(Integer numOfPlayer, UUID gameId, String gameName, List<Totem> totems) {
         this.numOfPlayer = numOfPlayer;
         this.gameId = gameId;
         this.gameName = gameName;
@@ -21,7 +22,7 @@ public class GameConfiguration {
         return numOfPlayer;
     }
 
-    public Integer getGameId() {
+    public UUID getGameId() {
         return gameId;
     }
 

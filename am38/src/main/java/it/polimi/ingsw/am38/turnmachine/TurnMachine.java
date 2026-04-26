@@ -5,6 +5,7 @@ import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.controller.IControllerToTurnMachine;
 import it.polimi.ingsw.am38.exceptions.*;
+import it.polimi.ingsw.am38.gamestate.GameState;
 import it.polimi.ingsw.am38.network.update.IVirtualView;
 
 import java.util.List;
@@ -14,7 +15,7 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
 
     public TurnMachine(IVirtualView virtualView) {
         this.state = TurnMachineState.IDLE;
-        state.setGameGameVirtualView(virtualView);
+        state.setGameGameVirtualView(new GameState(virtualView), virtualView);
         state.setTurnMachineNextStateSetter(this);
     }
 

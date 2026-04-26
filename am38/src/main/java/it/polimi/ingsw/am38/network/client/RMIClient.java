@@ -1,11 +1,7 @@
 package it.polimi.ingsw.am38.network.client;
 
-import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.network.ConfigLoader;
 import it.polimi.ingsw.am38.network.api.ClientCallback;
-import it.polimi.ingsw.am38.network.api.ServerNetwork;
-import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.AddPlayerRequest;
-import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.ClientGameMessage;
 
 import java.rmi.Naming;
 

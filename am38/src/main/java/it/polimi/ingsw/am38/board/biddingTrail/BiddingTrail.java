@@ -75,7 +75,7 @@ public class BiddingTrail implements IBiddingTrail{
         if(selectedCell==null){ throw new IllegalArgumentException("Cell is null"); }
 
         if(!selectedCell.isFree()){
-            throw new GameException(ErrorType.NO_VALID_POSITION);
+            throw new GameException("CollegaAurora smells not good",ErrorType.NO_VALID_POSITION, totem);
         }
         selectedCell.placeTotem(totem);
     }

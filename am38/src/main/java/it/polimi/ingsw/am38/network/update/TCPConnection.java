@@ -1,5 +1,7 @@
 package it.polimi.ingsw.am38.network.update;
 
+import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.ServerUpdateMapper;
 import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.*;
 import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
@@ -62,7 +64,21 @@ public class TCPConnection implements IConnection {
     }
 
     @Override
-    public void updateError(Exception e) {
+    public void updateAddNewPlayer(TotemDTO totemDTO) {
+        NewPlayerConnectedUpdate newPlayerConnectedUpdate = new NewPlayerConnectedUpdate(totemDTO);
+        String json = ServerUpdateMapper.convertServerMessage(newPlayerConnectedUpdate);
+        out.println(json);
+    }
+
+    @Override
+    public void updatePlayerState(TotemDTO totemDTO, PlayerState playerState) {
+        NewPlayerStateUpdate newPlayerStateUpdate = new NewPlayerStateUpdate(playerState, totemDTO);
+        String json = ServerUpdateMapper.convertServerMessage(newPlayerStateUpdate);
+        out.println(json);
+    }
+
+    @Override
+    public void updateError(GameException error) {
 
     }
 

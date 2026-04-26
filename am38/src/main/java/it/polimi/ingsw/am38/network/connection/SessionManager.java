@@ -1,21 +1,33 @@
-package it.polimi.ingsw.am38.network;
+package it.polimi.ingsw.am38.network.connection;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.message.PlayerState;
+import it.polimi.ingsw.am38.network.request.GameLoop;
+import it.polimi.ingsw.am38.network.request.MessageQueue;
 import it.polimi.ingsw.am38.network.update.IConnection;
 import it.polimi.ingsw.am38.network.update.IVirtualView;
+import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.GameStateDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class SessionManager implements IVirtualView {
-    private final ConcurrentHashMap<Totem, IConnection> sessions = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<Totem, PlayerState> totemState = new ConcurrentHashMap<>();
+public class SessionManager implements IVirtualView{
+    private final ConcurrentHashMap<Totem, IConnection> sessions ;
+    private final ConcurrentHashMap<Totem, PlayerState> totemState;
+    private final MessageQueue messageQueue;
+
+    public SessionManager(MessageQueue messageQueue) {
+        sessions = new ConcurrentHashMap<>();
+        totemState = new ConcurrentHashMap<>();
+        this.messageQueue = messageQueue;
+    }
 
     public boolean isConnected(Totem totemId) {
         return sessions.containsKey(totemId);
@@ -24,6 +36,9 @@ public class SessionManager implements IVirtualView {
     public synchronized void addPlayer(Totem totemId, IConnection connection) {
         sessions.put(totemId, connection);
         totemState.put(totemId, PlayerState.WAITING_FOR_PLAY);
+        for(Totem totem : sessions.keySet()) {
+            sessions.get(totem).updateAddNewPlayer(new TotemDTO(totemId));
+        }
     }
 
     public void removePlayer(Totem totemId) {
@@ -49,8 +64,23 @@ public class SessionManager implements IVirtualView {
                     .anyMatch(totem -> totem.getColor().equals(colorType) || totem.getPlayerName().equals(playerName));
     }
 
-    public synchronized void setState(Totem totem, PlayerState playerState) {
-        totemState.put(totem, playerState);
+    public synchronized void setState(Totem totemId, PlayerState playerState) {
+        totemState.put(totemId, playerState);
+        for(Totem totem : sessions.keySet()) {
+            sessions.get(totem).updatePlayerState(new  TotemDTO(totem), playerState);
+        }
+
+        for(Totem totem : sessions.keySet()) {
+            if(totemState.get(totem) != PlayerState.READY_TO_PLAY){
+                return;
+            }
+        }
+
+        List<Totem> totemList = sessions.keySet().stream().toList();
+
+        GameConfiguration gameConfiguration = new GameConfiguration(sessions.size(), UUID.randomUUID() ,"MesosGame",totemList);
+        new GameLoop(messageQueue,this,gameConfiguration).run();
+
     }
 
     @Override
@@ -88,5 +118,8 @@ public class SessionManager implements IVirtualView {
         }
     }
 
-
+    @Override
+    public void updateGameException(GameException gameException) {
+        sessions.get(gameException.getTotem()).updateError(gameException);
+    }
 }
