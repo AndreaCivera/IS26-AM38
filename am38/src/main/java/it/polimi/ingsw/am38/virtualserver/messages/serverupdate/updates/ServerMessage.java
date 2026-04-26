@@ -22,8 +22,6 @@ import it.polimi.ingsw.am38.board.playerHand.Totem;
 
 public abstract class ServerMessage {
 
-    private Totem receiver;
-
     protected ServerMessage() {
         // necessario per Jackson
     }

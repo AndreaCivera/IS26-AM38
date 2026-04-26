@@ -28,7 +28,6 @@ public class RMIServer extends UnicastRemoteObject implements ServerNetwork, Cli
     @Override
     public void connect(ClientCallback callback) throws RemoteException {
         clients.add(callback);
-        callback.onError("Connected to server");
     }
 
     @Override
