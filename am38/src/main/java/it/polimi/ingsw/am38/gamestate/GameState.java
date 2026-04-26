@@ -22,7 +22,7 @@ import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.exceptions.*;
 import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
-import it.polimi.ingsw.am38.virtualview.mapper.DTOMapper;
+import it.polimi.ingsw.am38.virtualview.DTO.DTOMapper;
 
 
 import java.util.ArrayList;
@@ -174,7 +174,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     @Override
     public void notifyEndRound() {
         nextRoundEnabler.applySetForNextRound();
-        iVirtualView.updateRoundEnded(DTOMapper.getDTO(this));
+        iVirtualView.updateRoundEnded(DTOMapper.getDTO(this), nextRoundEnabler.getCurrentRound());
     }
 
     @Override

@@ -1,7 +1,18 @@
 package it.polimi.ingsw.am38.network.update;
 
+import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.ServerUpdateMapper;
+import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.EndGameScoringUpdate;
+import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.RoundEndedUpdate;
+import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.SetPositionUpdate;
+import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.StartGameUpdate;
+import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
+import it.polimi.ingsw.am38.virtualview.DTO.GameStateDTO;
+import it.polimi.ingsw.am38.virtualview.DTO.ScoringResultsDTO;
+import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
+
 import java.io.PrintWriter;
 import java.net.Socket;
+import java.util.List;
 
 public class TCPConnection implements IConnection {
     private final Socket socket;
@@ -13,16 +24,45 @@ public class TCPConnection implements IConnection {
     }
 
     @Override
-    public void send(String message) {
-        out.println(message);
+    public void updateStartGame(GameStateDTO gameStateDTO) {
+        StartGameUpdate  startGameUpdate = new StartGameUpdate(gameStateDTO);
+
+        String json = ServerUpdateMapper.convertServerMessage(startGameUpdate);
+
+        out.println(json);
+    }
+
+    @Override
+    public void updateSetPosition(TotemDTO totemDTO, Integer position) {
+        SetPositionUpdate setPositionUpdate = new SetPositionUpdate(position, totemDTO);
+
+        String json = ServerUpdateMapper.convertServerMessage(setPositionUpdate);
+        out.println(json);
+    }
+
+    @Override
+    public void updateRoundEnded(GameStateDTO gameStateDTO, Integer roundNumber) {
+        RoundEndedUpdate roundEndedUpdate = new RoundEndedUpdate(gameStateDTO, roundNumber);
+
+        String json = ServerUpdateMapper.convertServerMessage(roundEndedUpdate);
+
+        out.println(json);
+    }
+
+    @Override
+    public void updateEndGame(ScoringResultsDTO scoringResultsDTO) {
+        EndGameScoringUpdate endGameScoringUpdate = new EndGameScoringUpdate(scoringResultsDTO);
+        String json = ServerUpdateMapper.convertServerMessage(endGameScoringUpdate);
+        out.println(json);
+    }
+
+    @Override
+    public void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList) {
+
     }
 
     @Override
     public void close() {
-        try {
-            socket.close();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+
     }
 }

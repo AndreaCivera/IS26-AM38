@@ -68,9 +68,9 @@ public class SessionManager implements IVirtualView {
     }
 
     @Override
-    public void updateRoundEnded(GameStateDTO gameStateDTO) {
+    public void updateRoundEnded(GameStateDTO gameStateDTO, Integer roundNumber) {
         for(Totem totem : sessions.keySet()) {
-            sessions.get(totem).updateRoundEnded(gameStateDTO);
+            sessions.get(totem).updateRoundEnded(gameStateDTO, roundNumber);
         }
     }
 

@@ -1,12 +1,12 @@
 package it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates;
 
-import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
 
-public class SetPositionUpdate {
+public class SetPositionUpdate extends ServerMessage{
     private final Integer position;
-    private final Totem totem;
+    private final TotemDTO totem;
 
-    public SetPositionUpdate(Integer position, Totem totem) {
+    public SetPositionUpdate(Integer position, TotemDTO totem) {
         this.position = position;
         this.totem = totem;
     }
@@ -14,7 +14,7 @@ public class SetPositionUpdate {
     public Integer getPosition() {
         return position;
     }
-    public Totem getTotem() {
+    public TotemDTO getTotem() {
         return totem;
     }
 }

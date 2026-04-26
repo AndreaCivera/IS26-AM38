@@ -46,8 +46,9 @@ public class SocketClientHandler implements Runnable {
                             sessionManager.addPlayer(new Totem(playerName, colorType), new TCPConnection(this.socket,new PrintWriter(socket.getOutputStream(), true)));
                         }
                         else{
-                            //TODO
-                            throw new Exception("Player is already chosen");
+                            PrintWriter printWriter = new PrintWriter(socket.getOutputStream(), true);
+                            printWriter.println("You are already chosen");
+                            socket.close();
                         }
                     }
                     if (clientNetworkMessage instanceof ReadyToPlayNetworkMessage){
@@ -57,19 +58,20 @@ public class SocketClientHandler implements Runnable {
                             sessionManager.setState(totem,  playerState);
                         }
                         else {
-                            //TODO
-                            throw new Exception("Player is not connected");
+                            socket.close();
                         }
                     }
+                    if (clientNetworkMessage instanceof ClientGameNetworkMessage) {
+                        handler.handle(msg);
+                    }
                 }
-                catch(Exception e) {
+                catch (Exception e) {
                     e.printStackTrace();
                 }
-                handler.handle(msg);
             }
 
         } catch (Exception e) {
-            System.out.println("TCP client disconnesso");
+            e.printStackTrace();
         }
     }
 }

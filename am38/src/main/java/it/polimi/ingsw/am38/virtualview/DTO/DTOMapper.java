@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.virtualview.mapper;
+package it.polimi.ingsw.am38.virtualview.DTO;
 
 import it.polimi.ingsw.am38.board.biddingTrail.BiddingTrail;
 import it.polimi.ingsw.am38.board.cardOnBoard.BottomRow;
@@ -10,7 +10,6 @@ import it.polimi.ingsw.am38.card.characters.CharacterType;
 import it.polimi.ingsw.am38.gamestate.GameState;
 import it.polimi.ingsw.am38.observers.endgame.scoringresults.ScoringResults;
 import it.polimi.ingsw.am38.utilities.Invention;
-import it.polimi.ingsw.am38.virtualview.DTO.*;
 
 import java.util.ArrayList;
 import java.util.Arrays;

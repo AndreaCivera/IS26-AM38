@@ -1,21 +1,16 @@
 package it.polimi.ingsw.am38.turnmachine;
 
-import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.controller.IControllerToTurnMachine;
 import it.polimi.ingsw.am38.exceptions.*;
-import it.polimi.ingsw.am38.gamestate.GameState;
-import it.polimi.ingsw.am38.network.request.MessageQueue;
 import it.polimi.ingsw.am38.network.update.IVirtualView;
 
 import java.util.List;
 
 public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextStateSetter{
     private TurnMachineState state;
-    //TODO implementarla nel progetto
-    private MessageQueue messageQueue = new MessageQueue();
 
     public TurnMachine(IVirtualView virtualView) {
         this.state = TurnMachineState.IDLE;
@@ -28,7 +23,7 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
         try {
             state.startGame(gameConfiguration);
         }
-        catch(NoValidActionInStateException e){
+        catch(Exception e){
             //TODO: Messaggio Json ad una interfaccia
             //virtualView.updateView("No valid action found");
         }

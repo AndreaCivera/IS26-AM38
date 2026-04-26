@@ -2,20 +2,18 @@ package it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.virtualview.DTO.CardOnBoardDTO;
+import it.polimi.ingsw.am38.virtualview.DTO.GameStateDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
 
 import java.util.List;
 
 public class RoundEndedUpdate extends ServerMessage {
     private final Integer roundNumber;
-    private final CardOnBoardDTO cardOnBoard;
-    private final List<TotemDTO> playerOrder;
+    private final GameStateDTO gameStateDTO;
 
-    public RoundEndedUpdate(Totem receiver, Integer roundNumber, CardOnBoardDTO cardOnBoard, List<TotemDTO> playerOrder) {
-        super(receiver);
+    public RoundEndedUpdate(GameStateDTO gameStateDTO, Integer roundNumber) {
         this.roundNumber = roundNumber;
-        this.cardOnBoard = cardOnBoard;
-        this.playerOrder = playerOrder;
+        this.gameStateDTO = gameStateDTO;
     }
 
 
@@ -23,11 +21,7 @@ public class RoundEndedUpdate extends ServerMessage {
         return roundNumber;
     }
 
-    public CardOnBoardDTO getCardOnBoard() {
-        return cardOnBoard;
-    }
-
-    public List<TotemDTO> getPlayerOrder() {
-        return List.copyOf(playerOrder);
+    public GameStateDTO getGameStateDTO() {
+        return gameStateDTO;
     }
 }

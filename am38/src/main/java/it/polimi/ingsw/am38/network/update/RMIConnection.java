@@ -6,7 +6,6 @@ import it.polimi.ingsw.am38.virtualview.DTO.GameStateDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
 
-import java.rmi.RemoteException;
 import java.util.List;
 
 public class RMIConnection implements IConnection {
@@ -19,31 +18,36 @@ public class RMIConnection implements IConnection {
 
     @Override
     public void updateStartGame(GameStateDTO gameStateDTO) {
-        callback.updateStartGame(gameStateDTO);
+        callback.onStartGame(gameStateDTO);
     }
 
     @Override
     public void updateSetPosition(TotemDTO totemDTO, Integer position) {
-        callback.updateSetPosition(totemDTO, position);
+        callback.onSetPosition(totemDTO, position);
     }
 
     @Override
-    public void updateRoundEnded(GameStateDTO gameStateDTO) {
-        callback.updateRoundEnded(gameStateDTO);
+    public void updateRoundEnded(GameStateDTO gameStateDTO,  Integer roundNumber) {
+        callback.onRoundEnded(gameStateDTO);
     }
 
     @Override
     public void updateEndGame(ScoringResultsDTO scoringResultsDTO) {
-        callback.updateEndGame(scoringResultsDTO);
+        callback.onEndGame(scoringResultsDTO);
     }
 
     @Override
     public void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList) {
-        callback.updateChooseCard(totemDTO, cardDTOList);
+        callback.onChooseCard(totemDTO, cardDTOList);
+    }
+
+    @Override
+    public void updateError(Exception error) {
+        callback.onError(error);
     }
 
     @Override
     public void close() {
-        // opzionale: rimozione dal registry
+        callback.close();
     }
 }
