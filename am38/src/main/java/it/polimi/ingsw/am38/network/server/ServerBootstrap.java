@@ -31,19 +31,8 @@ public class ServerBootstrap {
         ClientMessageHandler messageHandler = new ClientMessageHandler();
 
         // Socket server
-
-        ExecutorService socketPool =
-                Executors.newFixedThreadPool(
-                        config.getInt("network.max.clients")
-                );
-
-        SocketServer socketServer = new SocketServer(
-                config.getInt("socket.server.port"),
-                sessionManager,
-                messageHandler,
-                socketPool
-        );
-
+        ExecutorService socketPool = Executors.newFixedThreadPool(config.getInt("network.max.clients"));
+        SocketServer socketServer = new SocketServer(config.getInt("socket.server.port"), sessionManager, messageHandler, socketPool);
         new Thread(socketServer::start, "SocketServer-Thread").start();
 
         //RMI Server

@@ -15,7 +15,7 @@ public class SocketServer {
     private final int port;
     private final SessionManager sessionManager;
     private final ClientMessageHandler messageHandler;
-    private final ExecutorService clientPool;
+    private final ExecutorService pool;
 
     private volatile boolean running = true;
     private ServerSocket serverSocket;
@@ -24,7 +24,7 @@ public class SocketServer {
         this.port = port;
         this.sessionManager = sessionManager;
         this.messageHandler = messageHandler;
-        this.clientPool = Executors.newCachedThreadPool();
+        this.pool = Executors.newCachedThreadPool();
     }
 
     public void start() {
@@ -36,7 +36,7 @@ public class SocketServer {
                 try {
                     Socket socket = ss.accept();
                     SocketClientHandler handler = new SocketClientHandler(socket, messageHandler, sessionManager);
-                    clientPool.submit(handler);
+                    pool.submit(handler);
                 } catch (Exception clientEx) {
                     if (running) {
                         clientEx.printStackTrace();
@@ -47,7 +47,7 @@ public class SocketServer {
         } catch (Exception e) {
             e.printStackTrace();
         } finally {
-            clientPool.shutdownNow();
+            pool.shutdownNow();
         }
     }
 
@@ -60,6 +60,6 @@ public class SocketServer {
         } catch (Exception ignored) {
             //TODO
         }
-        clientPool.shutdownNow();
+        pool.shutdownNow();
     }
 }

@@ -8,7 +8,6 @@ module it.polimi.ingsw.am38 {
     requires java.sql;
     requires com.fasterxml.jackson.annotation;
     requires java.rmi;
-    requires it.polimi.ingsw.am38;
 
     opens it.polimi.ingsw.am38 to javafx.fxml;
     exports it.polimi.ingsw.am38;
