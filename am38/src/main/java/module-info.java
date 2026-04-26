@@ -17,5 +17,7 @@ module it.polimi.ingsw.am38 {
     opens it.polimi.ingsw.am38.card to javafx.fxml;
     exports it.polimi.ingsw.am38.turnmachine;
     opens it.polimi.ingsw.am38.turnmachine to javafx.fxml;
-    exports it.polimi.ingsw.am38.network.api to java.rmi;
+    exports it.polimi.ingsw.am38.network.api;
+    exports it.polimi.ingsw.am38.network.request.rmi;
+    exports it.polimi.ingsw.am38.network.client;
 }
