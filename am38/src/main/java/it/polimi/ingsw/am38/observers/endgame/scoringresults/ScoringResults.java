@@ -2,16 +2,12 @@ package it.polimi.ingsw.am38.observers.endgame.scoringresults;
 
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.virtualview.DTO.IDTOObject;
-import it.polimi.ingsw.am38.virtualview.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
-import it.polimi.ingsw.am38.virtualview.mapper.DTOVisitor;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
-public class ScoringResults implements IDTOObject {
-    private List<PlayerHand> players;
+public class ScoringResults{
+    private final List<PlayerHand> players;
 
     public ScoringResults(List<PlayerHand> players) {
         this.players = players;
@@ -26,14 +22,14 @@ public class ScoringResults implements IDTOObject {
         return scoringMap;
     }
 
-    private List<TotemDTO> getOrder(){
+    public List<TotemDTO> getOrder(){
         return players.stream().
                 sorted(Comparator.comparingInt(player -> player.getScoringTable().getPrestigePoints().getValue())).
                 map(PlayerHand::getTotem).
                 map(TotemDTO::new).toList();
     }
 
-    private List<TotemDTO> getWinners(){
+    public List<TotemDTO> getWinners(){
         List<Totem> winners = new ArrayList<Totem>();
 
         Comparator<PlayerHand> cmp = Comparator
@@ -57,17 +53,7 @@ public class ScoringResults implements IDTOObject {
                                 p.getScoringTable().getFoodPoints().getValue() ==
                                         best.getScoringTable().getFoodPoints().getValue()
                 )
-                .map(p -> p.getTotem())
+                .map(PlayerHand::getTotem)
                 .map(TotemDTO::new).toList();
-    }
-
-    @Override
-    public void toDTO(DTOVisitor visitor) {
-        visitor.setResult(
-                new ScoringResultsDTO(
-                        getWinners(),
-                        getOrder()
-                )
-        );
     }
 }

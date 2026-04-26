@@ -3,19 +3,14 @@ package it.polimi.ingsw.am38.board.biddingTrail;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.NoValidPositionException;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
-import it.polimi.ingsw.am38.utilities.JsonUtils;
 import it.polimi.ingsw.am38.virtualview.DTO.BiddingCellDTO;
-import it.polimi.ingsw.am38.virtualview.DTO.BiddingTrailDTO;
-import it.polimi.ingsw.am38.virtualview.DTO.IDTOObject;
 import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
-import it.polimi.ingsw.am38.virtualview.mapper.DTOMapper;
-import it.polimi.ingsw.am38.virtualview.mapper.DTOVisitor;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-public class BiddingTrail implements IBiddingTrail, IDTOObject {
+public class BiddingTrail implements IBiddingTrail{
     private List<BiddingCell> biddingCells;
     private OrderPath orderPath;
 
@@ -134,17 +129,4 @@ public class BiddingTrail implements IBiddingTrail, IDTOObject {
         return orderPath.placeTotem(totem);
     }
 
-    @Override
-    public void toDTO(DTOVisitor visitor) {
-        List<BiddingCellDTO> cells = getBiddingCells().stream()
-                .map(cell -> new BiddingCellDTO(
-                        cell.getAction().getPosition(),
-                        cell.getAction().getNumOfCardsFromUpperRow(),
-                        cell.getAction().getNumOfCardsFromBottomRow(),
-                        cell.getAction().getFoodGains().getValue(),
-                        cell.isFree() ? null : new TotemDTO(cell.getTotem())
-                ))
-                .toList();
-        visitor.setResult(cells);
-    }
 }

@@ -12,12 +12,12 @@ public class BiddingCell {
         this.totem = null;
     }
 
-    protected Action getAction() { return action;}
-    protected Totem getTotem() { return totem;}
+    public Action getAction() { return action;}
+    public Totem getTotem() { return totem;}
 
     public void placeTotem(Totem totem) {
         this.totem = totem;
     }
-    protected boolean isFree(){ return this.totem == null; }
+    public boolean isFree(){ return this.totem == null; }
     protected void clear(){ this.totem = null;}
 }

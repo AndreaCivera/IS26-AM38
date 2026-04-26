@@ -11,7 +11,6 @@ import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.ServerMe
 import java.util.List;
 
 public interface ITurnMachineToGameState {
-    void notifyAddPlayer(ColorType color, String playerName);
     void notifyStartGame(GameConfiguration gameConfiguration);
 
     void notifySetPosition(Totem totem, Integer position); // throws NoCurrentPlayerActionException, NoValidPositionException
@@ -21,6 +20,8 @@ public interface ITurnMachineToGameState {
 
     void notifyEventApplication();
     Integer getCurrentRound();
+
+    void notifyEndGame();
 
     void notifyEndRound();
 }

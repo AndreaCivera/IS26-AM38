@@ -8,6 +8,7 @@ import it.polimi.ingsw.am38.controller.IControllerToTurnMachine;
 import it.polimi.ingsw.am38.exceptions.*;
 import it.polimi.ingsw.am38.gamestate.GameState;
 import it.polimi.ingsw.am38.network.request.MessageQueue;
+import it.polimi.ingsw.am38.network.update.IVirtualView;
 
 import java.util.List;
 
@@ -16,26 +17,11 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
     //TODO implementarla nel progetto
     private MessageQueue messageQueue = new MessageQueue();
 
-    public TurnMachine() {
+    public TurnMachine(IVirtualView virtualView) {
         this.state = TurnMachineState.IDLE;
-        state.setGameState(new GameState());
+        state.setGameGameVirtualView(virtualView);
         state.setTurnMachineNextStateSetter(this);
     }
-
-
-    // IController interface implementation
-    @Override
-    public void addPlayer(ColorType color, String name){
-        try{
-            state.addPlayer(color, name);
-        }
-        catch(NoValidColorException e){
-            // TODO: Messaggio Json ad una adapter per la rete oppure gestire con le exception
-        } catch (NoValidActionInStateException e) {
-            // TODO: Messaggio Json ad una adapter per la rete
-            //virtualView.updateView("No valid action found");
-        }
-    };
 
     @Override
     public void startGame(GameConfiguration gameConfiguration){
@@ -83,10 +69,8 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
         }
     };
 
-    public void setNextState(TurnMachineState nextState, String updatedState){
+    public void setNextState(TurnMachineState nextState){
         this.state = nextState;
-        //TODO: mandare l'update ad un adapter di rete
-        //virtualView.updateView(updatedState);
     }
 
 

@@ -2,22 +2,27 @@ package it.polimi.ingsw.am38.gamestate;
 
 import it.polimi.ingsw.am38.board.biddingTrail.BiddingTrail;
 import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
-import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
 import it.polimi.ingsw.am38.card.buildings.onendgame.BuildingOnEndGameEffect;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
 import it.polimi.ingsw.am38.card.characters.Characters;
+import it.polimi.ingsw.am38.network.update.IVirtualView;
 import it.polimi.ingsw.am38.observers.endgame.EndGameObserver;
+import it.polimi.ingsw.am38.observers.endgame.scoringresults.ScoringResults;
 import it.polimi.ingsw.am38.observers.event.EventObserver;
 import it.polimi.ingsw.am38.observers.nextround.NextRoundObserver;
 import it.polimi.ingsw.am38.observers.playerturn.IBuildingOnPlayVisitor;
 import it.polimi.ingsw.am38.observers.playerturn.PlayerTurnObserver;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.exceptions.*;
+import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
+import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
+import it.polimi.ingsw.am38.virtualview.mapper.DTOMapper;
 
 
 import java.util.ArrayList;
@@ -31,16 +36,16 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     private CardOnBoard cardOnBoard;
 
     // Observers
-    private EventObserver eventEnabler;
-    private EndGameObserver endGameEnabler;
-    private PlayerTurnObserver playerTurnEnabler;
-    private NextRoundObserver  nextRoundEnabler;
+    private final EventObserver eventEnabler;
+    private final EndGameObserver endGameEnabler;
+    private final PlayerTurnObserver playerTurnEnabler;
+    private final NextRoundObserver  nextRoundEnabler;
 
-    List<ColorType> colors;
     List<Totem> playerOrder;
     private Totem extraCardPlayer;
+    IVirtualView iVirtualView;
 
-    public GameState() {
+    public GameState(IVirtualView iVirtualView) {
         this.players = new LinkedList<>();
         this.biddingTrail = new BiddingTrail();
         this.cardOnBoard = new CardOnBoard();
@@ -58,7 +63,8 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         playerTurnEnabler.addCardOnBoardAsListener(cardOnBoard);
         playerTurnEnabler.addBiddingTrailAsListener(biddingTrail);
 
-        this.colors = ColorType.getColors();
+        this.iVirtualView = iVirtualView;
+
         this.playerOrder = new ArrayList<>();
         this.extraCardPlayer = null;
     }
@@ -80,29 +86,22 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         buildingOnEventEffect.addAsEffectListener(eventEnabler);
     }
 
-    @Override
-    public void notifyAddPlayer(ColorType color, String playerName) {
-        if (colors.contains(color)) {
-            Totem totem = new Totem(playerName, color);
-            PlayerHand newPlayer = new PlayerHand(totem);
-            players.add(newPlayer);
-            colors.remove(color);
-            playerOrder.add(totem);
-
-            // Aggiunta agli Observer
-            endGameEnabler.addPlayerListener(newPlayer);
-            eventEnabler.addPlayerAsListener(newPlayer);
-            playerTurnEnabler.addPlayerAsListener(newPlayer);
-        }
-        else throw new NoValidColorException();
-    }
-
     // LOGICA DI GIOCO
     @Override
     public void notifyStartGame(GameConfiguration gameConfiguration) {
         biddingTrail.init(gameConfiguration);
         cardOnBoard.init(gameConfiguration);
         Collections.shuffle(playerOrder);
+
+
+        for (Totem totem : gameConfiguration.getTotems()) {
+            playerOrder.add(totem);
+            players.add(new PlayerHand(totem));
+        }
+
+        Collections.shuffle(playerOrder);
+
+        iVirtualView.updateStartGame(DTOMapper.getDTO(this));
     }
 
     @Override
@@ -110,6 +109,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         if(totem.equals(playerOrder.getFirst())) {
             biddingTrail.placeTotem(totem, position);
             playerOrder.remove(totem);
+            iVirtualView.updateSetPosition(new TotemDTO(totem), position);
         }
         else throw new NoCurrentPlayerActionException();
     }
@@ -148,6 +148,15 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
             else{
                 playerTurnEnabler.applyPlayerTurn(selectedCharacters, selectedBuildings, totem);
             }
+
+            List<Card> drawnCard = new ArrayList<>();
+            drawnCard.addAll(selectedBuildings);
+            drawnCard.addAll(selectedCharacters);
+            List<CardDTO> cardDTOS = new ArrayList<>();
+            for(Card card : drawnCard){
+                cardDTOS.add(DTOMapper.getDTO(card));
+            }
+            iVirtualView.updateChooseCard(new TotemDTO(totem),  cardDTOS);
             playerOrder.remove(totem);
         }
     }
@@ -165,8 +174,14 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     @Override
     public void notifyEndRound() {
         nextRoundEnabler.applySetForNextRound();
+        iVirtualView.updateRoundEnded(DTOMapper.getDTO(this));
     }
 
+    @Override
+    public void notifyEndGame() {
+        ScoringResults scoringResults = endGameEnabler.applyEndGameScoring();
+        iVirtualView.updateEndGame(DTOMapper.getDTO(scoringResults));
+    }
 
     //During an EXTRACARD turn, the player must select exactly one card
     private void validateExtraCardChoice(List<Characters> selectedCharacters, List<Building> selectedBuildings) {
@@ -175,5 +190,21 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         if(totalSelected != 1){
             throw new NoValidDrawnCardException();
         }
+    }
+
+    public List<PlayerHand> getPlayers() {
+        return players;
+    }
+
+    public CardOnBoard getCardOnBoard() {
+        return cardOnBoard;
+    }
+
+    public BiddingTrail getBiddingTrail() {
+        return biddingTrail;
+    }
+
+    public List<Totem> getPlayerOrder() {
+        return playerOrder;
     }
 }

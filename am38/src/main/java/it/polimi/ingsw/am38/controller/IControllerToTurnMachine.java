@@ -10,8 +10,6 @@ import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import java.util.List;
 
 public interface IControllerToTurnMachine {
-    void addPlayer(ColorType color, String name);
-
     void startGame(GameConfiguration gameConfiguration);
 
     void setPosition(Totem totem, Integer position);

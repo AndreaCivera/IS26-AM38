@@ -2,16 +2,13 @@ package it.polimi.ingsw.am38.card;
 
 import it.polimi.ingsw.am38.board.cardOnBoard.ICardVisitor;
 import it.polimi.ingsw.am38.utilities.CardId;
-import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
-import it.polimi.ingsw.am38.virtualview.DTO.IDTOObject;
-import it.polimi.ingsw.am38.virtualview.mapper.DTOVisitor;
 
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-public abstract class Card implements IDTOObject{
+public abstract class Card{
     private final CardId cardId;
 
     private final int era;
@@ -21,8 +18,8 @@ public abstract class Card implements IDTOObject{
         this.cardId = cardId;
     }
 
-    public void toDTO(DTOVisitor dtoVisitor) {
-        dtoVisitor.setResult(new CardDTO(cardId));
+    public CardId getCardId() {
+        return cardId;
     }
 
     protected Map<String, Object> buildAttributesMap(){

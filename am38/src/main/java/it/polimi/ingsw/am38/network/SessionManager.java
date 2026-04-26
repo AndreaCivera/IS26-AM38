@@ -4,10 +4,16 @@ import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.update.IConnection;
+import it.polimi.ingsw.am38.network.update.IVirtualView;
+import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
+import it.polimi.ingsw.am38.virtualview.DTO.GameStateDTO;
+import it.polimi.ingsw.am38.virtualview.DTO.ScoringResultsDTO;
+import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
 
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class SessionManager {
+public class SessionManager implements IVirtualView {
     private final ConcurrentHashMap<Totem, IConnection> sessions = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Totem, PlayerState> totemState = new ConcurrentHashMap<>();
 
@@ -26,6 +32,13 @@ public class SessionManager {
         if (c != null) c.close();
     }
 
+    public Boolean readyToStartGame(){
+        for(Totem totem : sessions.keySet()){
+            if(totemState.get(totem) != PlayerState.READY_TO_PLAY){ return false;}
+        }
+        return true;
+    }
+
     public IConnection getConnection(Totem totemId) {
         return sessions.get(totemId);
     }
@@ -39,4 +52,41 @@ public class SessionManager {
     public synchronized void setState(Totem totem, PlayerState playerState) {
         totemState.put(totem, playerState);
     }
+
+    @Override
+    public void updateStartGame(GameStateDTO gameStateDTO) {
+        for(Totem totem : sessions.keySet()) {
+            sessions.get(totem).updateStartGame(gameStateDTO);
+        }
+    }
+
+    @Override
+    public void updateSetPosition(TotemDTO totemDTO, Integer position) {
+        for(Totem totem : sessions.keySet()) {
+            sessions.get(totem).updateSetPosition(totemDTO, position);
+        }
+    }
+
+    @Override
+    public void updateRoundEnded(GameStateDTO gameStateDTO) {
+        for(Totem totem : sessions.keySet()) {
+            sessions.get(totem).updateRoundEnded(gameStateDTO);
+        }
+    }
+
+    @Override
+    public void updateEndGame(ScoringResultsDTO scoringResultsDTO) {
+        for(Totem totem : sessions.keySet()) {
+            sessions.get(totem).updateEndGame(scoringResultsDTO);
+        }
+    }
+
+    @Override
+    public void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList) {
+        for(Totem totem : sessions.keySet()) {
+            sessions.get(totem).updateChooseCard(totemDTO, cardDTOList);
+        }
+    }
+
+
 }

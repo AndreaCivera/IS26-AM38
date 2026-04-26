@@ -1,22 +1,16 @@
 package it.polimi.ingsw.am38.turnmachine;
 
-import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Characters;
-import it.polimi.ingsw.am38.gamestate.GameState;
 import it.polimi.ingsw.am38.gamestate.ITurnMachineToGameState;
+import it.polimi.ingsw.am38.network.update.IVirtualView;
 
 import java.util.List;
 
 public enum TurnMachineState implements IControllerToTurnMachineState {
 
     INIT_GAME{
-        @Override
-        public void addPlayer(ColorType color, String playerName) {
-            gameState.notifyAddPlayer(color,playerName);
-        }
-
         @Override
         public void startGame(GameConfiguration gameConfiguration){
             gameState.notifyStartGame(gameConfiguration);
@@ -25,7 +19,7 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
 
         @Override
         void transitionToNextState(){
-            turnMachineNextStateSetter.setNextState(CHOOSE_ACTION, "UpdatedState");
+            turnMachineNextStateSetter.setNextState(CHOOSE_ACTION);
         }
     },
 
@@ -41,7 +35,7 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
 
         @Override
         public void transitionToNextState(){
-            turnMachineNextStateSetter.setNextState(PLAYER_TURN, "UpdatedState");
+            turnMachineNextStateSetter.setNextState(PLAYER_TURN);
         }
     },
 
@@ -57,7 +51,6 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
         @Override
         public void transitionToNextState(){
             TurnMachineState nextState = EVENT_APPLICATION;
-            turnMachineNextStateSetter.setNextState(nextState, "UpdatedState");
             nextState.transitionToNextState();
         }
     },
@@ -67,7 +60,6 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
         public void transitionToNextState(){
             applyEvent();
             TurnMachineState nextState = NEXT_ROUND;
-            turnMachineNextStateSetter.setNextState(nextState,"UpdatedState");
             nextState.transitionToNextState();
         }
 
@@ -84,12 +76,10 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
 
             if(gameState.getCurrentRound().equals(10)){
                 nextState = END_GAME;
-                turnMachineNextStateSetter.setNextState(nextState,"UpdatedState");
                 nextState.transitionToNextState();
             }
             else {
                 nextState = CHOOSE_ACTION;
-                turnMachineNextStateSetter.setNextState(nextState,"UpdatedState");
             }
         }
     },
@@ -98,7 +88,7 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
         @Override
         public void transitionToNextState(){
             TurnMachineState nextState = IDLE;
-            turnMachineNextStateSetter.setNextState(IDLE,"FinalResult");
+            gameState.notifyEndGame();
             nextState.transitionToNextState();
         }
     },
@@ -106,11 +96,12 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
     IDLE{
         @Override
         public void transitionToNextState(){
-            turnMachineNextStateSetter.setNextState(IDLE,"GameEnd");
+            turnMachineNextStateSetter.setNextState(IDLE);
         }
     };
 
     private static ITurnMachineToGameState gameState;
+    private static IVirtualView gameView;
 
     public void setTurnMachineNextStateSetter(ITurnMachineNextStateSetter turnMachineNextStateSetter) {
         TurnMachineState.turnMachineNextStateSetter = turnMachineNextStateSetter;
@@ -118,8 +109,8 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
 
     private static ITurnMachineNextStateSetter turnMachineNextStateSetter;
 
-    public void setGameState(GameState gameState) {
-        this.gameState = gameState;
+    public void setGameGameVirtualView(IVirtualView iVirtualView) {
+        this.gameView = iVirtualView;
     }
 
     abstract void transitionToNextState();
