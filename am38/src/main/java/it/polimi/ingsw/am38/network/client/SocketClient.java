@@ -19,7 +19,7 @@ public class SocketClient {
             System.out.println("Connesso al server");
 
             // invio messaggio
-            out.write("HELLO");
+            System.out.println("Nuovo messaggio mandatp dal Client");
             out.newLine();
             out.flush();
 

@@ -62,6 +62,11 @@ public class TCPConnection implements IConnection {
     }
 
     @Override
+    public void updateError(Exception e) {
+
+    }
+
+    @Override
     public void close() {
         String message = "You puzzi very much";
         out.close();

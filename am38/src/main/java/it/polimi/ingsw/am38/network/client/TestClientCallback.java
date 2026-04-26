@@ -15,32 +15,37 @@ public class TestClientCallback extends UnicastRemoteObject implements ClientCal
     public TestClientCallback() throws RemoteException {}
 
     @Override
-    public void updateStartGame(GameStateDTO gameStateDTO) {
+    public void onStartGame(GameStateDTO gameStateDTO) {
 
     }
 
     @Override
-    public void updateSetPosition(TotemDTO totemDTO, Integer position) {
+    public void onSetPosition(TotemDTO totemDTO, Integer position) {
 
     }
 
     @Override
-    public void updateRoundEnded(GameStateDTO gameStateDTO) {
+    public void onRoundEnded(GameStateDTO gameStateDTO) {
 
     }
 
     @Override
-    public void updateEndGame(ScoringResultsDTO scoringResultsDTO) {
+    public void onEndGame(ScoringResultsDTO scoringResultsDTO) {
 
     }
 
     @Override
-    public void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList) {
+    public void onChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList) {
 
     }
 
     @Override
-    public void onError(String message) throws RemoteException {
-        System.err.println("ERRORE DAL SERVER: " + message);
+    public void close() {
+
+    }
+
+    @Override
+    public void onError(Exception error) {
+
     }
 }
