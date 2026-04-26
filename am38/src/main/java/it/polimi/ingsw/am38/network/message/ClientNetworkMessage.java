@@ -24,5 +24,5 @@ import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.*;
                 name = "READY_TO_PLAY"
         ),
 })
-public abstract class C55lientNetworkMessage {
+public abstract class ClientNetworkMessage {
 }

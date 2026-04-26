@@ -1,12 +1,11 @@
-package it.polimi.ingsw.am38.network.request.tcp;
+package it.polimi.ingsw.am38.network.request.socket;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.network.SessionManager;
 import it.polimi.ingsw.am38.network.message.*;
-import it.polimi.ingsw.am38.network.request.ClientMessageHandler;
-import it.polimi.ingsw.am38.network.update.IConnection;
+import it.polimi.ingsw.am38.network.client.ClientMessageHandler;
 import it.polimi.ingsw.am38.network.update.TCPConnection;
 
 import java.io.BufferedReader;
@@ -14,14 +13,14 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
 
-public class TcpClientHandler implements Runnable {
+public class SocketClientHandler implements Runnable {
     private final BufferedReader in;
     private final ClientMessageHandler handler;
     private final SessionManager sessionManager;
     private final ObjectMapper mapper = new ObjectMapper();
     private Socket socket;
 
-    public TcpClientHandler(Socket socket, ClientMessageHandler handler, SessionManager sessionManager) throws Exception {
+    public SocketClientHandler(Socket socket, ClientMessageHandler handler, SessionManager sessionManager) throws Exception {
         this.in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
         this.handler = handler;
         this.sessionManager = sessionManager;
@@ -53,8 +52,9 @@ public class TcpClientHandler implements Runnable {
                     }
                     if (clientNetworkMessage instanceof ReadyToPlayNetworkMessage){
                         Totem totem = ((ReadyToPlayNetworkMessage) clientNetworkMessage).getTotem();
+                        PlayerState playerState = ((ReadyToPlayNetworkMessage) clientNetworkMessage).getPlayerState();
                         if (sessionManager.isConnected(totem)){
-                            sessionManager.setState(totem, PlayerState.READY_TO_PLAY);
+                            sessionManager.setState(totem,  playerState);
                         }
                         else {
                             //TODO

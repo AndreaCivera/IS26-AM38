@@ -49,8 +49,7 @@ public class ClientActionApplier implements IMessageReceiver{
         );
     }
     private void handle(AddPlayerRequest message) {
-
-        controller.addPlayer(message.getColor(), message.getPlayerName());
+        connectionHandler.handle(message);
     };
 
     private void handle(ChooseCardRequest message) {
@@ -71,7 +70,7 @@ public class ClientActionApplier implements IMessageReceiver{
     }
 
     private void handle(ReadyToPlayRequest message){
-        connectionHandler.acceptPlayer(message.getTotem());
+        connectionHandler.handle(message);
     }
 
     private void handle(SetPositionRequest message) {

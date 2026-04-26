@@ -1,5 +1,7 @@
 package it.polimi.ingsw.am38.network.update;
 
+import it.polimi.ingsw.am38.network.api.ClientCallback;
+
 import java.rmi.RemoteException;
 
 public class RMIConnection implements IConnection {
@@ -12,11 +14,13 @@ public class RMIConnection implements IConnection {
 
     @Override
     public void send(String message) {
+        /*
         try {
             callback.receive(message);
         } catch (RemoteException e) {
             e.printStackTrace();
         }
+         */
     }
 
     @Override

@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class SessionManager {
     private final ConcurrentHashMap<Totem, IConnection> sessions = new ConcurrentHashMap<>();
-    private ConcurrentHashMap<Totem, PlayerState> totemState = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Totem, PlayerState> totemState = new ConcurrentHashMap<>();
 
     public boolean isConnected(Totem totemId) {
         return sessions.containsKey(totemId);
@@ -22,6 +22,7 @@ public class SessionManager {
 
     public void removePlayer(Totem totemId) {
         IConnection c = sessions.remove(totemId);
+        totemState.remove(totemId);
         if (c != null) c.close();
     }
 
@@ -30,6 +31,7 @@ public class SessionManager {
     }
 
     public boolean isAlreadyChosen(ColorType colorType, String playerName) {
+        // TODO per GUI o CLI aggiungere messaggio con cosa non va bene
         return sessions.keySet().stream()
                     .anyMatch(totem -> totem.getColor().equals(colorType) || totem.getPlayerName().equals(playerName));
     }

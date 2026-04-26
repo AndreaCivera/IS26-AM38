@@ -2,16 +2,20 @@ package it.polimi.ingsw.am38.network.request.rmi;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.network.api.ClientCallback;
+import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.utilities.CardId;
 
+import java.rmi.Remote;
+import java.rmi.RemoteException;
 import java.util.List;
 
-public interface ClientToServer {
-    void addPlayer(ColorType color, String name);
+public interface ClientToServer extends Remote {
+    void addPlayer(ColorType color, String name, ClientCallback callback) throws RemoteException;
 
-    void readyToPlay(Totem totem);
+    void readyToPlay(Totem totem, PlayerState playerState, ClientCallback callback) throws RemoteException;
 
-    void setPosition(Totem totem, Integer position);
+    void setPosition(Totem totem, Integer position, ClientCallback callback) throws RemoteException;
 
-    void chooseCard(List<CardId> selectedCard, List<CardId> selectedBuilding, Totem totem);
+    void chooseCards(List<CardId> selectedCard, List<CardId> selectedBuilding, Totem totem, ClientCallback callback) throws RemoteException;
 }
