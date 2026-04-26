@@ -17,5 +17,5 @@ public interface ClientToServer extends Remote {
 
     void setPosition(Totem totem, Integer position, ClientCallback callback) throws RemoteException;
 
-    void chooseCards(List<CardId> selectedCard, List<CardId> selectedBuilding, Totem totem, ClientCallback callback) throws RemoteException;
+    void chooseCard(List<CardId> selectedCard, List<CardId> selectedBuilding, Totem totem, ClientCallback callback) throws RemoteException;
 }

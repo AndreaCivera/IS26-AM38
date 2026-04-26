@@ -60,7 +60,7 @@ public class RmiClientHandler extends UnicastRemoteObject implements ServerNetwo
     }
 
     @Override
-    public void chooseCards(List<CardId> selectedCard, List<CardId> selectedBuilding, Totem totem, ClientCallback callback) throws RemoteException{
+    public void chooseCard(List<CardId> selectedCard, List<CardId> selectedBuilding, Totem totem, ClientCallback callback) throws RemoteException{
         List<CardId> cardIds = new ArrayList<>();
         if (selectedCard != null) {
             cardIds.addAll(selectedCard);
