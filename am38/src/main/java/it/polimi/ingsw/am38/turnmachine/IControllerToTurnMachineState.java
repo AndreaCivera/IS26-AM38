@@ -10,7 +10,7 @@ import java.util.List;
 
 public interface IControllerToTurnMachineState {
     default void startGame(GameConfiguration gameConfiguration){
-        throw  new GameException(ErrorType.NO_ACTION_ALLOWED);
+        throw  new NoValidGameStartCallException("No valid game start");
     };
 
     default void setPosition(Totem totem, Integer position){
