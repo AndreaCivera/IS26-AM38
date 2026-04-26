@@ -8,14 +8,13 @@ import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
 import it.polimi.ingsw.am38.board.playerHand.*;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
-import it.polimi.ingsw.am38.card.characters.CharacterType;
 import it.polimi.ingsw.am38.card.characters.Characters;
-import it.polimi.ingsw.am38.exceptions.NoValidDrawnCardException;
+import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.utilities.Invention;
+import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.errortype.ErrorType;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.OptionalInt;
 
 public class PlayerTurnObserver {
@@ -77,7 +76,7 @@ public class PlayerTurnObserver {
             if(selectedCharacters.isEmpty() && selectedBuildings.isEmpty()){
                 player.getScoringTable().addFoodPoints(action.getFoodGains());
             }
-            else throw new NoValidDrawnCardException();
+            else throw new GameException(ErrorType.NO_VALID_DRAWN_CARD);
         }
 
         applyOrderPathReturn(player);

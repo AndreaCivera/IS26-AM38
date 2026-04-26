@@ -20,53 +20,20 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
 
     @Override
     public void startGame(GameConfiguration gameConfiguration){
-        try {
-            state.startGame(gameConfiguration);
-        }
-        catch(Exception e){
-            //TODO: Messaggio Json ad una interfaccia
-            //virtualView.updateView("No valid action found");
-        }
+        state.startGame(gameConfiguration);
     }
 
     @Override
     public void setPosition(Totem totem, Integer position){
-        try{
-            state.setPosition(totem, position);
-        }
-        catch (NoValidPositionException e){
-            // TODO: Messaggio Json ad una adapter per la rete
-            //virtualView.updateView("No valid position found");
-        } catch (NoCurrentPlayerActionException e) {
-            // TODO: Messaggio Json ad una adapter per la rete
-            //virtualView.updateView("No current player action found");
-        }
-        catch (NoValidActionInStateException e){
-            // TODO: Messaggio Json ad una adapter per la rete
-            //virtualView.updateView("No valid action found");
-        }
+        state.setPosition(totem, position);
     };
 
     @Override
     public void chooseCard(List<Characters> selectedCharacters, List<Building> selectedBuildings, Totem totem){
-        try{
-            state.chooseCard(selectedCharacters,selectedBuildings, totem);
-        }
-        catch(NoCurrentPlayerActionException e){
-            // TODO: Messaggio Json ad una adapter per la rete
-            //virtualView.updateView("No current player action found");
-        } catch (NoValidDrawnCardException e) {
-            // TODO: Messaggio Json ad una adapter per la rete
-            //virtualView.updateView("No valid drawn card found");
-        } catch (NoValidActionInStateException e) {
-            // TODO: Messaggio Json ad una adapter per la rete
-            //virtualView.updateView("No valid action found");
-        }
+        state.chooseCard(selectedCharacters,selectedBuildings, totem);
     };
 
     public void setNextState(TurnMachineState nextState){
         this.state = nextState;
     }
-
-
 }

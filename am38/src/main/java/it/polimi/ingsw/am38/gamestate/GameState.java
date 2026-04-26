@@ -20,6 +20,7 @@ import it.polimi.ingsw.am38.observers.playerturn.IBuildingOnPlayVisitor;
 import it.polimi.ingsw.am38.observers.playerturn.PlayerTurnObserver;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.exceptions.*;
+import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.errortype.ErrorType;
 import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.DTOMapper;
@@ -111,7 +112,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
             playerOrder.remove(totem);
             iVirtualView.updateSetPosition(new TotemDTO(totem), position);
         }
-        else throw new NoCurrentPlayerActionException();
+        else throw new GameException("Puzzone non è il tuo turno",ErrorType.NO_CURRENT_PLAYER);
     }
 
     @Override
@@ -188,7 +189,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         int totalSelected = selectedCharacters.size() + selectedBuildings.size();
 
         if(totalSelected != 1){
-            throw new NoValidDrawnCardException();
+            throw new GameException(ErrorType.NO_VALID_DRAWN_CARD);
         }
     }
 

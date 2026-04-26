@@ -2,7 +2,7 @@ package it.polimi.ingsw.am38.board.biddingTrail;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.exceptions.NoValidPositionException;
+import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -80,7 +80,7 @@ public class BiddingTrailTest {
 
         biddingTrail.placeTotem(yellowTotem, 1);
 
-        assertThrows(NoValidPositionException.class, () -> biddingTrail.placeTotem(orangeTotem, 1));
+        assertThrows(GameException.class, () -> biddingTrail.placeTotem(orangeTotem, 1));
     }
 
     @Test

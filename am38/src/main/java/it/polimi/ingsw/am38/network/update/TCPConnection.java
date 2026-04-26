@@ -1,15 +1,13 @@
 package it.polimi.ingsw.am38.network.update;
 
 import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.ServerUpdateMapper;
-import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.EndGameScoringUpdate;
-import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.RoundEndedUpdate;
-import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.SetPositionUpdate;
-import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.StartGameUpdate;
+import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.*;
 import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.GameStateDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
 
+import java.io.IOException;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.List;
@@ -58,11 +56,14 @@ public class TCPConnection implements IConnection {
 
     @Override
     public void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList) {
-
+        ChooseCardUpdate chooseCardUpdate = new ChooseCardUpdate(cardDTOList, totemDTO);
+        String json = ServerUpdateMapper.convertServerMessage(chooseCardUpdate);
+        out.println(json);
     }
 
     @Override
     public void close() {
-
+        String message = "You puzzi very much";
+        out.close();
     }
 }

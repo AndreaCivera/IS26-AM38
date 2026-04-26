@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.network.update;
 
+import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.api.ClientCallback;
 import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.GameStateDTO;
@@ -42,7 +43,7 @@ public class RMIConnection implements IConnection {
     }
 
     @Override
-    public void updateError(Exception error) {
+    public void updateError(GameException error) {
         callback.onError(error);
     }
 

@@ -10,7 +10,7 @@ import it.polimi.ingsw.am38.card.buildings.onendgame.BuildingOnEndGameEffect;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
 import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.card.characters.Inventor;
-import it.polimi.ingsw.am38.exceptions.NoValidDrawnCardException;
+import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.observers.playerturn.IBuildingOnPlayVisitor;
 import it.polimi.ingsw.am38.observers.playerturn.PlayerTurnObserver;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
@@ -119,7 +119,7 @@ public class PlayerTurnObserverTest {
         List<Building> buildings =  new ArrayList<>();
         buildings.add(building);
 
-        assertThrows(NoValidDrawnCardException.class, () ->
+        assertThrows(GameException.class, () ->
                 playerTurnObserver.applyPlayerTurn(
                         characters,
                         buildings,

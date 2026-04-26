@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.network.update;
 
+import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.GameStateDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.ScoringResultsDTO;
@@ -14,7 +15,7 @@ public interface IConnection {
     void updateEndGame(ScoringResultsDTO scoringResultsDTO);
     void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList);
 
-    void updateError(Exception e);
+    void updateError(GameException error);
 
     void close();
 }

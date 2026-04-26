@@ -17,7 +17,9 @@ import it.polimi.ingsw.am38.board.playerHand.Totem;
         @JsonSubTypes.Type(value = EndGameScoringUpdate.class, name = "END_GAME_SCORING"),
         @JsonSubTypes.Type(value = StartGameUpdate.class, name = "ALL_GAME_UPDATE"),
         @JsonSubTypes.Type(value = SetPositionUpdate.class, name = "SET_POSITION"),
-        @JsonSubTypes.Type(value = ChooseCardUpdate.class, name = "CHOOSE_CARD")
+        @JsonSubTypes.Type(value = ChooseCardUpdate.class, name = "CHOOSE_CARD"),
+        @JsonSubTypes.Type(value = ErrorMessage.class, name = "ERROR")
+
 })
 
 public abstract class ServerMessage {

@@ -1,10 +1,9 @@
 package it.polimi.ingsw.am38.board.biddingTrail;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.exceptions.NoValidPositionException;
+import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
-import it.polimi.ingsw.am38.virtualview.DTO.BiddingCellDTO;
-import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
+import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.errortype.ErrorType;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -76,7 +75,7 @@ public class BiddingTrail implements IBiddingTrail{
         if(selectedCell==null){ throw new IllegalArgumentException("Cell is null"); }
 
         if(!selectedCell.isFree()){
-            throw new NoValidPositionException(selectedCell.getTotem());
+            throw new GameException(ErrorType.NO_VALID_POSITION);
         }
         selectedCell.placeTotem(totem);
     }
