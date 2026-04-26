@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.network.client;
 
 import it.polimi.ingsw.am38.network.api.ClientCallback;
+import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.GameStateDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.ScoringResultsDTO;
@@ -36,6 +37,16 @@ public class TestClientCallback extends UnicastRemoteObject implements ClientCal
 
     @Override
     public void onChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList) {
+
+    }
+
+    @Override
+    public void onAddNewPlayer(TotemDTO totemDTO) {
+
+    }
+
+    @Override
+    public void onNewStatePlayer(TotemDTO totemDTO, PlayerState playerState) {
 
     }
 

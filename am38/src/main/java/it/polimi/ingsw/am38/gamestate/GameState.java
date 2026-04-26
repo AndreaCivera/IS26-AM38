@@ -112,7 +112,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
             playerOrder.remove(totem);
             iVirtualView.updateSetPosition(new TotemDTO(totem), position);
         }
-        else throw new GameException("Puzzone non è il tuo turno",ErrorType.NO_CURRENT_PLAYER);
+        else throw new GameException("Puzzone non è il tuo turno", ErrorType.NO_CURRENT_PLAYER, totem);
     }
 
     @Override
@@ -141,7 +141,9 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
             boolean isExtraCardTurn = extraCardPlayer != null && extraCardPlayer.equals(totem);
 
             if(isExtraCardTurn){
-                validateExtraCardChoice(selectedCharacters, selectedBuildings);
+                if (!validateExtraCardChoice(selectedCharacters, selectedBuildings)){
+                    throw new GameException("not valid extra carddraw", ErrorType.NO_ACTION_ALLOWED, totem);
+                }
                 //Special extra turn: the player may draw exactly one card from the upper row only
                 playerTurnEnabler.applyExtraCardTurn(selectedCharacters, selectedBuildings, totem);
                 extraCardPlayer = null;
@@ -185,12 +187,13 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     }
 
     //During an EXTRACARD turn, the player must select exactly one card
-    private void validateExtraCardChoice(List<Characters> selectedCharacters, List<Building> selectedBuildings) {
+    private boolean validateExtraCardChoice(List<Characters> selectedCharacters, List<Building> selectedBuildings) {
         int totalSelected = selectedCharacters.size() + selectedBuildings.size();
 
         if(totalSelected != 1){
-            throw new GameException(ErrorType.NO_VALID_DRAWN_CARD);
+            return false;
         }
+        return true;
     }
 
     public List<PlayerHand> getPlayers() {
