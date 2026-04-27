@@ -15,5 +15,7 @@ public interface ClientToServer extends Remote {
 
     void setPosition(Totem totem, Integer position) throws RemoteException;
 
-    void chooseCard(List<CardDTO> selectedCard, List<CardDTO> selectedBuilding, Totem totem) throws RemoteException;
+    void chooseCard(List<CardDTO> selectedCharacters, List<CardDTO> selectedBuilding, Totem totem) throws RemoteException;
+
+    void ping(Totem totem) throws RemoteException;
 }

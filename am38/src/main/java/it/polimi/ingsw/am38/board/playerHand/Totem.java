@@ -1,5 +1,7 @@
 package it.polimi.ingsw.am38.board.playerHand;
 
+import it.polimi.ingsw.am38.network.message.PlayerState;
+
 import java.math.BigInteger;
 import java.security.SecureRandom;
 
@@ -8,13 +10,23 @@ public class Totem {
     private final ColorType color;
     private final BigInteger id;
     private final String playerName;
+    private PlayerState playerState;
 
     public Totem(String playerName, ColorType color) {
         this.playerName = playerName;
         this.color = color;
+        this.playerState = PlayerState.WAITING_FOR_PLAY;
 
         SecureRandom random = new SecureRandom();
         this.id = new BigInteger(1024, random);
+    }
+
+    public PlayerState getPlayerState() {
+        return playerState;
+    }
+
+    public void setPlayerState(PlayerState playerState) {
+        this.playerState = playerState;
     }
 
     public ColorType getColor() {
@@ -42,5 +54,4 @@ public class Totem {
     public int hashCode() {
         return id.hashCode();
     }
-
 }

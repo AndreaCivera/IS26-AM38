@@ -43,6 +43,8 @@ public class SocketClientHandler implements Runnable {
                     if(clientNetworkMessage instanceof ClientGameNetworkMessage){
                         ClientGameMessage message = mapper.readValue(((ClientGameNetworkMessage) clientNetworkMessage).getJsonGameMessage(), ClientGameMessage.class);
                         messageQueue.enqueue(message);
+                        //TODO capire come prendere il totem dal messaggio per segnare la connessione attiva
+                        //sessionManager.getPlayerSession(message.getTotem()).markClientAlive();
                     }
 
                     if(clientNetworkMessage instanceof AddPlayerNetworkMessage){
@@ -51,6 +53,7 @@ public class SocketClientHandler implements Runnable {
                         if (!sessionManager.isAlreadyChosen(colorType, playerName)) {
                             Totem t = new Totem(playerName, colorType);
                             sessionManager.addPlayer(t,new PlayerSession(t, new TCPConnection(this.socket,new PrintWriter(socket.getOutputStream(), true))));
+                            sessionManager.getPlayerSession(t).markClientAlive();
                         }
                         else{
                             out.println("You are already chosen");
@@ -63,10 +66,14 @@ public class SocketClientHandler implements Runnable {
                         PlayerState playerState = ((ReadyToPlayNetworkMessage) clientNetworkMessage).getPlayerState();
                         if (sessionManager.isConnected(totem)){
                             sessionManager.setState(totem,  playerState);
+                            sessionManager.getPlayerSession(totem).markClientAlive();
                         }
                         else {
                             socket.close();
                         }
+                    }
+                    if (clientNetworkMessage instanceof Ping){
+                        sessionManager.getPlayerSession(((Ping) clientNetworkMessage).getTotem()).markClientAlive();
                     }
                 }
                 catch (Exception e) {

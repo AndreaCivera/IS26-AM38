@@ -60,20 +60,31 @@ public class RmiClientHandler extends UnicastRemoteObject implements ClientToSer
     }
 
     @Override
-    public void chooseCard(List<CardDTO> selectedCard, List<CardDTO> selectedBuilding, Totem totem) throws RemoteException{
+    public void chooseCard(List<CardDTO> selectedCharacters, List<CardDTO> selectedBuilding, Totem totem) throws RemoteException{
         sessionManager.getPlayerSession(totem).markClientAlive();
         List<CardId> cardIds = new ArrayList<>();
-        if (selectedCard != null) {
-            for (CardDTO card : selectedCard) {
+        if (selectedCharacters != null) {
+            for (CardDTO card : selectedCharacters) {
                 cardIds.add(card.Id());
             }
 
         }
         if (selectedBuilding != null) {
-            for (CardDTO card : selectedCard) {
+            for (CardDTO card : selectedCharacters) {
                 cardIds.add(card.Id());
             }
         }
         messageQueue.enqueue(new ChooseCardRequest(totem, cardIds, totem));
+    }
+
+    @Override
+    public void ping(Totem totem) throws RemoteException {
+        if (sessionManager.isConnected(totem)){
+            sessionManager.getPlayerSession(totem).markClientAlive();
+        }
+        else {
+            //TODO
+            throw new RemoteException("Player is not connected");
+        }
     }
 }

@@ -35,4 +35,8 @@ public class PlayerSession {
     public long getLastClientMessageTime() {
         return lastClientMessageTime;
     }
+
+    public Totem getTotem() {
+        return totem;
+    }
 }

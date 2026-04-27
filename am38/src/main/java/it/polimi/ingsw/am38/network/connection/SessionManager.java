@@ -25,14 +25,12 @@ import java.util.concurrent.TimeUnit;
 
 public class SessionManager implements IVirtualView{
     private final ConcurrentHashMap<Totem, PlayerSession> sessions ;
-    private final ConcurrentHashMap<Totem, PlayerState> totemState;
     private final MessageQueue messageQueue;
     private final long clientTimeout = new ConfigLoader("config.properties").getLong("network.client.timeout.ms");
     private final ScheduledExecutorService timeoutScheduler;
 
     public SessionManager(MessageQueue messageQueue) throws IOException {
         sessions = new ConcurrentHashMap<>();
-        totemState = new ConcurrentHashMap<>();
         this.messageQueue = messageQueue;
         this.timeoutScheduler = Executors.newSingleThreadScheduledExecutor();
         startTimeoutChecker();
@@ -51,7 +49,7 @@ public class SessionManager implements IVirtualView{
     }
 
     private void handleDisconnect(PlayerSession session) {
-        //TODO
+        session.getTotem().setPlayerState(PlayerState.DISCONNECTED);
     }
 
     public boolean isConnected(Totem totemId) {
@@ -60,7 +58,6 @@ public class SessionManager implements IVirtualView{
 
     public synchronized void addPlayer(Totem totemId, PlayerSession playerSession) {
         sessions.put(totemId, playerSession);
-        totemState.put(totemId, PlayerState.WAITING_FOR_PLAY);
         for(Totem totem : sessions.keySet()) {
             sessions.get(totem).getConnection().updateAddNewPlayer(new TotemDTO(totemId));
         }
@@ -68,13 +65,15 @@ public class SessionManager implements IVirtualView{
 
     public void removePlayer(Totem totemId) {
         PlayerSession p = sessions.remove(totemId);
-        totemState.remove(totemId);
+        totemId.setPlayerState(PlayerState.DISCONNECTED);
         if (p.getConnection() != null) p.getConnection().close();
     }
 
     public Boolean readyToStartGame(){
         for(Totem totem : sessions.keySet()){
-            if(totemState.get(totem) != PlayerState.READY_TO_PLAY){ return false;}
+            if(totem.getPlayerState() != PlayerState.READY_TO_PLAY){
+                return false;
+            }
         }
         return true;
     }
@@ -94,13 +93,13 @@ public class SessionManager implements IVirtualView{
     }
 
     public synchronized void setState(Totem totemId, PlayerState playerState) {
-        totemState.put(totemId, playerState);
+        totemId.setPlayerState(playerState);
         for(Totem totem : sessions.keySet()) {
             sessions.get(totem).getConnection().updatePlayerState(new  TotemDTO(totem), playerState);
         }
 
         for(Totem totem : sessions.keySet()) {
-            if(totemState.get(totem) != PlayerState.READY_TO_PLAY){
+            if(totem.getPlayerState() != PlayerState.READY_TO_PLAY){
                 return;
             }
         }
