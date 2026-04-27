@@ -2,7 +2,6 @@ package it.polimi.ingsw.am38.network.server;
 
 import it.polimi.ingsw.am38.network.connection.SessionManager;
 import it.polimi.ingsw.am38.network.request.MessageQueue;
-import it.polimi.ingsw.am38.network.request.socket.SocketClientHandler;
 
 import java.io.IOException;
 import java.net.ServerSocket;

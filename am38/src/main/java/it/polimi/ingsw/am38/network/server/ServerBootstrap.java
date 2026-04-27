@@ -15,6 +15,9 @@ public class ServerBootstrap {
         // Carico config
         ConfigLoader config = new ConfigLoader("config.properties");
 
+        // Salvo il timeout dei client
+        long clientTimeout = config.getLong("network.client.timeout.ms");
+
         // Socket server
         ExecutorService socketPool = Executors.newFixedThreadPool(config.getInt("network.max.clients"));
         SocketServer socketServer = new SocketServer(config.getInt("socket.server.port"), sessionManager, messageQueue,socketPool);
@@ -35,6 +38,6 @@ public class ServerBootstrap {
 
         Naming.rebind(rmiUrl, rmiServer);
 
-        System.out.println("RMI Server avviato");
+        System.out.println("RMI Server avviato all'indirizzo " + rmiUrl + "\nLa porta successiva alla connessione è " + config.getInt("rmi.server.port"));
     }
 }

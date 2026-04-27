@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.network.connection;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.network.ConfigLoader;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.request.GameLoop;
 import it.polimi.ingsw.am38.network.request.MessageQueue;
@@ -14,37 +15,61 @@ import it.polimi.ingsw.am38.virtualview.DTO.GameStateDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 public class SessionManager implements IVirtualView{
-    private final ConcurrentHashMap<Totem, IConnection> sessions ;
+    private final ConcurrentHashMap<Totem, PlayerSession> sessions ;
     private final ConcurrentHashMap<Totem, PlayerState> totemState;
     private final MessageQueue messageQueue;
+    private final long clientTimeout = new ConfigLoader("config.properties").getLong("network.client.timeout.ms");
+    private final ScheduledExecutorService timeoutScheduler;
 
-    public SessionManager(MessageQueue messageQueue) {
+    public SessionManager(MessageQueue messageQueue) throws IOException {
         sessions = new ConcurrentHashMap<>();
         totemState = new ConcurrentHashMap<>();
         this.messageQueue = messageQueue;
+        this.timeoutScheduler = Executors.newSingleThreadScheduledExecutor();
+        startTimeoutChecker();
+    }
+
+    private void startTimeoutChecker() {
+        timeoutScheduler.scheduleAtFixedRate(() -> {
+            long now = System.currentTimeMillis();
+
+            for (PlayerSession session : sessions.values()) {
+                if (now - session.getLastClientMessageTime() > this.clientTimeout) {
+                    handleDisconnect(session);
+                }
+            }
+        }, 5, 5, TimeUnit.SECONDS);
+    }
+
+    private void handleDisconnect(PlayerSession session) {
+        //TODO
     }
 
     public boolean isConnected(Totem totemId) {
         return sessions.containsKey(totemId);
     }
 
-    public synchronized void addPlayer(Totem totemId, IConnection connection) {
-        sessions.put(totemId, connection);
+    public synchronized void addPlayer(Totem totemId, PlayerSession playerSession) {
+        sessions.put(totemId, playerSession);
         totemState.put(totemId, PlayerState.WAITING_FOR_PLAY);
         for(Totem totem : sessions.keySet()) {
-            sessions.get(totem).updateAddNewPlayer(new TotemDTO(totemId));
+            sessions.get(totem).getConnection().updateAddNewPlayer(new TotemDTO(totemId));
         }
     }
 
     public void removePlayer(Totem totemId) {
-        IConnection c = sessions.remove(totemId);
+        PlayerSession p = sessions.remove(totemId);
         totemState.remove(totemId);
-        if (c != null) c.close();
+        if (p.getConnection() != null) p.getConnection().close();
     }
 
     public Boolean readyToStartGame(){
@@ -55,6 +80,10 @@ public class SessionManager implements IVirtualView{
     }
 
     public IConnection getConnection(Totem totemId) {
+        return sessions.get(totemId).getConnection();
+    }
+
+    public PlayerSession getPlayerSession(Totem totemId) {
         return sessions.get(totemId);
     }
 
@@ -67,7 +96,7 @@ public class SessionManager implements IVirtualView{
     public synchronized void setState(Totem totemId, PlayerState playerState) {
         totemState.put(totemId, playerState);
         for(Totem totem : sessions.keySet()) {
-            sessions.get(totem).updatePlayerState(new  TotemDTO(totem), playerState);
+            sessions.get(totem).getConnection().updatePlayerState(new  TotemDTO(totem), playerState);
         }
 
         for(Totem totem : sessions.keySet()) {
@@ -86,40 +115,40 @@ public class SessionManager implements IVirtualView{
     @Override
     public void updateStartGame(GameStateDTO gameStateDTO) {
         for(Totem totem : sessions.keySet()) {
-            sessions.get(totem).updateStartGame(gameStateDTO);
+            sessions.get(totem).getConnection().updateStartGame(gameStateDTO);
         }
     }
 
     @Override
     public void updateSetPosition(TotemDTO totemDTO, Integer position) {
         for(Totem totem : sessions.keySet()) {
-            sessions.get(totem).updateSetPosition(totemDTO, position);
+            sessions.get(totem).getConnection().updateSetPosition(totemDTO, position);
         }
     }
 
     @Override
     public void updateRoundEnded(GameStateDTO gameStateDTO, Integer roundNumber) {
         for(Totem totem : sessions.keySet()) {
-            sessions.get(totem).updateRoundEnded(gameStateDTO, roundNumber);
+            sessions.get(totem).getConnection().updateRoundEnded(gameStateDTO, roundNumber);
         }
     }
 
     @Override
     public void updateEndGame(ScoringResultsDTO scoringResultsDTO) {
         for(Totem totem : sessions.keySet()) {
-            sessions.get(totem).updateEndGame(scoringResultsDTO);
+            sessions.get(totem).getConnection().updateEndGame(scoringResultsDTO);
         }
     }
 
     @Override
     public void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList) {
         for(Totem totem : sessions.keySet()) {
-            sessions.get(totem).updateChooseCard(totemDTO, cardDTOList);
+            sessions.get(totem).getConnection().updateChooseCard(totemDTO, cardDTOList);
         }
     }
 
     @Override
     public void updateGameException(GameException gameException) {
-        sessions.get(gameException.getTotem()).updateError(gameException);
+        sessions.get(gameException.getTotem()).getConnection().updateError(gameException);
     }
 }

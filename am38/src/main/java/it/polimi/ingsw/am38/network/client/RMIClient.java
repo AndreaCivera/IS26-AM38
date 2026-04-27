@@ -1,8 +1,7 @@
 package it.polimi.ingsw.am38.network.client;
 
 import it.polimi.ingsw.am38.network.ConfigLoader;
-import it.polimi.ingsw.am38.network.api.ClientCallback;
-import it.polimi.ingsw.am38.network.server.RmiClientHandler;
+import it.polimi.ingsw.am38.network.api.ClientToServer;
 
 import java.rmi.Naming;
 
@@ -21,7 +20,7 @@ public class RMIClient {
             String url = "rmi://" + host + ":" + registryPort + "/" + service;
 
             System.out.println("Connessione a: " + url);
-            RmiClientHandler server = (RmiClientHandler) Naming.lookup(url);
+            ClientToServer server = (ClientToServer) Naming.lookup(url);
 
             System.out.println("Client connesso correttamente");
 

@@ -1,8 +1,9 @@
-package it.polimi.ingsw.am38.network.request.socket;
+package it.polimi.ingsw.am38.network.server;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.network.connection.PlayerSession;
 import it.polimi.ingsw.am38.network.connection.SessionManager;
 import it.polimi.ingsw.am38.network.message.*;
 import it.polimi.ingsw.am38.network.request.MessageQueue;
@@ -48,7 +49,8 @@ public class SocketClientHandler implements Runnable {
                         ColorType colorType = ((AddPlayerNetworkMessage) clientNetworkMessage).getColor();
                         String playerName = ((AddPlayerNetworkMessage) clientNetworkMessage).getPlayerName();
                         if (!sessionManager.isAlreadyChosen(colorType, playerName)) {
-                            sessionManager.addPlayer(new Totem(playerName, colorType), new TCPConnection(this.socket,new PrintWriter(socket.getOutputStream(), true)));
+                            Totem t = new Totem(playerName, colorType);
+                            sessionManager.addPlayer(t,new PlayerSession(t, new TCPConnection(this.socket,new PrintWriter(socket.getOutputStream(), true))));
                         }
                         else{
                             out.println("You are already chosen");

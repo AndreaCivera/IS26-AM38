@@ -13,53 +13,66 @@ import java.util.List;
 public class RMIConnection implements IConnection {
 
     private final ClientCallback callback;
+    private volatile long lastSuccesfulCall = System.currentTimeMillis();
 
     public RMIConnection(ClientCallback callback) {
         this.callback = callback;
     }
 
+    public long getLastSuccesfulCall() {
+        return lastSuccesfulCall;
+    }
+
+    private void safeCall(Runnable remoteCall){
+        try{
+            remoteCall.run();
+            lastSuccesfulCall = System.currentTimeMillis();
+        }catch (Exception e){
+            throw new RuntimeException("Client not connected", e);
+        }
+    }
     @Override
     public void updateStartGame(GameStateDTO gameStateDTO) {
-        callback.onStartGame(gameStateDTO);
+        safeCall(() -> callback.onStartGame(gameStateDTO));
     }
 
     @Override
     public void updateSetPosition(TotemDTO totemDTO, Integer position) {
-        callback.onSetPosition(totemDTO, position);
+        safeCall(() -> callback.onSetPosition(totemDTO, position));
     }
 
     @Override
     public void updateRoundEnded(GameStateDTO gameStateDTO,  Integer roundNumber) {
-        callback.onRoundEnded(gameStateDTO);
+        safeCall(() -> callback.onRoundEnded(gameStateDTO));
     }
 
     @Override
     public void updateEndGame(ScoringResultsDTO scoringResultsDTO) {
-        callback.onEndGame(scoringResultsDTO);
+        safeCall(() -> callback.onEndGame(scoringResultsDTO));
     }
 
     @Override
     public void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList) {
-        callback.onChooseCard(totemDTO, cardDTOList);
+        safeCall(() -> callback.onChooseCard(totemDTO, cardDTOList));
     }
 
     @Override
     public void updateAddNewPlayer(TotemDTO totemDTO) {
-        callback.onAddNewPlayer(totemDTO);
+        safeCall(() -> callback.onAddNewPlayer(totemDTO));
     }
 
     @Override
     public void updatePlayerState(TotemDTO totemDTO, PlayerState playerState) {
-        callback.onNewStatePlayer(totemDTO, playerState);
+        safeCall(() -> callback.onNewStatePlayer(totemDTO, playerState));
     }
 
     @Override
     public void updateError(GameException error) {
-        callback.onError(error);
+        safeCall(() -> callback.onError(error));
     }
 
     @Override
     public void close() {
-        callback.close();
+        safeCall(() -> callback.close());
     }
 }
