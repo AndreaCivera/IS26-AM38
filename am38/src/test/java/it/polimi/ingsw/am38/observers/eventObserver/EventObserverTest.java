@@ -1,59 +1,107 @@
 package it.polimi.ingsw.am38.observers.eventObserver;
 
-import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
-import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
-import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
+import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
+import it.polimi.ingsw.am38.board.playerHand.*;
+import it.polimi.ingsw.am38.card.buildings.BuildingEffectName;
+import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
+import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnHunting;
 import it.polimi.ingsw.am38.card.events.Event;
-import it.polimi.ingsw.am38.card.events.ShamanicRitual;
+import it.polimi.ingsw.am38.card.events.Hunting;
 import it.polimi.ingsw.am38.observers.event.EventObserver;
-import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
+import it.polimi.ingsw.am38.utilities.CardId;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
 class EventObserverTest {
-
     @Test
-    void applyShamanicRitualEventTest() {
-        PlayerHand p1 = new PlayerHand(1);
-        PlayerHand p2 = new PlayerHand(2);
-        PlayerHand p3 = new PlayerHand(3);
+    void addPlayerAsListener_shouldIgnoreDuplicatePlayer(){
+        EventObserver eventObserver = new EventObserver();
+        PlayerHand playerHand = new PlayerHand(new Totem("P1", ColorType.BLACK));
 
-        GameConfiguration gameConfiguration = new GameConfiguration(3,99,"HelloGame");
+        eventObserver.addPlayerAsListener(playerHand);
+        eventObserver.addPlayerAsListener(playerHand);
 
-        EventObserver o = new EventObserver();
+        SpyHuntingEvent event = new SpyHuntingEvent();
+        eventObserver.addCardOnBoardAsListener(new FakeCardOnBoard(List.of(event)));
 
-        o.addPlayerAsListener(p1);
-        o.addPlayerAsListener(p2);
-        o.addPlayerAsListener(p3);
+        eventObserver.applyEvent();
 
-        p1.getModifierTable().put(ModifierKey.SHAMANSTARS, 3);
-        p2.getModifierTable().put(ModifierKey.SHAMANSTARS, 2);
-        p3.getModifierTable().put(ModifierKey.SHAMANSTARS, 1);
+        assertTrue(event.applyCalled);
+        assertEquals(1, event.playerHands.size());
+        assertSame(playerHand, event.playerHands.get(0));
 
-        p1.getScoringTable().addPrestigePoints(new PrestigePoint(5));
-        p2.getScoringTable().addPrestigePoints(new PrestigePoint(5));
-        p3.getScoringTable().addPrestigePoints(new PrestigePoint(5));
 
-        Event e = new ShamanicRitual(1, 5,-4);
-        o.applyEvent();
+    }
+    private static class FakeCardOnBoard extends CardOnBoard {
+        private final List<Event>  events;
+        public FakeCardOnBoard(List<Event> events) {
+            this.events = events;
+        }
 
-        assert(p1.getScoringTable().getPrestigePoints().getValue() == 10);
-        assert(p3.getScoringTable().getPrestigePoints().getValue() == 1);
+        @Override
+        public List<Event> getEvents() {
+            return events;
+        }
+    }
+    private static class SpyHuntingEvent extends Hunting {
+        boolean applyCalled = false;
+        List<PlayerHand> playerHands;
+
+        public SpyHuntingEvent() {
+            super(1,2, 2, CardId.TEST_UNIT);
+        }
+
+        @Override
+        public void apply(List<PlayerHand> players, List<BuildingOnEventEffect> buildings){
+            applyCalled = true;
+            playerHands = players;
+        }
     }
 
     @Test
-    void applyHuntingEventTest() {
-        PlayerHand p1 = new PlayerHand(1);
-        PlayerHand p2 = new PlayerHand(2);
-        PlayerHand p3 = new PlayerHand(3);
+    void addBuildingAsListener_shouldRegisterBuildingInCorrectBucket(){
+        EventObserver eventObserver = new EventObserver();
 
-        GameConfiguration gameConfiguration = new GameConfiguration(3,99,"HelloGame");
+        BuildingOnHunting building = new BuildingOnHunting(
+                1,
+                new PrestigePoint(0),
+                BuildingEffectName.HUNTING_EVENT,
+                new FoodPoint(2),
+                CardId.TEST_UNIT
+        );
 
-        EventObserver o = new EventObserver();
+        eventObserver.addBuildingAsListener(building);
 
-        o.addPlayerAsListener(p1);
-        o.addPlayerAsListener(p2);
-        o.addPlayerAsListener(p3);
+        Hunting hunting = new Hunting(1, 2, 2,  CardId.TEST_UNIT);
 
-        assertEquals();
+        List<BuildingOnEventEffect> result = eventObserver.selectBuildingOnEvent(hunting);
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertTrue(result.contains(building));
     }
+
+    @Test
+    void applyEvent_shouldApplyAllEventsFromCardOnBoard(){
+        EventObserver eventObserver = new EventObserver();
+
+        PlayerHand playerHand = new PlayerHand(new Totem("P1", ColorType.BLACK));
+        eventObserver.addPlayerAsListener(playerHand);
+
+        SpyHuntingEvent firstEvent = new SpyHuntingEvent();
+        SpyHuntingEvent secondEvent = new SpyHuntingEvent();
+        eventObserver.addCardOnBoardAsListener(new FakeCardOnBoard(List.of(firstEvent, secondEvent)));
+
+        eventObserver.applyEvent();
+
+        assertTrue(firstEvent.applyCalled);
+        assertTrue(secondEvent.applyCalled);
+
+    }
+
+
+
 }

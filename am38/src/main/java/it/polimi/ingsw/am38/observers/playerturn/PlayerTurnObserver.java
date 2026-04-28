@@ -8,14 +8,17 @@ import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
 import it.polimi.ingsw.am38.board.playerHand.*;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
+import it.polimi.ingsw.am38.card.characters.CharacterType;
 import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.exceptions.NoValidActionException;
+import it.polimi.ingsw.am38.exceptions.NoValidDrawnCardException;
 import it.polimi.ingsw.am38.utilities.Invention;
 import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.errortype.ErrorType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 
 public class PlayerTurnObserver {
@@ -82,7 +85,7 @@ public class PlayerTurnObserver {
             if(selectedCharacters.isEmpty() && selectedBuildings.isEmpty()){
                 player.getScoringTable().addFoodPoints(action.getFoodGains());
             }
-            else throw new GameException("Mesos fa schifo",ErrorType.NO_VALID_DRAWN_CARD, totem);
+            else throw new GameException("Mesos fa schifo", ErrorType.NO_VALID_DRAWN_CARD, totem);
         }
 
         applyOrderPathReturn(player);
@@ -113,42 +116,43 @@ public class PlayerTurnObserver {
             else {
                 setOfCharacters = 0;
             }
-
-            for(Characters character : selectedCharacters){
-                character.onDrawFromCardOnBoard(player);
-            }
-
-            if(player.getModifierTable().get(ModifierKey.ISINVENTOR)){
-                Integer newSetOfInvention = 0;
-                for(Invention i : scoringTable.getNumOfInventionsMap().keySet()){
-                    newSetOfInvention += player.getScoringTable().getNumofInventions(i) / 2;
-                }
-                if(newSetOfInvention > setOfCoupleOfInvention){
-                    scoringTable.addFoodPoints(new FoodPoint(3));
-                }
-            }
-
-            if(player.getScoringTable().get(ModifierKey.SETCHARACTERFLAG)){
-                Integer newSetOfCharacters = 0;
-                OptionalInt newMinSet = scoringTable.getNumOfCharactersMap()
-                        .keySet()
-                        .stream()
-                        .mapToInt(c -> player.getScoringTable().getNumOfCharacters(c))
-                        .min();
-
-                if(newMinSet.isPresent()){
-                    newSetOfCharacters = newMinSet.getAsInt();
-                }
-                else {
-                    newSetOfCharacters = 0;
-                }
-
-                if(newSetOfCharacters > setOfCharacters){
-                    scoringTable.addFoodPoints(new FoodPoint(5));
-                }
-            }
-
         }
+
+        for(Characters character : selectedCharacters){
+            character.onDrawFromCardOnBoard(player);
+        }
+
+        if(player.getModifierTable().get(ModifierKey.ISINVENTOR)){
+            Integer newSetOfInvention = 0;
+            for(Invention i : scoringTable.getNumOfInventionsMap().keySet()){
+                newSetOfInvention += player.getScoringTable().getNumofInventions(i) / 2;
+            }
+            if(newSetOfInvention > setOfCoupleOfInvention){
+                scoringTable.addFoodPoints(new FoodPoint(3));
+            }
+        }
+
+        if(player.getScoringTable().get(ModifierKey.SETCHARACTERFLAG)){
+            Integer newSetOfCharacters = 0;
+            OptionalInt newMinSet = scoringTable.getNumOfCharactersMap()
+                    .keySet()
+                    .stream()
+                    .mapToInt(c -> player.getScoringTable().getNumOfCharacters(c))
+                    .min();
+
+            if(newMinSet.isPresent()){
+                newSetOfCharacters = newMinSet.getAsInt();
+            }
+            else {
+                newSetOfCharacters = 0;
+            }
+
+            if(newSetOfCharacters > setOfCharacters){
+                scoringTable.addFoodPoints(new FoodPoint(5));
+            }
+        }
+
+
 
     }
 
@@ -185,13 +189,7 @@ public class PlayerTurnObserver {
 
         Action extraCardAction = new Action(-1, 0, 1);
 
-        try{
-            cardOnBoard.drawSetOfCard(extraCardAction, selectedCharacters, selectedBuildings);
-
-        }
-        catch(NoValidActionException e){
-            throw new GameException(e.getMessage(), ErrorType.NO_VALID_DRAWN_CARD, totem);
-        }
+        cardOnBoard.drawSetOfCard(extraCardAction, selectedCharacters, selectedBuildings);
 
         for(Building b:  selectedBuildings){
             b.onDraw(player, visitor);

@@ -54,29 +54,17 @@ public class CardEqualityTest {
         assertEquals(e1, e2);
     }
 
+    private static class MockBuilding extends Building {
+        public MockBuilding(Integer era, PrestigePoint p, BuildingEffectName e, FoodPoint f, CardId id) {
+            super(era, p, e, f, id);
+        }
+        @Override public void addBuildingOnPlay(IBuildingOnPlayVisitor v) {}
+    }
+
     @Test
     void buildingsWithSameAttributesShouldBeEqual() {
-        Building b1 = new Building(
-                1,
-                new PrestigePoint(5),
-                BuildingEffectName.ARTIST_COUNTER_STARVATION_EVENT,
-                new FoodPoint(2),
-                CardId.BUILDING_E1_ARTIST_COUNTER_STARVATION
-        ) {
-            @Override
-            public void addBuildingOnPlay(IBuildingOnPlayVisitor visitor) {
-            }
-        };
-        Building b2 = new Building(
-                1,
-                new PrestigePoint(5),
-                BuildingEffectName.ARTIST_COUNTER_STARVATION_EVENT,
-                new FoodPoint(2),
-                CardId.BUILDING_E1_ARTIST_COUNTER_STARVATION
-        ){
-            @Override
-            public void addBuildingOnPlay(IBuildingOnPlayVisitor visitor){}
-        };
+        Building b1 = new MockBuilding(1, new PrestigePoint(5), BuildingEffectName.ARTIST_COUNTER_STARVATION_EVENT, new FoodPoint(2), CardId.TEST_UNIT);
+        Building b2 = new MockBuilding(1, new PrestigePoint(5), BuildingEffectName.ARTIST_COUNTER_STARVATION_EVENT, new FoodPoint(2), CardId.TEST_UNIT);
 
         assertEquals(b1, b2);
     }

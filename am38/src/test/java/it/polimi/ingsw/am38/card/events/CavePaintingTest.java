@@ -60,6 +60,7 @@ public class CavePaintingTest extends BaseEventTest{
                 CardId.BUILDING_E2_CAVE_PAINTING_EVENT
         );
         building.onDraw(playerHand, noOpBuildingVisitor);
+
         buildings.add(building);
 
         CavePainting cavePainting = new CavePainting(2, 2, -2, 1, 2, CardId.TEST_UNIT);

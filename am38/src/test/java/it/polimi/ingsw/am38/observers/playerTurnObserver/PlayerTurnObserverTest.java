@@ -29,7 +29,7 @@ public class PlayerTurnObserverTest {
 
     @Test
     void applyPlayerTurn_shouldApplyExtraShamanStarsOnDrawBuildingEffect(){
-        Totem totem = new Totem("Aurora", ColorType.BLACK);
+        Totem totem = new Totem("Player1", ColorType.BLACK);
         PlayerHand playerHand = new PlayerHand(totem);
 
         TestBuildingVisitor visitor = new TestBuildingVisitor();
@@ -92,7 +92,7 @@ public class PlayerTurnObserverTest {
 
     @Test
     void applyPlayerTurn_withFoodActionAndSelectedCards_shouldThrowException(){
-        Totem totem = new Totem("Aurora", ColorType.BLACK);
+        Totem totem = new Totem("Player1", ColorType.BLACK);
         PlayerHand playerHand = new PlayerHand(totem);
 
         TestBuildingVisitor visitor = new TestBuildingVisitor();
@@ -130,7 +130,7 @@ public class PlayerTurnObserverTest {
 
     @Test
     void applyPlayerTurn_withFoodActionAndNoSelectedCards_shouldAddFood(){
-        Totem totem = new Totem("Aurora", ColorType.BLACK);
+        Totem totem = new Totem("Player1", ColorType.BLACK);
         PlayerHand playerHand = new PlayerHand(totem);
 
         TestBuildingVisitor visitor = new TestBuildingVisitor();
@@ -147,6 +147,7 @@ public class PlayerTurnObserverTest {
         playerTurnObserver.addCardOnBoardAsListener(new FakeCardOnBoard());
 
         int initialFood = playerHand.getScoringTable().getFoodPoints().getValue();
+        System.out.println(initialFood);
 
         List<Characters> characters = new ArrayList<>();
         List<Building> buildings =  new ArrayList<>();
@@ -162,7 +163,7 @@ public class PlayerTurnObserverTest {
 
     @Test
     void applyExtraCardTurn_shouldApplySelectedOnDrawBuildingEffect(){
-        Totem totem = new Totem("Aurora", ColorType.BLACK);
+        Totem totem = new Totem("Player1", ColorType.BLACK);
         PlayerHand playerHand = new PlayerHand(totem);
 
         TestBuildingVisitor visitor = new TestBuildingVisitor();
@@ -197,7 +198,7 @@ public class PlayerTurnObserverTest {
 
     @Test
     void applyPlayerTurn_shouldApplyInventorPairBonusOnDrawBeforeCharacters(){
-        Totem totem = new Totem("Aurora", ColorType.BLACK);
+        Totem totem = new Totem("Player1", ColorType.BLACK);
         PlayerHand playerHand = new PlayerHand(totem);
 
         Inventor existingInventor = new Inventor(1, Invention.NAVIGATION, CardId.INVENTOR_E1_NAVIGATION);
@@ -226,7 +227,8 @@ public class PlayerTurnObserverTest {
                 CardId.BUILDING_E1_COUPLE_INVENTORS_ONDRAW
         );
 
-        Inventor newInventor = new Inventor(1, Invention.BAKERY,CardId.INVENTOR_E1_BAKERY);
+
+        Inventor newInventor = new Inventor(1, Invention.NAVIGATION,CardId.INVENTOR_E1_NAVIGATION);
 
         int initialFood = playerHand.getScoringTable().getFoodPoints().getValue();
 
@@ -240,7 +242,8 @@ public class PlayerTurnObserverTest {
                 buildings,
                 totem
         );
-        assertEquals(initialFood+3,  playerHand.getScoringTable().getFoodPoints().getValue());
+
+        assertEquals(initialFood+4,  playerHand.getScoringTable().getFoodPoints().getValue());
 
     }
 
