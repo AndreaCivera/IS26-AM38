@@ -10,9 +10,9 @@ public class ChooseCardRequest extends ClientGameMessage {
     private final List<CardId> cardIds;
     private final Totem  totem;
 
-    public ChooseCardRequest(Totem totem, List<CardId> cardIds, Totem totem1) {
+    public ChooseCardRequest(Totem totem, List<CardId> cardIds) {
         this.cardIds = cardIds;
-        this.totem = totem1;
+        this.totem = totem;
     }
 
     public List<CardId> getCardIds() {

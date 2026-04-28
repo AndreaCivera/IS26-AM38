@@ -9,7 +9,7 @@ import java.rmi.RemoteException;
 import java.util.List;
 
 public interface ClientToServer extends Remote {
-    void addPlayer(ColorType color, String name, ClientCallback callback) throws RemoteException;
+    void addPlayer(ColorType color, String name, Callback callback) throws RemoteException;
 
     void readyToPlay(Totem totem) throws RemoteException;
 

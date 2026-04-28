@@ -1,7 +1,8 @@
 package it.polimi.ingsw.am38.network.update;
 
+import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.GameException;
-import it.polimi.ingsw.am38.network.api.ClientCallback;
+import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.GameStateDTO;
@@ -12,10 +13,10 @@ import java.util.List;
 
 public class RMIConnection implements IConnection {
 
-    private final ClientCallback callback;
+    private final Callback callback;
     private volatile long lastSuccesfulCall = System.currentTimeMillis();
 
-    public RMIConnection(ClientCallback callback) {
+    public RMIConnection(Callback callback) {
         this.callback = callback;
     }
 
@@ -43,7 +44,7 @@ public class RMIConnection implements IConnection {
 
     @Override
     public void updateRoundEnded(GameStateDTO gameStateDTO,  Integer roundNumber) {
-        safeCall(() -> callback.onRoundEnded(gameStateDTO));
+        safeCall(() -> callback.onRoundEnded(gameStateDTO, roundNumber));
     }
 
     @Override
@@ -54,6 +55,11 @@ public class RMIConnection implements IConnection {
     @Override
     public void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList) {
         safeCall(() -> callback.onChooseCard(totemDTO, cardDTOList));
+    }
+
+    @Override
+    public void updateAcceptedConnection(Totem totem) {
+        safeCall(() -> callback.updateAcceptedConnection(totem));
     }
 
     @Override
@@ -75,4 +81,5 @@ public class RMIConnection implements IConnection {
     public void close() {
         safeCall(() -> callback.close());
     }
+
 }

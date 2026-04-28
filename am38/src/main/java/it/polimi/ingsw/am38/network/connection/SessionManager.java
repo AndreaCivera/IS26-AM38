@@ -107,8 +107,7 @@ public class SessionManager implements IVirtualView{
         List<Totem> totemList = sessions.keySet().stream().toList();
 
         GameConfiguration gameConfiguration = new GameConfiguration(sessions.size(), UUID.randomUUID() ,"MesosGame",totemList);
-        new GameLoop(messageQueue,this,gameConfiguration).run();
-
+        new Thread( new GameLoop(messageQueue,this,gameConfiguration)).start();
     }
 
     @Override
