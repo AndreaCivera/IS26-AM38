@@ -1,4 +1,18 @@
 package it.polimi.ingsw.am38.client;
 
+import it.polimi.ingsw.am38.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.client.network.ConnectionType;
+import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
+
+import java.util.List;
+
 public interface CommandLineInterface {
+    void selectConnetion(ConnectionType connetion);
+    void selecteGame(Integer gameId);
+
+    void addPlayer(ColorType color, String playerName);
+    void readyToPlay(Totem totem);
+    void setPosition(Integer position, Totem totem);
+    void chooseCard(List<CardDTO> selectedCharacters, List<CardDTO> selectedBuildings, Totem totem);
 }
