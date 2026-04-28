@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.cli;
+package it.polimi.ingsw.am38.client.cli;
 
 public class CliContext {
     private CliState state = CliState.MAIN_MENU;

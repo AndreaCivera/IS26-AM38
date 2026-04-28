@@ -1,9 +1,8 @@
-package it.polimi.ingsw.am38.client.network;
+package it.polimi.ingsw.am38.client.cli;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.utilities.CardId;
-import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
 
 import java.util.List;
 

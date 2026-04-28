@@ -2,6 +2,7 @@ package it.polimi.ingsw.am38.client.network;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.client.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.api.ClientToServer;
 import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;

@@ -1,8 +1,8 @@
-package it.polimi.ingsw.am38.cli;
+package it.polimi.ingsw.am38.client.cli;
 
-import it.polimi.ingsw.am38.cli.input.CommandParser;
-import it.polimi.ingsw.am38.cli.input.InputReader;
-import it.polimi.ingsw.am38.cli.input.ParsedCommand;
+import it.polimi.ingsw.am38.client.cli.input.CommandParser;
+import it.polimi.ingsw.am38.client.cli.input.InputReader;
+import it.polimi.ingsw.am38.client.cli.input.ParsedCommand;
 
 import java.io.IOException;
 

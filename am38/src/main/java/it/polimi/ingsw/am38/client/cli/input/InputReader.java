@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.cli.input;
+package it.polimi.ingsw.am38.client.cli.input;
 
 import java.io.BufferedReader;
 import java.io.IOException;

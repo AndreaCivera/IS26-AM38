@@ -1,6 +1,6 @@
-package it.polimi.ingsw.am38.cli.input;
+package it.polimi.ingsw.am38.client.cli.input;
 
-import it.polimi.ingsw.am38.cli.input.commands.*;
+import it.polimi.ingsw.am38.client.cli.input.commands.*;
 
 public class CommandParser {
     public ParsedCommand parse(String input) {

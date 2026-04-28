@@ -1,7 +1,7 @@
 package it.polimi.ingsw.am38.client.network.connection;
 
 import it.polimi.ingsw.am38.client.exceptions.FailedConnectionError;
-import it.polimi.ingsw.am38.client.network.IConnectionToServer;
+import it.polimi.ingsw.am38.client.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.client.network.MessageServerQueue;
 import it.polimi.ingsw.am38.client.network.RMIConnectionHandler;
 import it.polimi.ingsw.am38.client.network.TCPConnectionHandler;
