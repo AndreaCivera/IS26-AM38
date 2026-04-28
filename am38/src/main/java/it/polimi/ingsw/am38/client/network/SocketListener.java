@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.ServerMessage;
 
 import java.io.BufferedReader;
-import java.io.ObjectInputStream;
 
 public class SocketListener implements Runnable {
 

@@ -1,0 +1,46 @@
+package it.polimi.ingsw.am38.client.virtualmodel;
+
+import it.polimi.ingsw.am38.utilities.CardId;
+import java.util.List;
+
+public class VirtualUpperRow {
+
+    private List<CardId> buildings;
+    private List<CardId> events;
+    private List<CardId> characters;
+
+    // Costruttore
+    public VirtualUpperRow(List<CardId> buildings,
+                           List<CardId> events,
+                           List<CardId> characters) {
+        this.buildings = buildings;
+        this.events = events;
+        this.characters = characters;
+    }
+
+    // Getter
+    public List<CardId> getBuildings() {
+        return buildings;
+    }
+
+    public List<CardId> getEvents() {
+        return events;
+    }
+
+    public List<CardId> getCharacters() {
+        return characters;
+    }
+
+    // Setter
+    public void setBuildings(List<CardId> buildings) {
+        this.buildings = buildings;
+    }
+
+    public void setEvents(List<CardId> events) {
+        this.events = events;
+    }
+
+    public void setCharacters(List<CardId> characters) {
+        this.characters = characters;
+    }
+}

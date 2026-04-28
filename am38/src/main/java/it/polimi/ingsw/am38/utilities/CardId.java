@@ -1,6 +1,11 @@
 package it.polimi.ingsw.am38.utilities;
 
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.Set;
+
 public enum CardId {
+
     // === ERA 1 ===
     BUILDER_E1_FOOD_MINUS_2_PRESTIGE_0,
     BUILDER_E1_FOOD_MINUS_1_PRESTIGE_3,
@@ -107,5 +112,68 @@ public enum CardId {
     BUILDING_E3_SHAMAN_ENDGAME,
     BUILDING_E3_EXTRA_CARD_ONDRAW,
 
-    TEST_UNIT,
+    TEST_UNIT;
+
+    /* =======================
+       STATIC CLASSIFICATIONS
+       ======================= */
+
+    private static final Set<CardId> CHARACTER_CARDS;
+    private static final Set<CardId> EVENT_CARDS;
+    private static final Set<CardId> BUILDING_CARDS;
+
+    static {
+        EnumSet<CardId> characters = EnumSet.noneOf(CardId.class);
+        EnumSet<CardId> events = EnumSet.noneOf(CardId.class);
+        EnumSet<CardId> buildings = EnumSet.noneOf(CardId.class);
+
+        for (CardId cardId : values()) {
+            String name = cardId.name();
+
+            if (name.startsWith("EVENT_")) {
+                events.add(cardId);
+            } else if (name.startsWith("BUILDING_")) {
+                buildings.add(cardId);
+            } else if (!name.equals("TEST_UNIT")) {
+                // tutto ciò che non è EVENT o BUILDING è un CHARACTER
+                characters.add(cardId);
+            }
+        }
+
+        CHARACTER_CARDS = Collections.unmodifiableSet(characters);
+        EVENT_CARDS = Collections.unmodifiableSet(events);
+        BUILDING_CARDS = Collections.unmodifiableSet(buildings);
+    }
+
+    /* =======================
+       PUBLIC ACCESS METHODS
+       ======================= */
+
+    public static Set<CardId> getCharacterCards() {
+        return CHARACTER_CARDS;
+    }
+
+    public static Set<CardId> getEventCards() {
+        return EVENT_CARDS;
+    }
+
+    public static Set<CardId> getBuildingCards() {
+        return BUILDING_CARDS;
+    }
+
+    /* =======================
+       UTILITY CHECK METHODS
+       ======================= */
+
+    public static boolean isCharacter(CardId cardId) {
+        return CHARACTER_CARDS.contains(cardId);
+    }
+
+    public static boolean isEvent(CardId cardId) {
+        return EVENT_CARDS.contains(cardId);
+    }
+
+    public static boolean isBuilding(CardId cardId) {
+        return BUILDING_CARDS.contains(cardId);
+    }
 }

@@ -1,0 +1,17 @@
+package it.polimi.ingsw.am38.client.virtualmodel;
+
+import java.util.List;
+
+public class VirtualBiddingTrail {
+    public List<VirtualBiddingCell> biddingCells;
+
+
+    public VirtualBiddingTrail(List<VirtualBiddingCell> biddingCells) {
+        this.biddingCells = biddingCells;
+    }
+
+
+    public List<VirtualBiddingCell> getBiddingCells() {
+        return biddingCells;
+    }
+}
