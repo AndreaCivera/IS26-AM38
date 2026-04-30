@@ -1,20 +1,18 @@
 package it.polimi.ingsw.am38.network.server;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
-import it.polimi.ingsw.am38.network.ConfigLoader;
-import it.polimi.ingsw.am38.network.connection.PlayerSession;
-import it.polimi.ingsw.am38.network.connection.SessionManager;
+import it.polimi.ingsw.am38.network.game.LobbyGame;
 import it.polimi.ingsw.am38.network.message.*;
 import it.polimi.ingsw.am38.network.request.EventQueue;
-import it.polimi.ingsw.am38.network.update.TCPConnection;
 import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.ChooseCard;
 import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.ReadyToPlay;
 import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.SetPosition;
+import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.ServerUpdateMapper;
 import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.ErrorConnectionMessage;
+import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.ServerMessage;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -26,22 +24,22 @@ import java.util.Map;
 public class SocketClientHandler implements Runnable {
     private final Map<Class<?>, HandleClientTCPMessageMethod<?>> handleMap;
     private final BufferedReader in;
-    private final EventQueue eventQueue;
-    private final SessionManager sessionManager;
+    private final LobbyGame lobbyGame;
     private final ObjectMapper mapper = new ObjectMapper();
     private final Socket socket;
     private final PrintWriter out;
     private Totem totem;
+    private EventQueue eventQueue;
 
-    public SocketClientHandler(Socket socket, EventQueue eventQueue, SessionManager sessionManager) throws Exception {
+    public SocketClientHandler(Socket socket, LobbyGame lobbyGame) throws Exception {
         this.in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
         this.out = new PrintWriter(socket.getOutputStream(), true);
-        this.eventQueue = eventQueue;
-        this.sessionManager = sessionManager;
         this.socket = socket;
         this.handleMap = new HashMap<>();
         initHandlers();
+
         this.totem = null;
+        this.lobbyGame = lobbyGame;
     }
 
     @Override
@@ -54,8 +52,8 @@ public class SocketClientHandler implements Runnable {
                     ClientMessage clientMessage = mapper.readValue(msg, ClientMessage.class);
                     dispatch(clientMessage);
                 }
-                catch (Exception e) {
-                    e.printStackTrace();
+                catch (ConnectionException e) {
+                    handleConnectionError(e);
                 }
             }
 
@@ -84,45 +82,31 @@ public class SocketClientHandler implements Runnable {
                 (HandleClientTCPMessageMethod<ChooseCardMessage>) this::handleChooseCard);
     }
 
-    private void handleAddPlayer(AddPlayerMessage addPlayerNetworkMessage) throws Exception{
-        if(totem == null){
-            ColorType colorType = addPlayerNetworkMessage.getColor();
-            String playerName = addPlayerNetworkMessage.getPlayerName();
-            if (!sessionManager.isAlreadyChosen(colorType, playerName)) {
-                this.totem = new Totem(playerName, colorType);
-                sessionManager.addPlayer(totem,new PlayerSession(totem, new TCPConnection(this.socket,new PrintWriter(socket.getOutputStream(), true))));
-                sessionManager.getPlayerSession(totem).markClientAlive();
-            }
-            else{
-                ConnectionException exception = new ConnectionException("You are already chosen, please reconnect", ConnectionErrorType.PLAYER_PARAMETERS_ALREADY_CHOSEN);
-                ErrorConnectionMessage message = new ErrorConnectionMessage(exception);
-
-                out.println(mapper.writeValueAsString(message));
-                socket.close();
-            }
+    private void handleAddPlayer(AddPlayerMessage addPlayerNetworkMessage){
+        if(totem == null || eventQueue == null){
+            lobbyGame.addPlayer(addPlayerNetworkMessage.getColor(), addPlayerNetworkMessage.getPlayerName(), this);
         }
         else{
-            ConnectionException exception = new ConnectionException("Player Already Connected", ConnectionErrorType.PLAYER_ALREADY_CONNECTED);
-            ErrorConnectionMessage message = new ErrorConnectionMessage(exception);
-
-            out.println(mapper.writeValueAsString(message));
+            throw new ConnectionException("Player Already Connected", ConnectionErrorType.PLAYER_ALREADY_CONNECTED);
         }
     }
 
-    private void handlePing(Ping ping) throws Exception{
-        if(totem != null){
-            sessionManager.getPlayerSession(totem).markClientAlive();
-        }
-        else{
-            throw new Exception("Player Not Found In Game Session");
-        }
+    // TODO finire la parte di ping
+    private void handlePing(Ping ping){
+        lobbyGame.playerConnectionAlive(totem);
     }
 
     private void handleSetPosition(SetPositionMessage positionMessage){
+        if(totem == null || eventQueue == null){
+            throw new ConnectionException("Player Not In Game Lobby", ConnectionErrorType.PLAYER_NOT_IN_GAME);
+        }
         eventQueue.enqueue(new SetPosition(totem, positionMessage.getPosition()));
     }
 
     private void handleChooseCard(ChooseCardMessage chooseCardMessage){
+        if(totem == null || eventQueue == null){
+            throw new ConnectionException("Player Not In Game Lobby", ConnectionErrorType.PLAYER_NOT_IN_GAME);
+        }
         eventQueue.enqueue(new ChooseCard(totem, chooseCardMessage.getCardIds()));
     }
 
@@ -153,6 +137,22 @@ public class SocketClientHandler implements Runnable {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    public Socket getSocket() {
+        return socket;
+    }
+
+    public synchronized void acceptConnection(EventQueue eventQueue, Totem totem){
+        this.eventQueue = eventQueue;
+        this.totem = totem;
+    }
+
+    private void handleConnectionError(ConnectionException exception){
+        ServerMessage message = new ErrorConnectionMessage(exception);
+
+        String json = ServerUpdateMapper.convertServerMessage(message);
+        out.println(json);
     }
 }
 

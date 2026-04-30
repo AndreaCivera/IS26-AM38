@@ -8,7 +8,7 @@ public class ServerLauncher {
     public static void main(String[] args) {
         try {
             EventQueue eventQueue = new EventQueue();
-            SessionManager sessionManager = new SessionManager(eventQueue);
+            SessionManager sessionManager = new SessionManager();
 
             ServerBootstrap.start(eventQueue, sessionManager);
         } catch (Exception e) {

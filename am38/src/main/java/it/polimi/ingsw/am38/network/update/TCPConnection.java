@@ -86,6 +86,11 @@ public class TCPConnection implements IConnection {
     }
 
     @Override
+    public Boolean isClosed() {
+        return socket.isClosed();
+    }
+
+    @Override
     public void updateAcceptedConnection(Totem totem){
         AcceptedConnectionUpdate acceptedConnectionUpdate = new AcceptedConnectionUpdate(totem);
         String json = ServerUpdateMapper.convertServerMessage(acceptedConnectionUpdate);
@@ -101,4 +106,6 @@ public class TCPConnection implements IConnection {
             e.printStackTrace();
         }
     }
+
+
 }

@@ -5,49 +5,100 @@ import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.update.IConnection;
 
 public class PlayerSession {
+
     private final Totem totem;
     private final IConnection connection;
-    private PlayerState playerState;
+
     private volatile long lastClientMessageTime;
     private volatile long lastServerCallTime;
+
+    private PlayerState playerState;
+
+    // Flag per evitare doppie chiusure / azioni concorrenti
+    private volatile boolean disconnected = false;
 
     public PlayerSession(Totem totem, IConnection connection) {
         this.totem = totem;
         this.connection = connection;
-        this.lastClientMessageTime = System.currentTimeMillis();
-        this.lastServerCallTime = System.currentTimeMillis();
+        long now = System.currentTimeMillis();
+        this.lastClientMessageTime = now;
+        this.lastServerCallTime = now;
         this.playerState = PlayerState.WAITING_FOR_PLAY;
+    }
+
+    public Totem getTotem() {
+        return totem;
     }
 
     public IConnection getConnection() {
         return connection;
     }
 
-    public void markClientAlive(){
-        lastClientMessageTime = System.currentTimeMillis();
+    // =========================
+    // TIMESTAMP (lock-free)
+    // =========================
+
+    public void markClientAlive() {
+        if (!disconnected) {
+            lastClientMessageTime = System.currentTimeMillis();
+        }
     }
 
-    public void markServerCallSuccess(){
-        lastServerCallTime = System.currentTimeMillis();
-    }
-
-    public boolean isTimedOut(long currentTime, long timeout){
-        return currentTime - lastClientMessageTime > timeout;
-    }
-
-    public synchronized void setPlayerState(PlayerState playerState) {
-        this.playerState = playerState;
-    }
-
-    public synchronized PlayerState getPlayerState() {
-        return playerState;
+    public void markServerCallSuccess() {
+        if (!disconnected) {
+            lastServerCallTime = System.currentTimeMillis();
+        }
     }
 
     public long getLastClientMessageTime() {
         return lastClientMessageTime;
     }
 
-    public Totem getTotem() {
-        return totem;
+    public boolean isTimedOut(long now, long timeout) {
+        return !disconnected && (now - lastClientMessageTime > timeout);
+    }
+
+    // =========================
+    // STATO (sincronizzato)
+    // =========================
+
+    public synchronized PlayerState getPlayerState() {
+        return playerState;
+    }
+
+    public synchronized void setPlayerState(PlayerState playerState) {
+        if (!disconnected) {
+            this.playerState = playerState;
+        }
+    }
+
+    // =========================
+    // GESTIONE DISCONNESSIONE
+    // =========================
+
+    public boolean isDisconnected() {
+        return disconnected;
+    }
+
+    public synchronized void closeSession() {
+        // Idempotenza: eseguito una sola volta
+        if (disconnected) {
+            return;
+        }
+
+        disconnected = true;
+        playerState = PlayerState.DISCONNECTED;
+
+        try {
+            if (connection != null && !connection.isClosed()) {
+                connection.close();
+            }
+        } catch (Exception e) {
+            // Evita che un errore rompa il thread chiamante
+            e.printStackTrace();
+        }
+
+        lastClientMessageTime = 0;
+        lastServerCallTime = 0;
     }
 }

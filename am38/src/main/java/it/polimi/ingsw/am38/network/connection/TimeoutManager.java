@@ -31,13 +31,10 @@ public class TimeoutManager {
     }
 
     private void handleDisconnect(PlayerSession session) {
-        Totem totem = session.getTotem();
-        totem.setPlayerState(PlayerState.DISCONNECTED);
+        sessionManager.removePlayer(session.getTotem());
+    }
 
-        sessionManager.removePlayer(totem);
-
-        if (session.getConnection() != null) {
-            session.getConnection().close();
-        }
+    public void stop() {
+        scheduler.shutdown();
     }
 }

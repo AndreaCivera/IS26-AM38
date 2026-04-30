@@ -43,6 +43,7 @@ public class ConnectionBroadcaster implements IVirtualView {
         });
     }
 
+    // TODO gestire tutte le eccezioni legate alla trasmissione dei messaggi
     @Override
     public void updateSetPosition(TotemDTO dto, Integer pos) {
         broadcast(conn -> conn.updateSetPosition(dto, pos));
@@ -65,10 +66,7 @@ public class ConnectionBroadcaster implements IVirtualView {
 
     @Override
     public void updateGameException(GameException ex) {
-        PlayerSession session = sessionManager.getSession(ex.getTotem());
-        if (session != null && session.getConnection() != null) {
-            session.getConnection().updateError(ex);
-        }
+        broadcast(conn -> {conn.updateError(ex);});
     }
 
     public void notifyNewPlayer(Totem totem) {
@@ -79,8 +77,5 @@ public class ConnectionBroadcaster implements IVirtualView {
         broadcast(conn -> conn.updatePlayerState(new TotemDTO(totem), state));
     }
 
-    private void handleBrokenConnection(IConnection connection){
-
-    }
 }
 

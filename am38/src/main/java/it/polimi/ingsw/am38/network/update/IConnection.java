@@ -23,5 +23,6 @@ public interface IConnection {
 
     void updateError(GameException error);
 
+    Boolean isClosed();
     void close();
 }
