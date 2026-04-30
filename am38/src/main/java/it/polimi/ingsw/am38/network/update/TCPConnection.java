@@ -80,7 +80,9 @@ public class TCPConnection implements IConnection {
 
     @Override
     public void updateError(GameException error) {
-
+        ErrorGameMessage errorGameMessage = new ErrorGameMessage(error);
+        String json = ServerUpdateMapper.convertServerMessage(errorGameMessage);
+        out.println();
     }
 
     @Override

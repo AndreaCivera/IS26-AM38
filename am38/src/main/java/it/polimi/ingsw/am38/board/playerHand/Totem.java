@@ -10,23 +10,13 @@ public class Totem {
     private final ColorType color;
     private final BigInteger id;
     private final String playerName;
-    private PlayerState playerState;
 
     public Totem(String playerName, ColorType color) {
         this.playerName = playerName;
         this.color = color;
-        this.playerState = PlayerState.WAITING_FOR_PLAY;
 
         SecureRandom random = new SecureRandom();
         this.id = new BigInteger(1024, random);
-    }
-
-    public PlayerState getPlayerState() {
-        return playerState;
-    }
-
-    public void setPlayerState(PlayerState playerState) {
-        this.playerState = playerState;
     }
 
     public ColorType getColor() {

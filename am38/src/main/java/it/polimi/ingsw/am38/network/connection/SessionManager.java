@@ -17,6 +17,8 @@ import it.polimi.ingsw.am38.virtualview.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
 
 import java.io.IOException;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -152,5 +154,9 @@ public class SessionManager implements IVirtualView{
     @Override
     public void updateGameException(GameException gameException) {
         sessions.get(gameException.getTotem()).getConnection().updateError(gameException);
+    }
+
+    public Collection<PlayerSession> getAllSessions() {
+        return sessions.values();
     }
 }

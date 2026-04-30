@@ -1,11 +1,13 @@
 package it.polimi.ingsw.am38.network.connection;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.update.IConnection;
 
 public class PlayerSession {
     private final Totem totem;
     private final IConnection connection;
+    private PlayerState playerState;
     private volatile long lastClientMessageTime;
     private volatile long lastServerCallTime;
 
@@ -14,6 +16,7 @@ public class PlayerSession {
         this.connection = connection;
         this.lastClientMessageTime = System.currentTimeMillis();
         this.lastServerCallTime = System.currentTimeMillis();
+        this.playerState = PlayerState.WAITING_FOR_PLAY;
     }
 
     public IConnection getConnection() {
@@ -30,6 +33,14 @@ public class PlayerSession {
 
     public boolean isTimedOut(long currentTime, long timeout){
         return currentTime - lastClientMessageTime > timeout;
+    }
+
+    public synchronized void setPlayerState(PlayerState playerState) {
+        this.playerState = playerState;
+    }
+
+    public synchronized PlayerState getPlayerState() {
+        return playerState;
     }
 
     public long getLastClientMessageTime() {
