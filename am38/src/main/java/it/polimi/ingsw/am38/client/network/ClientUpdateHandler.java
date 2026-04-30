@@ -24,14 +24,11 @@ public class ClientUpdateHandler implements Runnable{
 
     @Override
     public void run() {
-        while(true){
 
-        }
     }
 
     private void handle(NewPlayerConnectedUpdate newPlayerConnectedUpdate){
         VirtualTotem totem = DTOVirtualMapper.convertTo(newPlayerConnectedUpdate.getNewPlayer());
         view.onNewPlayerConnected(totem);
     }
-
 }

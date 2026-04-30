@@ -2,11 +2,12 @@ package it.polimi.ingsw.am38.network.connection;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.card.events.Event;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.ConfigLoader;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.request.GameLoop;
-import it.polimi.ingsw.am38.network.request.MessageQueue;
+import it.polimi.ingsw.am38.network.request.EventQueue;
 import it.polimi.ingsw.am38.network.update.IConnection;
 import it.polimi.ingsw.am38.network.update.IVirtualView;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
@@ -25,13 +26,13 @@ import java.util.concurrent.TimeUnit;
 
 public class SessionManager implements IVirtualView{
     private final ConcurrentHashMap<Totem, PlayerSession> sessions ;
-    private final MessageQueue messageQueue;
+    private final EventQueue eventQueue;
     private final long clientTimeout = new ConfigLoader("config.properties").getLong("network.client.timeout.ms");
     private final ScheduledExecutorService timeoutScheduler;
 
-    public SessionManager(MessageQueue messageQueue) throws IOException {
+    public SessionManager(EventQueue eventQueue) throws IOException {
         sessions = new ConcurrentHashMap<>();
-        this.messageQueue = messageQueue;
+        this.eventQueue = eventQueue;
         this.timeoutScheduler = Executors.newSingleThreadScheduledExecutor();
         startTimeoutChecker();
     }
@@ -48,8 +49,11 @@ public class SessionManager implements IVirtualView{
         }, 5, 5, TimeUnit.SECONDS);
     }
 
-    private void handleDisconnect(PlayerSession session) {
+    private synchronized void handleDisconnect(PlayerSession session) {
+
         session.getTotem().setPlayerState(PlayerState.DISCONNECTED);
+
+        session.getConnection().close();
     }
 
     public boolean isConnected(Totem totemId) {
@@ -63,7 +67,7 @@ public class SessionManager implements IVirtualView{
         }
     }
 
-    public void removePlayer(Totem totemId) {
+    public synchronized void removePlayer(Totem totemId) {
         PlayerSession p = sessions.remove(totemId);
         totemId.setPlayerState(PlayerState.DISCONNECTED);
         if (p.getConnection() != null) p.getConnection().close();
@@ -107,7 +111,7 @@ public class SessionManager implements IVirtualView{
         List<Totem> totemList = sessions.keySet().stream().toList();
 
         GameConfiguration gameConfiguration = new GameConfiguration(sessions.size(), UUID.randomUUID() ,"MesosGame",totemList);
-        new Thread( new GameLoop(messageQueue,this,gameConfiguration)).start();
+        new Thread( new GameLoop(eventQueue,this,gameConfiguration,this)).start();
     }
 
     @Override

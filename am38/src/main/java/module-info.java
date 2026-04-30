@@ -6,6 +6,7 @@ module it.polimi.ingsw.am38 {
     requires junit;
     requires java.xml;
     requires java.sql;
+    requires java.rmi;
 
 
     opens it.polimi.ingsw.am38 to javafx.fxml;

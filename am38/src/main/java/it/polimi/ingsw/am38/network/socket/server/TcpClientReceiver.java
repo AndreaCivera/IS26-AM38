@@ -1,7 +1,6 @@
 package it.polimi.ingsw.am38.network.socket.server;
 
 import it.polimi.ingsw.am38.exceptions.InvalidFormatActionException;
-import it.polimi.ingsw.am38.network.core.ServerMessageDispatcher;
 import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.ClientMessage;
 
 import java.io.BufferedReader;

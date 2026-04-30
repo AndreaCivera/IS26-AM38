@@ -5,6 +5,7 @@ import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.controller.IControllerToTurnMachine;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.network.connection.SessionManager;
 import it.polimi.ingsw.am38.network.request.IMessageReceiver;
 import it.polimi.ingsw.am38.network.update.IVirtualView;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
@@ -23,20 +24,31 @@ public class ClientActionApplier implements IMessageReceiver{
 
     private final IControllerToTurnMachine controller;
 
-    public ClientActionApplier(IVirtualView iVirtualView) {
+    private final SessionManager sessionManager;
+
+    public ClientActionApplier(IVirtualView iVirtualView, SessionManager sessionManager) {
         this.controller = new TurnMachine(iVirtualView);
+        this.sessionManager = sessionManager;
         handlers.put(
-                ChooseCardRequest.class,
-                (IHandleRequestMethod<ChooseCardRequest>) this::handle
+                ChooseCard.class,
+                (IHandleRequestMethod<ChooseCard>) this::handle
         );
 
         handlers.put(
-                SetPositionRequest.class,
-                (IHandleRequestMethod<SetPositionRequest>) this::handle
+                SetPosition.class,
+                (IHandleRequestMethod<SetPosition>) this::handle
+        );
+
+        handlers.put(
+                PlayerDisconnected.class,
+                (IHandleRequestMethod<PlayerDisconnected>) this::handle
         );
     }
 
-    private void handle(ChooseCardRequest message) {
+    private void handle(ChooseCard message) {
+        if (!sessionManager.isConnected(message.getTotem())) {
+            return;
+        }
         List<CardId> cardIds = message.getCardIds();
         List<Characters> selectedCharacters = new ArrayList<>();
         List<Building>  selectedBuildings = new ArrayList<>();
@@ -53,15 +65,22 @@ public class ClientActionApplier implements IMessageReceiver{
         controller.chooseCard(selectedCharacters, selectedBuildings, message.getTotem());
     }
 
-    private void handle(SetPositionRequest message) {
+    private void handle(SetPosition message) {
+        if (!sessionManager.isConnected(message.getTotem())) {
+            return;
+        }
         controller.setPosition(message.getTotem(), message.getPosition());
     }
 
 
+    private void handle(PlayerDisconnected event){
+        controller.playerDisconnected(event.getTotem());
+    }
+
     @SuppressWarnings("unchecked")
-    public void handle(ClientGameMessage message) throws GameException {
-            IHandleRequestMethod<ClientGameMessage> handler =
-                    (IHandleRequestMethod<ClientGameMessage>)
+    public void handle(GameEvent message) throws GameException {
+            IHandleRequestMethod<GameEvent> handler =
+                    (IHandleRequestMethod<GameEvent>)
                             handlers.get(message.getClass());
 
             if (handler == null) {

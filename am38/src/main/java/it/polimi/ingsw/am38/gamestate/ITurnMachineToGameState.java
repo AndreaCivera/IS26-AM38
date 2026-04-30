@@ -24,4 +24,6 @@ public interface ITurnMachineToGameState {
     void notifyEndGame();
 
     void notifyEndRound();
+
+    void notifyDisconnectedPlayer(Totem totem);
 }

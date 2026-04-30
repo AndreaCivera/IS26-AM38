@@ -1,9 +1,9 @@
 package it.polimi.ingsw.am38.network.request;
 
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
-import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.ClientGameMessage;
+import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.GameEvent;
 
 public interface IMessageReceiver {
-    void handle(ClientGameMessage message);
+    void handle(GameEvent message);
     void startGame(GameConfiguration gameConfiguration);
 }

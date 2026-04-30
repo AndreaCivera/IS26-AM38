@@ -92,7 +92,11 @@ public class TCPConnection implements IConnection {
 
     @Override
     public void close() {
-        String message = "You puzzi very much";
-        out.close();
+        try{
+            socket.close();
+        }
+        catch (IOException e){
+            e.printStackTrace();
+        }
     }
 }

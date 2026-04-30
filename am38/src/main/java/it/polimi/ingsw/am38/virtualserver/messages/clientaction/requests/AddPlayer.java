@@ -1,13 +1,12 @@
-package it.polimi.ingsw.am38.network.message;
+package it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
-import it.polimi.ingsw.am38.board.playerHand.Totem;
 
-public class AddPlayerNetworkMessage extends ClientNetworkMessage {
+public class AddPlayer extends GameEvent {
     private final ColorType color;
     private final String playerName;
 
-    public AddPlayerNetworkMessage(ColorType color, String playerName) {
+    public AddPlayer(ColorType color, String playerName) {
         this.color = color;
         this.playerName = playerName;
     }

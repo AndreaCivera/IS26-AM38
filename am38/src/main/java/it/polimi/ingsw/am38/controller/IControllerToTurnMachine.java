@@ -15,4 +15,6 @@ public interface IControllerToTurnMachine {
     void setPosition(Totem totem, Integer position);
 
     void chooseCard(List<Characters> selectedCard, List<Building> selectedBuilding, Totem totem);
+
+    void playerDisconnected(Totem totem);
 }

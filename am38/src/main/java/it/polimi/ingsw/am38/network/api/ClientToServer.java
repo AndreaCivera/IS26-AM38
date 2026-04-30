@@ -4,6 +4,7 @@ import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
 
+
 import java.rmi.Remote;
 import java.rmi.RemoteException;
 import java.util.List;

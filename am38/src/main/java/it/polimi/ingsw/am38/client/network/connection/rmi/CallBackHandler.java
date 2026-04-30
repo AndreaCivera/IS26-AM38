@@ -76,7 +76,7 @@ public class CallBackHandler  implements Callback {
 
     @Override
     public void onError(GameException error) {
-        ErrorMessage msg = new ErrorMessage(error);
+        ErrorGameMessage msg = new ErrorGameMessage(error);
         queue.enqueue(msg);
     }
 }

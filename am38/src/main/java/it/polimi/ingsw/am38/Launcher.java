@@ -1,7 +1,6 @@
 package it.polimi.ingsw.am38;
 
 import it.polimi.ingsw.am38.network.core.ConnectionRegistry;
-import it.polimi.ingsw.am38.network.core.ServerMessageDispatcher;
 
 public class Launcher {
     public static void main(String[] args) {

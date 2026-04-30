@@ -11,21 +11,25 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 )
 @JsonSubTypes({
         @JsonSubTypes.Type(
-                value = AddPlayerRequest.class,
+                value = AddPlayer.class,
                 name = "ADD_PLAYER"
         ),
         @JsonSubTypes.Type(
-                value = ChooseCardRequest.class,
+                value = ChooseCard.class,
                 name = "CHOOSE_CARD"
         ),
         @JsonSubTypes.Type(
-                value = ReadyToPlayRequest.class,
+                value = ReadyToPlay.class,
                 name = "READY_TO_PLAY"
         ),
         @JsonSubTypes.Type(
-                value = SetPositionRequest.class,
+                value = SetPosition.class,
                 name = "SET_POSITION"
+        ),
+        @JsonSubTypes.Type(
+                value = PlayerDisconnected.class,
+                name = "PLAYER_DISCONNECTED"
         )
 })
-public abstract class ClientGameMessage {
+public abstract class GameEvent {
 }

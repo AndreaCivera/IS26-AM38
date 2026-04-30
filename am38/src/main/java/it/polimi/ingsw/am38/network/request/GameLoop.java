@@ -1,19 +1,20 @@
 package it.polimi.ingsw.am38.network.request;
 
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.network.connection.SessionManager;
 import it.polimi.ingsw.am38.network.update.IVirtualView;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.virtualserver.messages.clientaction.ClientActionApplier;
-import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.ClientGameMessage;
+import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.GameEvent;
 
 public class GameLoop implements Runnable {
-    private final MessageQueue queue;
+    private final EventQueue queue;
     private final IMessageReceiver clientActionApplier;
     private final GameConfiguration gameConfiguration;
 
-    public GameLoop(MessageQueue queue, IVirtualView virtualView, GameConfiguration gameConfiguration) {
+    public GameLoop(EventQueue queue, IVirtualView virtualView, GameConfiguration gameConfiguration, SessionManager sessionManager) {
         this.queue = queue;
-        this.clientActionApplier = new ClientActionApplier(virtualView);
+        this.clientActionApplier = new ClientActionApplier(virtualView, sessionManager);
         this.gameConfiguration = gameConfiguration;
     }
 
@@ -22,7 +23,7 @@ public class GameLoop implements Runnable {
         clientActionApplier.startGame(gameConfiguration);
         while (true) {
             try {
-                ClientGameMessage msg = queue.take();
+                GameEvent msg = queue.take();
                 clientActionApplier.handle(msg);
             } catch (InterruptedException e) {
                 break;

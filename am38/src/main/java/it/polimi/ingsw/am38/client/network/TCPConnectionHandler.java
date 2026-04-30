@@ -44,27 +44,27 @@ public class TCPConnectionHandler implements IConnectionToServer {
 
     @Override
     public void addPlayer(ColorType color, String playerName) {
-        send(new AddPlayerRequest(color, playerName) {
+        send(new AddPlayer(color, playerName) {
         });
     }
 
     @Override
     public void readyToPlay(Totem totem) {
-        send(new ReadyToPlayRequest(totem));
+        send(new ReadyToPlay(totem));
     }
 
     @Override
     public void setPosition(Integer position, Totem totem) {
-        send(new SetPositionRequest(totem, position));
+        send(new SetPosition(totem, position));
     }
 
     @Override
     public void chooseCard(List<CardId> cardIds,
                            Totem totem) {
-        send(new ChooseCardRequest(totem, cardIds));
+        send(new ChooseCard(totem, cardIds));
     }
 
-    private synchronized void send(ClientGameMessage message) {
+    private synchronized void send(GameEvent message) {
         try {
             String json = ClientRequestMapper.convertClientRequest(message);
             out.write(json);

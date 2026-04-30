@@ -6,12 +6,12 @@ import it.polimi.ingsw.am38.network.connection.PlayerSession;
 import it.polimi.ingsw.am38.network.connection.SessionManager;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.message.PlayerState;
-import it.polimi.ingsw.am38.network.request.MessageQueue;
+import it.polimi.ingsw.am38.network.request.EventQueue;
 import it.polimi.ingsw.am38.network.api.ClientToServer;
 import it.polimi.ingsw.am38.network.update.RMIConnection;
 import it.polimi.ingsw.am38.utilities.CardId;
-import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.ChooseCardRequest;
-import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.SetPositionRequest;
+import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.ChooseCard;
+import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.SetPosition;
 import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
 
 import java.rmi.RemoteException;
@@ -21,11 +21,11 @@ import java.util.List;
 
 public class RmiClientHandler extends UnicastRemoteObject implements ClientToServer{
     private final SessionManager sessionManager;
-    private final MessageQueue messageQueue;
+    private final EventQueue eventQueue;
 
-    protected RmiClientHandler(SessionManager sessionManager, MessageQueue messageQueue) throws Exception {
+    protected RmiClientHandler(SessionManager sessionManager, EventQueue eventQueue) throws Exception {
         this.sessionManager = sessionManager;
-        this.messageQueue = messageQueue;
+        this.eventQueue = eventQueue;
     }
 
     @Override
@@ -56,7 +56,7 @@ public class RmiClientHandler extends UnicastRemoteObject implements ClientToSer
     @Override
     public void setPosition(Totem totem, Integer position) throws RemoteException{
         sessionManager.getPlayerSession(totem).markClientAlive();
-        messageQueue.enqueue(new SetPositionRequest(totem, position));
+        eventQueue.enqueue(new SetPosition(totem, position));
     }
 
     @Override
@@ -74,7 +74,7 @@ public class RmiClientHandler extends UnicastRemoteObject implements ClientToSer
                 cardIds.add(card.Id());
             }
         }
-        messageQueue.enqueue(new ChooseCardRequest(totem, cardIds, totem));
+        eventQueue.enqueue(new ChooseCard(totem, cardIds));
     }
 
     @Override

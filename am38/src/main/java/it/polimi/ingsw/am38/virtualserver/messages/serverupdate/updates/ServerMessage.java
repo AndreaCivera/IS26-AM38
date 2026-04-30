@@ -3,7 +3,6 @@ package it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import it.polimi.ingsw.am38.board.playerHand.Totem;
 
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
@@ -19,7 +18,7 @@ import it.polimi.ingsw.am38.board.playerHand.Totem;
         @JsonSubTypes.Type(value = StartGameUpdate.class, name = "ALL_GAME_UPDATE"),
         @JsonSubTypes.Type(value = SetPositionUpdate.class, name = "SET_POSITION"),
         @JsonSubTypes.Type(value = ChooseCardUpdate.class, name = "CHOOSE_CARD"),
-        @JsonSubTypes.Type(value = ErrorMessage.class, name = "ERROR"),
+        @JsonSubTypes.Type(value = ErrorGameMessage.class, name = "ERROR"),
         @JsonSubTypes.Type(value = AcceptedConnectionUpdate.class, name = "ACCEPTED_CONNECTION"),
 })
 
