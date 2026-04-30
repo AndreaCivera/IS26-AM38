@@ -1,7 +1,7 @@
 package it.polimi.ingsw.am38.exceptions;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.errortype.ErrorType;
+import it.polimi.ingsw.am38.network.servermessage.errortype.ErrorType;
 
 public class GameException extends RuntimeException {
     private final ErrorType errorType;

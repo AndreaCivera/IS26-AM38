@@ -1,6 +1,6 @@
 package it.polimi.ingsw.am38.network.request;
 
-import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.GameEvent;
+import it.polimi.ingsw.am38.network.game.gamevent.event.GameEvent;
 
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;

@@ -7,12 +7,12 @@ import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.network.game.LobbyGame;
 import it.polimi.ingsw.am38.network.message.*;
 import it.polimi.ingsw.am38.network.request.EventQueue;
-import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.ChooseCard;
-import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.ReadyToPlay;
-import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.SetPosition;
-import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.ServerUpdateMapper;
-import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.ErrorConnectionMessage;
-import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.ServerMessage;
+import it.polimi.ingsw.am38.network.game.gamevent.event.ChooseCard;
+import it.polimi.ingsw.am38.network.game.gamevent.event.SetPosition;
+import it.polimi.ingsw.am38.network.servermessage.GameLobbyListUpdate;
+import it.polimi.ingsw.am38.network.servermessage.ServerUpdateMapper;
+import it.polimi.ingsw.am38.network.servermessage.ErrorConnectionMessage;
+import it.polimi.ingsw.am38.network.servermessage.ServerMessage;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -24,14 +24,14 @@ import java.util.Map;
 public class SocketClientHandler implements Runnable {
     private final Map<Class<?>, HandleClientTCPMessageMethod<?>> handleMap;
     private final BufferedReader in;
-    private final LobbyGame lobbyGame;
+    private LobbyGame lobbyGame;
     private final ObjectMapper mapper = new ObjectMapper();
     private final Socket socket;
     private final PrintWriter out;
     private Totem totem;
     private EventQueue eventQueue;
 
-    public SocketClientHandler(Socket socket, LobbyGame lobbyGame) throws Exception {
+    public SocketClientHandler(Socket socket) throws Exception {
         this.in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
         this.out = new PrintWriter(socket.getOutputStream(), true);
         this.socket = socket;
@@ -39,7 +39,10 @@ public class SocketClientHandler implements Runnable {
         initHandlers();
 
         this.totem = null;
-        this.lobbyGame = lobbyGame;
+
+        ServerMessage message = new GameLobbyListUpdate(LobbyGameManager.getAllGamesAsList());
+        String json = ServerUpdateMapper.convertServerMessage(message);
+        out.println(json);
     }
 
     @Override
@@ -80,6 +83,10 @@ public class SocketClientHandler implements Runnable {
 
         handleMap.put(ChooseCardMessage.class,
                 (HandleClientTCPMessageMethod<ChooseCardMessage>) this::handleChooseCard);
+
+        handleMap.put(SelectLobbyGameMessage.class,
+                (HandleClientTCPMessageMethod<SelectLobbyGameMessage>) this::handleSelectLobbyGame );
+
     }
 
     private void handleAddPlayer(AddPlayerMessage addPlayerNetworkMessage){
@@ -91,7 +98,6 @@ public class SocketClientHandler implements Runnable {
         }
     }
 
-    // TODO finire la parte di ping
     private void handlePing(Ping ping){
         lobbyGame.playerConnectionAlive(totem);
     }
@@ -111,7 +117,25 @@ public class SocketClientHandler implements Runnable {
     }
 
     private void handlePlayerReady(ReadyToPlayMessage readyToPlayMessage){
-        eventQueue.enqueue(new ReadyToPlay(totem));
+        if(totem == null || eventQueue == null){
+            throw new ConnectionException("Player Not In Game Lobby", ConnectionErrorType.PLAYER_NOT_IN_GAME);
+
+        }
+        lobbyGame.setPlayerReady(totem);
+    }
+
+    private void handleSelectLobbyGame(SelectLobbyGameMessage selectLobbyGameMessage){
+        if(totem != null || eventQueue != null){
+            throw new ConnectionException("Player already connected to lobby", ConnectionErrorType.PLAYER_ALREADY_CONNECTED);
+        }
+
+        try{
+            LobbyGame lobby = LobbyGameManager.getGameById(selectLobbyGameMessage.getLobbyId());
+            lobby.connectLobby(this);
+        }
+        catch(ConnectionException e){
+            handleConnectionError(e);
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -153,6 +177,10 @@ public class SocketClientHandler implements Runnable {
 
         String json = ServerUpdateMapper.convertServerMessage(message);
         out.println(json);
+    }
+
+    public synchronized void acceptLobby(LobbyGame lobbyGame){
+        this.lobbyGame = lobbyGame;
     }
 }
 

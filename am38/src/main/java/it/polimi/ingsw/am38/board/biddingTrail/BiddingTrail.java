@@ -3,7 +3,7 @@ package it.polimi.ingsw.am38.board.biddingTrail;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
-import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.errortype.ErrorType;
+import it.polimi.ingsw.am38.network.servermessage.errortype.ErrorType;
 
 import java.util.ArrayList;
 import java.util.Comparator;

@@ -7,7 +7,7 @@ import it.polimi.ingsw.am38.board.cardOnBoard.UpperRow;
 import it.polimi.ingsw.am38.board.playerHand.*;
 import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
-import it.polimi.ingsw.am38.gamestate.GameState;
+import it.polimi.ingsw.am38.network.game.gamestate.GameState;
 import it.polimi.ingsw.am38.observers.endgame.scoringresults.ScoringResults;
 import it.polimi.ingsw.am38.utilities.Invention;
 

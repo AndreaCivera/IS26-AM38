@@ -2,16 +2,20 @@ package it.polimi.ingsw.am38.network.server;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
+import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.network.connection.PlayerSession;
 import it.polimi.ingsw.am38.network.connection.SessionManager;
 import it.polimi.ingsw.am38.network.api.Callback;
+import it.polimi.ingsw.am38.network.game.GameParameters;
+import it.polimi.ingsw.am38.network.game.LobbyGame;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.request.EventQueue;
 import it.polimi.ingsw.am38.network.api.ClientToServer;
 import it.polimi.ingsw.am38.network.update.RMIConnection;
 import it.polimi.ingsw.am38.utilities.CardId;
-import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.ChooseCard;
-import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.SetPosition;
+import it.polimi.ingsw.am38.network.game.gamevent.event.ChooseCard;
+import it.polimi.ingsw.am38.network.game.gamevent.event.SetPosition;
 import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
 
 import java.rmi.RemoteException;
@@ -20,48 +24,52 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class RmiClientHandler extends UnicastRemoteObject implements ClientToServer{
-    private final SessionManager sessionManager;
-    private final EventQueue eventQueue;
+    private LobbyGame lobbyGame;
+    private EventQueue eventQueue;
+    private Totem totem;
 
-    protected RmiClientHandler(SessionManager sessionManager, EventQueue eventQueue) throws Exception {
-        this.sessionManager = sessionManager;
-        this.eventQueue = eventQueue;
+    protected RmiClientHandler() throws Exception {
     }
 
     @Override
-    public void addPlayer(ColorType color, String name, Callback callback) throws RemoteException {
-        if (!sessionManager.isAlreadyChosen(color, name)) {
-            Totem t = new Totem(name, color);
-            sessionManager.getPlayerSession(t).markClientAlive();
-            sessionManager.addPlayer(t, new PlayerSession(t, new RMIConnection(callback)));
+    public List<GameParameters> getGames() throws RemoteException {
+        return LobbyGameManager.getAllGamesAsList();
+    }
+
+    @Override
+    public void selectLobbyGame(String gameName) throws ConnectionException {
+        lobbyGame = LobbyGameManager.getGameById(gameName);
+        lobbyGame.connectLobby(this);
+    }
+
+    @Override
+    public void addPlayer(ColorType color, String name, Callback callback) throws ConnectionException {
+        if(totem == null || eventQueue == null){
+            lobbyGame.addPlayer(color, name, this, callback);
         }
         else{
-            //TODO
-            throw new RemoteException("Player is already chosen");
+            throw new ConnectionException("Player Already Connected", ConnectionErrorType.PLAYER_ALREADY_CONNECTED);
         }
     }
 
     @Override
-    public void readyToPlay(Totem totem) throws RemoteException {
-        if (sessionManager.isConnected(totem)){
-            sessionManager.getPlayerSession(totem).markClientAlive();
-            sessionManager.setState(totem, PlayerState.READY_TO_PLAY);
+    public void readyToPlay() throws ConnectionException {
+        if(totem == null || eventQueue == null){
+            throw new ConnectionException("Player Not In Game Lobby", ConnectionErrorType.PLAYER_NOT_IN_GAME);
+
         }
-        else {
-            //TODO
-            throw new RemoteException("Player is not connected");
-        }
+        lobbyGame.setPlayerReady(totem);
     }
 
     @Override
-    public void setPosition(Totem totem, Integer position) throws RemoteException{
-        sessionManager.getPlayerSession(totem).markClientAlive();
+    public void setPosition(Integer position) throws RemoteException{
+        lobbyGame.playerConnectionAlive(totem);
         eventQueue.enqueue(new SetPosition(totem, position));
     }
 
     @Override
-    public void chooseCard(List<CardDTO> selectedCharacters, List<CardDTO> selectedBuilding, Totem totem) throws RemoteException{
-        sessionManager.getPlayerSession(totem).markClientAlive();
+    public void chooseCard(List<CardDTO> selectedCharacters, List<CardDTO> selectedBuilding) throws RemoteException{
+        lobbyGame.playerConnectionAlive(totem);
         List<CardId> cardIds = new ArrayList<>();
         if (selectedCharacters != null) {
             for (CardDTO card : selectedCharacters) {
@@ -70,7 +78,7 @@ public class RmiClientHandler extends UnicastRemoteObject implements ClientToSer
 
         }
         if (selectedBuilding != null) {
-            for (CardDTO card : selectedCharacters) {
+            for (CardDTO card : selectedBuilding) {
                 cardIds.add(card.Id());
             }
         }
@@ -78,13 +86,13 @@ public class RmiClientHandler extends UnicastRemoteObject implements ClientToSer
     }
 
     @Override
-    public void ping(Totem totem) throws RemoteException {
-        if (sessionManager.isConnected(totem)){
-            sessionManager.getPlayerSession(totem).markClientAlive();
-        }
-        else {
-            //TODO
-            throw new RemoteException("Player is not connected");
-        }
+    public void ping(Totem totem) {
+        lobbyGame.playerConnectionAlive(totem);
     }
+
+    public void acceptConnection(Totem totem, EventQueue eventQueue){
+        this.eventQueue = eventQueue;
+        this.totem = totem;
+    }
+
 }

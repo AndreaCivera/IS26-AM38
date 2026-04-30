@@ -2,7 +2,7 @@ package it.polimi.ingsw.am38.client.network;
 
 import it.polimi.ingsw.am38.client.virtualmodel.DTOVirtualMapper;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
-import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.NewPlayerConnectedUpdate;
+import it.polimi.ingsw.am38.network.servermessage.NewPlayerConnectedUpdate;
 
 import java.util.HashMap;
 import java.util.Map;

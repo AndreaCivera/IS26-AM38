@@ -63,4 +63,5 @@ public class RMIConnectionHandler implements IConnectionToServer {
         System.err.println("Errore RMI");
         e.printStackTrace();
     }
+
 }

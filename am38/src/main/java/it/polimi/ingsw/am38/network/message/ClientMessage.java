@@ -27,8 +27,12 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
                 name = "SET_POSITION_MESSAGE"
         ),
         @JsonSubTypes.Type(
-                value = CharSequence.class,
+                value = ChooseCardMessage.class,
                 name = "CHOOSE_CARD_MESSAGE"
+        ),
+        @JsonSubTypes.Type(
+                value = SelectLobbyGameMessage.class,
+                name = "SELECT_GAME_MESSAGE"
         ),
 })
 

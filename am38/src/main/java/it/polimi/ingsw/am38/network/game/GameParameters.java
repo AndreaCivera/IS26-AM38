@@ -2,11 +2,11 @@ package it.polimi.ingsw.am38.network.game;
 
 import java.math.BigInteger;
 import java.security.SecureRandom;
+import java.util.Objects;
 
 public class GameParameters {
     private final Integer numberOfPlayers;
     private final String gameName;
-    private final BigInteger gameId;
 
     public GameParameters(Integer numberOfPlayers, String gameName) throws IllegalArgumentException {
         if (numberOfPlayers == null || gameName == null) {
@@ -17,8 +17,6 @@ public class GameParameters {
         }
         this.numberOfPlayers = numberOfPlayers;
         this.gameName = gameName;
-        SecureRandom random = new SecureRandom();
-        this.gameId = new BigInteger(1024, random);
     }
 
     public Integer getNumberOfPlayers() {
@@ -29,7 +27,20 @@ public class GameParameters {
         return gameName;
     }
 
-    public BigInteger getGameId() {
-        return gameId;
+    @Override
+    public int hashCode() {
+        return Objects.hash(gameName);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        final GameParameters other = (GameParameters) obj;
+        return Objects.equals(this.gameName, other.gameName);
     }
 }

@@ -4,8 +4,7 @@ import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.controller.IControllerToTurnMachine;
-import it.polimi.ingsw.am38.exceptions.*;
-import it.polimi.ingsw.am38.gamestate.GameState;
+import it.polimi.ingsw.am38.network.game.gamestate.GameState;
 import it.polimi.ingsw.am38.network.update.IVirtualView;
 
 import java.util.List;

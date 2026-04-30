@@ -28,7 +28,7 @@ public class ServerBootstrap {
 
         LocateRegistry.createRegistry(config.getInt("rmi.registry.port"));
 
-        RmiClientHandler rmiServer = new RmiClientHandler(sessionManager, eventQueue);
+        RmiClientHandler rmiServer = new RmiClientHandler();
         String rmiUrl = "rmi://"
                 + config.getString("rmi.server.hostname")
                 + ":"

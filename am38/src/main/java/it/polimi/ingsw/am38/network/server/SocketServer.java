@@ -16,16 +16,12 @@ public class SocketServer {
 
     private final int port;
     private final ExecutorService pool;
-    private final LobbyGame lobbyGame;
     private volatile boolean running = true;
     private ServerSocket serverSocket;
-    private final GameParameters gameParameters;
 
     public SocketServer(int port, SessionManager sessionManager, EventQueue eventQueue, ExecutorService socketPool) throws IOException {
         this.port = port;
         this.pool = socketPool;
-        this.gameParameters = new GameParameters(3, "MesosGame");
-        this.lobbyGame = new GameCoordinator(sessionManager,eventQueue,gameParameters);
     }
 
     public void start() {
@@ -36,7 +32,7 @@ public class SocketServer {
             while (running) {
                 try {
                     Socket socket = ss.accept();
-                    SocketClientHandler handler = new SocketClientHandler(socket, lobbyGame);
+                    SocketClientHandler handler = new SocketClientHandler(socket);
                     pool.submit(handler);
                 } catch (Exception clientEx) {
                     if (running) {

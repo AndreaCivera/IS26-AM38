@@ -4,9 +4,9 @@ package it.polimi.ingsw.am38.client.network;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.cli.IConnectionToServer;
+import it.polimi.ingsw.am38.network.game.gamevent.event.*;
 import it.polimi.ingsw.am38.utilities.CardId;
-import it.polimi.ingsw.am38.virtualserver.messages.clientaction.ClientRequestMapper;
-import it.polimi.ingsw.am38.virtualserver.messages.clientaction.requests.*;
+import it.polimi.ingsw.am38.network.game.gamevent.ClientRequestMapper;
 
 import java.io.*;
 import java.net.Socket;

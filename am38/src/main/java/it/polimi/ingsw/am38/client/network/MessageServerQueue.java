@@ -1,6 +1,6 @@
 package it.polimi.ingsw.am38.client.network;
 
-import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.ServerMessage;
+import it.polimi.ingsw.am38.network.servermessage.ServerMessage;
 
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;

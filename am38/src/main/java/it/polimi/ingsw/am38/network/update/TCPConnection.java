@@ -3,8 +3,8 @@ package it.polimi.ingsw.am38.network.update;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.message.PlayerState;
-import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.ServerUpdateMapper;
-import it.polimi.ingsw.am38.virtualserver.messages.serverupdate.updates.*;
+import it.polimi.ingsw.am38.network.servermessage.*;
+import it.polimi.ingsw.am38.network.servermessage.ServerUpdateMapper;
 import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.GameStateDTO;
 import it.polimi.ingsw.am38.virtualview.DTO.ScoringResultsDTO;
@@ -26,7 +26,7 @@ public class TCPConnection implements IConnection {
 
     @Override
     public void updateStartGame(GameStateDTO gameStateDTO) {
-        StartGameUpdate  startGameUpdate = new StartGameUpdate(gameStateDTO);
+        StartGameUpdate startGameUpdate = new StartGameUpdate(gameStateDTO);
 
         String json = ServerUpdateMapper.convertServerMessage(startGameUpdate);
 
