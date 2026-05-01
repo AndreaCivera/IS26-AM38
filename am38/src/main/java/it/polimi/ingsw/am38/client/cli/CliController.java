@@ -43,6 +43,7 @@ public class CliController {
 
     private void showHelp(){
         System.out.println("""
+<<<<<<< Updated upstream:am38/src/main/java/it/polimi/ingsw/am38/client/cli/CliController.java
                 help                                show this help
                 games                               show available games
                 join <gameId> <playerName> <color>  join a game
@@ -51,6 +52,16 @@ public class CliController {
                 position <cell>                     choose a BiddingTrail cell, example: position 1
                 pick <upper/lower> <n>              pick a card, example: pick upper 2
                 quit                                exit
+=======
+                help                            show this help
+                games                           show available games
+                join <gameId> <name> <color>    join a game
+                board                           show board
+                me                              show your tribe
+                position <cell>                 choose a BiddingTrail cell, example: position 1
+                pick <upper/lower> <index>      pick a card, example: pick upper 2
+                quit                            exit
+>>>>>>> Stashed changes:am38/src/main/java/it/polimi/ingsw/am38/cli/CliController.java
                 """);
     }
     private void handlePlaceTotem(PlaceTotemCommand parsedCommand){

@@ -1,7 +1,12 @@
-package it.polimi.ingsw.am38.cli.input;
+package it.polimi.ingsw.am38.client.cli.input;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
+<<<<<<< Updated upstream:am38/src/main/java/it/polimi/ingsw/am38/client/cli/input/CommandParser.java
 import it.polimi.ingsw.am38.cli.input.commands.*;
+=======
+import it.polimi.ingsw.am38.cli.input.ParsedCommand;
+import it.polimi.ingsw.am38.client.cli.input.commands.*;
+>>>>>>> Stashed changes:am38/src/main/java/it/polimi/ingsw/am38/cli/input/CommandParser.java
 
 public class CommandParser {
     public ParsedCommand parse(String input) {
@@ -21,6 +26,8 @@ public class CommandParser {
             case "position", "pos" -> parsePosition(tokens);
             case "pick" -> parsePick(tokens);
             case "quit", "exit", "q" -> parseQuit(tokens);
+            case "games", "g" -> parseGames(tokens);
+            case "join", "j" -> parseJoin(tokens);
             default -> new InvalidCommand("Unknown command: " + tokens[0]);
         };
     }
@@ -100,6 +107,7 @@ public class CommandParser {
         }
         return new QuitCommand();
     }
+<<<<<<< Updated upstream:am38/src/main/java/it/polimi/ingsw/am38/client/cli/input/CommandParser.java
 
     private ParsedCommand parseJoin(String[] tokens) {
         if (tokens.length != 4) {
@@ -120,10 +128,33 @@ public class CommandParser {
         return new JoinCommand(gameId, tokens[2],  color);
     }
 
+=======
+>>>>>>> Stashed changes:am38/src/main/java/it/polimi/ingsw/am38/cli/input/CommandParser.java
     private ParsedCommand parseGames(String[] tokens) {
         if (tokens.length != 1) {
             return new InvalidCommand("Usage: games");
         }
         return new GamesCommand();
     }
+<<<<<<< Updated upstream:am38/src/main/java/it/polimi/ingsw/am38/client/cli/input/CommandParser.java
+=======
+    private ParsedCommand parseJoin(String[] tokens) {
+        if (tokens.length != 4) {
+            return new InvalidCommand("Usage: join <gameId> <playerName> <color>, example: join John RED");
+        }
+        int gameId;
+        try{
+            gameId = Integer.parseInt(tokens[1]);
+        } catch (NumberFormatException e) {
+            return new InvalidCommand("Invalid gameId: " + tokens[1]);
+        }
+        ColorType color;
+        try{
+            color = ColorType.valueOf(tokens[3].toUpperCase());
+        }catch (IllegalArgumentException e) {
+            return new InvalidCommand("Invalid color: " + tokens[3]);
+        }
+        return new JoinCommand(gameId,tokens[2],color);
+    }
+>>>>>>> Stashed changes:am38/src/main/java/it/polimi/ingsw/am38/cli/input/CommandParser.java
 }
