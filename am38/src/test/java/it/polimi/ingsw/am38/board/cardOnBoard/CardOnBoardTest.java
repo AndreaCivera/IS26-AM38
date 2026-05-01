@@ -11,30 +11,20 @@ import it.polimi.ingsw.am38.card.buildings.BuildingEffectName;
 import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
 import it.polimi.ingsw.am38.card.buildings.onendgame.BuildingOnEndGameEffect;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnCavePainting;
-import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
-import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnShamanicRitual;
 import it.polimi.ingsw.am38.card.characters.*;
 import it.polimi.ingsw.am38.card.characters.Characters;
-import it.polimi.ingsw.am38.card.events.CavePainting;
 import it.polimi.ingsw.am38.card.events.Event;
 import it.polimi.ingsw.am38.card.events.Hunting;
 import it.polimi.ingsw.am38.card.events.ShamanicRitual;
-import it.polimi.ingsw.am38.exceptions.NoValidDrawnCardException;
+import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.exceptions.NoValidEraException;
-import it.polimi.ingsw.am38.observers.event.IBuildingOnEventVisitor;
-import it.polimi.ingsw.am38.observers.playerturn.IBuildingOnPlayVisitor;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.utilities.Invention;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -414,7 +404,7 @@ class CardOnBoardTest {
 
 
 
-        assertThrows(NoValidDrawnCardException.class, () ->  cardOnBoard.drawSetOfCard(action,selChar,selBuil));
+        assertThrows(GameException.class, () ->  cardOnBoard.drawSetOfCard(action,selChar,selBuil));
 
 
     }

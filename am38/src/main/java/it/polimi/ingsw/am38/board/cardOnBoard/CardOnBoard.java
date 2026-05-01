@@ -6,21 +6,16 @@ import it.polimi.ingsw.am38.board.deck.DeckType;
 import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.events.Event;
-import it.polimi.ingsw.am38.exceptions.NoActionAllowedException;
-import it.polimi.ingsw.am38.exceptions.NoValidDrawnCardException;
+import it.polimi.ingsw.am38.exceptions.NoValidActionException;
 import it.polimi.ingsw.am38.exceptions.NoValidEraException;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.card.characters.Characters;
-import it.polimi.ingsw.am38.utilities.CardId;
-import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
-import it.polimi.ingsw.am38.virtualview.DTO.CardOnBoardDTO;
-import it.polimi.ingsw.am38.virtualview.DTO.IDTOObject;
-import it.polimi.ingsw.am38.virtualview.mapper.DTOVisitor;
+
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class CardOnBoard implements ICardOnBoard, ICardVisitor, IDTOObject<CardOnBoardDTO>{
+public class CardOnBoard implements ICardOnBoard, ICardVisitor {
 
     private UpperRow cardFromUpperRow;
     private BottomRow cardFromBottomRow;
@@ -94,20 +89,6 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor, IDTOObject<CardO
         cardFromUpperRow.getEvents().clear();
     }
 
-    private void onChangeEra(){
-
-        /*
-        Funzione che al cambio di era sposta le building dalla UpperRow nella BottomRow cancellando eventualmente
-        le building già presenti nella BottomRow
-         */
-
-        cardFromBottomRow.getBuildings().clear();
-        for (Building b : cardFromUpperRow.getBuildings()){
-            cardFromBottomRow.addCard(b);
-        }
-        cardFromUpperRow.getBuildings().clear();
-    }
-
     public List<Card> showUpperRow(){
         List<Card> cards = new ArrayList<>();
         cards.addAll(cardFromUpperRow.getCharacters());
@@ -174,7 +155,7 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor, IDTOObject<CardO
     }
 
     @Override
-    public void drawSetOfCard(Action action, List<Characters> selectedCharacters, List<Building> selectedBuildings) {
+    public void drawSetOfCard(Action action, List<Characters> selectedCharacters, List<Building> selectedBuildings) throws NoValidActionException {
 
         List<Characters> sC = new ArrayList<>(selectedCharacters);
         List<Building> sB = new ArrayList<>(selectedBuildings);
@@ -215,7 +196,7 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor, IDTOObject<CardO
         }
 
         if( upperDrawn < numUpperDrawn || bottomDrawn < numBottomDrawn){
-            throw new NoValidDrawnCardException();
+            throw new NoValidActionException("Scemo pesca meglio");
         }
 
     }
@@ -240,31 +221,4 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor, IDTOObject<CardO
         return cardFromBottomRow.getEvents();
     }
 
-    @Override
-    public CardOnBoardDTO toDTO(DTOVisitor visitor) {
-        List<CardDTO> bottomRowDTO = new ArrayList<>();
-        List<Card> bottomRowCard = showBottomRow();
-
-        for(Card c : bottomRowCard){
-            bottomRowDTO.add(c.toDTO(visitor));
-        }
-
-
-        List<Card> upperRowCard  = showUpperRow();
-        List<CardDTO> upperRowDTO = new ArrayList<>();
-
-        for(Card c : upperRowCard){
-            upperRowDTO.add(c.toDTO(visitor));
-        }
-
-        CardOnBoardDTO cardOnBoardDTO =
-                new CardOnBoardDTO(
-                        upperRowDTO,
-                        bottomRowDTO,
-                        playDeck.getCurrentEra(),
-                        playDeck.size()
-                );
-
-        return  cardOnBoardDTO;
-    }
 }

@@ -4,13 +4,11 @@ import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.card.events.Event;
 import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
-import it.polimi.ingsw.am38.virtualview.DTO.IDTOObject;
-import it.polimi.ingsw.am38.virtualview.mapper.DTOVisitor;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class BottomRow {
+public class BottomRow{
 
     private List<Characters> charactersCards;
     private List<Event> eventCards;

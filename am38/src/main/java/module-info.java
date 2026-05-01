@@ -6,7 +6,6 @@ module it.polimi.ingsw.am38 {
     requires junit;
     requires java.xml;
     requires java.sql;
-    requires it.polimi.ingsw.am38;
     requires java.rmi;
 
 
@@ -18,6 +17,4 @@ module it.polimi.ingsw.am38 {
     opens it.polimi.ingsw.am38.card to javafx.fxml;
     exports it.polimi.ingsw.am38.turnmachine;
     opens it.polimi.ingsw.am38.turnmachine to javafx.fxml;
-    exports it.polimi.ingsw.am38.network.api;
-    opens it.polimi.ingsw.am38.network.api to javafx.fxml;
 }

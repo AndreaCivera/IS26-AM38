@@ -21,7 +21,6 @@ public class TotemDTO {
     public ColorType getColorType() {
         return colorType;
     }
-
     public String getPlayerName() {
         return playerName;
     }

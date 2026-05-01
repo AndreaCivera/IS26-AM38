@@ -1,5 +1,7 @@
 package it.polimi.ingsw.am38.board.playerHand;
 
+import it.polimi.ingsw.am38.network.message.PlayerState;
+
 import java.math.BigInteger;
 import java.security.SecureRandom;
 
@@ -42,5 +44,4 @@ public class Totem {
     public int hashCode() {
         return id.hashCode();
     }
-
 }

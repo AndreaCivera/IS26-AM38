@@ -8,14 +8,15 @@ import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
 import it.polimi.ingsw.am38.board.playerHand.*;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
-import it.polimi.ingsw.am38.card.characters.CharacterType;
 import it.polimi.ingsw.am38.card.characters.Characters;
+import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.exceptions.NoValidActionException;
 import it.polimi.ingsw.am38.exceptions.NoValidDrawnCardException;
 import it.polimi.ingsw.am38.utilities.Invention;
+import it.polimi.ingsw.am38.network.servermessage.errortype.ErrorType;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.OptionalInt;
 
 public class PlayerTurnObserver {
@@ -52,13 +53,13 @@ public class PlayerTurnObserver {
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Totem not found"));
 
-        if(action.getFoodGains().getValue() > 0 &&
-                (!selectedCharacters.isEmpty() || !selectedBuildings.isEmpty())){
-            throw new NoValidDrawnCardException();
-        }
-
         if(action.getFoodGains().getValue() == 0){
-            cardOnBoard.drawSetOfCard(biddingTrail.getAction(totem), selectedCharacters, selectedBuildings);
+            try{
+                cardOnBoard.drawSetOfCard(biddingTrail.getAction(totem), selectedCharacters, selectedBuildings);
+            }
+            catch(NoValidActionException e){
+                throw new GameException(e.getMessage(),ErrorType.NO_VALID_DRAWN_CARD, totem);
+            }
 
 
 
@@ -78,6 +79,13 @@ public class PlayerTurnObserver {
 
         }
 
+        else{
+            if(selectedCharacters.isEmpty() && selectedBuildings.isEmpty()){
+                player.getScoringTable().addFoodPoints(action.getFoodGains());
+            }
+            else throw new GameException("Mesos fa schifo", ErrorType.NO_VALID_DRAWN_CARD, totem);
+        }
+
         applyOrderPathReturn(player);
     }
 
@@ -93,16 +101,17 @@ public class PlayerTurnObserver {
             }
         }
 
-        if(player.getScoringTable().get(ModifierKey.SETCHARACTERFLAG).equals(true)) {
+        if(player.getScoringTable().get(ModifierKey.SETCHARACTERFLAG)){
             OptionalInt minSet = scoringTable.getNumOfCharactersMap()
                     .keySet()
                     .stream()
                     .mapToInt(c -> player.getScoringTable().getNumOfCharacters(c))
                     .min();
 
-            if (minSet.isPresent()) {
+            if(minSet.isPresent()){
                 setOfCharacters = minSet.getAsInt();
-            } else {
+            }
+            else {
                 setOfCharacters = 0;
             }
         }

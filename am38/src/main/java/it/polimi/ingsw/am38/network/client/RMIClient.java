@@ -1,0 +1,32 @@
+package it.polimi.ingsw.am38.network.client;
+
+import it.polimi.ingsw.am38.network.ConfigLoader;
+import it.polimi.ingsw.am38.network.api.ClientToServer;
+
+import java.rmi.Naming;
+
+public class RMIClient {
+
+    public static void main(String[] args) {
+        try {
+            // 1. Carica configurazione
+            ConfigLoader config = new ConfigLoader("config.properties");
+
+            String host = config.getString("server.host");
+            int registryPort = config.getInt("rmi.registry.port");
+            String service = config.getString("rmi.service.name");
+
+            // 2. Lookup RMI
+            String url = "rmi://" + host + ":" + registryPort + "/" + service;
+
+            System.out.println("Connessione a: " + url);
+            ClientToServer server = (ClientToServer) Naming.lookup(url);
+
+            System.out.println("Client connesso correttamente");
+
+        } catch (Exception e) {
+            System.err.println("Errore nel client");
+            e.printStackTrace();
+        }
+    }
+}
