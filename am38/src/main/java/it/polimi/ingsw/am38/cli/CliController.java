@@ -11,8 +11,8 @@ public class CliController {
     }
 
     public void handleCommand(ParsedCommand parsedCommand) {
-        if(parsedCommand instanceof InvalidCommand){
-            System.err.println("Invalid command received");
+        if(parsedCommand instanceof InvalidCommand invalidCommand){
+            System.err.println(invalidCommand.reason());
             return;
         }
         if(parsedCommand instanceof QuitCommand){
@@ -42,12 +42,14 @@ public class CliController {
 
     private void showHelp(){
         System.out.println("""
-                help                    show this help
-                board                   show board
-                me                      show your tribe
-                position <cell>         choose a BiddingTrail cell, example: position 1
-                pick <upper/lower> <n>  pick a card, example: pick upper 2
-                quit                    exit
+                help                                show this help
+                games                               show available games
+                join <gameId> <playerName> <color>  join a game
+                board                               show board
+                me                                  show your tribe
+                position <cell>                     choose a BiddingTrail cell, example: position 1
+                pick <upper/lower> <n>              pick a card, example: pick upper 2
+                quit                                exit
                 """);
     }
     private void handlePlaceTotem(PlaceTotemCommand parsedCommand){
