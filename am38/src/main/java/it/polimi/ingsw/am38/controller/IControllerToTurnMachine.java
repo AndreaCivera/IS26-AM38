@@ -16,5 +16,5 @@ public interface IControllerToTurnMachine {
 
     void chooseCard(List<Characters> selectedCard, List<Building> selectedBuilding, Totem totem);
 
-    void playerDisconnected(Totem totem);
+    void playerDisconnected(Totem totem); // TODO
 }

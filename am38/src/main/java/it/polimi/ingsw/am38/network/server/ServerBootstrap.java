@@ -20,7 +20,7 @@ public class ServerBootstrap {
 
         // Socket server
         ExecutorService socketPool = Executors.newFixedThreadPool(config.getInt("network.max.clients"));
-        SocketServer socketServer = new SocketServer(config.getInt("socket.server.port"), sessionManager, eventQueue,socketPool);
+        SocketServer socketServer = new SocketServer(config.getInt("socket.server.port"),socketPool);
         new Thread(socketServer::start, "SocketServer-Thread").start();
 
         //RMI Server

@@ -19,7 +19,7 @@ public class SocketServer {
     private volatile boolean running = true;
     private ServerSocket serverSocket;
 
-    public SocketServer(int port, SessionManager sessionManager, EventQueue eventQueue, ExecutorService socketPool) throws IOException {
+    public SocketServer(int port, ExecutorService socketPool) throws IOException {
         this.port = port;
         this.pool = socketPool;
     }

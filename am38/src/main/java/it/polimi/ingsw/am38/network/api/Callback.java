@@ -20,6 +20,7 @@ public interface Callback extends Remote {
     void onAddNewPlayer(TotemDTO totemDTO);
     void onNewStatePlayer(TotemDTO totemDTO, PlayerState playerState);
 
+    void connectionAccepted(Totem totem);
     void updateAcceptedConnection(Totem totem);
     void close();
 

@@ -16,7 +16,6 @@ import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.turnmachine.TurnMachine;
 import it.polimi.ingsw.am38.utilities.CardCatalog;
 import it.polimi.ingsw.am38.utilities.CardId;
-import it.polimi.ingsw.am38.virtualserver.messages.clientaction.event.*;
 
 import java.util.ArrayList;
 import java.util.HashMap;
