@@ -31,7 +31,14 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
     @Override
     public void chooseCard(List<Characters> selectedCharacters, List<Building> selectedBuildings, Totem totem){
         state.chooseCard(selectedCharacters,selectedBuildings, totem);
-    };
+    }
+
+    @Override
+    public void playerDisconnected(Totem totem) {
+        // TODO
+    }
+
+    ;
 
     public void setNextState(TurnMachineState nextState){
         this.state = nextState;

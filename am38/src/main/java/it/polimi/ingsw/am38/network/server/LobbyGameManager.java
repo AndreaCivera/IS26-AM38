@@ -4,14 +4,10 @@ package it.polimi.ingsw.am38.network.server;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.network.ConfigLoader;
-import it.polimi.ingsw.am38.network.connection.SessionManager;
 import it.polimi.ingsw.am38.network.game.GameCoordinator;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.game.LobbyGame;
-import it.polimi.ingsw.am38.network.request.EventQueue;
-import it.polimi.ingsw.am38.network.servermessage.GameLobbyListUpdate;
 
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

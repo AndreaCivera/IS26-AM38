@@ -27,6 +27,7 @@ public class RmiClientHandler extends UnicastRemoteObject implements ClientToSer
     private LobbyGame lobbyGame;
     private EventQueue eventQueue;
     private Totem totem;
+    private Callback  callback;
 
     protected RmiClientHandler() throws Exception {
     }
@@ -90,7 +91,8 @@ public class RmiClientHandler extends UnicastRemoteObject implements ClientToSer
         lobbyGame.playerConnectionAlive(totem);
     }
 
-    public void acceptConnection(Totem totem, EventQueue eventQueue){
+    public void acceptConnection(Totem totem, EventQueue eventQueue, Callback callback){
+        this.callback = callback;
         this.eventQueue = eventQueue;
         this.totem = totem;
     }

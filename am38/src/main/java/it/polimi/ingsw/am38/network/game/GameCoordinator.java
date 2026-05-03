@@ -161,7 +161,7 @@ public class GameCoordinator implements LobbyGame {
                 sessionManager.addPlayer(totem, session);
 
                 // fuori da sessionManager, ma dentro lock coordinatore → consistente
-                rmiConnectionHandler.acceptConnection(totem, eventQueue);
+                rmiConnectionHandler.acceptConnection(totem, eventQueue, callback);
 
             } catch (Exception e) {
                 throw new ConnectionException("Connection request invalid",
