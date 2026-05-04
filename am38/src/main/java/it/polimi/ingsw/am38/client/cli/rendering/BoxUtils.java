@@ -1,7 +1,5 @@
-package it.polimi.ingsw.am38.view;
-import java.util.ArrayList;
+package it.polimi.ingsw.am38.client.cli.rendering;
 import java.util.List;
-import java.util.Map;
 
 public class BoxUtils {
 /*
