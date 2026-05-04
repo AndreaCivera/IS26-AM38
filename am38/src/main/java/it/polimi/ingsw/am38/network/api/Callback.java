@@ -9,19 +9,20 @@ import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
 
 import java.rmi.Remote;
+import java.rmi.RemoteException;
 import java.util.List;
 
 public interface Callback extends Remote {
-    void onStartGame(GameStateDTO gameStateDTO);
-    void onSetPosition(TotemDTO totemDTO, Integer position);
-    void onRoundEnded(GameStateDTO gameStateDTO, Integer roundNumber);
-    void onEndGame(ScoringResultsDTO scoringResultsDTO);
-    void onChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList);
-    void onAddNewPlayer(TotemDTO totemDTO);
-    void onNewStatePlayer(TotemDTO totemDTO, PlayerState playerState);
+    void onStartGame(GameStateDTO gameStateDTO) throws RemoteException;
+    void onSetPosition(TotemDTO totemDTO, Integer position) throws RemoteException;
+    void onRoundEnded(GameStateDTO gameStateDTO, Integer roundNumber) throws RemoteException;
+    void onEndGame(ScoringResultsDTO scoringResultsDTO) throws RemoteException;
+    void onChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList) throws RemoteException;
+    void onAddNewPlayer(TotemDTO totemDTO) throws RemoteException;
+    void onNewStatePlayer(TotemDTO totemDTO, PlayerState playerState)throws RemoteException;
 
-    void updateAcceptedConnection(Totem totem);
+    void updateAcceptedConnection(Totem totem) throws RemoteException;
     void close();
 
-    void onError(GameException error);
+    void onError(GameException error)throws RemoteException;
 }

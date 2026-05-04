@@ -113,7 +113,7 @@ public class SocketClientHandler implements Runnable {
         if(totem == null || eventQueue == null){
             throw new ConnectionException("Player Not In Game Lobby", ConnectionErrorType.PLAYER_NOT_IN_GAME);
         }
-        eventQueue.enqueue(new ChooseCard(totem, chooseCardMessage.getCardIds()));
+        eventQueue.enqueue(new ChooseCard(totem, chooseCardMessage.getCharacterCard(), chooseCardMessage.getBuildingCard()));
     }
 
     private void handlePlayerReady(ReadyToPlayMessage readyToPlayMessage){

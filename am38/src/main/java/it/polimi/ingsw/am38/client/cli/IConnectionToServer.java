@@ -11,11 +11,11 @@ import java.util.List;
 public interface IConnectionToServer {
     List<GameParameters> getGames() throws RemoteException;
 
-    void selectLobbyGame(String gameName) throws ConnectionException;
+    void selectLobbyGame(String gameName) throws ConnectionException, RemoteException;
 
-    void addPlayer(ColorType color, String name) throws ConnectionException;
+    void addPlayer(ColorType color, String name) throws ConnectionException, RemoteException;
 
-    void readyToPlay() throws ConnectionException;
+    void readyToPlay() throws ConnectionException, RemoteException;
 
     void setPosition(Integer position) throws RemoteException;
 

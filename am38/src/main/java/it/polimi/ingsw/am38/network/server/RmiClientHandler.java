@@ -65,21 +65,9 @@ public class RmiClientHandler extends UnicastRemoteObject implements ClientToSer
     }
 
     @Override
-    public void chooseCard(List<CardDTO> selectedCharacters, List<CardDTO> selectedBuilding) throws RemoteException{
+    public void chooseCard(List<CardDTO> characterCards, List<CardDTO> buildingCards) throws RemoteException{
         lobbyGame.playerConnectionAlive(totem);
-        List<CardId> cardIds = new ArrayList<>();
-        if (selectedCharacters != null) {
-            for (CardDTO card : selectedCharacters) {
-                cardIds.add(card.Id());
-            }
-
-        }
-        if (selectedBuilding != null) {
-            for (CardDTO card : selectedBuilding) {
-                cardIds.add(card.Id());
-            }
-        }
-        eventQueue.enqueue(new ChooseCard(totem, cardIds));
+        eventQueue.enqueue(new ChooseCard(totem, characterCards, buildingCards));
     }
 
     @Override

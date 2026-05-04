@@ -38,7 +38,7 @@ public class RMIConnectionHandler implements IConnectionToServer {
     }
 
     @Override
-    public void addPlayer(ColorType color, String playerName) throws ConnectionException {
+    public void addPlayer(ColorType color, String playerName) throws ConnectionException, RemoteException {
         server.addPlayer(color, playerName, clientCallback);
         this.lastSentTime = System.currentTimeMillis();
     }
@@ -54,12 +54,12 @@ public class RMIConnectionHandler implements IConnectionToServer {
     }
 
     @Override
-    public void selectLobbyGame(String gameName) throws ConnectionException {
+    public void selectLobbyGame(String gameName) throws ConnectionException, RemoteException {
         server.selectLobbyGame(gameName);
     }
 
     @Override
-    public void readyToPlay() throws ConnectionException {
+    public void readyToPlay() throws ConnectionException, RemoteException {
         server.readyToPlay();
         this.lastSentTime = System.currentTimeMillis();
     }

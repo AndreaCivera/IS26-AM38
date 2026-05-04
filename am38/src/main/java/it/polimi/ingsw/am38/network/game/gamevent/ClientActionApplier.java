@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.network.game.gamevent;
 
+import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Characters;
@@ -52,18 +53,14 @@ public class ClientActionApplier implements IMessageReceiver{
         if (!sessionManager.isConnected(message.getTotem())) {
             return;
         }
-        List<CardId> cardIds = message.getCardIds();
+        //TODO farlo meglio
         List<Characters> selectedCharacters = new ArrayList<>();
-        List<Building>  selectedBuildings = new ArrayList<>();
-
-        for (CardId cardId : cardIds) {
-            Card card = CardCatalog.get(cardId);
-            if(card instanceof Building){
-                selectedBuildings.add((Building) card);
-            }
-            else if (card instanceof Characters){
-                selectedCharacters.add((Characters) card);
-            }
+        List<Building> selectedBuildings = new ArrayList<>();
+        for (CardDTO character : message.getCharacterCards()){
+            selectedCharacters.add((Characters) CardCatalog.get(character.Id()));
+        }
+        for (CardDTO building : message.getBuildingCards()){
+            selectedBuildings.add((Building) CardCatalog.get(building.Id()));
         }
         controller.chooseCard(selectedCharacters, selectedBuildings, message.getTotem());
     }

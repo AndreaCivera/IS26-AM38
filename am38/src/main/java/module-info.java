@@ -7,6 +7,7 @@ module it.polimi.ingsw.am38 {
     requires java.xml;
     requires java.sql;
     requires java.rmi;
+    exports it.polimi.ingsw.am38.network.api;
 
 
     opens it.polimi.ingsw.am38 to javafx.fxml;

@@ -181,6 +181,11 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     }
 
     @Override
+    public void notifyDisconnectedPlayer(Totem totem) {
+        //TODO
+    }
+
+    @Override
     public void notifyEndGame() {
         ScoringResults scoringResults = endGameEnabler.applyEndGameScoring();
         iVirtualView.updateEndGame(DTOMapper.getDTO(scoringResults));
