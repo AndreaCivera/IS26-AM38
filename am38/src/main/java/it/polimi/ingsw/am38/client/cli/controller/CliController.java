@@ -1,25 +1,21 @@
 package it.polimi.ingsw.am38.client.cli.controller;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.client.ClientState;
 import it.polimi.ingsw.am38.client.ClientStateView;
 import it.polimi.ingsw.am38.client.cli.CliContext;
 import it.polimi.ingsw.am38.client.cli.CliState;
 import it.polimi.ingsw.am38.client.cli.IConnectionToServer;
-import it.polimi.ingsw.am38.client.cli.input.CardRow;
 import it.polimi.ingsw.am38.client.cli.input.ParsedCommand;
 import it.polimi.ingsw.am38.client.cli.input.commands.*;
-import it.polimi.ingsw.am38.client.cli.rendering.BiddingTrailView;
 import it.polimi.ingsw.am38.client.cli.rendering.ViewBottomRow;
 import it.polimi.ingsw.am38.client.cli.rendering.ViewUpperRow;
 import it.polimi.ingsw.am38.client.cli.resolver.CardSelection;
 import it.polimi.ingsw.am38.client.cli.resolver.CardSelectionResolver;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualCardOnBoard;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
 import it.polimi.ingsw.am38.network.game.GameParameters;
-import it.polimi.ingsw.am38.network.game.gamestate.GameState;
-import it.polimi.ingsw.am38.utilities.CardId;
-import it.polimi.ingsw.am38.virtualview.DTO.GameStateDTO;
+import it.polimi.ingsw.am38.client.cli.rendering.BiddingTrailView;
+import it.polimi.ingsw.am38.client.cli.rendering.ViewPlayer;
 
 import java.rmi.RemoteException;
 import java.util.List;
@@ -53,7 +49,7 @@ public class CliController {
             showHelp();
             return;
         }
-        if(parsedCommand instanceof GamesCommand gamesCommand){
+        if(parsedCommand instanceof GamesCommand){
             handleShowGames();
             return;
         }
@@ -67,8 +63,9 @@ public class CliController {
             handleShowBoard();
             return;
         }
-        if(parsedCommand instanceof ShowPlayerCommand){
-            System.out.println("TODO: show player from renderer/virtual model");
+        if(parsedCommand instanceof ShowPlayerCommand showPlayerCommand){
+            handleShowPlayer(showPlayerCommand);
+            return;
         }
         if(parsedCommand instanceof PlaceTotemCommand placeTotemCommand){
             handlePlaceTotem(placeTotemCommand);
@@ -76,7 +73,6 @@ public class CliController {
         }
         if(parsedCommand instanceof PickCardCommand pickCardCommand){
             handlePickCard(pickCardCommand);
-            return;
         }
     }
 
@@ -188,5 +184,18 @@ public class CliController {
 
         System.out.println("BOTTOM ROW:");
         ViewBottomRow.print(state.getCardOnBoard());
+    }
+    public void handleShowPlayer(ShowPlayerCommand parsedCommand){
+        if(cliContext.getTotem()==null){
+            System.err.println("Totem is not set yet");
+        }
+        if(cliContext.getState()==CliState.MAIN_MENU || cliContext.getState()==CliState.LOBBY){
+            System.err.println("Tribe not available yet");
+            return;
+        }
+        VirtualGameState state = clientStateView.getVirtualGameState();
+
+        VirtualPlayerHand playerHand = state.getPlayerHands().get(cliContext.getTotem().getPlayerName());
+        new ViewPlayer().print(playerHand);
     }
 }

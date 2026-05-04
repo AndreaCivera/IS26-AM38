@@ -1,12 +1,13 @@
 package it.polimi.ingsw.am38.client.virtualmodel;
 
 import java.util.List;
+import java.util.Map;
 
 public class VirtualGameState{
     private final List<VirtualTotem> totems;
     private final VirtualBiddingTrail biddingTrail;
     private final VirtualCardOnBoard cardOnBoard;
-
+    private Map<VirtualTotem, VirtualPlayerHand> playerHands;
 
     public VirtualGameState(List<VirtualTotem> totems, VirtualBiddingTrail biddingTrail, VirtualCardOnBoard cardOnBoard) {
         this.totems = totems;
@@ -25,5 +26,9 @@ public class VirtualGameState{
 
     public VirtualCardOnBoard getCardOnBoard() {
         return cardOnBoard;
+    }
+
+    public Map<VirtualTotem, VirtualPlayerHand> getPlayerHands() {
+        return playerHands;
     }
 }

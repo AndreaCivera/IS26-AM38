@@ -1,6 +1,7 @@
-package it.polimi.ingsw.am38.view;
+package it.polimi.ingsw.am38.client.cli.rendering;
 
 import it.polimi.ingsw.am38.board.biddingTrail.BiddingCell;
+import it.polimi.ingsw.am38.client.cli.rendering.BoxUtils;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualBiddingCell;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualBiddingTrail;
 import it.polimi.ingsw.am38.virtualview.DTO.BiddingCellDTO;

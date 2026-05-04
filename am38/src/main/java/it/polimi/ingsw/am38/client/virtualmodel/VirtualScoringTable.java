@@ -4,7 +4,6 @@ package it.polimi.ingsw.am38.client.virtualmodel;
 import it.polimi.ingsw.am38.board.playerHand.*;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
 import it.polimi.ingsw.am38.utilities.Invention;
-
 import java.util.Map;
 
 public class VirtualScoringTable  {
