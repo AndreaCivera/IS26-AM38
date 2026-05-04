@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.network.api;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.DTO.CardDTO;
@@ -25,4 +26,5 @@ public interface Callback extends Remote {
     void close();
 
     void onError(GameException error)throws RemoteException;
+    void onError(ConnectionException error) throws RemoteException;
 }

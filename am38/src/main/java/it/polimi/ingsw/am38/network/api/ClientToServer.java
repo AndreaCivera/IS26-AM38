@@ -13,7 +13,7 @@ import java.util.List;
 public interface ClientToServer extends Remote {
     List<GameParameters> getGames() throws RemoteException;
 
-    void selectLobbyGame(String gameName) throws RemoteException;
+    void selectLobbyGame(String gameName, Callback callback) throws RemoteException;
 
     void addPlayer(ColorType color, String name, Callback callback) throws RemoteException;
 

@@ -1,14 +1,12 @@
 package it.polimi.ingsw.am38.network.connection;
 
-import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.network.game.LobbyGame;
-import it.polimi.ingsw.am38.network.message.PlayerState;
 
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-public class TimeoutManager {
+public class TimeoutManager{
 
     private final SessionManager sessionManager;
     private final long clientTimeout;

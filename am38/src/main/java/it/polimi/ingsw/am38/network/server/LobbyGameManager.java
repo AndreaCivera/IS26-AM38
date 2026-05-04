@@ -4,7 +4,6 @@ package it.polimi.ingsw.am38.network.server;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.network.ConfigLoader;
-import it.polimi.ingsw.am38.network.game.GameCoordinator;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.game.LobbyGame;
 
@@ -33,7 +32,7 @@ public class LobbyGameManager {
 
                 GameParameters params = new GameParameters(maxPlayers, name);
 
-                LobbyGame lobby = new GameCoordinator(params);
+                LobbyGame lobby = new LobbyGame(params);
 
                 map1.put(params, lobby);
                 map2.put(name, lobby);

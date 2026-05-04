@@ -1,8 +1,16 @@
 package it.polimi.ingsw.am38.network.connection;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
+import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.message.PlayerState;
+import it.polimi.ingsw.am38.network.server.RmiClientHandler;
+import it.polimi.ingsw.am38.network.server.SocketClientHandler;
+import it.polimi.ingsw.am38.network.servermessage.ErrorConnectionMessage;
 import it.polimi.ingsw.am38.network.update.IConnection;
 import it.polimi.ingsw.am38.network.update.IVirtualView;
 import it.polimi.ingsw.am38.DTO.CardDTO;
@@ -10,11 +18,17 @@ import it.polimi.ingsw.am38.DTO.GameStateDTO;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
 
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.PrintWriter;
+import java.net.Socket;
+import java.rmi.RemoteException;
 import java.util.List;
 
-public class ConnectionBroadcaster implements IVirtualView {
+public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
 
     private final SessionManager sessionManager;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     public ConnectionBroadcaster(SessionManager sessionManager) {
         this.sessionManager = sessionManager;
@@ -43,7 +57,6 @@ public class ConnectionBroadcaster implements IVirtualView {
         });
     }
 
-    // TODO gestire tutte le eccezioni legate alla trasmissione dei messaggi
     @Override
     public void updateSetPosition(TotemDTO dto, Integer pos) {
         broadcast(conn -> conn.updateSetPosition(dto, pos));
@@ -77,5 +90,34 @@ public class ConnectionBroadcaster implements IVirtualView {
         broadcast(conn -> conn.updatePlayerState(new TotemDTO(totem), state));
     }
 
+    @Override
+    public void updateError(Totem playerTotem, GameException gameException) {
+        IConnection connection = sessionManager.getConnection(playerTotem);
+        connection.updateError(gameException);
+    }
+
+    @Override
+    public void updateError(Totem playerTotem, ConnectionException connectionException) {
+        IConnection connection = sessionManager.getConnection(playerTotem);
+        connection.updateError(connectionException);
+    }
+
+    public void updateFailedAddPlayer(SocketClientHandler socketClientHandler) {
+        ConnectionException exception = new ConnectionException("Player parameters not valid", ConnectionErrorType.PLAYER_PARAMETERS_ALREADY_CHOSEN);
+        Socket socket = socketClientHandler.getSocket();
+        try{
+            String json = objectMapper.writeValueAsString(new ErrorConnectionMessage(exception));
+            PrintWriter outputStream = ;
+        }
+        catch (JsonProcessingException e){
+            System.out.println("Errore convertir json: " + e.getMessage());
+        } catch (IOException e) {
+            System.out.println("Errore IO json: " + e.getMessage());
+        }
+    }
+
+    public void updateFailedAddPlayer(Callback callback) throws RemoteException {
+        callback.onError(new ConnectionException("Player parameters not valid", ConnectionErrorType.PLAYER_PARAMETERS_ALREADY_CHOSEN));
+    }
 }
 

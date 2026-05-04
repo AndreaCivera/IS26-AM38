@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.network.update;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.message.PlayerState;
@@ -143,4 +144,14 @@ public class RMIConnection implements IConnection {
         safeCall(() -> callback.close());
     }
 
+    @Override
+    public void updateError(ConnectionException error) {
+        safeCall(() -> {
+            try {
+                callback.onError(error);
+            } catch (RemoteException e) {
+                throw new RuntimeException(e);
+            }
+        });
+    }
 }

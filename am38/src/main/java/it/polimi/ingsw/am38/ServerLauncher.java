@@ -7,10 +7,7 @@ import it.polimi.ingsw.am38.network.server.ServerBootstrap;
 public class ServerLauncher {
     public static void main(String[] args) {
         try {
-            EventQueue eventQueue = new EventQueue();
-            SessionManager sessionManager = new SessionManager();
-
-            ServerBootstrap.start(eventQueue, sessionManager);
+            ServerBootstrap.start();
         } catch (Exception e) {
             e.printStackTrace();
         }

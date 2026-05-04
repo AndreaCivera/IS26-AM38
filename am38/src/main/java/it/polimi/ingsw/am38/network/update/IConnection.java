@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.network.update;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.DTO.CardDTO;
@@ -22,6 +23,7 @@ public interface IConnection {
     void updatePlayerState(TotemDTO totemDTO, PlayerState playerState);
 
     void updateError(GameException error);
+    void updateError(ConnectionException error);
 
     Boolean isClosed();
     void close();

@@ -5,10 +5,8 @@ import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.network.game.LobbyGame;
+import it.polimi.ingsw.am38.network.game.gamevent.event.*;
 import it.polimi.ingsw.am38.network.message.*;
-import it.polimi.ingsw.am38.network.request.EventQueue;
-import it.polimi.ingsw.am38.network.game.gamevent.event.ChooseCard;
-import it.polimi.ingsw.am38.network.game.gamevent.event.SetPosition;
 import it.polimi.ingsw.am38.network.servermessage.GameLobbyListUpdate;
 import it.polimi.ingsw.am38.network.servermessage.ServerUpdateMapper;
 import it.polimi.ingsw.am38.network.servermessage.ErrorConnectionMessage;
@@ -22,28 +20,35 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class SocketClientHandler implements Runnable {
+
     private final Map<Class<?>, HandleClientTCPMessageMethod<?>> handleMap;
     private final BufferedReader in;
-    private LobbyGame lobbyGame;
+    private final PrintWriter out;
     private final ObjectMapper mapper = new ObjectMapper();
     private final Socket socket;
-    private final PrintWriter out;
+
+    private LobbyGame lobbyGame;
     private Totem totem;
-    private EventQueue eventQueue;
 
     public SocketClientHandler(Socket socket) throws Exception {
+        this.socket = socket;
         this.in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
         this.out = new PrintWriter(socket.getOutputStream(), true);
-        this.socket = socket;
+
         this.handleMap = new HashMap<>();
         initHandlers();
 
         this.totem = null;
+        this.lobbyGame = null;
 
-        ServerMessage message = new GameLobbyListUpdate(LobbyGameManager.getAllGamesAsList());
-        String json = ServerUpdateMapper.convertServerMessage(message);
-        out.println(json);
+        // invio lista lobby disponibili
+        ServerMessage msg = new GameLobbyListUpdate(LobbyGameManager.getAllGamesAsList());
+        out.println(ServerUpdateMapper.convertServerMessage(msg));
     }
+
+    // =========================
+    // MAIN LOOP
+    // =========================
 
     @Override
     public void run() {
@@ -51,11 +56,14 @@ public class SocketClientHandler implements Runnable {
             String msg;
 
             while ((msg = in.readLine()) != null) {
+
                 try {
-                    ClientMessage clientMessage = mapper.readValue(msg, ClientMessage.class);
+                    ClientMessage clientMessage =
+                            mapper.readValue(msg, ClientMessage.class);
+
                     dispatch(clientMessage);
-                }
-                catch (ConnectionException e) {
+
+                } catch (ConnectionException e) {
                     handleConnectionError(e);
                 }
             }
@@ -68,12 +76,17 @@ public class SocketClientHandler implements Runnable {
         }
     }
 
+    // =========================
+    // INIT HANDLERS
+    // =========================
+
     private void initHandlers() {
+
         handleMap.put(AddPlayerMessage.class,
                 (HandleClientTCPMessageMethod<AddPlayerMessage>) this::handleAddPlayer);
 
         handleMap.put(ReadyToPlayMessage.class,
-                (HandleClientTCPMessageMethod<ReadyToPlayMessage>) this::handlePlayerReady);
+                (HandleClientTCPMessageMethod<ReadyToPlayMessage>) this::handleReady);
 
         handleMap.put(Ping.class,
                 (HandleClientTCPMessageMethod<Ping>) this::handlePing);
@@ -85,58 +98,82 @@ public class SocketClientHandler implements Runnable {
                 (HandleClientTCPMessageMethod<ChooseCardMessage>) this::handleChooseCard);
 
         handleMap.put(SelectLobbyGameMessage.class,
-                (HandleClientTCPMessageMethod<SelectLobbyGameMessage>) this::handleSelectLobbyGame );
-
+                (HandleClientTCPMessageMethod<SelectLobbyGameMessage>) this::handleSelectLobby);
     }
 
-    private void handleAddPlayer(AddPlayerMessage addPlayerNetworkMessage){
-        if(totem == null || eventQueue == null){
-            lobbyGame.addPlayer(addPlayerNetworkMessage.getColor(), addPlayerNetworkMessage.getPlayerName(), this);
-        }
-        else{
-            throw new ConnectionException("Player Already Connected", ConnectionErrorType.PLAYER_ALREADY_CONNECTED);
+    // =========================
+    // HANDLERS → EVENTI
+    // =========================
+
+    private void handleAddPlayer(AddPlayerMessage msg) {
+        checkLobby();
+
+        lobbyGame.addGameEvent(
+                new AddSocketPlayer(
+                        msg.getColor(),
+                        msg.getPlayerName(),
+                        this
+                )
+        );
+    }
+
+    private void handleReady(ReadyToPlayMessage msg) {
+        checkPlayer();
+
+        lobbyGame.addGameEvent(
+                new ReadyToPlay(totem)
+        );
+    }
+
+    private void handlePing(Ping ping) {
+        if (totem != null && lobbyGame != null) {
+            lobbyGame.addGameEvent(
+                    new PingEvent(totem)
+            );
         }
     }
 
-    private void handlePing(Ping ping){
-        lobbyGame.playerConnectionAlive(totem);
+    private void handleSetPosition(SetPositionMessage msg) {
+        checkPlayer();
+
+        lobbyGame.addGameEvent(
+                new SetPosition(totem, msg.getPosition())
+        );
     }
 
-    private void handleSetPosition(SetPositionMessage positionMessage){
-        if(totem == null || eventQueue == null){
-            throw new ConnectionException("Player Not In Game Lobby", ConnectionErrorType.PLAYER_NOT_IN_GAME);
-        }
-        eventQueue.enqueue(new SetPosition(totem, positionMessage.getPosition()));
+    private void handleChooseCard(ChooseCardMessage msg) {
+        checkPlayer();
+
+        lobbyGame.addGameEvent(
+                new ChooseCard(
+                        totem,
+                        msg.getCharacterCard(),
+                        msg.getBuildingCard()
+                )
+        );
     }
 
-    private void handleChooseCard(ChooseCardMessage chooseCardMessage){
-        if(totem == null || eventQueue == null){
-            throw new ConnectionException("Player Not In Game Lobby", ConnectionErrorType.PLAYER_NOT_IN_GAME);
+    // =========================
+    // BOOTSTRAP LOBBY (unico diretto)
+    // =========================
+
+    private void handleSelectLobby(SelectLobbyGameMessage msg) {
+
+        if (totem != null) {
+            throw new ConnectionException(
+                    "Already connected",
+                    ConnectionErrorType.PLAYER_ALREADY_CONNECTED
+            );
         }
-        eventQueue.enqueue(new ChooseCard(totem, chooseCardMessage.getCharacterCard(), chooseCardMessage.getBuildingCard()));
+
+        LobbyGame lobby = LobbyGameManager.getGameById(msg.getLobbyId());
+
+        lobby.addGameEvent(new ConnectSocketPlayer(this)); // OK: bootstrap
     }
 
-    private void handlePlayerReady(ReadyToPlayMessage readyToPlayMessage){
-        if(totem == null || eventQueue == null){
-            throw new ConnectionException("Player Not In Game Lobby", ConnectionErrorType.PLAYER_NOT_IN_GAME);
-
-        }
-        lobbyGame.setPlayerReady(totem);
-    }
-
-    private void handleSelectLobbyGame(SelectLobbyGameMessage selectLobbyGameMessage){
-        if(totem != null || eventQueue != null){
-            throw new ConnectionException("Player already connected to lobby", ConnectionErrorType.PLAYER_ALREADY_CONNECTED);
-        }
-
-        try{
-            LobbyGame lobby = LobbyGameManager.getGameById(selectLobbyGameMessage.getLobbyId());
-            lobby.connectLobby(this);
-        }
-        catch(ConnectionException e){
-            handleConnectionError(e);
-        }
-    }
+    // =========================
+    // DISPATCH
+    // =========================
 
     @SuppressWarnings("unchecked")
     private <T extends ClientMessage> void dispatch(T message) throws Exception {
@@ -147,7 +184,30 @@ public class SocketClientHandler implements Runnable {
         if (handler != null) {
             handler.handle(message);
         } else {
-            System.out.println("Nessun handler per " + message.getClass().getSimpleName());
+            System.out.println("[WARN] No handler for "
+                    + message.getClass().getSimpleName());
+        }
+    }
+
+    // =========================
+    // UTILS
+    // =========================
+
+    private void checkLobby() {
+        if (lobbyGame == null) {
+            throw new ConnectionException(
+                    "Not connected to lobby",
+                    ConnectionErrorType.PLAYER_NOT_IN_GAME
+            );
+        }
+    }
+
+    private void checkPlayer() {
+        if (totem == null || lobbyGame == null) {
+            throw new ConnectionException(
+                    "Player not ready",
+                    ConnectionErrorType.PLAYER_NOT_IN_GAME
+            );
         }
     }
 
@@ -156,31 +216,38 @@ public class SocketClientHandler implements Runnable {
             if (socket != null && !socket.isClosed()) {
                 socket.close();
             }
-            System.out.println("Connessione chiusa: " + totem);
-
+            System.out.println("[Socket] Closed: " + totem);
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
-    public Socket getSocket() {
-        return socket;
-    }
+    // =========================
+    // CALLBACK DAL COORDINATOR
+    // =========================
 
-    public synchronized void acceptConnection(EventQueue eventQueue, Totem totem){
-        this.eventQueue = eventQueue;
+    public synchronized void acceptConnection(Totem totem) {
         this.totem = totem;
     }
 
-    private void handleConnectionError(ConnectionException exception){
-        ServerMessage message = new ErrorConnectionMessage(exception);
-
-        String json = ServerUpdateMapper.convertServerMessage(message);
-        out.println(json);
-    }
-
-    public synchronized void acceptLobby(LobbyGame lobbyGame){
+    public synchronized void acceptLobby(LobbyGame lobbyGame) {
         this.lobbyGame = lobbyGame;
     }
-}
 
+    // =========================
+    // ERROR HANDLING
+    // =========================
+
+    private void handleConnectionError(ConnectionException e) {
+        ServerMessage msg = new ErrorConnectionMessage(e);
+        out.println(ServerUpdateMapper.convertServerMessage(msg));
+    }
+
+    // =========================
+    // GETTER
+    // =========================
+
+    public Socket getSocket() {
+        return socket;
+    }
+}
