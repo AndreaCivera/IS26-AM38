@@ -1,7 +1,7 @@
 package it.polimi.ingsw.am38.network.servermessage;
 
 import it.polimi.ingsw.am38.network.message.PlayerState;
-import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
+import it.polimi.ingsw.am38.DTO.TotemDTO;
 
 public class NewPlayerStateUpdate extends ServerMessage{
     private final PlayerState playerState;

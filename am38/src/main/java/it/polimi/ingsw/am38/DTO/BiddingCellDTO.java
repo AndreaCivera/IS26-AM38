@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.virtualview.DTO;
+package it.polimi.ingsw.am38.DTO;
 
 public record BiddingCellDTO(
         Integer position,

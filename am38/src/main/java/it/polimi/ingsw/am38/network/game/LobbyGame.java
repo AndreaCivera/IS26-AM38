@@ -2,8 +2,6 @@ package it.polimi.ingsw.am38.network.game;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.client.network.RMIConnectionHandler;
-import it.polimi.ingsw.am38.client.network.TCPConnectionHandler;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.server.RmiClientHandler;

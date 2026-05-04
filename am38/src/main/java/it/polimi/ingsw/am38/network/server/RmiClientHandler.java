@@ -4,19 +4,15 @@ import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
-import it.polimi.ingsw.am38.network.connection.PlayerSession;
-import it.polimi.ingsw.am38.network.connection.SessionManager;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.game.LobbyGame;
-import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.request.EventQueue;
 import it.polimi.ingsw.am38.network.api.ClientToServer;
-import it.polimi.ingsw.am38.network.update.RMIConnection;
 import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.network.game.gamevent.event.ChooseCard;
 import it.polimi.ingsw.am38.network.game.gamevent.event.SetPosition;
-import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
+import it.polimi.ingsw.am38.DTO.CardDTO;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
@@ -27,7 +23,7 @@ public class RmiClientHandler extends UnicastRemoteObject implements ClientToSer
     private LobbyGame lobbyGame;
     private EventQueue eventQueue;
     private Totem totem;
-    private Callback  callback;
+    private Callback callback;
 
     protected RmiClientHandler() throws Exception {
     }
@@ -87,8 +83,8 @@ public class RmiClientHandler extends UnicastRemoteObject implements ClientToSer
     }
 
     @Override
-    public void ping(Totem totem) {
-        lobbyGame.playerConnectionAlive(totem);
+    public void ping() {
+        lobbyGame.playerConnectionAlive(this.totem);
     }
 
     public void acceptConnection(Totem totem, EventQueue eventQueue, Callback callback){
@@ -96,5 +92,4 @@ public class RmiClientHandler extends UnicastRemoteObject implements ClientToSer
         this.eventQueue = eventQueue;
         this.totem = totem;
     }
-
 }

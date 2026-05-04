@@ -5,7 +5,7 @@ import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.utilities.CardId;
-import it.polimi.ingsw.am38.virtualview.DTO.ScoringResultsDTO;
+import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 
 import java.util.ArrayList;
 import java.util.List;

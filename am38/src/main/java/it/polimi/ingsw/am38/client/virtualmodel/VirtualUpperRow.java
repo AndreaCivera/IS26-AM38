@@ -10,9 +10,7 @@ public class VirtualUpperRow {
     private List<CardId> characters;
 
     // Costruttore
-    public VirtualUpperRow(List<CardId> buildings,
-                           List<CardId> events,
-                           List<CardId> characters) {
+    public VirtualUpperRow(List<CardId> buildings, List<CardId> events, List<CardId> characters) {
         this.buildings = buildings;
         this.events = events;
         this.characters = characters;
