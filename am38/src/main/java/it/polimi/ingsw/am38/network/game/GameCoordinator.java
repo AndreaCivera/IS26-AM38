@@ -2,7 +2,6 @@ package it.polimi.ingsw.am38.network.game;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.client.network.RMIConnectionHandler;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.network.ConfigLoader;
@@ -177,7 +176,6 @@ public class GameCoordinator implements LobbyGame {
     @Override
     public void playerConnectionAlive(Totem totem) {
         PlayerSession session = sessionManager.getPlayerSession(totem);
-
         if (session != null && !session.isDisconnected()) {
             session.markClientAlive();
         }

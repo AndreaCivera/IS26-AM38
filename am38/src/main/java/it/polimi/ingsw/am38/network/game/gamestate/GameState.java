@@ -21,9 +21,9 @@ import it.polimi.ingsw.am38.observers.playerturn.PlayerTurnObserver;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.exceptions.*;
 import it.polimi.ingsw.am38.network.servermessage.errortype.ErrorType;
-import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
-import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
-import it.polimi.ingsw.am38.virtualview.DTO.DTOMapper;
+import it.polimi.ingsw.am38.DTO.CardDTO;
+import it.polimi.ingsw.am38.DTO.TotemDTO;
+import it.polimi.ingsw.am38.DTO.DTOMapper;
 
 
 import java.util.ArrayList;

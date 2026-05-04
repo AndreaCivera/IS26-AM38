@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.virtualview.DTO;
+package it.polimi.ingsw.am38.DTO;
 
 import java.util.Map;
 

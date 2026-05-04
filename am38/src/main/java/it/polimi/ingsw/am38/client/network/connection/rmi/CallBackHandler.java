@@ -6,14 +6,14 @@ import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.*;
-import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
-import it.polimi.ingsw.am38.virtualview.DTO.GameStateDTO;
-import it.polimi.ingsw.am38.virtualview.DTO.ScoringResultsDTO;
-import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
+import it.polimi.ingsw.am38.DTO.CardDTO;
+import it.polimi.ingsw.am38.DTO.GameStateDTO;
+import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
+import it.polimi.ingsw.am38.DTO.TotemDTO;
 
 import java.util.List;
 
-public class CallBackHandler  implements Callback {
+public class CallBackHandler implements Callback {
     private final MessageServerQueue queue;
 
     public CallBackHandler(MessageServerQueue queue) {

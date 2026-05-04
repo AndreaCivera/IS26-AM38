@@ -5,10 +5,10 @@ import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.update.IConnection;
 import it.polimi.ingsw.am38.network.update.IVirtualView;
-import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
-import it.polimi.ingsw.am38.virtualview.DTO.GameStateDTO;
-import it.polimi.ingsw.am38.virtualview.DTO.ScoringResultsDTO;
-import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
+import it.polimi.ingsw.am38.DTO.CardDTO;
+import it.polimi.ingsw.am38.DTO.GameStateDTO;
+import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
+import it.polimi.ingsw.am38.DTO.TotemDTO;
 
 import java.util.List;
 

@@ -1,6 +1,4 @@
-package it.polimi.ingsw.am38.virtualview.DTO;
-
-import java.util.List;
+package it.polimi.ingsw.am38.DTO;
 
 public record CardOnBoardDTO(
         BottomRowDTO bottomRowFromBottomRow,
