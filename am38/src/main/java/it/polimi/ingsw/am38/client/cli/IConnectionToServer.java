@@ -16,7 +16,7 @@ public interface IConnectionToServer {
 
     void selectLobbyGame(String gameName) throws ConnectionException;
 
-    void addPlayer(ColorType color, String name, Callback callback) throws ConnectionException;
+    void addPlayer(ColorType color, String name) throws ConnectionException;
 
     void readyToPlay() throws ConnectionException;
 

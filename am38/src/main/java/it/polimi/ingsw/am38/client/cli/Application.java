@@ -1,10 +1,13 @@
 package it.polimi.ingsw.am38.client.cli;
 
 
+import it.polimi.ingsw.am38.client.ClientState;
+import it.polimi.ingsw.am38.client.ClientStateView;
 import it.polimi.ingsw.am38.client.cli.controller.CliController;
 import it.polimi.ingsw.am38.client.cli.input.CommandParser;
 import it.polimi.ingsw.am38.client.cli.input.InputReader;
 import it.polimi.ingsw.am38.client.cli.input.ParsedCommand;
+import it.polimi.ingsw.am38.client.cli.resolver.CardSelectionResolver;
 import it.polimi.ingsw.am38.client.network.MessageServerQueue;
 import it.polimi.ingsw.am38.client.network.connection.ConnectionFactory;
 import it.polimi.ingsw.am38.client.network.connection.ConnectionProtocol;
@@ -39,9 +42,12 @@ public class Application {
 
             CommandParser commandParser = new CommandParser();
 
-            VirtualGameState  virtualGameState = null;
+            ClientState clientState = new ClientState();
+            ClientStateView clientStateView = clientState;
 
-            CliController controller = new CliController(context, connectionToServer,virtualGameState);
+            CardSelectionResolver resolver = new CardSelectionResolver();
+
+            CliController controller = new CliController(context, connectionToServer, resolver, clientStateView);
 
             System.out.println("CLI started. Type 'help' to show commands");
 

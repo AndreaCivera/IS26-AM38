@@ -1,13 +1,10 @@
 package it.polimi.ingsw.am38.view;
 
+import it.polimi.ingsw.am38.client.cli.rendering.BoxUtils;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class BoxUtilsTest {
 

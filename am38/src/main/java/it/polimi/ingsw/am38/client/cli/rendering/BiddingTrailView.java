@@ -1,6 +1,5 @@
-package it.polimi.ingsw.am38.view;
+package it.polimi.ingsw.am38.client.cli.rendering;
 
-import it.polimi.ingsw.am38.board.biddingTrail.BiddingCell;
 import it.polimi.ingsw.am38.virtualview.DTO.BiddingCellDTO;
 
 import java.util.ArrayList;

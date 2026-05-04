@@ -1,11 +1,10 @@
 package it.polimi.ingsw.am38.view;
 
 import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
+import it.polimi.ingsw.am38.client.cli.rendering.ViewBottomRow;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.virtualview.mapper.DTOVisitor;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class ViewBottomRowTest {
 

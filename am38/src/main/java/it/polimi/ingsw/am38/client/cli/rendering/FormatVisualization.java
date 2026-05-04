@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.view;
+package it.polimi.ingsw.am38.client.cli.rendering;
 
 public class FormatVisualization {
 

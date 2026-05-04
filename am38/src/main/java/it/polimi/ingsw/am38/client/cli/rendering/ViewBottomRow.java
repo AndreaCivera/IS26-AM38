@@ -1,11 +1,11 @@
-package it.polimi.ingsw.am38.view;
+package it.polimi.ingsw.am38.client.cli.rendering;
 
 import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class ViewUpperRow {
+public class ViewBottomRow {
 
     public static void print(List<CardDTO> upperCards){
 
@@ -20,5 +20,4 @@ public class ViewUpperRow {
 
 
     }
-
 }
