@@ -21,7 +21,7 @@ public class ViewPlayer {
         List<String[]> data = new ArrayList<>();
 
         for (Map.Entry<CharacterType, Integer> entry : numOfCharacters.entrySet()) {
-            System.out.println(entry.getKey() + " " + entry.getValue());
+            data.add(new String[]{entry.getKey() + " " + entry.getValue()});
         }
 
         BoxUtils.printHorizontalBoxes(data);
