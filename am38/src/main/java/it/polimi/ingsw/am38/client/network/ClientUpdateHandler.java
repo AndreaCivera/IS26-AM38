@@ -2,6 +2,7 @@ package it.polimi.ingsw.am38.client.network;
 
 import it.polimi.ingsw.am38.client.virtualmodel.DTOVirtualMapper;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.network.servermessage.GameLobbyListUpdate;
 import it.polimi.ingsw.am38.network.servermessage.NewPlayerConnectedUpdate;
 
 import java.util.HashMap;
@@ -29,5 +30,9 @@ public class ClientUpdateHandler implements Runnable{
     private void handle(NewPlayerConnectedUpdate newPlayerConnectedUpdate){
         VirtualTotem totem = DTOVirtualMapper.convertTo(newPlayerConnectedUpdate.getNewPlayer());
         view.onNewPlayerConnected(totem);
+    }
+
+    private void handle(GameLobbyListUpdate  gameLobbyListUpdate){
+        view.onConnectionToLobby(gameLobbyListUpdate.getGameList());
     }
 }

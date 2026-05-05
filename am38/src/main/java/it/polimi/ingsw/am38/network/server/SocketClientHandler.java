@@ -41,7 +41,7 @@ public class SocketClientHandler implements Runnable {
         this.totem = null;
         this.lobbyGame = null;
 
-        // invio lista lobby disponibili
+
         ServerMessage msg = new GameLobbyListUpdate(LobbyGameManager.getAllGamesAsList());
         out.println(ServerUpdateMapper.convertServerMessage(msg));
     }

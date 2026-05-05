@@ -4,6 +4,8 @@ import it.polimi.ingsw.am38.client.network.IView;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.gui.lobby.controller.LobbyController;
+import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 
@@ -11,16 +13,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class VitualGameState implements IView {
-    private VirtualGameState virtualGameState;
-    private final List<VirtualTotem> players;
+    private final LobbyController lobbyController;
 
-    public VitualGameState(){
-        this.players = new ArrayList<>();
+    public VitualGameState(LobbyController lobbyController) {
+        this.lobbyController = lobbyController;
     }
+
 
     @Override
     public void onStartGame(VirtualGameState virtualGameState) {
-        this.virtualGameState = virtualGameState;
+
     }
 
     @Override
@@ -49,7 +51,12 @@ public class VitualGameState implements IView {
     }
 
     @Override
-    public void onNewPlayerConnected(VirtualTotem totem) {
+    public void onConnectionToLobby(List<GameParameters> gameParameters) {
+        System.out.println("Connection to lobby");
+    }
 
+    @Override
+    public void onNewPlayerConnected(VirtualTotem totem) {
+        lobbyController.onNewPlayerConnected(totem);
     }
 }
