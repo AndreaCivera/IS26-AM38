@@ -80,18 +80,22 @@ public class CliController {
         if(parsedCommand instanceof PickCardCommand pickCardCommand){
             handlePickCard(pickCardCommand);
         }
+        if(parsedCommand instanceof SelectGameCommand selectGameCommand){
+            handleSelectGame(selectGameCommand);
+        }
     }
 
     private void showHelp(){
         System.out.println("""
-                help                                show this help
-                games                               show available games
-                join <gameId> <playerName> <color>  join a game
-                board                               show board
-                me                                  show your tribe
-                position <cell>                     choose a BiddingTrail cell, example: position 1
-                pick <upper/lower> <n>              pick a card, example: pick upper 2
-                quit                                exit
+                help                                    show this help
+                games                                   show available games
+                select game <gameName>                  select a game to join
+                join <gameName> <playerName> <color>    join a game
+                board                                   show board
+                me                                      show your tribe
+                position <cell>                         choose a BiddingTrail cell, example: position 1
+                pick <upper/lower> <n>                  pick a card, example: pick upper 2
+                quit                                    exit
                 exit
                 """);
     }
@@ -203,5 +207,18 @@ public class CliController {
 
         VirtualPlayerHand playerHand = state.getPlayerHands().get(cliContext.getTotem().getPlayerName());
         new ViewPlayer().print(playerHand);
+    }
+    public void handleSelectGame(SelectGameCommand parsedCommand){
+        if(cliContext.getTotem()==null){
+            System.err.println("Totem is not set yet");
+        }
+        if(cliContext.getState()!=CliState.LOBBY){
+            System.err.println("You cannot select your game");
+        }
+        try{
+            connectionToServer.selectLobbyGame(parsedCommand.gameName());
+        } catch (RemoteException e) {
+            System.err.println("Cannot select your game" + e.getMessage());
+        }
     }
 }

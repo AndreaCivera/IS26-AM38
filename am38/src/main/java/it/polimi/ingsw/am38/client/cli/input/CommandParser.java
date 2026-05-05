@@ -16,6 +16,7 @@ public class CommandParser {
         return switch (command) {
             case "help", "h", "?" -> parseHelp(tokens);
             case "games", "g" -> parseGames(tokens);
+            case "select", "s" -> parseSelect(tokens);
             case "join", "j" -> parseJoin(tokens);
             case "board", "b" -> parseBoard(tokens);
             case "me", "player", "tribe" -> parsePlayer(tokens);
@@ -104,13 +105,13 @@ public class CommandParser {
 
     private ParsedCommand parseJoin(String[] tokens) {
         if (tokens.length != 4) {
-            return new InvalidCommand("Usage: join <gameId> <playerName> <color>, example: join 1 John RED");
+            return new InvalidCommand("Usage: join <gameName> <playerName> <color>, example: join 1 John RED");
         }
-        int gameId;
+        String gameName;
         try {
-            gameId = Integer.parseInt(tokens[1]);
+            gameName = tokens[1];
         } catch (NumberFormatException e) {
-            return new InvalidCommand("Invalid gameId: " + tokens[1]);
+            return new InvalidCommand("Invalid gameName: " + tokens[1]);
         }
         ColorType color;
         try {
@@ -118,12 +119,19 @@ public class CommandParser {
         } catch (IllegalArgumentException e) {
             return new InvalidCommand("Invalid color: " + tokens[3]);
         }
-        return new JoinCommand(gameId, tokens[2], color);
+        return new JoinCommand(gameName, tokens[2], color);
     }
     private ParsedCommand parseGames(String[] tokens) {
         if (tokens.length != 1) {
             return new InvalidCommand("Usage: games");
         }
         return new GamesCommand();
+    }
+
+    private ParsedCommand parseSelect(String[] tokens){
+        if(tokens.length!=3){
+            return new  InvalidCommand("Usage: select game <gameName>");
+        }
+        return new SelectGameCommand(tokens[2]);
     }
 }

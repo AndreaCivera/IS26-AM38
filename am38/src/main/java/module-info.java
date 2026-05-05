@@ -21,4 +21,7 @@ module it.polimi.ingsw.am38 {
     exports it.polimi.ingsw.am38.gui.lobby.view;
     exports it.polimi.ingsw.am38.gui.lobby.controller;
     exports it.polimi.ingsw.am38.client.cli.rendering;
+    opens it.polimi.ingsw.am38.network.servermessage to com.fasterxml.jackson.databind;
+    opens it.polimi.ingsw.am38.network.game to com.fasterxml.jackson.databind;
+    opens it.polimi.ingsw.am38.network.message to com.fasterxml.jackson.databind;
 }
