@@ -17,6 +17,7 @@ import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.client.cli.rendering.BiddingTrailView;
 import it.polimi.ingsw.am38.client.cli.rendering.ViewPlayer;
 
+import java.rmi.ConnectException;
 import java.rmi.RemoteException;
 import java.util.List;
 
@@ -55,7 +56,12 @@ public class CliController {
         }
         if(parsedCommand instanceof JoinCommand joinCommand){
             Totem totem = new Totem(joinCommand.playerName(),joinCommand.color());
-            connectionToServer.addPlayer(totem.getColor(), totem.getPlayerName());
+            try{
+                connectionToServer.addPlayer(totem.getColor(), totem.getPlayerName());
+            } catch(RemoteException e){
+                System.err.println("Errore RMI" + e.getMessage());
+            }
+
             cliContext.setTotem(totem);
             return;
         }

@@ -55,7 +55,7 @@ public class RMIConnectionHandler implements IConnectionToServer {
 
     @Override
     public void selectLobbyGame(String gameName) throws ConnectionException, RemoteException {
-        server.selectLobbyGame(gameName);
+        server.selectLobbyGame(gameName, clientCallback);
     }
 
     @Override

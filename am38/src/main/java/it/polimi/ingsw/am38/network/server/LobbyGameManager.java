@@ -21,7 +21,7 @@ public class LobbyGameManager {
         Map<String, LobbyGame> map2 = new HashMap<>();
 
         try {
-            ConfigLoader config = new ConfigLoader("server.properties");
+            ConfigLoader config = new ConfigLoader("config.properties");
 
             int numGames = config.getInt("game.num");
 

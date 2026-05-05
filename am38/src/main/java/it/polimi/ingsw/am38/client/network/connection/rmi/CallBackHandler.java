@@ -2,6 +2,7 @@ package it.polimi.ingsw.am38.client.network.connection.rmi;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.network.MessageServerQueue;
+import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.message.PlayerState;
@@ -11,6 +12,7 @@ import it.polimi.ingsw.am38.DTO.GameStateDTO;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
 
+import java.rmi.RemoteException;
 import java.util.List;
 
 public class CallBackHandler implements Callback {
@@ -78,5 +80,10 @@ public class CallBackHandler implements Callback {
     public void onError(GameException error) {
         ErrorGameMessage msg = new ErrorGameMessage(error);
         queue.enqueue(msg);
+    }
+
+    @Override
+    public void onError(ConnectionException error) throws RemoteException {
+        //TODO
     }
 }

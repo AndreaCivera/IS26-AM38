@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.network.update;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.*;
@@ -83,6 +84,11 @@ public class TCPConnection implements IConnection {
         ErrorGameMessage errorGameMessage = new ErrorGameMessage(error);
         String json = ServerUpdateMapper.convertServerMessage(errorGameMessage);
         out.println();
+    }
+
+    @Override
+    public void updateError(ConnectionException error) {
+        //TODO
     }
 
     @Override

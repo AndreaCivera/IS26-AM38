@@ -107,7 +107,7 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
         Socket socket = socketClientHandler.getSocket();
         try{
             String json = objectMapper.writeValueAsString(new ErrorConnectionMessage(exception));
-            PrintWriter outputStream = ;
+            PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
         }
         catch (JsonProcessingException e){
             System.out.println("Errore convertir json: " + e.getMessage());
