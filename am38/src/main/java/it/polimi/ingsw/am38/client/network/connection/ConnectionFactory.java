@@ -4,7 +4,7 @@ import it.polimi.ingsw.am38.client.exceptions.FailedConnectionError;
 import it.polimi.ingsw.am38.client.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.client.network.MessageServerQueue;
 import it.polimi.ingsw.am38.client.network.RMIConnectionHandler;
-import it.polimi.ingsw.am38.client.network.TCPConnectionHandler;
+import it.polimi.ingsw.am38.client.network.SocketConnectionHandler;
 import it.polimi.ingsw.am38.client.network.connection.rmi.CallBackHandler;
 import it.polimi.ingsw.am38.network.ConfigLoader;
 import it.polimi.ingsw.am38.network.api.Callback;
@@ -25,7 +25,7 @@ public class ConnectionFactory {
                 Callback callback = new CallBackHandler(messageServerQueue);
                 return createRMI(config, callback);
 
-            case TCP:
+            case SOCKET:
                 return createSocket(config, messageServerQueue);
 
             default:
@@ -52,10 +52,10 @@ public class ConnectionFactory {
 
     private static IConnectionToServer createSocket(ConfigLoader config, MessageServerQueue messageServerQueue) throws FailedConnectionError {
         String host = config.getString("server.host");
-        int port = config.getInt("socket.port");
+        int port = config.getInt("socket.server.port");
         try {
             Socket socketClient = new Socket(host, port);
-            return new TCPConnectionHandler(socketClient, messageServerQueue);
+            return new SocketConnectionHandler(socketClient, messageServerQueue);
         } catch (IOException e) {
             throw new FailedConnectionError("Errore Connessione TCP");
         }

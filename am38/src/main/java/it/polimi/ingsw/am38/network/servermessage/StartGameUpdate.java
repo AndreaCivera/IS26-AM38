@@ -1,6 +1,6 @@
 package it.polimi.ingsw.am38.network.servermessage;
 
-import it.polimi.ingsw.am38.virtualview.DTO.GameStateDTO;
+import it.polimi.ingsw.am38.DTO.GameStateDTO;
 
 public class StartGameUpdate extends ServerMessage {
     private final GameStateDTO gameStateDTO;

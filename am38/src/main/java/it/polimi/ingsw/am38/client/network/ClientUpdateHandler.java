@@ -14,12 +14,11 @@ public class ClientUpdateHandler implements Runnable{
 
     Boolean running = true;
 
-    public ClientUpdateHandler(MessageServerQueue serverQueue, IView view, RMIConnectionHandler){
+    public ClientUpdateHandler(MessageServerQueue serverQueue, IView view){
         this.view = view;
         this.serverQueue = serverQueue;
         this.messageMethodMap = new HashMap<>();
-
-        messageMethodMap.put(NewPlayerConnectedUpdate.class, (handleUpdateMessageMethod<NewPlayerConnectedUpdate>) this::handle));
+        messageMethodMap.put(NewPlayerConnectedUpdate.class, (handleUpdateMessageMethod<NewPlayerConnectedUpdate>) this::handle);
     }
 
     @Override

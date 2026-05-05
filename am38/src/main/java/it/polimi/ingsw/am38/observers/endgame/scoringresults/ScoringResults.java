@@ -2,7 +2,7 @@ package it.polimi.ingsw.am38.observers.endgame.scoringresults;
 
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
+import it.polimi.ingsw.am38.DTO.TotemDTO;
 
 import java.util.*;
 

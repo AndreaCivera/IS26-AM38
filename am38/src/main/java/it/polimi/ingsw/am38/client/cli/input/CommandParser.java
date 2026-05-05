@@ -1,5 +1,7 @@
 package it.polimi.ingsw.am38.client.cli.input;
 
+import it.polimi.ingsw.am38.board.playerHand.ColorType;
+
 import it.polimi.ingsw.am38.client.cli.input.commands.*;
 
 public class CommandParser {
@@ -13,6 +15,9 @@ public class CommandParser {
 
         return switch (command) {
             case "help", "h", "?" -> parseHelp(tokens);
+            case "games", "g" -> parseGames(tokens);
+            case "select", "s" -> parseSelect(tokens);
+            case "join", "j" -> parseJoin(tokens);
             case "board", "b" -> parseBoard(tokens);
             case "me", "player", "tribe" -> parsePlayer(tokens);
             case "position", "pos" -> parsePosition(tokens);
@@ -69,7 +74,7 @@ public class CommandParser {
 
         CardRow row = switch (tokens[1].toLowerCase()) {
             case "upper", "u" -> CardRow.UPPER;
-            case "lower", "l" -> CardRow.LOWER;
+            case "bottom", "b", "lower", "l" -> CardRow.LOWER;
             default -> null;
         };
 
@@ -96,5 +101,37 @@ public class CommandParser {
             return new InvalidCommand("Usage: quit");
         }
         return new QuitCommand();
+    }
+
+    private ParsedCommand parseJoin(String[] tokens) {
+        if (tokens.length != 4) {
+            return new InvalidCommand("Usage: join <gameName> <playerName> <color>, example: join 1 John RED");
+        }
+        String gameName;
+        try {
+            gameName = tokens[1];
+        } catch (NumberFormatException e) {
+            return new InvalidCommand("Invalid gameName: " + tokens[1]);
+        }
+        ColorType color;
+        try {
+            color = ColorType.valueOf(tokens[3].trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            return new InvalidCommand("Invalid color: " + tokens[3]);
+        }
+        return new JoinCommand(gameName, tokens[2], color);
+    }
+    private ParsedCommand parseGames(String[] tokens) {
+        if (tokens.length != 1) {
+            return new InvalidCommand("Usage: games");
+        }
+        return new GamesCommand();
+    }
+
+    private ParsedCommand parseSelect(String[] tokens){
+        if(tokens.length!=3){
+            return new  InvalidCommand("Usage: select game <gameName>");
+        }
+        return new SelectGameCommand(tokens[2]);
     }
 }

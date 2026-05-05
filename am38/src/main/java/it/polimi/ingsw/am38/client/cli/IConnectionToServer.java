@@ -1,14 +1,25 @@
 package it.polimi.ingsw.am38.client.cli;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
-import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.utilities.CardId;
+import it.polimi.ingsw.am38.exceptions.ConnectionException;
+import it.polimi.ingsw.am38.network.game.GameParameters;
+import it.polimi.ingsw.am38.DTO.CardDTO;
 
+import java.rmi.RemoteException;
 import java.util.List;
 
 public interface IConnectionToServer {
-    void addPlayer(ColorType color, String playerName);
-    void readyToPlay(Totem totem);
-    void setPosition(Integer position, Totem totem);
-    void chooseCard(List<CardId> cardIds, Totem totem);
+    List<GameParameters> getGames() throws RemoteException;
+
+    void selectLobbyGame(String gameName) throws ConnectionException, RemoteException;
+
+    void addPlayer(ColorType color, String name) throws ConnectionException, RemoteException;
+
+    void readyToPlay() throws ConnectionException, RemoteException;
+
+    void setPosition(Integer position) throws RemoteException;
+
+    void chooseCard(List<CardDTO> selectedCharacters, List<CardDTO> selectedBuilding) throws RemoteException;
+
+    void ping() throws RemoteException;
 }

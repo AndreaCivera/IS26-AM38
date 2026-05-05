@@ -4,7 +4,7 @@ import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.update.IConnection;
-import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
+import it.polimi.ingsw.am38.DTO.TotemDTO;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -16,10 +16,6 @@ public class SessionManager {
     public SessionManager() {
         this.sessions = new ConcurrentHashMap<>();
     }
-
-    // =========================
-    // BASIC OPERATIONS
-    // =========================
 
     public boolean isConnected(Totem totemId) {
         return sessions.containsKey(totemId);
@@ -39,21 +35,15 @@ public class SessionManager {
     }
 
     public Collection<PlayerSession> getAllSessions() {
-        return sessions.values(); // safe con ConcurrentHashMap
+        return sessions.values();
     }
 
     public List<Totem> getAllTotems() {
         return new ArrayList<>(sessions.keySet());
     }
 
-    // =========================
-    // PLAYER MANAGEMENT
-    // =========================
-
     public void addPlayer(Totem totemId, PlayerSession session) {
         sessions.put(totemId, session);
-
-        // Snapshot per evitare race durante broadcast
         List<PlayerSession> snapshot = new ArrayList<>(sessions.values());
 
         for (PlayerSession s : snapshot) {
@@ -62,7 +52,6 @@ public class SessionManager {
                     s.getConnection().updateAddNewPlayer(new TotemDTO(totemId));
                 }
             } catch (Exception e) {
-                // Non bloccare il sistema per errori di rete
                 e.printStackTrace();
             }
         }
@@ -89,10 +78,6 @@ public class SessionManager {
             }
         }
     }
-
-    // =========================
-    // VALIDATION
-    // =========================
 
     public boolean isAlreadyChosen(ColorType colorType, String playerName) {
         // Snapshot = consistenza migliore

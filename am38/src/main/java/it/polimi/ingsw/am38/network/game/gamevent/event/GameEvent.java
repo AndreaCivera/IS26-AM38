@@ -11,8 +11,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 )
 @JsonSubTypes({
         @JsonSubTypes.Type(
-                value = AddPlayer.class,
-                name = "ADD_PLAYER"
+                value = AddSocketPlayer.class,
+                name = "ADD_SOCKET_PLAYER"
         ),
         @JsonSubTypes.Type(
                 value = ChooseCard.class,
@@ -29,7 +29,11 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(
                 value = PlayerDisconnected.class,
                 name = "PLAYER_DISCONNECTED"
-        )
+        ),
+        @JsonSubTypes.Type(
+                value = AddRmiPlayer.class,
+                name = "ADD_RMI_PLAYER"
+        ),
 })
 public abstract class GameEvent {
 }

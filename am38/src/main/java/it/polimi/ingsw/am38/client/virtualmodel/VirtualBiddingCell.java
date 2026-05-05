@@ -1,7 +1,5 @@
 package it.polimi.ingsw.am38.client.virtualmodel;
 
-import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
-
 public class VirtualBiddingCell {
     private Integer position;
     private Integer numOfCardsFromUpperRow;

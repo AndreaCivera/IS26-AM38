@@ -1,14 +1,16 @@
 package it.polimi.ingsw.am38.network.update;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.message.PlayerState;
-import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
-import it.polimi.ingsw.am38.virtualview.DTO.GameStateDTO;
-import it.polimi.ingsw.am38.virtualview.DTO.ScoringResultsDTO;
-import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
+import it.polimi.ingsw.am38.DTO.CardDTO;
+import it.polimi.ingsw.am38.DTO.GameStateDTO;
+import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
+import it.polimi.ingsw.am38.DTO.TotemDTO;
 
+import java.rmi.RemoteException;
 import java.util.List;
 
 public class RMIConnection implements IConnection {
@@ -34,47 +36,107 @@ public class RMIConnection implements IConnection {
     }
     @Override
     public void updateStartGame(GameStateDTO gameStateDTO) {
-        safeCall(() -> callback.onStartGame(gameStateDTO));
+        safeCall(() -> {
+            try {
+                callback.onStartGame(gameStateDTO);
+            } catch (RemoteException e) {
+                throw new RuntimeException(e);
+            }
+        });
     }
 
     @Override
     public void updateSetPosition(TotemDTO totemDTO, Integer position) {
-        safeCall(() -> callback.onSetPosition(totemDTO, position));
+        safeCall(() -> {
+            try {
+                callback.onSetPosition(totemDTO, position);
+            } catch (RemoteException e) {
+                throw new RuntimeException(e);
+            }
+        });
     }
 
     @Override
     public void updateRoundEnded(GameStateDTO gameStateDTO,  Integer roundNumber) {
-        safeCall(() -> callback.onRoundEnded(gameStateDTO, roundNumber));
+        safeCall(() -> {
+            try {
+                callback.onRoundEnded(gameStateDTO, roundNumber);
+            } catch (RemoteException e) {
+                throw new RuntimeException(e);
+            }
+        });
     }
 
     @Override
     public void updateEndGame(ScoringResultsDTO scoringResultsDTO) {
-        safeCall(() -> callback.onEndGame(scoringResultsDTO));
+        safeCall(() -> {
+            try {
+                callback.onEndGame(scoringResultsDTO);
+            } catch (RemoteException e) {
+                throw new RuntimeException(e);
+            }
+        });
     }
 
     @Override
     public void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList) {
-        safeCall(() -> callback.onChooseCard(totemDTO, cardDTOList));
+        safeCall(() -> {
+            try {
+                callback.onChooseCard(totemDTO, cardDTOList);
+            } catch (RemoteException e) {
+                throw new RuntimeException(e);
+            }
+        });
     }
 
     @Override
     public void updateAcceptedConnection(Totem totem) {
-        safeCall(() -> callback.updateAcceptedConnection(totem));
+        safeCall(() -> {
+            try {
+                callback.updateAcceptedConnection(totem);
+            } catch (RemoteException e) {
+                throw new RuntimeException(e);
+            }
+        });
     }
 
     @Override
     public void updateAddNewPlayer(TotemDTO totemDTO) {
-        safeCall(() -> callback.onAddNewPlayer(totemDTO));
+        safeCall(() -> {
+            try {
+                callback.onAddNewPlayer(totemDTO);
+            } catch (RemoteException e) {
+                throw new RuntimeException(e);
+            }
+        });
     }
 
     @Override
     public void updatePlayerState(TotemDTO totemDTO, PlayerState playerState) {
-        safeCall(() -> callback.onNewStatePlayer(totemDTO, playerState));
+        safeCall(() -> {
+            try {
+                callback.onNewStatePlayer(totemDTO, playerState);
+            } catch (RemoteException e) {
+                throw new RuntimeException(e);
+            }
+        });
     }
 
     @Override
     public void updateError(GameException error) {
-        safeCall(() -> callback.onError(error));
+        safeCall(() -> {
+            try {
+                callback.onError(error);
+            } catch (RemoteException e) {
+                throw new RuntimeException(e);
+            }
+        });
+    }
+
+    @Override
+    public Boolean isClosed() {
+        //TODO
+        return null;
     }
 
     @Override
@@ -82,4 +144,14 @@ public class RMIConnection implements IConnection {
         safeCall(() -> callback.close());
     }
 
+    @Override
+    public void updateError(ConnectionException error) {
+        safeCall(() -> {
+            try {
+                callback.onError(error);
+            } catch (RemoteException e) {
+                throw new RuntimeException(e);
+            }
+        });
+    }
 }

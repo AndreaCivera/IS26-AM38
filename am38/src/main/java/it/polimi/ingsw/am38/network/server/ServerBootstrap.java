@@ -1,17 +1,27 @@
 package it.polimi.ingsw.am38.network.server;
 
 import it.polimi.ingsw.am38.network.ConfigLoader;
-import it.polimi.ingsw.am38.network.connection.SessionManager;
-import it.polimi.ingsw.am38.network.request.EventQueue;
+import it.polimi.ingsw.am38.network.game.LobbyGame;
 
+import java.io.IOException;
 import java.rmi.Naming;
 import java.rmi.registry.LocateRegistry;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class ServerBootstrap {
-    public static void start(EventQueue eventQueue, SessionManager sessionManager) throws Exception {
 
+    public static void start() throws Exception {
+
+        try{
+            ExecutorService executor = Executors.newFixedThreadPool(new ConfigLoader("config.properties").getInt("game.nthread"));
+            for(LobbyGame lobbyGame: LobbyGameManager.getLobbies()){
+                executor.submit(lobbyGame);
+            }
+        } catch (IOException e) {
+            System.err.println(e);
+            return;
+        }
         // Carico config
         ConfigLoader config = new ConfigLoader("config.properties");
 
@@ -20,7 +30,7 @@ public class ServerBootstrap {
 
         // Socket server
         ExecutorService socketPool = Executors.newFixedThreadPool(config.getInt("network.max.clients"));
-        SocketServer socketServer = new SocketServer(config.getInt("socket.server.port"), sessionManager, eventQueue,socketPool);
+        SocketServer socketServer = new SocketServer(config.getInt("socket.server.port"),socketPool);
         new Thread(socketServer::start, "SocketServer-Thread").start();
 
         //RMI Server

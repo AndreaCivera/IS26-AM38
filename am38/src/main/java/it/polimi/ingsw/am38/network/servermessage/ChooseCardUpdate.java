@@ -1,7 +1,7 @@
 package it.polimi.ingsw.am38.network.servermessage;
 
-import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
-import it.polimi.ingsw.am38.virtualview.DTO.TotemDTO;
+import it.polimi.ingsw.am38.DTO.CardDTO;
+import it.polimi.ingsw.am38.DTO.TotemDTO;
 
 import java.util.List;
 
