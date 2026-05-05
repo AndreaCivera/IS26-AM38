@@ -2,6 +2,7 @@ package it.polimi.ingsw.am38.client.network.connection;
 
 import it.polimi.ingsw.am38.client.exceptions.FailedConnectionError;
 import it.polimi.ingsw.am38.client.cli.IConnectionToServer;
+import it.polimi.ingsw.am38.client.network.ClientUpdateHandler;
 import it.polimi.ingsw.am38.client.network.MessageServerQueue;
 import it.polimi.ingsw.am38.client.network.RMIConnectionHandler;
 import it.polimi.ingsw.am38.client.network.SocketConnectionHandler;
@@ -18,7 +19,7 @@ public class ConnectionFactory {
     public static IConnectionToServer createConnection(
             ConnectionProtocol protocol,
             ConfigLoader config,
-            MessageServerQueue messageServerQueue
+            ClientUpdateHandler clientUpdateHandler
     ) {
         switch (protocol) {
             case RMI:
@@ -50,7 +51,7 @@ public class ConnectionFactory {
         }
     }
 
-    private static IConnectionToServer createSocket(ConfigLoader config, MessageServerQueue messageServerQueue) throws FailedConnectionError {
+    private static IConnectionToServer createSocket(ConfigLoader config, ClientUpdateHandler clientUpdateHandler) throws FailedConnectionError {
         String host = config.getString("server.host");
         int port = config.getInt("socket.server.port");
         try {

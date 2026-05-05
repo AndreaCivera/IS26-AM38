@@ -3,15 +3,16 @@ package it.polimi.ingsw.am38.client.cli;
 
 import it.polimi.ingsw.am38.client.ClientState;
 import it.polimi.ingsw.am38.client.ClientStateView;
+import it.polimi.ingsw.am38.client.VitualGameState;
 import it.polimi.ingsw.am38.client.cli.controller.CliController;
 import it.polimi.ingsw.am38.client.cli.input.CommandParser;
 import it.polimi.ingsw.am38.client.cli.input.InputReader;
 import it.polimi.ingsw.am38.client.cli.input.ParsedCommand;
 import it.polimi.ingsw.am38.client.cli.resolver.CardSelectionResolver;
+import it.polimi.ingsw.am38.client.network.ClientUpdateHandler;
 import it.polimi.ingsw.am38.client.network.MessageServerQueue;
 import it.polimi.ingsw.am38.client.network.connection.ConnectionFactory;
 import it.polimi.ingsw.am38.client.network.connection.ConnectionProtocol;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.network.ConfigLoader;
 
 import java.io.IOException;
@@ -22,7 +23,7 @@ public class Application {
         CliContext context = new CliContext();
         IConnectionToServer connectionToServer;
         try {
-            MessageServerQueue messageServerQueue = new MessageServerQueue();
+            ClientUpdateHandler clientUpdateHandler = new ClientUpdateHandler(new MessageServerQueue(), new VitualGameState())
             ConfigLoader configLoader = new ConfigLoader("config.properties");
 
             connectionToServer =

@@ -157,6 +157,7 @@ public class CliController {
         );
 
     }
+
     private void handleShowGames(){
         try{
             List<GameParameters> games = connectionToServer.getGames();

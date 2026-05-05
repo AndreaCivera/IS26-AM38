@@ -25,6 +25,7 @@ public class SocketListener implements Runnable {
                 String msg;
                 while((msg = in.readLine()) != null){
                     try{
+                        System.out.println(msg);
                         ServerMessage serverMessage = mapper.readValue(msg, ServerMessage.class);
                         handler.enqueue(serverMessage);
 

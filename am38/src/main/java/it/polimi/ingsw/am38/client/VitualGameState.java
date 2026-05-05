@@ -13,10 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class VitualGameState implements IView {
-    private final LobbyController lobbyController;
 
-    public VitualGameState(LobbyController lobbyController) {
-        this.lobbyController = lobbyController;
+    public VitualGameState() {
     }
 
 
@@ -25,6 +23,8 @@ public class VitualGameState implements IView {
 
     }
 
+    Integer numOfSetPosition = 1;
+    Integer totalPLayer = 2;
     @Override
     public void onSetPosition(VirtualTotem totem, Integer position) {
 
@@ -53,10 +53,12 @@ public class VitualGameState implements IView {
     @Override
     public void onConnectionToLobby(List<GameParameters> gameParameters) {
         System.out.println("Connection to lobby");
+        for(GameParameters gameParameter: gameParameters) {
+            System.out.println("Game parameters: " + gameParameter.getGameName() + gameParameter.getNumberOfPlayers());
+        }
     }
 
     @Override
     public void onNewPlayerConnected(VirtualTotem totem) {
-        lobbyController.onNewPlayerConnected(totem);
     }
 }
