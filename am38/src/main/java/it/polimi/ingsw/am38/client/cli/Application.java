@@ -27,7 +27,7 @@ public class Application {
 
             connectionToServer =
                     ConnectionFactory.createConnection(
-                            ConnectionProtocol.TCP,
+                            ConnectionProtocol.SOCKET,
                             configLoader,
                             messageServerQueue
                     );
