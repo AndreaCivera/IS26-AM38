@@ -15,9 +15,9 @@ public class LobbyController{
         Platform.runLater(() -> lobbyView.addPlayer(player));
     }
 
-    public void onStartGame(int gameId) {
+    public void onStartGame(String gameName) {
         Platform.runLater(() -> {
-            System.out.println("Game started with id " + gameId);
+            System.out.println("Game started with name " + gameName);
             //gestire cambio scena
         });
     }

@@ -35,6 +35,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     private List<PlayerHand> players;
     private BiddingTrail biddingTrail;
     private CardOnBoard cardOnBoard;
+    private String gameName;
 
     // Observers
     private final EventObserver eventEnabler;
@@ -215,5 +216,10 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
     public List<Totem> getPlayerOrder() {
         return playerOrder;
+    }
+
+    public String getGameName() {
+        //TODO
+        return "TODO";
     }
 }
