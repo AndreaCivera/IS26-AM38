@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.client.network;
 
+import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.GameException;
@@ -27,7 +28,7 @@ public interface IView {
 
     void onNewPlayerConnected(VirtualTotem totem);
 
-    void onAcceptedConnection(VirtualTotem totem);
+    void onAcceptedConnection(Totem totem);
 
     void onNewPlayerState();
 

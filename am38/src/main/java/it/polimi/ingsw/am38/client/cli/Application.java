@@ -3,7 +3,7 @@ package it.polimi.ingsw.am38.client.cli;
 
 import it.polimi.ingsw.am38.client.ClientState;
 import it.polimi.ingsw.am38.client.ClientStateView;
-import it.polimi.ingsw.am38.client.VitualGameState;
+import it.polimi.ingsw.am38.client.GameContext;
 import it.polimi.ingsw.am38.client.cli.controller.CliController;
 import it.polimi.ingsw.am38.client.cli.input.CommandParser;
 import it.polimi.ingsw.am38.client.cli.input.InputReader;
@@ -23,7 +23,7 @@ public class Application {
         CliContext context = new CliContext();
         IConnectionToServer connectionToServer;
         try {
-            ClientUpdateHandler clientUpdateHandler = new ClientUpdateHandler(new MessageServerQueue(), new VitualGameState())
+            ClientUpdateHandler clientUpdateHandler = new ClientUpdateHandler(new MessageServerQueue(), new GameContext());
             ConfigLoader configLoader = new ConfigLoader("config.properties");
 
             connectionToServer =

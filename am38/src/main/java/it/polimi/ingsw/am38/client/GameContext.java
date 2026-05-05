@@ -1,30 +1,33 @@
 package it.polimi.ingsw.am38.client;
 
+import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.client.cli.CliState;
 import it.polimi.ingsw.am38.client.network.IView;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.GameException;
-import it.polimi.ingsw.am38.gui.lobby.controller.LobbyController;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 
-import java.util.ArrayList;
 import java.util.List;
 
-public class VitualGameState implements IView {
+public synchronized class  GameContext implements IView {
+    private VirtualGameState virtualGameState;
+    private CliState cliState;
+    private Totem totem;
 
-    public VitualGameState() {
+    public GameContext() {
+        // TODO rivedere null
+        this.totem = null;
+        this.virtualGameState = null;
     }
-
 
     @Override
     public void onStartGame(VirtualGameState virtualGameState) {
-
+        this.virtualGameState = virtualGameState;
     }
 
-    Integer numOfSetPosition = 1;
-    Integer totalPLayer = 2;
     @Override
     public void onSetPosition(VirtualTotem totem, Integer position) {
 
@@ -60,5 +63,25 @@ public class VitualGameState implements IView {
 
     @Override
     public void onNewPlayerConnected(VirtualTotem totem) {
+    }
+
+    @Override
+    public void onAcceptedConnection(Totem totem) {
+        this.totem = totem;
+    }
+
+    @Override
+    public void onNewPlayerState() {
+
+    }
+
+    @Override
+    public void onSocketConnectionError() {
+
+    }
+
+    @Override
+    public void onConnectionError() {
+
     }
 }
