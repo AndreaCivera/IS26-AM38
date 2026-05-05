@@ -1,6 +1,6 @@
 package it.polimi.ingsw.am38.client.cli.resolver;
 
-import it.polimi.ingsw.am38.virtualview.DTO.CardDTO;
+import it.polimi.ingsw.am38.DTO.CardDTO;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,5 +1,5 @@
 package it.polimi.ingsw.am38.client.cli.rendering;
-import it.polimi.ingsw.am38.virtualview.DTO.*;
+import it.polimi.ingsw.am38.DTO.*;
 
 public class ViewCard {
 
