@@ -30,7 +30,7 @@ public class Application {
                     ConnectionFactory.createConnection(
                             ConnectionProtocol.SOCKET,
                             configLoader,
-                            messageServerQueue
+                            clientUpdateHandler
                     );
         }
         catch (IOException e) {
@@ -43,8 +43,7 @@ public class Application {
 
             CommandParser commandParser = new CommandParser();
 
-            ClientState clientState = new ClientState();
-            ClientStateView clientStateView = clientState;
+            ClientStateView clientStateView = new ClientState();
 
             CardSelectionResolver resolver = new CardSelectionResolver();
 

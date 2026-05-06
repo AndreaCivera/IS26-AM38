@@ -15,15 +15,31 @@ import java.util.Map;
 public class ClientUpdateHandler implements Runnable{
     private final MessageServerQueue serverQueue;
     private final IView view;
-    private final Map<Class<?>, handleUpdateMessageMethod> messageMethodMap;
+    private final Map<Class<?>, HandleUpdateMessageMethod<?>> messageMethodMap;
 
-    Boolean running = true;
+    private volatile boolean running = true;
 
     public ClientUpdateHandler(MessageServerQueue serverQueue, IView view){
         this.view = view;
         this.serverQueue = serverQueue;
         this.messageMethodMap = new HashMap<>();
-        messageMethodMap.put(NewPlayerConnectedUpdate.class, (handleUpdateMessageMethod<NewPlayerConnectedUpdate>) this::handle);
+        register(NewPlayerConnectedUpdate.class, this::handle);
+        register(GameLobbyListUpdate.class, this::handle);
+        register(ChooseCardUpdate.class, this::handle);
+        register(AcceptedConnectionUpdate.class, this::handle);
+        register(StartGameUpdate.class, this::handle);
+        register(SetPositionUpdate.class, this::handle);
+        register(RoundEndedUpdate.class, this::handle);
+        register(NewPlayerStateUpdate.class, this::handle);
+        register(EndGameScoringUpdate.class, this::handle);
+        register(ErrorSocketConnectionMessage.class, this::handle);
+        register(ErrorGameMessage.class, this::handle);
+        register(ErrorConnectionMessage.class, this::handle);
+
+    }
+
+    private <T extends ServerMessage> void register(Class<T> clazz, HandleUpdateMessageMethod<T> handler) {
+        messageMethodMap.put(clazz, handler);
     }
 
     @Override
@@ -31,36 +47,20 @@ public class ClientUpdateHandler implements Runnable{
         while(running){
             try {
                 ServerMessage msg = serverQueue.take();
-                if (msg instanceof NewPlayerConnectedUpdate) {
-                    handle((NewPlayerConnectedUpdate) msg);
-                }
-                if (msg instanceof GameLobbyListUpdate) {
-                    handle((GameLobbyListUpdate) msg);
-                }
-                if (msg instanceof ChooseCardUpdate){
-                    handle((ChooseCardUpdate) msg);
-                }
-                if (msg instanceof AcceptedConnectionUpdate){
-                    handle((AcceptedConnectionUpdate) msg);
-                }
-                if (msg instanceof StartGameUpdate){
-                    handle((StartGameUpdate) msg);
-                }
-                if (msg instanceof SetPositionUpdate){
-                    handle((SetPositionUpdate) msg);
-                }
-                if (msg instanceof RoundEndedUpdate){
-                    handle((RoundEndedUpdate) msg);
-                }
-                if (msg instanceof NewPlayerStateUpdate){
-                    handle((NewPlayerStateUpdate) msg);
-                }
-                if (msg instanceof EndGameScoringUpdate){
-                    handle((EndGameScoringUpdate) msg);
-                }
+                dispatch(msg);
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T extends ServerMessage> void dispatch(T msg) {
+        HandleUpdateMessageMethod<T> handler = (HandleUpdateMessageMethod<T>) messageMethodMap.get(msg.getClass());
+        if (handler != null) {
+            handler.handle(msg);
+        } else {
+            System.err.println("No handler for " + msg.getClass());
         }
     }
 
