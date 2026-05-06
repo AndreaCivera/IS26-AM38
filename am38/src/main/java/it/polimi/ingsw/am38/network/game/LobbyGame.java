@@ -26,12 +26,10 @@ import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.math.BigInteger;
 import java.net.Socket;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
+import java.util.*;
 
 public class LobbyGame implements Runnable {
+
     private SessionManager sessionManager;
     private EventQueue eventQueue;
     private final GameParameters gameParameters;
@@ -39,47 +37,51 @@ public class LobbyGame implements Runnable {
     private final ConnectionBroadcaster connectionBroadcaster;
     private boolean gameStarted = false;
     private TimeoutManager timeoutManager;
-    private final Map<Class<? extends GameEvent>, IEventHandlerMethod<?>> gameEventReceivers;
 
-    public LobbyGame(
-            GameParameters gameParameters
-    ) {
+    // ✅ TYPE SAFE MAP
+    private final Map<Class<? extends GameEvent>, IEventHandlerMethod<? extends GameEvent>> gameEventReceivers;
+
+    public LobbyGame(GameParameters gameParameters) {
         this.sessionManager = new SessionManager();
-        gameEventReceivers = new HashMap<>();
+        this.gameEventReceivers = new HashMap<>();
+        initGameEventReceiver();
         this.connectionBroadcaster = new ConnectionBroadcaster(sessionManager);
         this.gameParameters = gameParameters;
         this.eventQueue = new EventQueue();
         this.messageReceiver = new ClientActionApplier(connectionBroadcaster, sessionManager);
     }
 
+    // ✅ REGISTER HELPER
+    private <E extends GameEvent> void registerHandler(
+            Class<E> clazz,
+            IEventHandlerMethod<E> handler
+    ) {
+        gameEventReceivers.put(clazz, handler);
+    }
+
     private void initGameEventReceiver() {
         gameEventReceivers.clear();
-        gameEventReceivers.put(AddSocketPlayer.class, (IEventHandlerMethod<AddSocketPlayer>) this::addPlayer);
-        gameEventReceivers.put(ChooseCard.class, (IEventHandlerMethod<ChooseCard>) this::handleChooseCard);
-        gameEventReceivers.put(SetPosition.class, (IEventHandlerMethod<SetPosition>) this::handleSetPosition);
-        gameEventReceivers.put(AddRmiPlayer.class, (IEventHandlerMethod<AddRmiPlayer>) this::addPlayer);
-        gameEventReceivers.put(ReadyToPlay.class, (IEventHandlerMethod<ReadyToPlay>) this::setPlayerReady);
-        gameEventReceivers.put(ConnectSocketPlayer.class, (IEventHandlerMethod<ConnectSocketPlayer>) this::connectLobby );
-        gameEventReceivers.put(ConnectRmiPlayer.class, (IEventHandlerMethod<ConnectRmiPlayer>) this::connectLobby );
-        gameEventReceivers.put(PingEvent.class, (IEventHandlerMethod<PingEvent>) this::playerConnectionAlive);
+
+        registerHandler(AddSocketPlayer.class, this::addPlayer);
+        registerHandler(ChooseCard.class, this::handleChooseCard);
+        registerHandler(SetPosition.class, this::handleSetPosition);
+        registerHandler(AddRmiPlayer.class, this::addPlayer);
+        registerHandler(ReadyToPlay.class, this::setPlayerReady);
+        registerHandler(ConnectSocketPlayer.class, this::connectLobby);
+        registerHandler(ConnectRmiPlayer.class, this::connectLobby);
+        registerHandler(PingEvent.class, this::playerConnectionAlive);
     }
+
     @Override
     public void run() {
         try {
             GameEvent gameEvent = eventQueue.take();
             dispatch(gameEvent);
-
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
+        } catch (ConnectionException | SocketException e) {
+            // TODO log error
         }
-        catch(ConnectionException e) {
-            //TODO print error
-        }
-        catch(SocketException e){
-            // TODO print error
-        }
-
-
     }
 
     private boolean readyToStartGame() {
@@ -118,109 +120,102 @@ public class LobbyGame implements Runnable {
         SocketClientHandler socketClientHandler = addSocketPlayer.getSocketClientHandler();
 
         Socket socket = socketClientHandler.getSocket();
-
         Totem totem = new Totem(playerName, colorType);
+
         if (gameStarted) {
-            throw new SocketException("Game already started",socket,
-                    ConnectionErrorType.LOBBY_FULL);
+            throw new SocketException("Game already started", socket, ConnectionErrorType.LOBBY_FULL);
         }
 
         if (sessionManager.size() >= gameParameters.numberOfPlayers()) {
-            throw new SocketException("Lobby full of player",socket,
-                    ConnectionErrorType.LOBBY_FULL);
+            throw new SocketException("Lobby full of player", socket, ConnectionErrorType.LOBBY_FULL);
         }
 
         if (sessionManager.isAlreadyChosen(colorType, playerName)) {
-            throw new SocketException("Player parameters already chosen",socket,
+            throw new SocketException("Player parameters already chosen", socket,
                     ConnectionErrorType.PLAYER_PARAMETERS_ALREADY_CHOSEN);
         }
 
-            try {
-                OutputStream outputStream = socket.getOutputStream();
+        try {
+            OutputStream outputStream = socket.getOutputStream();
 
-                PlayerSession session = new PlayerSession(
-                        totem,
-                        new TCPConnection(socket, new PrintWriter(outputStream, true))
-                );
+            PlayerSession session = new PlayerSession(
+                    totem,
+                    new TCPConnection(socket, new PrintWriter(outputStream, true))
+            );
 
-                sessionManager.addPlayer(totem, session);
+            sessionManager.addPlayer(totem, session);
+            socketClientHandler.acceptConnection(totem);
 
-                // fuori da sessionManager, ma dentro lock coordinatore → consistente
-                socketClientHandler.acceptConnection(totem);
-
-            } catch (IOException e) {
-                throw new ConnectionException("Connection request invalid",
-                        ConnectionErrorType.PLAYER_REQUEST_FAILED_SERVER_SIDE);
-            }
+        } catch (IOException e) {
+            throw new ConnectionException("Connection request invalid",
+                    ConnectionErrorType.PLAYER_REQUEST_FAILED_SERVER_SIDE);
         }
-
+    }
 
     private void addPlayer(AddRmiPlayer addRmiPlayer) {
         ColorType colorType = addRmiPlayer.getColor();
-        String playerName =  addRmiPlayer.getPlayerName();
-        RmiClientHandler rmiConnectionHandler = addRmiPlayer.getRmiClientHandler();
+        String playerName = addRmiPlayer.getPlayerName();
+        RmiClientHandler handler = addRmiPlayer.getRmiClientHandler();
         Callback callback = addRmiPlayer.getCallback();
 
         Totem totem = new Totem(playerName, colorType);
-            if (gameStarted) {
-                throw new RmiException("Game already started",callback,
-                        ConnectionErrorType.LOBBY_FULL);
-            }
 
-            if (sessionManager.size() >= gameParameters.numberOfPlayers()) {
-                throw new RmiException("Lobby full of player",callback,
-                        ConnectionErrorType.LOBBY_FULL);
-            }
-
-            if (sessionManager.isAlreadyChosen(colorType, playerName)) {
-                throw new RmiException("Player parameters already chosen",callback,
-                        ConnectionErrorType.PLAYER_PARAMETERS_ALREADY_CHOSEN);
-            }
-
-            try {
-                PlayerSession session = new PlayerSession(
-                        totem,
-                        new RMIConnection(callback)
-                );
-
-                sessionManager.addPlayer(totem, session);
-
-                rmiConnectionHandler.acceptConnection(totem, callback);
-            } catch (Exception e) {
-                throw new ConnectionException("Connection request invalid",
-                        ConnectionErrorType.PLAYER_REQUEST_FAILED_SERVER_SIDE);
-            }
+        if (gameStarted) {
+            throw new RmiException("Game already started", callback, ConnectionErrorType.LOBBY_FULL);
         }
 
+        if (sessionManager.size() >= gameParameters.numberOfPlayers()) {
+            throw new RmiException("Lobby full of player", callback, ConnectionErrorType.LOBBY_FULL);
+        }
+
+        if (sessionManager.isAlreadyChosen(colorType, playerName)) {
+            throw new RmiException("Player parameters already chosen", callback,
+                    ConnectionErrorType.PLAYER_PARAMETERS_ALREADY_CHOSEN);
+        }
+
+        try {
+            PlayerSession session = new PlayerSession(
+                    totem,
+                    new RMIConnection(callback)
+            );
+
+            sessionManager.addPlayer(totem, session);
+            handler.acceptConnection(totem, callback);
+
+        } catch (Exception e) {
+            throw new ConnectionException("Connection request invalid",
+                    ConnectionErrorType.PLAYER_REQUEST_FAILED_SERVER_SIDE);
+        }
+    }
 
     private void playerConnectionAlive(PingEvent ping) {
         Totem totem = ping.getTotem();
         PlayerSession session = sessionManager.getPlayerSession(totem);
+
         if (session != null && !session.isDisconnected()) {
             session.markClientAlive();
         }
     }
 
-    private void connectLobby(ConnectSocketPlayer connectSocketPlayer) throws ConnectionException {
-        SocketClientHandler socketClientHandler = connectSocketPlayer.getSocketClientHandler();
-        if(sessionManager.size() >= gameParameters.numberOfPlayers()) {
-            throw new SocketException("Lobby full", socketClientHandler.getSocket(),ConnectionErrorType.LOBBY_FULL);
+    private void connectLobby(ConnectSocketPlayer e) throws ConnectionException {
+        if (sessionManager.size() >= gameParameters.numberOfPlayers()) {
+            throw new SocketException("Lobby full", e.getSocketClientHandler().getSocket(),
+                    ConnectionErrorType.LOBBY_FULL);
         }
-        else socketClientHandler.acceptLobby(this);
+        e.getSocketClientHandler().acceptLobby(this);
     }
 
-
-    private void connectLobby(ConnectRmiPlayer connectRmiPlayer) throws ConnectionException {
-        RmiClientHandler rmiClientHandler = connectRmiPlayer.getHandler();
-        if(sessionManager.size() >= gameParameters.numberOfPlayers()) {
-            throw new RmiException("Lobby full", rmiClientHandler.getCallback(),ConnectionErrorType.LOBBY_FULL);
+    private void connectLobby(ConnectRmiPlayer e) throws ConnectionException {
+        if (sessionManager.size() >= gameParameters.numberOfPlayers()) {
+            throw new RmiException("Lobby full", e.getHandler().getCallback(),
+                    ConnectionErrorType.LOBBY_FULL);
         }
     }
 
-
-    private void setPlayerReady(ReadyToPlay readyToPlay) {
-        Totem totem = readyToPlay.getTotem();
+    private void setPlayerReady(ReadyToPlay e) {
+        Totem totem = e.getTotem();
         sessionManager.setPlayerState(totem, PlayerState.READY_TO_PLAY);
+
         if (!gameStarted && readyToStartGame()) {
             synchronized (this) {
                 if (!gameStarted && readyToStartGame()) {
@@ -231,29 +226,19 @@ public class LobbyGame implements Runnable {
         }
     }
 
-
-    public synchronized void endGame() {
-        if(gameStarted) {
-            synchronized (this) {
-                gameStarted = false;
-                eventQueue = new EventQueue();
-                sessionManager = new SessionManager();
-            }
-        }
+    private void handleSetPosition(SetPosition e) {
+        messageReceiver.handle(e);
     }
 
-    private void handleSetPosition(SetPosition setPosition) {
-        messageReceiver.handle(setPosition);
+    private void handleChooseCard(ChooseCard e) {
+        messageReceiver.handle(e);
     }
 
-    private void handleChooseCard(ChooseCard chooseCard) {
-        messageReceiver.handle(chooseCard);
-    }
+    private void dispatch(GameEvent event)
+            throws ConnectionException, GameException, SocketException, RmiException {
 
-    @SuppressWarnings("unchecked")
-    private void dispatch(GameEvent event) throws ConnectionException, GameException, SocketException, RmiException{
-        IEventHandlerMethod<GameEvent> handler =
-                (IEventHandlerMethod<GameEvent>) gameEventReceivers.get(event.getClass());
+        IEventHandlerMethod<? extends GameEvent> handler =
+                gameEventReceivers.get(event.getClass());
 
         if (handler == null) {
             System.err.println("[WARN] No handler for event: "
@@ -261,12 +246,28 @@ public class LobbyGame implements Runnable {
             return;
         }
 
-        handler.handle(event);
+        dispatchSafe(event, handler);
+    }
+
+    @SuppressWarnings("unchecked")
+    private <E extends GameEvent> void dispatchSafe(
+            GameEvent event,
+            IEventHandlerMethod<? extends GameEvent> rawHandler)
+            throws ConnectionException, GameException, SocketException, RmiException {
+
+        IEventHandlerMethod<E> handler = (IEventHandlerMethod<E>) rawHandler;
+        handler.handle((E) event);
     }
 
     public void addGameEvent(GameEvent gameEvent) {
         eventQueue.enqueue(gameEvent);
     }
 
-
+    public synchronized void endGame() {
+        if (gameStarted) {
+            gameStarted = false;
+            eventQueue = new EventQueue();
+            sessionManager = new SessionManager();
+        }
+    }
 }
