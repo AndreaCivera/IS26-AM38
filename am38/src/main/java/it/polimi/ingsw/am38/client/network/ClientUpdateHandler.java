@@ -89,7 +89,8 @@ public class ClientUpdateHandler implements Runnable{
     }
 
     private void handle(AcceptedConnectionUpdate acceptedConnectionUpdate){
-        //TODO
+        heartbeatManager.start();
+        view.onAcceptedConnection(acceptedConnectionUpdate.getTotem());
     }
 
     private void handle(StartGameUpdate startGameUpdate){
@@ -129,7 +130,6 @@ public class ClientUpdateHandler implements Runnable{
 
     private void handle(SelectedGameLobbyUpdate selectedGameLobbyUpdate){
         List<VirtualTotem> totems = new ArrayList<>();
-        heartbeatManager.start();
         for(TotemDTO totemDTO : selectedGameLobbyUpdate.getPlayers()){
             VirtualTotem totem = DTOVirtualMapper.convertTo(totemDTO);
             totems.add(totem);
@@ -138,7 +138,8 @@ public class ClientUpdateHandler implements Runnable{
     }
 
     private void handle(Pong pong){
-        heartbeatManager.notifyServerAlive();
+        System.out.println("Bong Ricevuto");
+        heartbeatManager.notifyPong();
     }
 
     public MessageServerQueue getServerQueue() {

@@ -76,10 +76,6 @@ public class SocketClientHandler implements Runnable {
         }
     }
 
-    // =========================
-    // INIT HANDLERS
-    // =========================
-
     private void initHandlers() {
 
         handleMap.put(AddPlayerMessage.class, (HandleClientTCPMessageMethod<AddPlayerMessage>) this::handleAddPlayer);
@@ -171,10 +167,6 @@ public class SocketClientHandler implements Runnable {
         }
     }
 
-    // =========================
-    // UTILS
-    // =========================
-
     private void checkLobby() {
         if (lobbyGame == null) {
             throw new ConnectionException(
@@ -203,10 +195,6 @@ public class SocketClientHandler implements Runnable {
             e.printStackTrace();
         }
     }
-
-    // =========================
-    // CALLBACK DAL COORDINATOR
-    // =========================
 
     public synchronized void acceptConnection(Totem totem) {
         this.totem = totem;

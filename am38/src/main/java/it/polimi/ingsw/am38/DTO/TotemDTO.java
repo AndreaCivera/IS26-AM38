@@ -1,18 +1,29 @@
 package it.polimi.ingsw.am38.DTO;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 
 public class TotemDTO {
+
     private final ColorType colorType;
     private final String playerName;
 
+    @JsonCreator
+    public TotemDTO(
+            @JsonProperty("colorType") ColorType colorType,
+            @JsonProperty("playerName") String playerName
+    ) {
+        this.colorType = colorType;
+        this.playerName = playerName;
+    }
+
     public TotemDTO(Totem totem) {
-        if(totem == null){
+        if (totem == null) {
             this.colorType = null;
             this.playerName = null;
-        }
-        else{
+        } else {
             this.colorType = totem.getColor();
             this.playerName = totem.getPlayerName();
         }
@@ -21,6 +32,7 @@ public class TotemDTO {
     public ColorType getColorType() {
         return colorType;
     }
+
     public String getPlayerName() {
         return playerName;
     }

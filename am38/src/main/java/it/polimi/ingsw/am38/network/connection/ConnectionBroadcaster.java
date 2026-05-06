@@ -119,5 +119,15 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
     public void updateFailedAddPlayer(Callback callback) throws RemoteException {
         callback.onError(new ConnectionException("Player parameters not valid", ConnectionErrorType.PLAYER_PARAMETERS_ALREADY_CHOSEN));
     }
+
+    public void updateNewPlayer(Totem totem){
+        for(PlayerSession session : sessionManager.getAllSessions()){
+            if(session.getTotem().equals(totem)){
+                IConnection connection = sessionManager.getConnection(totem);
+                connection.updateAcceptedConnection(totem);
+            }
+            else session.getConnection().updateAddNewPlayer(new  TotemDTO(totem));
+        }
+    }
 }
 

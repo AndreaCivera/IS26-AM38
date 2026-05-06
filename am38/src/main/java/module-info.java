@@ -25,4 +25,5 @@ module it.polimi.ingsw.am38 {
     opens it.polimi.ingsw.am38.network.game to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.network.message to com.fasterxml.jackson.databind;
     exports it.polimi.ingsw.am38.board.playerHand to com.fasterxml.jackson.databind;
+    opens it.polimi.ingsw.am38.DTO to com.fasterxml.jackson.databind;
 }

@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.client.cli.output;
 
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
+import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.GameException;
@@ -14,6 +15,8 @@ public interface CliOutPrinter {
 
     void onConnectionServerFailed();
 
+    void onAcceptedInGame(Totem totem);
+
     void onSetPosition(VirtualTotem totem, Integer position);
 
     void onRoundEnded(VirtualGameState gameState, Integer roundNumber);
@@ -24,7 +27,8 @@ public interface CliOutPrinter {
 
     void onGameException(GameException gameException);
 
-    void onConnectionToLobby(List<GameParameters> gameParameters);
+    void onConnectionToLobby(List<VirtualTotem> gameParameters);
 
     void onNewPlayerConnected(VirtualTotem totem);
+
 }

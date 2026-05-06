@@ -69,7 +69,10 @@ public class HeartbeatManager {
 
     public void notifyServerAlive() {
         lastReceivedPong = System.nanoTime();
-        System.out.println("Pong ricevuto!");
+    }
+
+    public void notifyPong() {
+        lastReceivedPong = System.nanoTime();
     }
 
     private void onConnectionLost() {

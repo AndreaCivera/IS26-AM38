@@ -70,15 +70,12 @@ public class CliController {
 
         handlers.put(JoinCommand.class, cmd -> {
             JoinCommand c = (JoinCommand) cmd;
-            Totem totem = new Totem(c.playerName(), c.color());
 
             try {
-                connectionToServer.addPlayer(totem.getColor(), totem.getPlayerName());
+                connectionToServer.addPlayer(c.color(), c.playerName());
             } catch (RemoteException e) {
                 System.err.println("Errore RMI " + e.getMessage());
             }
-
-            cliContext.setTotem(totem);
         });
 
         handlers.put(ShowBoardCommand.class, cmd -> handleShowBoard());

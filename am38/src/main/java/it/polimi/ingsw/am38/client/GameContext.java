@@ -5,7 +5,6 @@ import it.polimi.ingsw.am38.client.cli.CliContext;
 import it.polimi.ingsw.am38.client.cli.CliState;
 import it.polimi.ingsw.am38.client.cli.output.CliOutPrinter;
 import it.polimi.ingsw.am38.client.cli.output.CliServerResponseHandler;
-import it.polimi.ingsw.am38.client.network.ClientUpdateHandler;
 import it.polimi.ingsw.am38.client.network.IView;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualCardOnBoard;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
@@ -101,6 +100,7 @@ public class GameContext implements IView {
     public void onAcceptedConnection(Totem totem) {
         cliContext.setTotem(totem);
         cliContext.setState(CliState.LOBBY);
+        outPrinter.onAcceptedInGame(totem);
     }
 
     @Override
@@ -126,6 +126,8 @@ public class GameContext implements IView {
         for(VirtualTotem virtualTotem : playerInLobby) {
             cliContext.getVirtualGameState().getPlayerHands().put(virtualTotem, null);
         }
+
+        outPrinter.onConnectionToLobby(playerInLobby);
     }
 
     public void connectionFailed(){

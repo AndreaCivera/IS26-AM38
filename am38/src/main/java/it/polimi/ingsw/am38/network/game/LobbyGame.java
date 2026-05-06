@@ -144,6 +144,8 @@ public class LobbyGame implements Runnable {
             sessionManager.addPlayer(totem, session);
             socketClientHandler.acceptConnection(totem);
 
+            connectionBroadcaster.updateNewPlayer(totem);
+
         } catch (IOException e) {
             throw new ConnectionException("Connection request invalid",
                     ConnectionErrorType.PLAYER_REQUEST_FAILED_SERVER_SIDE);
@@ -179,6 +181,9 @@ public class LobbyGame implements Runnable {
 
             sessionManager.addPlayer(totem, session);
             handler.acceptConnection(totem, callback);
+
+            connectionBroadcaster.updateNewPlayer(totem);
+
 
         } catch (Exception e) {
             throw new ConnectionException("Connection request invalid",
