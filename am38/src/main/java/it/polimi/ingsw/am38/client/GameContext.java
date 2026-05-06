@@ -1,52 +1,79 @@
 package it.polimi.ingsw.am38.client;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.client.cli.CliContext;
 import it.polimi.ingsw.am38.client.cli.CliState;
+import it.polimi.ingsw.am38.client.network.ClientUpdateHandler;
 import it.polimi.ingsw.am38.client.network.IView;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualCardOnBoard;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.game.GameParameters;
+import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 
+import java.util.ArrayList;
 import java.util.List;
 
-public synchronized class  GameContext implements IView {
+public class GameContext implements IView {
     private VirtualGameState virtualGameState;
-    private CliState cliState;
-    private Totem totem;
+    private final CliContext cliContext;
+    private final List<VirtualTotem> totemsOrder;
 
-    public GameContext() {
-        // TODO rivedere null
-        this.totem = null;
+    public GameContext(CliContext cliContext) {
         this.virtualGameState = null;
+        this.cliContext = cliContext;
+        totemsOrder = new ArrayList<VirtualTotem>();
     }
 
     @Override
     public void onStartGame(VirtualGameState virtualGameState) {
         this.virtualGameState = virtualGameState;
+        cliContext.setState(CliState.START_GAME);
+        if(!totemsOrder.isEmpty()) totemsOrder.clear();
+        totemsOrder.addAll(virtualGameState.getTotems());
+        if(totemsOrder.getFirst().compare(cliContext.getTotem())) cliContext.setState(CliState.WAITING_TURN);
     }
 
     @Override
     public void onSetPosition(VirtualTotem totem, Integer position) {
-
+        virtualGameState.getBiddingTrail().getBiddingCells().get(position).setTotem(totem);
+        totemsOrder.remove(totem);
+        if(totemsOrder.getFirst().compare(cliContext.getTotem())) cliContext.setState(CliState.CHOOSING_POSITION);
     }
 
     @Override
     public void onRoundEnded(VirtualGameState gameState, Integer roundNumber) {
-
+        cliContext.setState(CliState.GAME_OVER);
     }
 
     @Override
     public void onEndGame(ScoringResultsDTO scoringResults) {
-        // TODO
+        cliContext.setState(CliState.GAME_OVER);
     }
+
 
     @Override
     public void onChooseCard(VirtualTotem totem, List<CardId> cards) {
+        VirtualCardOnBoard board = virtualGameState.getCardOnBoard();
 
+        // Upper row
+        board.getVirtualUpperRow().getCharacters().removeAll(cards);
+        board.getVirtualUpperRow().getBuildings().removeAll(cards);
+        board.getVirtualUpperRow().getEvents().removeAll(cards);
+
+        // Bottom row
+        board.getVirtualBottomRow().getBuildings().removeAll(cards);
+        board.getVirtualBottomRow().getCharacters().removeAll(cards);
+        board.getVirtualBottomRow().getEvents().removeAll(cards);
+
+        totemsOrder.remove(totem);
+        if(totemsOrder.getFirst().compare(cliContext.getTotem())) {cliContext.setState(CliState.CHOOSING_CARD);}
     }
+
+
 
     @Override
     public void onGameException(GameException gameException) {
@@ -55,24 +82,28 @@ public synchronized class  GameContext implements IView {
 
     @Override
     public void onConnectionToLobby(List<GameParameters> gameParameters) {
-        System.out.println("Connection to lobby");
-        for(GameParameters gameParameter: gameParameters) {
-            System.out.println("Game parameters: " + gameParameter.getGameName() + gameParameter.getNumberOfPlayers());
-        }
+        cliContext.setGameParameters(gameParameters);
+        cliContext.setState(CliState.MAIN_MENU);
     }
 
     @Override
     public void onNewPlayerConnected(VirtualTotem totem) {
+        virtualGameState.getTotems().add(totem);
+        cliContext.setState(CliState.LOBBY);
     }
 
     @Override
     public void onAcceptedConnection(Totem totem) {
-        this.totem = totem;
+        cliContext.setTotem(totem);
+        cliContext.setState(CliState.LOBBY);
     }
 
     @Override
-    public void onNewPlayerState() {
-
+    public void onNewPlayerState(PlayerState playerState, VirtualTotem totem) {
+        virtualGameState.getTotems().stream()
+                .filter(virtualTotem -> virtualTotem.equals(totem))
+                .findFirst()
+                .ifPresent(virtualTotem -> {virtualTotem.setPlayerState(playerState);});
     }
 
     @Override

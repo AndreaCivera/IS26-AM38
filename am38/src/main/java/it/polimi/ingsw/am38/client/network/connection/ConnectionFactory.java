@@ -12,6 +12,7 @@ import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.api.ClientToServer;
 
 import java.io.IOException;
+import java.lang.classfile.MethodElement;
 import java.net.Socket;
 import java.rmi.Naming;
 
@@ -19,7 +20,7 @@ public class ConnectionFactory {
     public static IConnectionToServer createConnection(
             ConnectionProtocol protocol,
             ConfigLoader config,
-            ClientUpdateHandler clientUpdateHandler
+            MessageServerQueue messageServerQueue
     ) {
         switch (protocol) {
             case RMI:

@@ -1,17 +1,43 @@
 package it.polimi.ingsw.am38.client.cli;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.network.game.GameParameters;
+
+import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class CliContext {
-    private CliState state = CliState.MAIN_MENU;
+    private AtomicReference<CliState> state;
     private boolean running = true;
-    private Totem totem;
+    private AtomicReference<Totem> totem;
+    private AtomicReference<List<GameParameters>> gameParameters;
+
+    public CliContext(CliState state, boolean running, Totem totem) {
+        if (state == null) {
+            throw new NullPointerException("state is null");
+        }
+        this.state.set(state);
+        this.running = running;
+        this.totem.set(totem);
+        this.gameParameters = new AtomicReference<>();
+    }
 
     public CliState getState() {
-        return state;
+        return state.get();
     }
     public void setState(CliState state) {
-        this.state = state;
+        if(state == null) {
+            throw  new IllegalArgumentException("State may not be null");
+        }
+        this.state.set(state);
+    }
+
+    public void setGameParameters(List<GameParameters> gameParameters) {
+        this.gameParameters.set(gameParameters);
+    }
+
+    public List<GameParameters> getGameParameters() {
+        return gameParameters.get();
     }
 
     public boolean isRunning() {
@@ -21,6 +47,6 @@ public class CliContext {
         running = false;
     }
 
-    public Totem getTotem(){ return totem;}
-    public void setTotem(Totem totem){ this.totem = totem;}
+    public Totem getTotem(){ return totem.get();}
+    public void setTotem(Totem totem){ this.totem.set(totem); }
 }
