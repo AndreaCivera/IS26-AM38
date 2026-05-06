@@ -113,5 +113,11 @@ public class TCPConnection implements IConnection {
         }
     }
 
+    @Override
+    public void updatePong(){
+        Pong pong = new Pong();
+        String json = ServerUpdateMapper.convertServerMessage(pong);
+        out.println();
+    }
 
 }

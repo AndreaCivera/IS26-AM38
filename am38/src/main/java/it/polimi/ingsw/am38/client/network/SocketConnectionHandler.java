@@ -3,9 +3,8 @@ package it.polimi.ingsw.am38.client.network;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.client.cli.IConnectionToServer;
+import it.polimi.ingsw.am38.client.exceptions.PingException;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
-import it.polimi.ingsw.am38.network.ConfigLoader;
-import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.game.gamevent.ClientRequestMapper;
 import it.polimi.ingsw.am38.network.message.*;
 import it.polimi.ingsw.am38.DTO.CardDTO;
@@ -15,25 +14,12 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.rmi.RemoteException;
 import java.util.List;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
 
 
 public class SocketConnectionHandler implements IConnectionToServer {
     private final Socket socket;
     private final BufferedWriter out;
     private final BufferedReader in;
-    private volatile long lastSentTime;
-    private static final long pingTimeout;
-    static {
-        try {
-            pingTimeout = new ConfigLoader("config.properties").getLong("network.client.ping.timeout");
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
-    private final ScheduledExecutorService heartbeatScheduler = Executors.newSingleThreadScheduledExecutor();
 
     public SocketConnectionHandler(Socket socket, MessageServerQueue handler) {
         try {
@@ -42,8 +28,6 @@ public class SocketConnectionHandler implements IConnectionToServer {
             this.in = new BufferedReader( new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
             Thread listener = new Thread(new SocketListener(in, handler));
             listener.start();
-            this.lastSentTime = System.currentTimeMillis();
-            startHeartbeatThread();
         } catch (Exception e) {
             throw new RuntimeException("Errore connessione Socket", e);
         }
@@ -55,7 +39,6 @@ public class SocketConnectionHandler implements IConnectionToServer {
             out.write(json);
             out.newLine();
             out.flush();
-            this.lastSentTime = System.currentTimeMillis();
         } catch (Exception e) {
             throw new RuntimeException("Errore invio messaggio Socket", e);
         }
@@ -88,21 +71,12 @@ public class SocketConnectionHandler implements IConnectionToServer {
     }
 
     @Override
-    public void ping() {
-        send(new Ping());
-    }
-
-    private void startHeartbeatThread() {
-        heartbeatScheduler.scheduleAtFixedRate(() -> {
-
-            long now = System.currentTimeMillis();
-            long timeSinceLastMessage = now - lastSentTime;
-
-            if (timeSinceLastMessage >= pingTimeout) {
-                ping();
-            }
-
-        }, 1, 5, TimeUnit.SECONDS);
+    public void ping() throws PingException {
+        try{
+            send(new Ping());
+        } catch (RuntimeException e) {
+            throw new PingException(e.getMessage());
+        }
     }
 }
 

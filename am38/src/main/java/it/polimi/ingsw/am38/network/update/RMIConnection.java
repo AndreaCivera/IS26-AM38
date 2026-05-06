@@ -90,6 +90,11 @@ public class RMIConnection implements IConnection {
     }
 
     @Override
+    public void updatePong() {
+        callback.onPong();
+    }
+
+    @Override
     public void updateAcceptedConnection(Totem totem) {
         safeCall(() -> {
             try {
@@ -154,4 +159,5 @@ public class RMIConnection implements IConnection {
             }
         });
     }
+
 }

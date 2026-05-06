@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.client.network.connection.rmi;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.client.network.HeartbeatManager;
 import it.polimi.ingsw.am38.client.network.MessageServerQueue;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
@@ -63,6 +64,12 @@ public class CallBackHandler implements Callback {
     public void onNewStatePlayer(TotemDTO totemDTO, PlayerState playerState) {
         NewPlayerStateUpdate msg = new NewPlayerStateUpdate(playerState, totemDTO);
         queue.enqueue(msg);
+    }
+
+    @Override
+    public void onPong() {
+        Pong pong = new Pong();
+        queue.enqueue(pong);
     }
 
     @Override

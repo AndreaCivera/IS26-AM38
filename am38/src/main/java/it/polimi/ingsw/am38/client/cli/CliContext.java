@@ -1,16 +1,20 @@
 package it.polimi.ingsw.am38.client.cli;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.client.ClientStateView;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-public class CliContext {
+public class CliContext implements ClientStateView {
     private AtomicReference<CliState> state;
     private boolean running = true;
     private AtomicReference<Totem> totem;
     private AtomicReference<List<GameParameters>> gameParameters;
+    private AtomicReference<VirtualGameState> virtualGameState;
 
     public CliContext(CliState state, boolean running) {
         if (state == null) {
@@ -54,5 +58,13 @@ public class CliContext {
 
     public void setTotem(Totem totem){
         this.totem.set(totem);
+    }
+
+    public void setVirtualGameState(VirtualGameState virtualGameState){
+        this.virtualGameState.set(virtualGameState);
+    }
+
+    public VirtualGameState getVirtualGameState(){
+        return virtualGameState.get();
     }
 }

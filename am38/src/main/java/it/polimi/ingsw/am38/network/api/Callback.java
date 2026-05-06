@@ -21,6 +21,7 @@ public interface Callback extends Remote {
     void onChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList) throws RemoteException;
     void onAddNewPlayer(TotemDTO totemDTO) throws RemoteException;
     void onNewStatePlayer(TotemDTO totemDTO, PlayerState playerState)throws RemoteException;
+    void onPong();
 
     void updateAcceptedConnection(Totem totem) throws RemoteException;
     void close();

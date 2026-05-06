@@ -18,6 +18,229 @@ import it.polimi.ingsw.am38.client.cli.rendering.BiddingTrailView;
 import it.polimi.ingsw.am38.client.cli.rendering.ViewPlayer;
 
 import java.rmi.RemoteException;
+import java.util.*;
+import java.util.function.Consumer;
+
+public class CliController {
+
+    private final CliContext cliContext;
+    private final IConnectionToServer connectionToServer;
+    private final CardSelectionResolver cardSelectionResolver;
+    private final ClientStateView clientStateView;
+
+    private final Map<Class<? extends ParsedCommand>, Consumer<ParsedCommand>> handlers = new HashMap<>();
+
+    public CliController(CliContext cliContext,
+                         IConnectionToServer connectionToServer,
+                         CardSelectionResolver cardSelectionResolver,
+                         ClientStateView clientStateview) {
+        this.connectionToServer = connectionToServer;
+        this.cliContext = cliContext;
+        this.cardSelectionResolver = cardSelectionResolver;
+        this.clientStateView = clientStateview;
+
+        initHandlers();
+    }
+
+    public void handleCommand(ParsedCommand parsedCommand) {
+        Consumer<ParsedCommand> handler = handlers.get(parsedCommand.getClass());
+
+        if (handler != null) {
+            handler.accept(parsedCommand);
+        } else {
+            System.err.println("Unknown command type: " + parsedCommand.getClass().getSimpleName());
+        }
+    }
+
+    private void initHandlers() {
+
+        handlers.put(InvalidCommand.class, cmd -> {
+            InvalidCommand c = (InvalidCommand) cmd;
+            System.err.println(c.reason());
+        });
+
+        handlers.put(QuitCommand.class, cmd -> {
+            cliContext.stop();
+            System.out.println("Exiting CLI");
+        });
+
+        handlers.put(HelpCommand.class, cmd -> showHelp());
+
+        handlers.put(GamesCommand.class, cmd -> handleShowGames());
+
+        handlers.put(JoinCommand.class, cmd -> {
+            JoinCommand c = (JoinCommand) cmd;
+            Totem totem = new Totem(c.playerName(), c.color());
+
+            try {
+                connectionToServer.addPlayer(totem.getColor(), totem.getPlayerName());
+            } catch (RemoteException e) {
+                System.err.println("Errore RMI " + e.getMessage());
+            }
+
+            cliContext.setTotem(totem);
+        });
+
+        handlers.put(ShowBoardCommand.class, cmd -> handleShowBoard());
+
+        handlers.put(ShowPlayerCommand.class, cmd -> {
+            handleShowPlayer((ShowPlayerCommand) cmd);
+        });
+
+        handlers.put(PlaceTotemCommand.class, cmd -> {
+            handlePlaceTotem((PlaceTotemCommand) cmd);
+        });
+
+        handlers.put(PickCardCommand.class, cmd -> {
+            handlePickCard((PickCardCommand) cmd);
+        });
+
+        handlers.put(SelectGameCommand.class, cmd -> {
+            handleSelectGame((SelectGameCommand) cmd);
+        });
+    }
+
+    private void showHelp() {
+        System.out.println("""
+                help                                    show this help
+                games                                   show available games
+                select game <gameName>                  select a game to join
+                join <gameName> <playerName> <color>    join a game
+                board                                   show board
+                me                                      show your tribe
+                position <cell>                         choose a BiddingTrail cell, example: position 1
+                pick <upper/lower> <n>                  pick a card, example: pick upper 2
+                quit                                    exit
+                """);
+    }
+
+    private void handlePlaceTotem(PlaceTotemCommand parsedCommand) {
+        if (cliContext.getTotem() == null) {
+            System.err.println("Totem is not set yet");
+            return;
+        }
+        if (cliContext.getState() != CliState.CHOOSING_POSITION) {
+            System.err.println("You cannot place your totem now");
+            return;
+        }
+        try {
+            connectionToServer.setPosition(parsedCommand.biddingCellPosition());
+        } catch (RemoteException e) {
+            System.out.println("Cannot place your totem");
+        }
+    }
+
+    private void handlePickCard(PickCardCommand parsedCommand) {
+        CardSelection selection = cardSelectionResolver.resolveCardSelection(
+                parsedCommand.row(),
+                parsedCommand.index()
+        );
+
+        // eventualmente invio al server
+    }
+
+    private void handleShowGames() {
+        List<GameParameters> games = cliContext.getGameParameters();
+
+        if (games.isEmpty()) {
+            System.out.println("No Games found");
+            return;
+        }
+
+        System.out.println("Available games:");
+        for (GameParameters game : games) {
+            System.out.println(" - " + game.gameName() +
+                    " (" + game.numberOfPlayers() + " players)");
+        }
+    }
+
+    private void handleShowBoard() {
+        VirtualGameState state = clientStateView.getVirtualGameState();
+
+        if (state == null) {
+            System.err.println("Board not available yet");
+            return;
+        }
+        if (state.getCardOnBoard() == null || state.getBiddingTrail() == null) {
+            System.err.println("Board is incomplete");
+            return;
+        }
+
+        System.out.println("BIDDING TRAIL:");
+        new BiddingTrailView().print(state.getBiddingTrail());
+
+        System.out.println("UPPER ROW:");
+        ViewUpperRow.print(state.getCardOnBoard());
+
+        System.out.println("BOTTOM ROW:");
+        ViewBottomRow.print(state.getCardOnBoard());
+    }
+
+    private void handleShowPlayer(ShowPlayerCommand parsedCommand) {
+        if (cliContext.getTotem() == null) {
+            System.err.println("Totem is not set yet");
+            return;
+        }
+        if (cliContext.getState() == CliState.MAIN_MENU || cliContext.getState() == CliState.LOBBY) {
+            System.err.println("Tribe not available yet");
+            return;
+        }
+
+        VirtualGameState state = clientStateView.getVirtualGameState();
+        VirtualPlayerHand playerHand =
+                state.getPlayerHands().get(cliContext.getTotem().getPlayerName());
+
+        new ViewPlayer().print(playerHand);
+    }
+
+    private void handleSelectGame(SelectGameCommand parsedCommand) {
+
+        List<String> gameNames = cliContext.getGameParameters()
+                .stream()
+                .map(GameParameters::gameName)
+                .toList();
+
+        if (cliContext.getState() != CliState.MAIN_MENU) {
+            System.err.println("You cannot select your game");
+            return;
+        }
+
+        // Optional: validate that the selected game exists
+        if (!gameNames.contains(parsedCommand.gameName())) {
+            System.err.println("Game not found in available list");
+            return;
+        }
+
+        try {
+            connectionToServer.selectLobbyGame(parsedCommand.gameName());
+        } catch (RemoteException e) {
+            System.err.println("Cannot select your game: " + e.getMessage());
+        }
+    }
+}
+
+// Vecchia classe
+/*
+package it.polimi.ingsw.am38.client.cli.controller;
+
+import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.client.ClientStateView;
+import it.polimi.ingsw.am38.client.cli.CliContext;
+import it.polimi.ingsw.am38.client.cli.CliState;
+import it.polimi.ingsw.am38.client.cli.IConnectionToServer;
+import it.polimi.ingsw.am38.client.cli.input.ParsedCommand;
+import it.polimi.ingsw.am38.client.cli.input.commands.*;
+        import it.polimi.ingsw.am38.client.cli.rendering.ViewBottomRow;
+import it.polimi.ingsw.am38.client.cli.rendering.ViewUpperRow;
+import it.polimi.ingsw.am38.client.cli.resolver.CardSelection;
+import it.polimi.ingsw.am38.client.cli.resolver.CardSelectionResolver;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
+import it.polimi.ingsw.am38.network.game.GameParameters;
+import it.polimi.ingsw.am38.client.cli.rendering.BiddingTrailView;
+import it.polimi.ingsw.am38.client.cli.rendering.ViewPlayer;
+
+import java.rmi.RemoteException;
 import java.util.List;
 
 public class CliController {
@@ -98,6 +321,7 @@ public class CliController {
                 exit
                 """);
     }
+
     private void handlePlaceTotem(PlaceTotemCommand parsedCommand){
         if(cliContext.getTotem()==null){
             System.err.println("Totem is not set yet");
@@ -148,7 +372,7 @@ public class CliController {
         connectionToServer.chooseCard(
                 List.of(selectedCards),
                         cliContext.getTotem()
-        );*/
+        );
 
         CardSelection selection = cardSelectionResolver.resolveCardSelection(
                 parsedCommand.row(),
@@ -215,3 +439,7 @@ public class CliController {
         }
     }
 }
+
+
+ */
+

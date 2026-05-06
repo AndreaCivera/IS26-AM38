@@ -37,5 +37,5 @@ public interface IView {
 
     void onConnectionError();
 
-    void onSelectedGameLobby(List<Totem> playerInLobby);
+    void onSelectedGameLobby(List<VirtualTotem> playerInLobby);
 }

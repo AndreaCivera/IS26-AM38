@@ -1,8 +1,5 @@
 package it.polimi.ingsw.am38.client.cli;
 
-
-import it.polimi.ingsw.am38.client.ClientState;
-import it.polimi.ingsw.am38.client.ClientStateView;
 import it.polimi.ingsw.am38.client.GameContext;
 import it.polimi.ingsw.am38.client.cli.controller.CliController;
 import it.polimi.ingsw.am38.client.cli.input.CommandParser;
@@ -10,6 +7,7 @@ import it.polimi.ingsw.am38.client.cli.input.InputReader;
 import it.polimi.ingsw.am38.client.cli.input.ParsedCommand;
 import it.polimi.ingsw.am38.client.cli.resolver.CardSelectionResolver;
 import it.polimi.ingsw.am38.client.network.ClientUpdateHandler;
+import it.polimi.ingsw.am38.client.network.HeartbeatManager;
 import it.polimi.ingsw.am38.client.network.MessageServerQueue;
 import it.polimi.ingsw.am38.client.network.connection.ConnectionFactory;
 import it.polimi.ingsw.am38.client.network.connection.ConnectionProtocol;
@@ -23,18 +21,23 @@ import java.util.concurrent.Executors;
 public class Application {
     public static void main(String[] args) {
         CliContext context = new CliContext(CliState.MAIN_MENU, true);
-        ClientUpdateHandler clientUpdateHandler = new ClientUpdateHandler(new MessageServerQueue(), new GameContext(context));
+
         ExecutorService executorService = Executors.newSingleThreadScheduledExecutor();
 
         IConnectionToServer connectionToServer;
+        GameContext gameContext = new GameContext(context, System.out);
+        MessageServerQueue messageServerQueue = new MessageServerQueue();
         try {
             ConfigLoader configLoader = new ConfigLoader("config.properties");
-            connectionToServer = ConnectionFactory.createConnection(ConnectionProtocol.SOCKET, configLoader, clientUpdateHandler.getServerQueue());
+            connectionToServer = ConnectionFactory.createConnection(ConnectionProtocol.SOCKET, configLoader, messageServerQueue);
         }
         catch (IOException e) {
             System.out.println("Error in connecting to the server: " + e.getMessage());
             return;
         }
+
+        HeartbeatManager heartbeatManager = new HeartbeatManager(connectionToServer,gameContext);
+        ClientUpdateHandler clientUpdateHandler = new ClientUpdateHandler(messageServerQueue,gameContext,heartbeatManager);
         executorService.submit(clientUpdateHandler);
 
         try{
@@ -43,11 +46,10 @@ public class Application {
 
             CommandParser commandParser = new CommandParser();
 
-            ClientStateView clientStateView = new ClientState();
 
-            CardSelectionResolver resolver = new CardSelectionResolver();
+            CardSelectionResolver resolver = new CardSelectionResolver(context);
 
-            CliController controller = new CliController(context, connectionToServer, resolver, clientStateView);
+            CliController controller = new CliController(context, connectionToServer, resolver, context);
 
             System.out.println("CLI started. Type 'help' to show commands");
 

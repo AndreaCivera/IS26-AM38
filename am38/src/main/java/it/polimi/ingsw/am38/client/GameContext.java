@@ -3,6 +3,8 @@ package it.polimi.ingsw.am38.client;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.cli.CliContext;
 import it.polimi.ingsw.am38.client.cli.CliState;
+import it.polimi.ingsw.am38.client.cli.output.CliOutPrinter;
+import it.polimi.ingsw.am38.client.cli.output.CliServerResponseHandler;
 import it.polimi.ingsw.am38.client.network.ClientUpdateHandler;
 import it.polimi.ingsw.am38.client.network.IView;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualCardOnBoard;
@@ -14,15 +16,18 @@ import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
 
 public class GameContext implements IView {
+    private final CliOutPrinter outPrinter;
     private VirtualGameState virtualGameState;
     private final CliContext cliContext;
     private final List<VirtualTotem> totemsOrder;
 
-    public GameContext(CliContext cliContext) {
+    public GameContext(CliContext cliContext, OutputStream outputStream) {
+        this.outPrinter = new CliServerResponseHandler(outputStream);
         this.virtualGameState = null;
         this.cliContext = cliContext;
         totemsOrder = new ArrayList<VirtualTotem>();
@@ -117,10 +122,15 @@ public class GameContext implements IView {
     }
 
     @Override
-    public void onSelectedGameLobby(List<Totem> playerInLobby) {
-        System.out.println("Players in Lobby:");
-        for(Totem totem : playerInLobby) {
-            System.out.println(totem.getPlayerName());
+    public void onSelectedGameLobby(List<VirtualTotem> playerInLobby) {
+        for(VirtualTotem virtualTotem : playerInLobby) {
+            cliContext.getVirtualGameState().getPlayerHands().put(virtualTotem, null);
         }
     }
+
+    public void connectionFailed(){
+        cliContext.setState(CliState.MAIN_MENU);
+        outPrinter.onConnectionServerFailed();
+    }
+
 }

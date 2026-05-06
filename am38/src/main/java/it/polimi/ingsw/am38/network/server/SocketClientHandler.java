@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.network.server;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
@@ -13,6 +14,7 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -92,10 +94,6 @@ public class SocketClientHandler implements Runnable {
 
         handleMap.put(SelectLobbyGameMessage.class, (HandleClientTCPMessageMethod<SelectLobbyGameMessage>) this::handleSelectLobby);
     }
-
-    // =========================
-    // HANDLERS → EVENTI
-    // =========================
 
     private void handleAddPlayer(AddPlayerMessage msg) {
         checkLobby();
@@ -216,13 +214,17 @@ public class SocketClientHandler implements Runnable {
 
     public synchronized void acceptLobby(LobbyGame lobbyGame) {
         this.lobbyGame = lobbyGame;
-        ServerMessage msg = new SelectedGameLobbyUpdate(lobbyGame.getActivePlayer());
+        List<Totem> totems = lobbyGame.getActivePlayer();
+
+        List<TotemDTO> totemDTOs = new ArrayList<>();
+
+        for (Totem totem : totems) {
+            totemDTOs.add(new TotemDTO(totem));
+        }
+
+        ServerMessage msg = new SelectedGameLobbyUpdate(totemDTOs);
         out.println(ServerUpdateMapper.convertServerMessage(msg));
     }
-
-    // =========================
-    // ERROR HANDLING
-    // =========================
 
     private void handleConnectionError(ConnectionException e) {
         ServerMessage msg = new ErrorConnectionMessage(e);

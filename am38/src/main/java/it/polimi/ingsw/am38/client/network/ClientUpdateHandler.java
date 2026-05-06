@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.client.network;
 
 import it.polimi.ingsw.am38.DTO.CardDTO;
+import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.client.virtualmodel.DTOVirtualMapper;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
@@ -15,13 +16,16 @@ import java.util.Map;
 public class ClientUpdateHandler implements Runnable{
     private final MessageServerQueue serverQueue;
     private final IView view;
+    private final HeartbeatManager heartbeatManager;
+
     private final Map<Class<?>, HandleUpdateMessageMethod<?>> messageMethodMap;
 
     private volatile boolean running = true;
 
-    public ClientUpdateHandler(MessageServerQueue serverQueue, IView view){
+    public ClientUpdateHandler(MessageServerQueue serverQueue, IView view, HeartbeatManager heartbeatManager) {
         this.view = view;
         this.serverQueue = serverQueue;
+        this.heartbeatManager = heartbeatManager;
         this.messageMethodMap = new HashMap<>();
         register(NewPlayerConnectedUpdate.class, this::handle);
         register(GameLobbyListUpdate.class, this::handle);
@@ -36,6 +40,7 @@ public class ClientUpdateHandler implements Runnable{
         register(ErrorGameMessage.class, this::handle);
         register(ErrorConnectionMessage.class, this::handle);
         register(SelectedGameLobbyUpdate.class, this::handle);
+        register(Pong.class, this::handle);
     }
 
     private <T extends ServerMessage> void register(Class<T> clazz, HandleUpdateMessageMethod<T> handler) {
@@ -58,6 +63,7 @@ public class ClientUpdateHandler implements Runnable{
     private <T extends ServerMessage> void dispatch(T msg) {
         HandleUpdateMessageMethod<T> handler = (HandleUpdateMessageMethod<T>) messageMethodMap.get(msg.getClass());
         if (handler != null) {
+            heartbeatManager.notifyServerAlive();
             handler.handle(msg);
         } else {
             System.err.println("No handler for " + msg.getClass());
@@ -122,7 +128,17 @@ public class ClientUpdateHandler implements Runnable{
     }
 
     private void handle(SelectedGameLobbyUpdate selectedGameLobbyUpdate){
-        view.onSelectedGameLobby(selectedGameLobbyUpdate.getPlayers());
+        List<VirtualTotem> totems = new ArrayList<>();
+        heartbeatManager.start();
+        for(TotemDTO totemDTO : selectedGameLobbyUpdate.getPlayers()){
+            VirtualTotem totem = DTOVirtualMapper.convertTo(totemDTO);
+            totems.add(totem);
+        }
+        view.onSelectedGameLobby(totems);
+    }
+
+    private void handle(Pong pong){
+        heartbeatManager.notifyServerAlive();
     }
 
     public MessageServerQueue getServerQueue() {

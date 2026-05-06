@@ -193,6 +193,7 @@ public class LobbyGame implements Runnable {
         if (session != null && !session.isDisconnected()) {
             session.markClientAlive();
         }
+
     }
 
     private void connectLobby(ConnectSocketPlayer e) throws ConnectionException {

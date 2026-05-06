@@ -1,6 +1,6 @@
 package it.polimi.ingsw.am38.client.cli.resolver;
 
-import it.polimi.ingsw.am38.client.ClientState;
+import it.polimi.ingsw.am38.client.ClientStateView;
 import it.polimi.ingsw.am38.client.cli.input.CardRow;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualBottomRow;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualCardOnBoard;
@@ -12,7 +12,11 @@ import it.polimi.ingsw.am38.DTO.CardDTO;
 import java.util.List;
 
 public class CardSelectionResolver {
-    private ClientState clientState;
+    private final ClientStateView clientState;
+
+    public CardSelectionResolver(ClientStateView clientState) {
+        this.clientState = clientState;
+    }
 
     public CardSelection resolveCardSelection(CardRow cardRow, int index){
         VirtualGameState state = clientState.getVirtualGameState();
