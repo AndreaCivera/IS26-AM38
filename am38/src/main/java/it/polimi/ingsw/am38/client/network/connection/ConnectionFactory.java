@@ -52,7 +52,7 @@ public class ConnectionFactory {
         }
     }
 
-    private static IConnectionToServer createSocket(ConfigLoader config, ClientUpdateHandler clientUpdateHandler) throws FailedConnectionError {
+    private static IConnectionToServer createSocket(ConfigLoader config, MessageServerQueue messageServerQueue) throws FailedConnectionError {
         String host = config.getString("server.host");
         int port = config.getInt("socket.server.port");
         try {

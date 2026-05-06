@@ -120,4 +120,8 @@ public class ClientUpdateHandler implements Runnable{
     private void handle(ErrorConnectionMessage errorConnectionMessage){
         //TODO
     }
+
+    public MessageServerQueue getServerQueue() {
+        return serverQueue;
+    }
 }

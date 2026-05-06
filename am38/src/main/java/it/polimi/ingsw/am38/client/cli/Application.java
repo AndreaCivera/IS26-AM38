@@ -20,18 +20,12 @@ import java.io.InputStreamReader;
 
 public class Application {
     public static void main(String[] args) {
-        CliContext context = new CliContext();
+        CliContext context = new CliContext(CliState.MAIN_MENU, true);
         IConnectionToServer connectionToServer;
         try {
-            ClientUpdateHandler clientUpdateHandler = new ClientUpdateHandler(new MessageServerQueue(), new GameContext());
+            ClientUpdateHandler clientUpdateHandler = new ClientUpdateHandler(new MessageServerQueue(), new GameContext(context));
             ConfigLoader configLoader = new ConfigLoader("config.properties");
-
-            connectionToServer =
-                    ConnectionFactory.createConnection(
-                            ConnectionProtocol.SOCKET,
-                            configLoader,
-                            clientUpdateHandler
-                    );
+            connectionToServer = ConnectionFactory.createConnection(ConnectionProtocol.SOCKET, configLoader, clientUpdateHandler.getServerQueue());
         }
         catch (IOException e) {
             System.out.println("Error in connecting to the server: " + e.getMessage());

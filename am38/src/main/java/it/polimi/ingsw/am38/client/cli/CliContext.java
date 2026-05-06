@@ -12,13 +12,13 @@ public class CliContext {
     private AtomicReference<Totem> totem;
     private AtomicReference<List<GameParameters>> gameParameters;
 
-    public CliContext(CliState state, boolean running, Totem totem) {
+    public CliContext(CliState state, boolean running) {
         if (state == null) {
             throw new NullPointerException("state is null");
         }
+        this.state = new AtomicReference<>(state);
         this.state.set(state);
         this.running = running;
-        this.totem.set(totem);
         this.gameParameters = new AtomicReference<>();
     }
 
