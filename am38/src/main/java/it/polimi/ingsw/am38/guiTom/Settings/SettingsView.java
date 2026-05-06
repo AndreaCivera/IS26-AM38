@@ -1,64 +1,62 @@
 package it.polimi.ingsw.am38.guiTom.Settings;
 
 import it.polimi.ingsw.am38.guiTom.Menu.MainMenuView;
-import javafx.scene.Scene;
-import it.polimi.ingsw.am38.guiTom.SceneManager;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 
 public class SettingsView {
 
+    public static Parent getLayout() {
 
-    public static Scene getScene() {
+        SettingsController settingsController = new SettingsController();
 
-        // Titolo
-        Label title = new Label("SETTINGS");
-        title.getStyleClass().add("settings-title");
+        Image image = new Image(SettingsView.class.getResourceAsStream("/it/polimi/ingsw/am38/images/mani.png"));
+        ImageView imageView = new ImageView(image);
+        imageView.getStyleClass().add("background");
 
-        // --- Riga Volume ---
-        Label volLabel = new Label("Volume");
-        volLabel.getStyleClass().add("settings-label");
-        Slider volSlider = new Slider(0, 100, 50); // min, max, default
-        volSlider.setPrefWidth(200);
+        Label titleLabel = new Label("SETTINGS");
+        titleLabel.getStyleClass().add("settings-title");
 
-        HBox volRow = new HBox(20, volLabel, volSlider);
-        volRow.setAlignment(Pos.CENTER);
+        Slider musicSlider = new Slider(0, 100, 50);
+        musicSlider.setMaxWidth(200);
 
-        // --- Riga Fullscreen ---
-        Label screenLabel = new Label("Fullscreen");
-        screenLabel.getStyleClass().add("settings-label");
-        Button screenBtn = new Button("OFF"); // Poi gestirai il toggle ON/OFF
-        screenBtn.setPrefWidth(80);
+        Slider sfxSlider = new Slider(0, 100, 70);
+        sfxSlider.setMaxWidth(200);
 
-        HBox screenRow = new HBox(20, screenLabel, screenBtn);
-        screenRow.setAlignment(Pos.CENTER);
+        Button backButton = new Button("Back to Menu");
+        backButton.getStyleClass().add("button");
+        backButton.setId("back-button");
+        backButton.setOnAction(event -> settingsController.handleBack());
 
-        // --- Tasto Back ---
-        Button backBtn = new Button("BACK");
-        backBtn.getStyleClass().add("button");
-        backBtn.setOnAction(e -> SceneManager.getInstance().switchScene(MainMenuView.getScene()));
+        VBox settingsPanel = new VBox(20);
+        settingsPanel.setAlignment(Pos.CENTER);
+        settingsPanel.setMaxWidth(400);
+        settingsPanel.setMaxHeight(400);
+        settingsPanel.setPadding(new Insets(30));
+        settingsPanel.getStyleClass().add("settings-panel");
 
-        // Layout Principale (Colonna)
-        VBox centerMenu = new VBox(30, title, volRow, screenRow, backBtn);
-        centerMenu.setAlignment(Pos.CENTER);
-        centerMenu.setMaxHeight(100);
-        centerMenu.setMaxWidth(400); // Limita la larghezza della colonna centrale
-        centerMenu.getStyleClass().add("settings-container");
+        Label musicLabel = new Label("Music Volume");
+        musicLabel.getStyleClass().add("settings-label");
 
-        // StackPane per lo sfondo (come nel MainMenu)
-        StackPane root = new StackPane(centerMenu);
-        root.getStyleClass().add("background"); // Usa lo stesso sfondo del menu
+        Label sfxLabel = new Label("SFX Volume");
+        sfxLabel.getStyleClass().add("settings-label");
 
-        Scene scene = new Scene(root, 500, 500);
-        scene.getStylesheets().add(SettingsView.class.getResource("/it/polimi/ingsw/am38/styles/SettingsStyle.css").toExternalForm());
+        settingsPanel.getChildren().addAll(titleLabel, musicLabel, musicSlider, sfxLabel, sfxSlider, backButton);
+        StackPane root = new StackPane(imageView, settingsPanel);
 
-        return scene;
+        root.getStylesheets().add(
+                MainMenuView.class.getResource("/it/polimi/ingsw/am38/styles/SettingsStyle.css").toExternalForm()
+        );
+
+        return root;
+
     }
-
-
 }

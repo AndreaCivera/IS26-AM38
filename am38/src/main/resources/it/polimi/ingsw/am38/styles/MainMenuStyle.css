@@ -2,16 +2,56 @@
     -fx-background-color: green;
     -fx-alignment: center;
     -fx-text-fill: white;
-    -fx-font: bold 22px "Arial";
+    -fx-font: bold 22px "Montserrat";
     -fx-cursor: hand;
+    -fx-background-radius: 30px;
+    -fx-border-radius: 30px;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.6), 15, 0, 0, 4);
 }
 
-.button:hover {
-    -fx-background-color: derive(green, 20%);
+.button:pressed {
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 5, 0, 0, 1);
+    -fx-translate-y: 5px;
 }
 
-.button:armed {
-    -fx-background-color: darkgreen;
+#play-button {
+    -fx-background-color: #4CAF50;
+}
+
+#play-button:hover {
+    -fx-background-color: #45a049;
+    -fx-scale-x: 1.05; /* Si ingrandisce leggermente */
+    -fx-scale-y: 1.05;
+}
+
+#settings-button {
+    -fx-background-color: #2196F3;
+}
+
+#settings-button:hover {
+    -fx-background-color: #1e88e5;
+    -fx-scale-x: 1.05; /* Si ingrandisce leggermente */
+    -fx-scale-y: 1.05;
+}
+
+#delirium-button {
+    -fx-background-color: rgb(188, 39, 245);
+}
+
+#delirium-button:hover {
+    -fx-background-color: rgb(151, 12, 218);
+    -fx-scale-x: 1.05; /* Si ingrandisce leggermente */
+    -fx-scale-y: 1.05;
+}
+
+#credits-button {
+    -fx-background-color: #ff9800;
+}
+
+#credits-button:hover {
+    -fx-background-color: #fb8c00;
+    -fx-scale-x: 1.05; /* Si ingrandisce leggermente */
+    -fx-scale-y: 1.05;
 }
 
 .background{
