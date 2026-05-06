@@ -115,4 +115,12 @@ public class GameContext implements IView {
     public void onConnectionError() {
 
     }
+
+    @Override
+    public void onSelectedGameLobby(List<Totem> playerInLobby) {
+        System.out.println("Players in Lobby:");
+        for(Totem totem : playerInLobby) {
+            System.out.println(totem.getPlayerName());
+        }
+    }
 }

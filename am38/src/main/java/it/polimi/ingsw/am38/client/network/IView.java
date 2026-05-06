@@ -36,4 +36,6 @@ public interface IView {
     void onSocketConnectionError();
 
     void onConnectionError();
+
+    void onSelectedGameLobby(List<Totem> playerInLobby);
 }

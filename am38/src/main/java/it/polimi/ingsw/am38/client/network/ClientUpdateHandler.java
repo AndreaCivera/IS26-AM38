@@ -35,7 +35,7 @@ public class ClientUpdateHandler implements Runnable{
         register(ErrorSocketConnectionMessage.class, this::handle);
         register(ErrorGameMessage.class, this::handle);
         register(ErrorConnectionMessage.class, this::handle);
-
+        register(SelectedGameLobbyUpdate.class, this::handle);
     }
 
     private <T extends ServerMessage> void register(Class<T> clazz, HandleUpdateMessageMethod<T> handler) {
@@ -119,6 +119,10 @@ public class ClientUpdateHandler implements Runnable{
 
     private void handle(ErrorConnectionMessage errorConnectionMessage){
         //TODO
+    }
+
+    private void handle(SelectedGameLobbyUpdate selectedGameLobbyUpdate){
+        view.onSelectedGameLobby(selectedGameLobbyUpdate.getPlayers());
     }
 
     public MessageServerQueue getServerQueue() {
