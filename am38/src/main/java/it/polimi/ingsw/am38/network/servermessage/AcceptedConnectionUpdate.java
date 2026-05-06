@@ -5,7 +5,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 
 public class AcceptedConnectionUpdate extends ServerMessage {
-
     private final Totem totem;
 
     @JsonCreator

@@ -158,20 +158,16 @@ public class CliController {
     }
 
     private void handleShowGames(){
-        try{
-            List<GameParameters> games = connectionToServer.getGames();
+        List<GameParameters> games = cliContext.getGameParameters();
 
-            if(games.isEmpty()){
-                System.out.println("No Games found");
-                return;
-            }
-            System.out.println("Available games: ");
-            for(GameParameters game : games){
-                System.out.println(" - " + game.gameName() +
-                        " ( " + game.numberOfPlayers() + "players)");
-            }
-        } catch(RemoteException e){
-            System.err.println("Cannot retrieve available games " + e.getMessage());
+        if(games.isEmpty()){
+            System.out.println("No Games found");
+            return;
+        }
+        System.out.println("Available games: ");
+        for(GameParameters game : games){
+            System.out.println(" - " + game.gameName() +
+                    " ( " + game.numberOfPlayers() + "players)");
         }
     }
 
@@ -209,10 +205,7 @@ public class CliController {
         new ViewPlayer().print(playerHand);
     }
     public void handleSelectGame(SelectGameCommand parsedCommand){
-        if(cliContext.getTotem()==null){
-            System.err.println("Totem is not set yet");
-        }
-        if(cliContext.getState()!=CliState.LOBBY){
+        if(cliContext.getState()!=CliState.MAIN_MENU){
             System.err.println("You cannot select your game");
         }
         try{

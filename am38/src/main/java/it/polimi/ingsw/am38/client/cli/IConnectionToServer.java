@@ -9,7 +9,6 @@ import java.rmi.RemoteException;
 import java.util.List;
 
 public interface IConnectionToServer {
-    List<GameParameters> getGames() throws RemoteException;
 
     void selectLobbyGame(String gameName) throws ConnectionException, RemoteException;
 

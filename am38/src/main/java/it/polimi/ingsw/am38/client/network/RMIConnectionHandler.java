@@ -48,10 +48,6 @@ public class RMIConnectionHandler implements IConnectionToServer {
         e.printStackTrace();
     }
 
-    @Override
-    public List<GameParameters> getGames() throws RemoteException {
-        return List.of();
-    }
 
     @Override
     public void selectLobbyGame(String gameName) throws ConnectionException, RemoteException {

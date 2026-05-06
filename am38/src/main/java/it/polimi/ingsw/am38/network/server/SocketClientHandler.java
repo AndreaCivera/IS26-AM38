@@ -17,6 +17,7 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class SocketClientHandler implements Runnable {
@@ -158,22 +159,21 @@ public class SocketClientHandler implements Runnable {
     // =========================
 
     private void handleSelectLobby(SelectLobbyGameMessage msg) {
-
         if (totem != null) {
             throw new ConnectionException(
                     "Already connected",
                     ConnectionErrorType.PLAYER_ALREADY_CONNECTED
             );
         }
+        try {
+            LobbyGame lobby = LobbyGameManager.getGameById(msg.getLobbyId());
+            lobby.addGameEvent(new ConnectSocketPlayer(this));
+        }
+        catch (ConnectionException e) {
+            handleConnectionError(e);
+        }
 
-        LobbyGame lobby = LobbyGameManager.getGameById(msg.getLobbyId());
-
-        lobby.addGameEvent(new ConnectSocketPlayer(this)); // OK: bootstrap
     }
-
-    // =========================
-    // DISPATCH
-    // =========================
 
     @SuppressWarnings("unchecked")
     private <T extends ClientMessage> void dispatch(T message) throws Exception {
@@ -243,9 +243,6 @@ public class SocketClientHandler implements Runnable {
         out.println(ServerUpdateMapper.convertServerMessage(msg));
     }
 
-    // =========================
-    // GETTER
-    // =========================
 
     public Socket getSocket() {
         return socket;

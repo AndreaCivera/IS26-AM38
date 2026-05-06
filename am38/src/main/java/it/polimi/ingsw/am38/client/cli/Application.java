@@ -17,13 +17,17 @@ import it.polimi.ingsw.am38.network.ConfigLoader;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class Application {
     public static void main(String[] args) {
         CliContext context = new CliContext(CliState.MAIN_MENU, true);
+        ClientUpdateHandler clientUpdateHandler = new ClientUpdateHandler(new MessageServerQueue(), new GameContext(context));
+        ExecutorService executorService = Executors.newSingleThreadScheduledExecutor();
+
         IConnectionToServer connectionToServer;
         try {
-            ClientUpdateHandler clientUpdateHandler = new ClientUpdateHandler(new MessageServerQueue(), new GameContext(context));
             ConfigLoader configLoader = new ConfigLoader("config.properties");
             connectionToServer = ConnectionFactory.createConnection(ConnectionProtocol.SOCKET, configLoader, clientUpdateHandler.getServerQueue());
         }
@@ -31,6 +35,8 @@ public class Application {
             System.out.println("Error in connecting to the server: " + e.getMessage());
             return;
         }
+        executorService.submit(clientUpdateHandler);
+
         try{
 
             InputReader inputReader = new InputReader(new InputStreamReader(System.in));

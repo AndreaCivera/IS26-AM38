@@ -61,10 +61,6 @@ public class SocketConnectionHandler implements IConnectionToServer {
         }
     }
 
-    @Override
-    public List<GameParameters> getGames() throws RemoteException {
-        return List.of();
-    }
 
     @Override
     public void selectLobbyGame(String gameName) throws ConnectionException {

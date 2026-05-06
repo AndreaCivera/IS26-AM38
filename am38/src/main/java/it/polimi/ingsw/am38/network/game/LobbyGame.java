@@ -38,7 +38,6 @@ public class LobbyGame implements Runnable {
     private boolean gameStarted = false;
     private TimeoutManager timeoutManager;
 
-    // ✅ TYPE SAFE MAP
     private final Map<Class<? extends GameEvent>, IEventHandlerMethod<? extends GameEvent>> gameEventReceivers;
 
     public LobbyGame(GameParameters gameParameters) {
@@ -51,7 +50,6 @@ public class LobbyGame implements Runnable {
         this.messageReceiver = new ClientActionApplier(connectionBroadcaster, sessionManager);
     }
 
-    // ✅ REGISTER HELPER
     private <E extends GameEvent> void registerHandler(
             Class<E> clazz,
             IEventHandlerMethod<E> handler
@@ -269,5 +267,9 @@ public class LobbyGame implements Runnable {
             eventQueue = new EventQueue();
             sessionManager = new SessionManager();
         }
+    }
+
+    public List<Totem> getActivePlayer(){
+        return sessionManager.getAllTotems();
     }
 }
