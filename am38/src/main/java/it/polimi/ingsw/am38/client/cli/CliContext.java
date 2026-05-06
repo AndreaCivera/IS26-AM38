@@ -20,6 +20,7 @@ public class CliContext {
         this.state.set(state);
         this.running = running;
         this.gameParameters = new AtomicReference<>();
+        this.totem = new AtomicReference<>();
     }
 
     public CliState getState() {
@@ -47,6 +48,11 @@ public class CliContext {
         running = false;
     }
 
-    public Totem getTotem(){ return totem.get();}
-    public void setTotem(Totem totem){ this.totem.set(totem); }
+    public Totem getTotem(){
+        return totem.get();
+    }
+
+    public void setTotem(Totem totem){
+        this.totem.set(totem);
+    }
 }
