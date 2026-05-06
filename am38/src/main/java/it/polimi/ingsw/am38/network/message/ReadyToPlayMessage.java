@@ -1,12 +1,10 @@
 package it.polimi.ingsw.am38.network.message;
 
-public class ReadyToPlayMessage extends ClientMessage {
-    private final PlayerState playerState;
-    public ReadyToPlayMessage() {
-        this.playerState = PlayerState.READY_TO_PLAY;
-    }
+import com.fasterxml.jackson.annotation.JsonCreator;
 
-    public PlayerState getPlayerState() {
-        return playerState;
+public class ReadyToPlayMessage extends ClientMessage {
+
+    @JsonCreator
+    public ReadyToPlayMessage() {
     }
 }

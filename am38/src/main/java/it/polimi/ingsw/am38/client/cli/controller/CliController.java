@@ -17,7 +17,6 @@ import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.client.cli.rendering.BiddingTrailView;
 import it.polimi.ingsw.am38.client.cli.rendering.ViewPlayer;
 
-import java.rmi.ConnectException;
 import java.rmi.RemoteException;
 import java.util.List;
 
@@ -168,8 +167,8 @@ public class CliController {
             }
             System.out.println("Available games: ");
             for(GameParameters game : games){
-                System.out.println(" - " + game.getGameName() +
-                        " ( " + game.getNumberOfPlayers() + "players)");
+                System.out.println(" - " + game.gameName() +
+                        " ( " + game.numberOfPlayers() + "players)");
             }
         } catch(RemoteException e){
             System.err.println("Cannot retrieve available games " + e.getMessage());

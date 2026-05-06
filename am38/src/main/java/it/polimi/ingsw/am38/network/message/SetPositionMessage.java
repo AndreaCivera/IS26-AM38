@@ -1,9 +1,16 @@
 package it.polimi.ingsw.am38.network.message;
 
-public class SetPositionMessage extends ClientMessage{
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+public class SetPositionMessage extends ClientMessage {
+
     private final Integer position;
 
-    public SetPositionMessage( Integer position) {
+    @JsonCreator
+    public SetPositionMessage(
+            @JsonProperty("position") Integer position
+    ) {
         this.position = position;
     }
 

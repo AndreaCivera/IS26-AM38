@@ -90,9 +90,9 @@ public class LobbyGame implements Runnable {
         List<Totem> players = sessionManager.getAllTotems();
 
         GameConfiguration config = new GameConfiguration(
-                gameParameters.getNumberOfPlayers(),
+                gameParameters.numberOfPlayers(),
                 new BigInteger(128, new Random()),
-                gameParameters.getGameName(),
+                gameParameters.gameName(),
                 players
         );
 
@@ -125,7 +125,7 @@ public class LobbyGame implements Runnable {
                     ConnectionErrorType.LOBBY_FULL);
         }
 
-        if (sessionManager.size() >= gameParameters.getNumberOfPlayers()) {
+        if (sessionManager.size() >= gameParameters.numberOfPlayers()) {
             throw new SocketException("Lobby full of player",socket,
                     ConnectionErrorType.LOBBY_FULL);
         }
@@ -167,7 +167,7 @@ public class LobbyGame implements Runnable {
                         ConnectionErrorType.LOBBY_FULL);
             }
 
-            if (sessionManager.size() >= gameParameters.getNumberOfPlayers()) {
+            if (sessionManager.size() >= gameParameters.numberOfPlayers()) {
                 throw new RmiException("Lobby full of player",callback,
                         ConnectionErrorType.LOBBY_FULL);
             }
@@ -203,7 +203,7 @@ public class LobbyGame implements Runnable {
 
     private void connectLobby(ConnectSocketPlayer connectSocketPlayer) throws ConnectionException {
         SocketClientHandler socketClientHandler = connectSocketPlayer.getSocketClientHandler();
-        if(sessionManager.size() >= gameParameters.getNumberOfPlayers()) {
+        if(sessionManager.size() >= gameParameters.numberOfPlayers()) {
             throw new SocketException("Lobby full", socketClientHandler.getSocket(),ConnectionErrorType.LOBBY_FULL);
         }
         else socketClientHandler.acceptLobby(this);
@@ -212,7 +212,7 @@ public class LobbyGame implements Runnable {
 
     private void connectLobby(ConnectRmiPlayer connectRmiPlayer) throws ConnectionException {
         RmiClientHandler rmiClientHandler = connectRmiPlayer.getHandler();
-        if(sessionManager.size() >= gameParameters.getNumberOfPlayers()) {
+        if(sessionManager.size() >= gameParameters.numberOfPlayers()) {
             throw new RmiException("Lobby full", rmiClientHandler.getCallback(),ConnectionErrorType.LOBBY_FULL);
         }
     }

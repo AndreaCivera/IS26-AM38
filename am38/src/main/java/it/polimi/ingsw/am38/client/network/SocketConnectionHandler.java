@@ -88,7 +88,7 @@ public class SocketConnectionHandler implements IConnectionToServer {
 
     @Override
     public void chooseCard(List<CardDTO> selectedCharacters, List<CardDTO> selectedBuilding) throws RemoteException {
-        send(new ClientGameMessage(selectedCharacters, selectedBuilding));
+        send(new ChooseCardMessage(selectedCharacters, selectedBuilding));
     }
 
     @Override
