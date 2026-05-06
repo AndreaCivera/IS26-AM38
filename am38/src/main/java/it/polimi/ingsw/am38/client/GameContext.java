@@ -12,7 +12,7 @@ import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 
 import java.util.List;
 
-public synchronized class  GameContext implements IView {
+public synchronized class GameContext implements IView {
     private VirtualGameState virtualGameState;
     private CliState cliState;
     private Totem totem;
