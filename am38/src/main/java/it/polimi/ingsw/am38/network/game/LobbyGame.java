@@ -72,13 +72,16 @@ public class LobbyGame implements Runnable {
 
     @Override
     public void run() {
-        try {
-            GameEvent gameEvent = eventQueue.take();
-            dispatch(gameEvent);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        } catch (ConnectionException | SocketException e) {
-            // TODO log error
+        while (true) {
+            try {
+                GameEvent gameEvent = eventQueue.take();
+                dispatch(gameEvent);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            } catch (ConnectionException | SocketException e) {
+                e.printStackTrace();
+            }
         }
     }
 
@@ -133,23 +136,15 @@ public class LobbyGame implements Runnable {
                     ConnectionErrorType.PLAYER_PARAMETERS_ALREADY_CHOSEN);
         }
 
-        try {
-            OutputStream outputStream = socket.getOutputStream();
+        PlayerSession session = new PlayerSession(
+                totem,
+                new TCPConnection(socket, socketClientHandler.getOut())
+        );
 
-            PlayerSession session = new PlayerSession(
-                    totem,
-                    new TCPConnection(socket, new PrintWriter(outputStream, true))
-            );
+        sessionManager.addPlayer(totem, session);
+        socketClientHandler.acceptConnection(totem);
 
-            sessionManager.addPlayer(totem, session);
-            socketClientHandler.acceptConnection(totem);
-
-            connectionBroadcaster.updateNewPlayer(totem);
-
-        } catch (IOException e) {
-            throw new ConnectionException("Connection request invalid",
-                    ConnectionErrorType.PLAYER_REQUEST_FAILED_SERVER_SIDE);
-        }
+        connectionBroadcaster.updateNewPlayer(totem);
     }
 
     private void addPlayer(AddRmiPlayer addRmiPlayer) {

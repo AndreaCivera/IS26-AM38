@@ -29,7 +29,7 @@ public class GameContext implements IView {
         this.outPrinter = new CliServerResponseHandler(outputStream);
         this.virtualGameState = null;
         this.cliContext = cliContext;
-        totemsOrder = new ArrayList<VirtualTotem>();
+        totemsOrder = new ArrayList<>();
     }
 
     @Override
@@ -92,7 +92,7 @@ public class GameContext implements IView {
 
     @Override
     public void onNewPlayerConnected(VirtualTotem totem) {
-        virtualGameState.getTotems().add(totem);
+        totemsOrder.add(totem);
         cliContext.setState(CliState.LOBBY);
     }
 
