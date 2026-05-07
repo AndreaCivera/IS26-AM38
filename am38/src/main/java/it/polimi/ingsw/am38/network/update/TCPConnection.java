@@ -32,6 +32,7 @@ public class TCPConnection implements IConnection {
         String json = ServerUpdateMapper.convertServerMessage(startGameUpdate);
 
         out.println(json);
+        out.flush();
     }
 
     @Override
@@ -40,6 +41,7 @@ public class TCPConnection implements IConnection {
 
         String json = ServerUpdateMapper.convertServerMessage(setPositionUpdate);
         out.println(json);
+        out.flush();
     }
 
     @Override
@@ -49,6 +51,7 @@ public class TCPConnection implements IConnection {
         String json = ServerUpdateMapper.convertServerMessage(roundEndedUpdate);
 
         out.println(json);
+        out.flush();
     }
 
     @Override
@@ -56,6 +59,7 @@ public class TCPConnection implements IConnection {
         EndGameScoringUpdate endGameScoringUpdate = new EndGameScoringUpdate(scoringResultsDTO);
         String json = ServerUpdateMapper.convertServerMessage(endGameScoringUpdate);
         out.println(json);
+        out.flush();
     }
 
     @Override
@@ -63,6 +67,7 @@ public class TCPConnection implements IConnection {
         ChooseCardUpdate chooseCardUpdate = new ChooseCardUpdate(cardDTOList, totemDTO);
         String json = ServerUpdateMapper.convertServerMessage(chooseCardUpdate);
         out.println(json);
+        out.flush();
     }
 
     @Override
@@ -70,6 +75,7 @@ public class TCPConnection implements IConnection {
         NewPlayerConnectedUpdate newPlayerConnectedUpdate = new NewPlayerConnectedUpdate(totemDTO);
         String json = ServerUpdateMapper.convertServerMessage(newPlayerConnectedUpdate);
         out.println(json);
+        out.flush();
     }
 
     @Override
@@ -77,13 +83,15 @@ public class TCPConnection implements IConnection {
         NewPlayerStateUpdate newPlayerStateUpdate = new NewPlayerStateUpdate(playerState, totemDTO);
         String json = ServerUpdateMapper.convertServerMessage(newPlayerStateUpdate);
         out.println(json);
+        out.flush();
     }
 
     @Override
     public void updateError(GameException error) {
         ErrorGameMessage errorGameMessage = new ErrorGameMessage(error);
         String json = ServerUpdateMapper.convertServerMessage(errorGameMessage);
-        out.println();
+        out.println(json);
+        out.flush();
     }
 
     @Override
@@ -101,7 +109,8 @@ public class TCPConnection implements IConnection {
         AcceptedConnectionUpdate acceptedConnectionUpdate = new AcceptedConnectionUpdate(totem);
         String json = ServerUpdateMapper.convertServerMessage(acceptedConnectionUpdate);
         out.println(json);
-        System.out.println("Accepted connection");
+        out.flush();
+        System.out.println("Accepted connection: " + json);
     }
 
     @Override
@@ -118,7 +127,8 @@ public class TCPConnection implements IConnection {
     public void updatePong(){
         Pong pong = new Pong();
         String json = ServerUpdateMapper.convertServerMessage(pong);
-        out.println();
+        out.println(json);
+        out.flush();
     }
 
 }
