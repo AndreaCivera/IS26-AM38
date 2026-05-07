@@ -2,24 +2,26 @@ package it.polimi.ingsw.am38.client.view;
 
 import it.polimi.ingsw.am38.client.ClientLaunchOptions;
 import it.polimi.ingsw.am38.client.network.connection.ConnectionProtocol;
+import it.polimi.ingsw.am38.client.view.cli.input.InputReader;
 
-import java.io.InputStream;
-import java.util.Scanner;
+import java.io.IOException;
 
 public class StartupTui {
-    private final Scanner scanner;
+    private final InputReader inputReader;
 
-    public StartupTui(InputStream inputStream) {
-        scanner = new Scanner(inputStream);
+    public StartupTui(InputReader inputReader) {
+        this.inputReader = inputReader;
     }
 
-    public ClientLaunchOptions askLaunchOptions() {
+    public ClientLaunchOptions askLaunchOptions() throws IOException {
+
         ViewType viewType = askViewType();
         ConnectionProtocol connectionProtocol = askConnectionProtocol();
+
         return new ClientLaunchOptions(viewType, connectionProtocol);
     }
 
-    public ViewType askViewType() {
+    public ViewType askViewType() throws IOException {
         while (true) {
             System.out.print("=== MESOS ===");
             System.out.println("Scegli interfaccia: ");
@@ -27,9 +29,9 @@ public class StartupTui {
             System.out.print("2) GUI");
             System.out.print("> ");
 
-            String input = scanner.nextLine().trim();
+            String input = inputReader.readLine();
 
-            switch (input) {
+            switch (input.trim()) {
                 case "1" -> {
                     return ViewType.CLI;
                 }
@@ -40,7 +42,7 @@ public class StartupTui {
             }
         }
     }
-    public ConnectionProtocol askConnectionProtocol() {
+    public ConnectionProtocol askConnectionProtocol() throws IOException {
         while (true) {
             System.out.print("=== CONNECTION ===");
             System.out.println("Scegli connessione: ");
@@ -48,8 +50,8 @@ public class StartupTui {
             System.out.print("2) RMI");
             System.out.print("> ");
 
-            String input = scanner.nextLine().trim();
-            switch (input) {
+            String input = inputReader.readLine();
+            switch (input.trim()) {
                 case "1" -> {
                     return ConnectionProtocol.SOCKET;
                 }

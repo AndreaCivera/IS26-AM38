@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.client.view.cli;
 import it.polimi.ingsw.am38.client.ClientLaunchOptions;
 import it.polimi.ingsw.am38.client.GameContext;
 import it.polimi.ingsw.am38.client.view.StartupTui;
+import it.polimi.ingsw.am38.client.view.ViewType;
 import it.polimi.ingsw.am38.client.view.cli.controller.CliController;
 import it.polimi.ingsw.am38.client.view.cli.input.CommandParser;
 import it.polimi.ingsw.am38.client.view.cli.input.InputReader;
@@ -23,6 +24,7 @@ import java.util.concurrent.Executors;
 public class Application {
     public static void main(String[] args) {
         CliContext context = new CliContext(CliState.MAIN_MENU, true);
+        InputReader inputReader = new InputReader(new InputStreamReader(System.in));
 
         ExecutorService executorService = Executors.newSingleThreadScheduledExecutor();
 
@@ -31,8 +33,13 @@ public class Application {
         MessageServerQueue messageServerQueue = new MessageServerQueue();
         try {
             ConfigLoader configLoader = new ConfigLoader("config.properties");
-            StartupTui startupTui = new StartupTui(System.in);
+            StartupTui startupTui = new StartupTui(inputReader);
             ClientLaunchOptions clientLaunchOptions = startupTui.askLaunchOptions();
+            if (clientLaunchOptions.viewType() == ViewType.GUI) {
+                // TODO: pass launch options / connection / context to GUI bootstrap
+                System.out.println("GUI selected. GUI startup not implemented in this branch yet.");
+                return;
+            }
             connectionToServer = ConnectionFactory.createConnection(clientLaunchOptions.connectionProtocol(), configLoader, messageServerQueue);
         }
         catch (IOException e) {
@@ -45,8 +52,6 @@ public class Application {
         executorService.submit(clientUpdateHandler);
 
         try{
-
-            InputReader inputReader = new InputReader(new InputStreamReader(System.in));
 
             CommandParser commandParser = new CommandParser();
 
