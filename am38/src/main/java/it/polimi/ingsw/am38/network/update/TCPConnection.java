@@ -101,6 +101,7 @@ public class TCPConnection implements IConnection {
         AcceptedConnectionUpdate acceptedConnectionUpdate = new AcceptedConnectionUpdate(totem);
         String json = ServerUpdateMapper.convertServerMessage(acceptedConnectionUpdate);
         out.println(json);
+        System.out.println("Accepted connection");
     }
 
     @Override
@@ -113,5 +114,11 @@ public class TCPConnection implements IConnection {
         }
     }
 
+    @Override
+    public void updatePong(){
+        Pong pong = new Pong();
+        String json = ServerUpdateMapper.convertServerMessage(pong);
+        out.println();
+    }
 
 }

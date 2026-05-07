@@ -30,6 +30,11 @@ public class LobbyGameManager {
                 int maxPlayers = config.getInt("game." + i + ".max.players");
                 String name = config.getString("game." + i + ".name");
 
+                if(maxPlayers < 2 || maxPlayers > 5) {
+                    throw new IllegalArgumentException("Max players must be between 2 and 5");
+                }
+
+
                 GameParameters params = new GameParameters(maxPlayers, name);
 
                 LobbyGame lobby = new LobbyGame(params);

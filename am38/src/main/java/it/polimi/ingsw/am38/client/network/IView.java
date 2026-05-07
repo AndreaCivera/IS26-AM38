@@ -1,8 +1,12 @@
 package it.polimi.ingsw.am38.client.network;
 
+import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.network.game.GameParameters;
+import it.polimi.ingsw.am38.network.message.PlayerState;
+import it.polimi.ingsw.am38.network.servermessage.AcceptedConnectionUpdate;
 import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 
@@ -21,5 +25,17 @@ public interface IView {
 
     void onGameException(GameException gameException);
 
+    void onConnectionToLobby(List<GameParameters> gameParameters);
+
     void onNewPlayerConnected(VirtualTotem totem);
+
+    void onAcceptedConnection(Totem totem);
+
+    void onNewPlayerState(PlayerState playerState, VirtualTotem totem);
+
+    void onSocketConnectionError();
+
+    void onConnectionError();
+
+    void onSelectedGameLobby(List<VirtualTotem> playerInLobby);
 }

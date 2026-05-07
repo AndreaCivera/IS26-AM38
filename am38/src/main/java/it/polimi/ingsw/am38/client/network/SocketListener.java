@@ -27,8 +27,8 @@ public class SocketListener implements Runnable {
                     try{
                         ServerMessage serverMessage = mapper.readValue(msg, ServerMessage.class);
                         handler.enqueue(serverMessage);
-
                     } catch (JsonProcessingException e) {
+                        e.printStackTrace();
                         System.out.println("Errore nella conversione del formato dei messaggi server");
                     }
                 }

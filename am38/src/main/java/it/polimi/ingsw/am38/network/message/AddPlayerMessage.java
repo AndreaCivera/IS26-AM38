@@ -1,12 +1,19 @@
 package it.polimi.ingsw.am38.network.message;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 
 public class AddPlayerMessage extends ClientMessage {
+
     private final ColorType color;
     private final String playerName;
 
-    public AddPlayerMessage(ColorType color, String playerName) {
+    @JsonCreator
+    public AddPlayerMessage(
+            @JsonProperty("color") ColorType color,
+            @JsonProperty("playerName") String playerName
+    ) {
         this.color = color;
         this.playerName = playerName;
     }

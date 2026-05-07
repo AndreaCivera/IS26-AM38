@@ -1,0 +1,32 @@
+package it.polimi.ingsw.am38.client.view.cli.rendering;
+
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualBottomRow;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualCardOnBoard;
+import it.polimi.ingsw.am38.utilities.CardId;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class ViewBottomRow {
+
+    public static void print(VirtualCardOnBoard virtualCardOnBoard){
+
+        VirtualBottomRow row = virtualCardOnBoard.getVirtualBottomRow();
+
+        List<String[]> data = new ArrayList<>();
+
+        for(CardId card : row.getEvents()){
+            data.add(new String[]{"Id: " + card });
+        }
+        for(CardId card : row.getCharacters()){
+            data.add(new String[]{"Id: " + card });
+        }
+        for(CardId card : row.getBuildings()){
+            data.add(new String[]{"Id: " + card });
+        }
+
+        BoxUtils.printHorizontalBoxes(data);
+
+
+    }
+}

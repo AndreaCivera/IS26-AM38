@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.client.virtualmodel;
 
+import it.polimi.ingsw.am38.DTO.GameStateDTO;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.DTO.BiddingTrailDTO;
@@ -76,5 +77,15 @@ public class DTOVirtualMapper {
 
     public static VirtualTotem convertTo(TotemDTO totemDTO){
         return new VirtualTotem(totemDTO.getColorType(), totemDTO.getPlayerName(), PlayerState.WAITING_FOR_PLAY);
+    }
+
+    public static VirtualGameState convertTo(GameStateDTO gameStateDTO){
+        List<VirtualTotem> virtualTotems = new ArrayList<>();
+        for(TotemDTO totemDTO : gameStateDTO.playerTurn()){
+            virtualTotems.add(convertTo(totemDTO));
+        }
+        VirtualBiddingTrail virtualBiddingTrail = convertTo(gameStateDTO.biddingTrailDTO());
+        VirtualCardOnBoard virtualCardOnBoard = conventTo(gameStateDTO.cardOnBoardDTO());
+        return new VirtualGameState(gameStateDTO.gameName(),virtualTotems, virtualBiddingTrail, virtualCardOnBoard);
     }
 }

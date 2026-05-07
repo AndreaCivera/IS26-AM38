@@ -1,10 +1,8 @@
 package it.polimi.ingsw.am38.client.network.connection;
 
 import it.polimi.ingsw.am38.client.exceptions.FailedConnectionError;
-import it.polimi.ingsw.am38.client.cli.IConnectionToServer;
-import it.polimi.ingsw.am38.client.network.MessageServerQueue;
-import it.polimi.ingsw.am38.client.network.RMIConnectionHandler;
-import it.polimi.ingsw.am38.client.network.SocketConnectionHandler;
+import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
+import it.polimi.ingsw.am38.client.network.*;
 import it.polimi.ingsw.am38.client.network.connection.rmi.CallBackHandler;
 import it.polimi.ingsw.am38.network.ConfigLoader;
 import it.polimi.ingsw.am38.network.api.Callback;
@@ -20,17 +18,14 @@ public class ConnectionFactory {
             ConfigLoader config,
             MessageServerQueue messageServerQueue
     ) {
-        switch (protocol) {
-            case RMI:
+        return switch (protocol) {
+            case RMI -> {
                 Callback callback = new CallBackHandler(messageServerQueue);
-                return createRMI(config, callback);
-
-            case SOCKET:
-                return createSocket(config, messageServerQueue);
-
-            default:
-                throw new IllegalArgumentException("Protocollo non supportato");
-        }
+                yield createRMI(config, callback);
+            }
+            case SOCKET -> createSocket(config, messageServerQueue);
+            default -> throw new IllegalArgumentException("Protocollo non supportato");
+        };
     }
 
     private static IConnectionToServer createRMI(ConfigLoader config, Callback callback) throws FailedConnectionError{

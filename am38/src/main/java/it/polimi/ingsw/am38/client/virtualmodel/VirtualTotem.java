@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.client.virtualmodel;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 
 public class VirtualTotem{
@@ -29,4 +30,9 @@ public class VirtualTotem{
     public void setPlayerState(PlayerState playerState) {
         this.playerState = playerState;
     }
+
+    public Boolean compare(Totem totem){
+            return totem.getColor() == colorType && totem.getPlayerName().equals(playerName);
+    }
+
 }

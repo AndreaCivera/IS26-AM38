@@ -34,14 +34,12 @@ public class PlayerSession {
         return connection;
     }
 
-    // =========================
-    // TIMESTAMP (lock-free)
-    // =========================
-
     public void markClientAlive() {
         if (!disconnected) {
             lastClientMessageTime = System.currentTimeMillis();
         }
+
+        connection.updatePong();
     }
 
     public void markServerCallSuccess() {
@@ -71,10 +69,6 @@ public class PlayerSession {
             this.playerState = playerState;
         }
     }
-
-    // =========================
-    // GESTIONE DISCONNESSIONE
-    // =========================
 
     public boolean isDisconnected() {
         return disconnected;

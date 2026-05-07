@@ -18,6 +18,7 @@ public interface IConnection {
     void updateEndGame(ScoringResultsDTO scoringResultsDTO);
     void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList);
 
+    void updatePong();
     void updateAcceptedConnection(Totem totem);
     void updateAddNewPlayer(TotemDTO totemDTO);
     void updatePlayerState(TotemDTO totemDTO, PlayerState playerState);

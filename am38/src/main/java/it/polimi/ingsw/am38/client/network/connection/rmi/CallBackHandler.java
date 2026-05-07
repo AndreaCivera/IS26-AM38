@@ -66,6 +66,12 @@ public class CallBackHandler implements Callback {
     }
 
     @Override
+    public void onPong() {
+        Pong pong = new Pong();
+        queue.enqueue(pong);
+    }
+
+    @Override
     public void updateAcceptedConnection(Totem totem) {
         AcceptedConnectionUpdate msg = new AcceptedConnectionUpdate(totem);
         queue.enqueue(msg);

@@ -1,12 +1,12 @@
 package it.polimi.ingsw.am38.board.playerHand;
 
-import it.polimi.ingsw.am38.network.message.PlayerState;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.math.BigInteger;
 import java.security.SecureRandom;
 
 public class Totem {
-
     private final ColorType color;
     private final BigInteger id;
     private final String playerName;
@@ -17,6 +17,17 @@ public class Totem {
 
         SecureRandom random = new SecureRandom();
         this.id = new BigInteger(1024, random);
+    }
+
+    @JsonCreator
+    public Totem(
+            @JsonProperty("playerName") String playerName,
+            @JsonProperty("color") ColorType color,
+            @JsonProperty("id") BigInteger id
+    ) {
+        this.playerName = playerName;
+        this.color = color;
+        this.id = id;
     }
 
     public ColorType getColor() {
@@ -30,7 +41,6 @@ public class Totem {
     public String getPlayerName() {
         return playerName;
     }
-
 
     @Override
     public boolean equals(Object o) {

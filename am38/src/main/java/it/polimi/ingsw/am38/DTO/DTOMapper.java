@@ -124,7 +124,10 @@ public class DTOMapper {
             totemDTOS.add(new  TotemDTO(totem));
         }
 
+        String gameName = gameState.getGameName();
+
         return new GameStateDTO(
+                gameName,
                 playerHandDTOS,
                 cardOnBoardDTO,
                 biddingTrailDTO,
