@@ -14,11 +14,15 @@ public class StartupTui {
     }
 
     public ClientLaunchOptions askLaunchOptions() throws IOException {
+        while (true) {
+            ViewType viewType = askViewType();
+            ConnectionProtocol connectionProtocol = askConnectionProtocol();
 
-        ViewType viewType = askViewType();
-        ConnectionProtocol connectionProtocol = askConnectionProtocol();
-
-        return new ClientLaunchOptions(viewType, connectionProtocol);
+            if (askConfirmation(viewType, connectionProtocol)) {
+                return new ClientLaunchOptions(viewType, connectionProtocol);
+            }
+            System.out.println("Ok, ripetiamo la configurazione\n");
+        }
     }
 
     public ViewType askViewType() throws IOException {
@@ -59,6 +63,29 @@ public class StartupTui {
                     return ConnectionProtocol.RMI;
                 }
                 default -> System.out.println("Scelta non valida. \n");
+            }
+        }
+    }
+    public  boolean askConfirmation(ViewType viewType, ConnectionProtocol connectionProtocol) throws IOException {
+        while (true) {
+            System.out.print("=== RIEPILOGO ===");
+            System.out.println("Modalità di visualizzazione scelta: " + viewType.name());
+            System.out.print("Protocollo di connessione scelto: " + connectionProtocol.name());
+            System.out.print("Confermi? [y/n] >");
+
+            String input = inputReader.readLine();
+
+            if(input==null){
+                throw new IOException("Input closed");
+            }
+            switch (input.trim()) {
+                case "y","yes","sì","s", "si" -> {
+                    return true;
+                }
+                case "n", "no" -> {
+                    return false;
+                }
+                default -> System.out.println("Scelta non valida. Inserisci y o n\n");
             }
         }
     }

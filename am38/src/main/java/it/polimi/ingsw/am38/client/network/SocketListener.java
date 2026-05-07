@@ -34,7 +34,7 @@ public class SocketListener implements Runnable {
                 }
             }
         } catch (Exception e) {
-            System.out.println("Connessione TCP persa");
+            System.out.println("Connessione Socket persa");
         }
     }
 }

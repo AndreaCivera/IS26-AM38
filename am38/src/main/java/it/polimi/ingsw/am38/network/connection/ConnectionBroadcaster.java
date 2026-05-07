@@ -8,7 +8,6 @@ import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.message.PlayerState;
-import it.polimi.ingsw.am38.network.server.RmiClientHandler;
 import it.polimi.ingsw.am38.network.server.SocketClientHandler;
 import it.polimi.ingsw.am38.network.servermessage.ErrorConnectionMessage;
 import it.polimi.ingsw.am38.network.update.IConnection;
@@ -19,7 +18,6 @@ import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
 
 import java.io.IOException;
-import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.rmi.RemoteException;
@@ -122,12 +120,22 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
 
     public void updateNewPlayer(Totem totem){
         for(PlayerSession session : sessionManager.getAllSessions()){
-            if(session.getTotem().equals(totem)){
-                IConnection connection = sessionManager.getConnection(totem);
-                connection.updateAcceptedConnection(totem);
+            // sicurezza contro null veri
+            if (session.getTotem() == null) {
+                System.out.println("Skipping NULL session");
+                continue;
             }
-            else session.getConnection().updateAddNewPlayer(new  TotemDTO(totem));
+
+            // player appena entrato
+            if(session.getTotem().equals(totem)){
+                session.getConnection().updateAcceptedConnection(totem);
+            }
+            // altri player
+            else {
+                session.getConnection().updateAddNewPlayer(new TotemDTO(totem));
+            }
         }
+
     }
 }
 

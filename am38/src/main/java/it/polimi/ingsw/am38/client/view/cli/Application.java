@@ -76,5 +76,10 @@ public class Application {
         } catch (IOException e) {
             System.err.println("Read line error: " + e.getMessage());
         }
+        //final cleanup
+        finally{
+            executorService.shutdownNow();
+            heartbeatManager.stop();
+        }
     }
 }

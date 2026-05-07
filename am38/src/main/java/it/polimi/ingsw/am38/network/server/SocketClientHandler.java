@@ -46,10 +46,6 @@ public class SocketClientHandler implements Runnable {
         out.println(ServerUpdateMapper.convertServerMessage(msg));
     }
 
-    // =========================
-    // MAIN LOOP
-    // =========================
-
     @Override
     public void run() {
         try {
@@ -58,20 +54,20 @@ public class SocketClientHandler implements Runnable {
             while ((msg = in.readLine()) != null) {
 
                 try {
-                    ClientMessage clientMessage =
-                            mapper.readValue(msg, ClientMessage.class);
-
+                    ClientMessage clientMessage = mapper.readValue(msg, ClientMessage.class);
                     dispatch(clientMessage);
 
                 } catch (ConnectionException e) {
                     handleConnectionError(e);
                 }
             }
+            System.out.println("SOCKET CLOSED (readLine returned null)");
 
         } catch (Exception e) {
             e.printStackTrace();
         }
         finally {
+            System.out.println("CLEANUP CALLED");
             cleanup();
         }
     }
@@ -106,13 +102,15 @@ public class SocketClientHandler implements Runnable {
     private void handleReady(ReadyToPlayMessage msg) {
         checkPlayer();
 
-        lobbyGame.addGameEvent(new ReadyToPlay(totem)
+        lobbyGame.addGameEvent(
+                new ReadyToPlay(totem)
         );
     }
 
     private void handlePing(Ping ping) {
         if (totem != null && lobbyGame != null) {
-            lobbyGame.addGameEvent(new PingEvent(totem)
+            lobbyGame.addGameEvent(
+                    new PingEvent(totem)
             );
         }
     }
@@ -120,7 +118,8 @@ public class SocketClientHandler implements Runnable {
     private void handleSetPosition(SetPositionMessage msg) {
         checkPlayer();
 
-        lobbyGame.addGameEvent(new SetPosition(totem, msg.getPosition())
+        lobbyGame.addGameEvent(
+                new SetPosition(totem, msg.getPosition())
         );
     }
 
@@ -136,10 +135,6 @@ public class SocketClientHandler implements Runnable {
         );
     }
 
-    // =========================
-    // BOOTSTRAP LOBBY (unico diretto)
-    // =========================
-
     private void handleSelectLobby(SelectLobbyGameMessage msg) {
         if (totem != null) {
             throw new ConnectionException(
@@ -149,7 +144,9 @@ public class SocketClientHandler implements Runnable {
         }
         try {
             LobbyGame lobby = LobbyGameManager.getGameById(msg.getLobbyId());
-            lobby.addGameEvent(new ConnectSocketPlayer(this));
+            lobby.addGameEvent(
+                    new ConnectSocketPlayer(this)
+            );
         }
         catch (ConnectionException e) {
             handleConnectionError(e);
@@ -222,5 +219,9 @@ public class SocketClientHandler implements Runnable {
 
     public Socket getSocket() {
         return socket;
+    }
+
+    public PrintWriter getOut() {
+        return out;
     }
 }
