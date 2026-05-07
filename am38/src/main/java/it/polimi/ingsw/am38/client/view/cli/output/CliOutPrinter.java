@@ -1,0 +1,34 @@
+package it.polimi.ingsw.am38.client.view.cli.output;
+
+import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
+import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.network.game.GameParameters;
+import it.polimi.ingsw.am38.utilities.CardId;
+
+import java.util.List;
+
+public interface CliOutPrinter {
+    void onStartGame(VirtualGameState gameState);
+
+    void onConnectionServerFailed();
+
+    void onAcceptedInGame(Totem totem);
+
+    void onSetPosition(VirtualTotem totem, Integer position);
+
+    void onRoundEnded(VirtualGameState gameState, Integer roundNumber);
+
+    void onEndGame(ScoringResultsDTO scoringResults);
+
+    void onChooseCard(VirtualTotem totem, List<CardId> cards);
+
+    void onGameException(GameException gameException);
+
+    void onConnectionToLobby(List<VirtualTotem> gameParameters);
+
+    void onNewPlayerConnected(VirtualTotem totem);
+
+}

@@ -20,7 +20,7 @@ module it.polimi.ingsw.am38 {
     opens it.polimi.ingsw.am38.turnmachine to javafx.fxml;
     exports it.polimi.ingsw.am38.gui.lobby.view;
     exports it.polimi.ingsw.am38.gui.lobby.controller;
-    exports it.polimi.ingsw.am38.client.cli.rendering;
+    exports it.polimi.ingsw.am38.client.view.cli.rendering;
     opens it.polimi.ingsw.am38.network.servermessage to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.network.game to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.network.message to com.fasterxml.jackson.databind;

@@ -1,10 +1,10 @@
 package it.polimi.ingsw.am38.client;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.client.cli.CliContext;
-import it.polimi.ingsw.am38.client.cli.CliState;
-import it.polimi.ingsw.am38.client.cli.output.CliOutPrinter;
-import it.polimi.ingsw.am38.client.cli.output.CliServerResponseHandler;
+import it.polimi.ingsw.am38.client.view.cli.CliContext;
+import it.polimi.ingsw.am38.client.view.cli.CliState;
+import it.polimi.ingsw.am38.client.view.cli.output.CliOutPrinter;
+import it.polimi.ingsw.am38.client.view.cli.output.CliServerResponseHandler;
 import it.polimi.ingsw.am38.client.network.IView;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualCardOnBoard;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
