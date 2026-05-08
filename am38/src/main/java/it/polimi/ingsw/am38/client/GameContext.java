@@ -26,7 +26,7 @@ public class GameContext implements IView {
     private final List<VirtualTotem> totemsOrder;
 
     public GameContext(CliContext cliContext, OutputStream outputStream) {
-        this.outPrinter = new CliServerResponseHandler(outputStream);
+        this.outPrinter = new CliServerResponseHandler(outputStream, cliContext);
         this.virtualGameState = null;
         this.cliContext = cliContext;
         totemsOrder = new ArrayList<>();

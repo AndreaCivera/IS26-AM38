@@ -7,12 +7,15 @@ import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.client.view.cli.input.ParsedCommand;
 import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
 import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
+import it.polimi.ingsw.am38.client.view.cli.output.CliOutPrinter;
+import it.polimi.ingsw.am38.client.view.cli.output.CliServerResponseHandler;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewBottomRow;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewUpperRow;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardSelection;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardSelectionResolver;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.client.view.cli.rendering.BiddingTrailView;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewPlayer;
@@ -95,6 +98,10 @@ public class CliController {
         handlers.put(SelectGameCommand.class, cmd -> {
             handleSelectGame((SelectGameCommand) cmd);
         });
+
+        handlers.put(ShowPlayersInLobbyCommand.class, cmd -> {
+            handleShowPlayersInLobby((ShowPlayersInLobbyCommand) cmd);
+        });
     }
 
     private void showHelp() {
@@ -102,7 +109,8 @@ public class CliController {
                 help                                    show this help
                 games                                   show available games
                 select game <gameName>                  select a game to join
-                join <gameName> <playerName> <color>    join a game
+                join <playerName> <color>               join a game
+                show players in lobby                   show players connected
                 board                                   show board
                 me                                      show your tribe
                 position <cell>                         choose a BiddingTrail cell, example: position 1
@@ -132,8 +140,11 @@ public class CliController {
                 parsedCommand.row(),
                 parsedCommand.index()
         );
-
-        // eventualmente invio al server
+        try{
+            connectionToServer.chooseCard(selection.selectedCharacters(),selection.selectedBuildings());
+        } catch (RemoteException e) {
+            System.out.println("Cannot choose card: " + e.getMessage());
+        }
     }
 
     private void handleShowGames() {
@@ -174,18 +185,45 @@ public class CliController {
     }
 
     private void handleShowPlayer(ShowPlayerCommand parsedCommand) {
+
         if (cliContext.getTotem() == null) {
             System.err.println("Totem is not set yet");
             return;
         }
-        if (cliContext.getState() == CliState.MAIN_MENU || cliContext.getState() == CliState.LOBBY) {
+
+        if (cliContext.getState() == CliState.MAIN_MENU ||
+                cliContext.getState() == CliState.LOBBY) {
+
             System.err.println("Tribe not available yet");
             return;
         }
 
         VirtualGameState state = clientStateView.getVirtualGameState();
+
+        if (state == null || state.getPlayerHands() == null) {
+            System.err.println("Player hand not available yet");
+            return;
+        }
+
+        VirtualTotem virtualTotem = state.getTotems()
+                .stream()
+                .filter(t -> t.getPlayerName()
+                        .equals(cliContext.getTotem().getPlayerName()))
+                .findFirst()
+                .orElse(null);
+
+        if (virtualTotem == null) {
+            System.err.println("Cannot find your virtual totem");
+            return;
+        }
+
         VirtualPlayerHand playerHand =
-                state.getPlayerHands().get(cliContext.getTotem().getPlayerName());
+                state.getPlayerHands().get(virtualTotem);
+
+        if (playerHand == null) {
+            System.err.println("Your tribe is not available yet");
+            return;
+        }
 
         new ViewPlayer().print(playerHand);
     }
@@ -213,6 +251,17 @@ public class CliController {
         } catch (RemoteException e) {
             System.err.println("Cannot select your game: " + e.getMessage());
         }
+    }
+
+    private void handleShowPlayersInLobby(ShowPlayersInLobbyCommand parsedCommand) {
+        if (cliContext.getTotem() == null) {
+            System.err.println("Totem is not set yet");
+        }
+        if (cliContext.getState() != CliState.LOBBY) {
+            System.err.println("You cannot see the other players connected");
+        }
+        CliServerResponseHandler cliServerResponseHandler = new CliServerResponseHandler(System.out, cliContext);
+        cliServerResponseHandler.onConnectionToLobby(clientStateView.getVirtualGameState().getTotems());
     }
 }
 

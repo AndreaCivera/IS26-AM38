@@ -2,6 +2,8 @@ package it.polimi.ingsw.am38.client.view.cli.output;
 
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.client.view.cli.CliContext;
+import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.GameException;
@@ -14,10 +16,12 @@ import java.util.List;
 public class CliServerResponseHandler implements CliOutPrinter {
     private final OutputStream outputStream;
     private final PrintStream printStream;
+    private final CliContext cliContext;
 
-    public CliServerResponseHandler(OutputStream outputStream) {
+    public CliServerResponseHandler(OutputStream outputStream, CliContext cliContext) {
         this.outputStream = outputStream;
         printStream = new PrintStream(outputStream);
+        this.cliContext = cliContext;
     }
 
 
@@ -28,6 +32,7 @@ public class CliServerResponseHandler implements CliOutPrinter {
 
     @Override
     public void onConnectionServerFailed() {
+
         printStream.println("Connessione persa con il server!");
     }
 
@@ -38,27 +43,41 @@ public class CliServerResponseHandler implements CliOutPrinter {
 
     @Override
     public void onSetPosition(VirtualTotem totem, Integer position) {
+        if(cliContext.getTotem().equals(totem)) {
+            printStream.println("You're set in position" + position + "of Bidding Trail");
+        } else {
+            printStream.println(totem.getPlayerName() + "'s totem is set in position" + position + "of Bidding Trail");
+        }
 
     }
 
     @Override
     public void onRoundEnded(VirtualGameState gameState, Integer roundNumber) {
-
+        printStream.println("Round " + roundNumber + "of game" + gameState.getGameName() + " ended");
     }
 
     @Override
     public void onEndGame(ScoringResultsDTO scoringResults) {
-
+        printStream.println("Game ended! Well played you all!");
+        printStream.println("And the winner is...: \n");
+        printStream.println(scoringResults.winners());
+        printStream.println("Congrats!");
+        printStream.println("Here are the player rankings for the game: ");
+        printStream.println(scoringResults.order());
     }
 
     @Override
-    public void onChooseCard(VirtualTotem totem, List<CardId> cards) {
-
+    public void onChooseCard(VirtualTotem totem) {
+        if(cliContext.getTotem().equals(totem)) {
+            System.out.println();
+        } else {
+            printStream.println("Here are the cards" + totem.getPlayerName() + " chose: " + cards);
+        }
     }
 
     @Override
     public void onGameException(GameException gameException) {
-
+        printStream.println("Game exception: " + gameException.getErrorType());
     }
 
     @Override
@@ -80,6 +99,13 @@ public class CliServerResponseHandler implements CliOutPrinter {
 
     @Override
     public void onNewPlayerConnected(VirtualTotem totem) {
-
+        if(cliContext.getTotem().equals(totem)) {
+            printStream.println("You're now connected to game" + cliContext.getVirtualGameState().getGameName());
+        }
+        else{
+            printStream.println("New player joined: \n");
+            printStream.println("Name:\n " + totem.getPlayerName());
+            printStream.println("Color: \n" + totem.getColorType());
+        }
     }
 }
