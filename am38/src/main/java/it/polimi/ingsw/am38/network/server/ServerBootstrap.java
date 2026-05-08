@@ -41,29 +41,28 @@ public class ServerBootstrap {
 
     public static void start() throws Exception {
 
-        try{
-            ExecutorService executor = Executors.newFixedThreadPool(new ConfigLoader("config.properties").getInt("game.nthread"));
-            for(LobbyGame lobbyGame: LobbyGameManager.getLobbies()){
-                executor.submit(lobbyGame);
-            }
-        } catch (IOException e) {
-            System.err.println(e);
-            return;
-        }
+        //THread che risponde con il proprio ip quando un clinet lo chiede in broadcast nella rete
+        new Thread(new UdpDiscoveryServer(), "UDP-Discovery").start();
+
         // Carico config
         ConfigLoader config = new ConfigLoader("config.properties");
+
+        ExecutorService executor = Executors.newFixedThreadPool(config.getInt("game.nthread"));
+        for(LobbyGame lobbyGame: LobbyGameManager.getLobbies()){
+            executor.submit(lobbyGame);
+        }
 
         // Socket server
         ExecutorService socketPool = Executors.newFixedThreadPool(config.getInt("network.max.clients"));
         SocketServer socketServer = new SocketServer(config.getInt("socket.server.port"),socketPool);
-        new Thread(socketServer::start, "SocketServer-Thread").start();
+        new Thread(socketServer::start, config.getString("socket.service.name")).start();
 
         //RMI Server
         // IP automatico
         String localIp = getLocalIp();
 
         System.setProperty("java.rmi.server.hostname", localIp);
-        System.setProperty("sun.rmi.transport.tcp.responseTimeout", "30000");
+        System.setProperty("sun.rmi.transport.tcp.responseTimeout", config.getString("network.client.inactive"));
 
         // Registry
         LocateRegistry.createRegistry(config.getInt("rmi.registry.port"));
