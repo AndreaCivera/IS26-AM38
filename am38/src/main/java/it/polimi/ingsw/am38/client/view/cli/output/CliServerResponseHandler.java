@@ -23,7 +23,7 @@ public class CliServerResponseHandler implements CliOutPrinter {
 
     @Override
     public void onStartGame(VirtualGameState gameState) {
-        printStream.println("Game started");
+        printStream.println("[Server]> Game started.");
     }
 
     @Override
@@ -38,7 +38,7 @@ public class CliServerResponseHandler implements CliOutPrinter {
 
     @Override
     public void onSetPosition(VirtualTotem totem, Integer position) {
-
+        printStream.println("Player Placed.");
     }
 
     @Override

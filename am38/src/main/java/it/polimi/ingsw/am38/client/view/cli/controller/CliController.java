@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.client.view.cli.controller;
 
+import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.ClientStateView;
 import it.polimi.ingsw.am38.client.view.cli.CliContext;
 import it.polimi.ingsw.am38.client.view.cli.CliState;
@@ -114,14 +115,17 @@ public class CliController {
     private void handlePlaceTotem(PlaceTotemCommand parsedCommand) {
         if (cliContext.getTotem() == null) {
             System.err.println("Totem is not set yet");
+
             return;
         }
+
         if (cliContext.getState() != CliState.CHOOSING_POSITION) {
             System.err.println("You cannot place your totem now");
             return;
         }
         try {
             connectionToServer.setPosition(parsedCommand.biddingCellPosition());
+            cliContext.setState(CliState.WAITING_SERVER);
         } catch (RemoteException e) {
             System.out.println("Cannot place your totem");
         }
@@ -213,6 +217,10 @@ public class CliController {
         } catch (RemoteException e) {
             System.err.println("Cannot select your game: " + e.getMessage());
         }
+    }
+
+    private void handleReconnectionRequest(ReconnectionRequestCommand parsedCommand) {
+
     }
 }
 

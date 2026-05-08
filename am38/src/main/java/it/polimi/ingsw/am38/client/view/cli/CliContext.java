@@ -10,6 +10,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public class CliContext implements ClientStateView {
     private AtomicReference<CliState> state;
+    private AtomicReference<String> gameName;
     private boolean running = true;
     private AtomicReference<Totem> totem;
     private AtomicReference<List<GameParameters>> gameParameters;
@@ -59,6 +60,13 @@ public class CliContext implements ClientStateView {
         this.totem.set(totem);
     }
 
+    public void setGameParameters(String gameName) {
+        this.gameName.set(gameName);
+    }
+
+    public String getGameName() {
+        return gameName.get();
+    }
 
     public VirtualGameState getVirtualGameState(){
         return virtualGameState.get();
