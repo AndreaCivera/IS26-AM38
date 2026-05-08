@@ -11,21 +11,8 @@ public class HeartbeatManager {
 
     private final GameContext gameContext;
     private final PingAction pingAction;
-
-    private static final long timeoutNanos;
-    private static final long pingIntervalSeconds = 5;
-
-    static {
-        try {
-            long timeoutMillis = new ConfigLoader("config.properties")
-                    .getLong("network.client.ping.timeout");
-
-            timeoutNanos = TimeUnit.MILLISECONDS.toNanos(timeoutMillis);
-
-        } catch (IOException e) {
-            throw new RuntimeException("Errore nel caricamento configurazione heartbeat", e);
-        }
-    }
+    private final Long timeoutMillis;
+    private final Long playerInactiveMillis;
 
     private volatile long lastReceivedPong;
     private final ScheduledExecutorService scheduler;
@@ -35,6 +22,21 @@ public class HeartbeatManager {
         this.pingAction = pingAction;
         this.gameContext = gameContext;
         this.lastReceivedPong = System.currentTimeMillis();
+        long tempTimeout;
+        try {
+            tempTimeout = new ConfigLoader("config.properties").getLong("network.client.ping.timeout");
+        } catch (IOException e) {
+            System.err.println("Failed to load config properties, using default timeout");
+            tempTimeout = 5000;
+        }
+        this.timeoutMillis = tempTimeout;
+        try {
+            tempTimeout = new ConfigLoader("config.properties").getLong("network.client.inactive");
+        } catch (IOException e) {
+            System.err.println("Failed to load config properties, using default timeout");
+            tempTimeout = 30000;
+        }
+        this.playerInactiveMillis = tempTimeout;
         this.scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "Heartbeat-Thread");
             t.setDaemon(true);
@@ -49,7 +51,7 @@ public class HeartbeatManager {
 
                 pingAction.ping();
 
-                if (now - lastReceivedPong > timeoutNanos) {
+                if (now - lastReceivedPong > playerInactiveMillis) {
                     onConnectionLost();
                 }
 
@@ -57,7 +59,7 @@ public class HeartbeatManager {
                 System.err.println("Errore durante heartbeat: " + e.getMessage());
                 onConnectionLost();
             }
-        }, 0, pingIntervalSeconds, TimeUnit.SECONDS);
+        }, 0, timeoutMillis, TimeUnit.MILLISECONDS);
     }
 
     public void stop() {
@@ -65,11 +67,11 @@ public class HeartbeatManager {
     }
 
     public void notifyServerAlive() {
-        lastReceivedPong = System.nanoTime();
+        lastReceivedPong = System.currentTimeMillis();
     }
 
     public void notifyPong() {
-        lastReceivedPong = System.nanoTime();
+        lastReceivedPong = System.currentTimeMillis();
     }
 
     private void onConnectionLost() {
