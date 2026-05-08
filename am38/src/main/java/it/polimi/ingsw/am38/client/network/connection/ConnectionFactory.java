@@ -1,7 +1,7 @@
 package it.polimi.ingsw.am38.client.network.connection;
 
 import it.polimi.ingsw.am38.client.exceptions.FailedConnectionError;
-import it.polimi.ingsw.am38.client.cli.IConnectionToServer;
+import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.client.network.*;
 import it.polimi.ingsw.am38.client.network.connection.rmi.CallBackHandler;
 import it.polimi.ingsw.am38.network.ConfigLoader;
@@ -9,7 +9,6 @@ import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.api.ClientToServer;
 
 import java.io.IOException;
-import java.lang.classfile.MethodElement;
 import java.net.Socket;
 import java.rmi.Naming;
 

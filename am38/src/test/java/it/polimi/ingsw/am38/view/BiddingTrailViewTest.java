@@ -1,7 +1,7 @@
 package it.polimi.ingsw.am38.view;
 
 import it.polimi.ingsw.am38.board.biddingTrail.BiddingTrail;
-import it.polimi.ingsw.am38.client.cli.rendering.BoxUtils;
+import it.polimi.ingsw.am38.client.view.cli.rendering.BoxUtils;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.virtualview.DTO.BiddingCellDTO;
 import it.polimi.ingsw.am38.virtualview.mapper.DTOVisitor;
