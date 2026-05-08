@@ -2,6 +2,7 @@ package it.polimi.ingsw.am38.client.network;
 
 import it.polimi.ingsw.am38.network.servermessage.ServerMessage;
 
+import java.io.Serializable;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 

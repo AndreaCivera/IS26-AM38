@@ -3,10 +3,11 @@ package it.polimi.ingsw.am38.board.playerHand;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import java.io.Serializable;
 import java.math.BigInteger;
 import java.security.SecureRandom;
 
-public class Totem {
+public class Totem implements Serializable {
     private final ColorType color;
     private final BigInteger id;
     private final String playerName;

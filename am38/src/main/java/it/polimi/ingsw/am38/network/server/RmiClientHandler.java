@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.network.server;
 
+import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
@@ -14,6 +15,7 @@ import it.polimi.ingsw.am38.DTO.CardDTO;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
+import java.util.ArrayList;
 import java.util.List;
 
 public class RmiClientHandler implements ClientToServer {
@@ -21,6 +23,7 @@ public class RmiClientHandler implements ClientToServer {
     private LobbyGame lobbyGame;
     private Totem totem;
     private Callback callback;
+    private final Object lock = new Object();
 
     protected RmiClientHandler() {
         super();
@@ -29,21 +32,13 @@ public class RmiClientHandler implements ClientToServer {
         this.callback = null;
     }
 
-    // =========================
-    // INFO LOBBY
-    // =========================
-
     @Override
     public List<GameParameters> getGames() throws RemoteException {
         return LobbyGameManager.getAllGamesAsList();
     }
 
-    // =========================
-    // BOOTSTRAP LOBBY (diretto OK)
-    // =========================
-
     @Override
-    public void selectLobbyGame(String gameName, Callback callback) throws ConnectionException {
+    public void selectLobbyGame(String gameName, Callback callback) throws ConnectionException, RemoteException {
         if (totem != null) {
             throw new ConnectionException(
                     "Already connected",
@@ -53,10 +48,16 @@ public class RmiClientHandler implements ClientToServer {
 
         this.callback = callback;
 
-        LobbyGame lobby = LobbyGameManager.getGameById(gameName);
 
-        // bootstrap → unico caso diretto
-        lobby.addGameEvent(new ConnectRmiPlayer(this));
+        try{
+            LobbyGame lobby = LobbyGameManager.getGameById(gameName);
+            lobby.addGameEvent(new ConnectRmiPlayer(this));
+        } catch (ConnectionException e) {
+            callback.onError(new ConnectionException(
+                    "Game not found",
+                    ConnectionErrorType.GAME_LOBBY_NOT_FOUND
+            ));
+        }
     }
 
     // =========================
@@ -64,11 +65,9 @@ public class RmiClientHandler implements ClientToServer {
     // =========================
 
     @Override
-    public void addPlayer(ColorType color, String name, Callback callback) throws ConnectionException {
+    public void addPlayer(ColorType color, String name) throws ConnectionException {
         checkLobby();
         ensureNotConnected();
-
-        this.callback = callback;
 
         lobbyGame.addGameEvent(
                 new AddRmiPlayer(
@@ -82,18 +81,23 @@ public class RmiClientHandler implements ClientToServer {
 
     @Override
     public void readyToPlay() throws ConnectionException {
-        checkPlayer();
+        Totem t;
+        LobbyGame g;
 
-        lobbyGame.addGameEvent(
-                new ReadyToPlay(totem)
-        );
+        synchronized (lock) {
+            if (!isPlayerReady())
+                throw new ConnectionException("Totem o lobbygame null", ConnectionErrorType.PLAYER_NOT_IN_GAME);
+
+            t = totem;
+            g = lobbyGame;
+        }
+
+        g.addGameEvent(new ReadyToPlay(t));
     }
 
     @Override
     public void setPosition(Integer position) throws RemoteException {
-        checkPlayerSilently();
-
-        if (lobbyGame != null && totem != null) {
+        if (isPlayerReady()) {
             lobbyGame.addGameEvent(
                     new SetPosition(totem, position)
             );
@@ -103,10 +107,7 @@ public class RmiClientHandler implements ClientToServer {
     @Override
     public void chooseCard(List<CardDTO> characterCards,
                            List<CardDTO> buildingCards) throws RemoteException {
-
-        checkPlayerSilently();
-
-        if (lobbyGame != null && totem != null) {
+        if (isPlayerReady()) {
             lobbyGame.addGameEvent(
                     new ChooseCard(totem, characterCards, buildingCards)
             );
@@ -115,7 +116,7 @@ public class RmiClientHandler implements ClientToServer {
 
     @Override
     public void ping() {
-        if (lobbyGame != null && totem != null) {
+        if (isPlayerReady()) {
             lobbyGame.addGameEvent(
                     new PingEvent(totem)
             );
@@ -136,18 +137,19 @@ public class RmiClientHandler implements ClientToServer {
     }
 
     private void checkPlayer() {
-        if (totem == null || lobbyGame == null) {
-            throw new ConnectionException(
-                    "Player not ready",
-                    ConnectionErrorType.PLAYER_NOT_IN_GAME
-            );
+        synchronized (lock) {
+            if (!isPlayerReady()) {
+                throw new ConnectionException(
+                        "Player not ready",
+                        ConnectionErrorType.PLAYER_NOT_IN_GAME
+                );
+            }
         }
     }
 
-    // versione senza eccezione (utile per ping e remote soft)
-    private void checkPlayerSilently() {
-        if (totem == null || lobbyGame == null) {
-            System.out.println("[RMI] Player not ready");
+    private boolean isPlayerReady() {
+        synchronized (lock) {
+            return totem != null && lobbyGame != null;
         }
     }
 
@@ -160,17 +162,22 @@ public class RmiClientHandler implements ClientToServer {
         }
     }
 
-    // =========================
-    // CALLBACK DAL COORDINATOR
-    // =========================
-
     public synchronized void acceptConnection(Totem totem, Callback callback) {
         this.totem = totem;
         this.callback = callback;
     }
 
-    public synchronized void acceptLobby(LobbyGame lobbyGame) {
+    public synchronized void acceptLobby(LobbyGame lobbyGame) throws RemoteException {
         this.lobbyGame = lobbyGame;
+        List<Totem> totems = lobbyGame.getActivePlayer();
+
+        List<TotemDTO> totemDTOs = new ArrayList<>();
+
+        for (Totem totem : totems) {
+            totemDTOs.add(new TotemDTO(totem));
+        }
+
+        callback.onSelectedLobby(totemDTOs);
     }
 
     // =========================
@@ -178,6 +185,8 @@ public class RmiClientHandler implements ClientToServer {
     // =========================
 
     public Callback getCallback() {
-        return callback;
+        synchronized (lock) {
+            return callback;
+        }
     }
 }

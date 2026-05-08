@@ -19,17 +19,13 @@ public class ConnectionFactory {
             MessageServerQueue messageServerQueue
     ) {
         return switch (protocol) {
-            case RMI -> {
-                Callback callback = new CallBackHandler(messageServerQueue);
-                yield createRMI(config, callback);
-            }
+            case RMI -> createRMI(config, messageServerQueue);
             case SOCKET -> createSocket(config, messageServerQueue);
             default -> throw new IllegalArgumentException("Protocollo non supportato");
         };
     }
 
-    private static IConnectionToServer createRMI(ConfigLoader config, Callback callback)
-            throws FailedConnectionError {
+    private static IConnectionToServer createRMI(ConfigLoader config, MessageServerQueue messageServerQueue) throws FailedConnectionError {
 
         try {
             ServerInfo info = UdpDiscoveryClient.discover(config.getInt("rmi.udp.timeout.message"));
@@ -37,6 +33,9 @@ public class ConnectionFactory {
             String url = "rmi://" + info.ip + ":" + info.port + "/" + info.service;
 
             ClientToServer stub = (ClientToServer) Naming.lookup(url);
+
+            System.setProperty("java.rmi.server.hostname", info.ip);
+            Callback callback = new CallBackHandler(messageServerQueue);
 
             return new RMIConnectionHandler(stub, callback);
 

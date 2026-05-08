@@ -5,7 +5,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 
-public class TotemDTO {
+import java.io.Serializable;
+
+public class TotemDTO implements Serializable {
 
     private final ColorType colorType;
     private final String playerName;

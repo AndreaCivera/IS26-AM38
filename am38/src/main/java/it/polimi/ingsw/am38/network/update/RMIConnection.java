@@ -22,10 +22,6 @@ public class RMIConnection implements IConnection {
         this.callback = callback;
     }
 
-    public long getLastSuccesfulCall() {
-        return lastSuccesfulCall;
-    }
-
     private void safeCall(Runnable remoteCall){
         try{
             remoteCall.run();
@@ -91,7 +87,13 @@ public class RMIConnection implements IConnection {
 
     @Override
     public void updatePong() {
-        callback.onPong();
+        safeCall(()-> {
+            try {
+                callback.onPong();
+            } catch (RemoteException e) {
+                throw new RuntimeException(e);
+            }
+        });
     }
 
     @Override
@@ -146,7 +148,13 @@ public class RMIConnection implements IConnection {
 
     @Override
     public void close() {
-        safeCall(() -> callback.close());
+        safeCall(() -> {
+            try {
+                callback.close();
+            } catch (RemoteException e) {
+                throw new RuntimeException(e);
+            }
+        });
     }
 
     @Override
