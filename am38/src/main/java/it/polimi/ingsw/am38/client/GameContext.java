@@ -9,10 +9,7 @@ import it.polimi.ingsw.am38.client.view.cli.CliContext;
 import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.view.cli.output.CliOutPrinter;
 import it.polimi.ingsw.am38.client.view.cli.output.CliServerResponseHandler;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualBiddingCell;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualCardOnBoard;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.client.virtualmodel.*;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.ConfigLoader;
 import it.polimi.ingsw.am38.network.game.GameParameters;
@@ -158,7 +155,7 @@ public class GameContext implements IView {
 
     @Override
     public void onSocketConnectionError() {
-        cliContext.setState();
+        cliContext.setState(CliState.MAIN_MENU);
     }
 
     @Override
@@ -169,7 +166,7 @@ public class GameContext implements IView {
     @Override
     public void onSelectedGameLobby(List<VirtualTotem> playerInLobby) {
         for(VirtualTotem virtualTotem : playerInLobby) {
-            cliContext.getVirtualGameState().getPlayerHands().put(virtualTotem, null);
+            cliContext.getVirtualGameState().getPlayerHands().add(new VirtualPlayerHand(virtualTotem, null));
         }
 
         outPrinter.onConnectionToLobby(playerInLobby);

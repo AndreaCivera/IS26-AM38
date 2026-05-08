@@ -189,7 +189,7 @@ public class CliController {
 
         VirtualGameState state = clientStateView.getVirtualGameState();
         VirtualPlayerHand playerHand =
-                state.getPlayerHands().get(cliContext.getTotem().getPlayerName());
+                state.getPlayerHands().stream().filter(x -> x.getTotem().compare(cliContext.getTotem())).findFirst().orElse(null);
 
         new ViewPlayer().print(playerHand);
     }
