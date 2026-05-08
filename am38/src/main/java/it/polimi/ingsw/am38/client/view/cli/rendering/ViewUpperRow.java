@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ViewUpperRow {
-
     public static void print(VirtualCardOnBoard virtualCardOnBoard){
 
         VirtualUpperRow row = virtualCardOnBoard.getVirtualUpperRow();
@@ -26,7 +25,6 @@ public class ViewUpperRow {
         }
 
         BoxUtils.printHorizontalBoxes(data);
-
 
     }
 

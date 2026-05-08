@@ -22,8 +22,6 @@ import it.polimi.ingsw.am38.network.update.TCPConnection;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 
 import java.io.IOException;
-import java.io.OutputStream;
-import java.io.PrintWriter;
 import java.math.BigInteger;
 import java.net.Socket;
 import java.util.*;

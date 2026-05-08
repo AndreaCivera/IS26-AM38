@@ -4,11 +4,15 @@ import it.polimi.ingsw.am38.board.playerHand.ModifierTable;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.ScoringTable;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.utilities.CardId;
+
+import java.util.List;
 
 public class VirtualPlayerHand {
 
     private final VirtualTotem totemId;
     private final VirtualScoringTable scoringTable;
+    private List<CardId> playerCard = null;
 
     public VirtualPlayerHand(VirtualTotem totemId, VirtualScoringTable scoringTable) {
         this.totemId = totemId;
@@ -27,4 +31,11 @@ public class VirtualPlayerHand {
         return scoringTable.getModifiers();
     }
 
+    public void addCard(CardId cardId){
+        playerCard.add(cardId);
+    }
+
+    public void addAllCard(List<CardId> cardIds){
+        playerCard.addAll(cardIds);
+    }
 }

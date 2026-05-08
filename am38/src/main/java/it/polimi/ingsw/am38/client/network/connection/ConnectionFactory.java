@@ -28,20 +28,20 @@ public class ConnectionFactory {
         };
     }
 
-    private static IConnectionToServer createRMI(ConfigLoader config, Callback callback) throws FailedConnectionError{
-        try {
-            String host = config.getString("server.host");
-            int port = config.getInt("rmi.registry.port");
-            String service = config.getString("rmi.service.name");
+    private static IConnectionToServer createRMI(ConfigLoader config, Callback callback)
+            throws FailedConnectionError {
 
-            String url = "rmi://" + host + ":" + port + "/" + service;
-            ClientToServer stub =
-                    (ClientToServer) Naming.lookup(url);
+        try {
+            ServerInfo info = UdpDiscoveryClient.discover(config.getInt("rmi.udp.timeout.message"));
+
+            String url = "rmi://" + info.ip + ":" + info.port + "/" + info.service;
+
+            ClientToServer stub = (ClientToServer) Naming.lookup(url);
 
             return new RMIConnectionHandler(stub, callback);
 
         } catch (Exception e) {
-            throw new FailedConnectionError("Errore Connessione RMI");
+            throw new FailedConnectionError("Errore Connessione RMI (discovery): " + e.getMessage());
         }
     }
 

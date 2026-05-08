@@ -8,6 +8,7 @@ module it.polimi.ingsw.am38 {
     requires java.sql;
     requires java.rmi;
     exports it.polimi.ingsw.am38.network.api;
+    requires jdk.compiler;
 
 
     opens it.polimi.ingsw.am38 to javafx.fxml;
@@ -18,13 +19,13 @@ module it.polimi.ingsw.am38 {
     opens it.polimi.ingsw.am38.card to javafx.fxml;
     exports it.polimi.ingsw.am38.turnmachine;
     opens it.polimi.ingsw.am38.turnmachine to javafx.fxml;
-    exports it.polimi.ingsw.am38.gui.lobby.view;
-    exports it.polimi.ingsw.am38.gui.lobby.controller;
-    exports it.polimi.ingsw.am38.client.view.cli.rendering;
-    opens it.polimi.ingsw.am38.network.servermessage to com.fasterxml.jackson.databind;
+    exports it.polimi.ingsw.am38.guiTom.Menu to javafx.graphics;
+    exports it.polimi.ingsw.am38.guiTom.Settings to javafx.graphics;
+    exports it.polimi.ingsw.am38.guiTom to javafx.graphics;
+    exports it.polimi.ingsw.am38.network.servermessage to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.network.game to com.fasterxml.jackson.databind;
+    opens it.polimi.ingsw.am38.network.servermessage to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.network.message to com.fasterxml.jackson.databind;
-    exports it.polimi.ingsw.am38.board.playerHand to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.DTO to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.board.playerHand to com.fasterxml.jackson.databind;
 }

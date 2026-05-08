@@ -5,11 +5,14 @@ import it.polimi.ingsw.am38.client.ClientStateView;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class CliContext implements ClientStateView {
     private AtomicReference<CliState> state;
+    private AtomicReference<String> gameName;
     private boolean running = true;
     private AtomicReference<Totem> totem;
     private AtomicReference<List<GameParameters>> gameParameters;
@@ -22,7 +25,7 @@ public class CliContext implements ClientStateView {
         this.state = new AtomicReference<>(state);
         this.state.set(state);
         this.running = running;
-        this.gameParameters = new AtomicReference<>();
+        this.gameParameters = new AtomicReference<>(new ArrayList<>());
         this.totem = new AtomicReference<>();
     }
 
@@ -41,7 +44,8 @@ public class CliContext implements ClientStateView {
     }
 
     public List<GameParameters> getGameParameters() {
-        return gameParameters.get();
+        List<GameParameters> list = gameParameters.get();
+        return list != null ? list : Collections.emptyList();
     }
 
     public boolean isRunning() {
@@ -59,6 +63,13 @@ public class CliContext implements ClientStateView {
         this.totem.set(totem);
     }
 
+    public void setGameParameters(String gameName) {
+        this.gameName.set(gameName);
+    }
+
+    public String getGameName() {
+        return gameName.get();
+    }
 
     public VirtualGameState getVirtualGameState(){
         return virtualGameState.get();

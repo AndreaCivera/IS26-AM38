@@ -1,0 +1,71 @@
+.background{
+    -fx-background-repeat: no-repeat;
+    -fx-background-size: cover;
+    -fx-background-position: center;
+}
+
+/* IL PANNELLO CENTRALE */
+.settings-panel {
+    /* Colore: un marrone cioccolato molto scuro, quasi nero, con trasparenza */
+    -fx-background-color: #590F54; /* Marrone terra scuro */
+
+    /* Arrotondamento estremo per un look moderno */
+    -fx-background-radius: 45px;
+    -fx-border-radius: 40px;
+
+    /* Bordo sottile color oro/sabbia per staccare dallo sfondo */
+    -fx-border-color: #F29C6B;
+    -fx-border-width: 1.5px;
+
+    /* Ombra profonda per dare l'effetto "sollevato" */
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.7), 20, 0, 0, 10);
+
+}
+
+
+/* TITOLO */
+.settings-title {
+    -fx-font: bold 32px "Montserrat";
+    -fx-effect: dropshadow(one-pass-box, black, 3, 0, 0, 0);
+    -fx-text-fill: #FEBF89; /* Sandy Brown */
+}
+
+/* ETICHETTE (Music, SFX) */
+.settings-label {
+    -fx-font: bold 16px "Montserrat";
+    -fx-text-fill: #F5F5DC; /* Avorio per massimo contrasto sullo scuro */
+}
+
+/* GLI SLIDER */
+/* Rende la barra dello slider più spessa e visibile */
+.slider .track {
+    -fx-background-color: #D94350;
+    -fx-pref-height: 10px;
+}
+
+/* Rende il "pallino" dello slider più grande */
+.slider .thumb {
+    -fx-background-color: #F29C6B;
+    -fx-pref-width: 20px;
+    -fx-pref-height: 20px;
+}
+
+
+/* IL PULSANTE BACK */
+#back-button {
+    -fx-font: bold 12px "Montserrat";
+    -fx-background-color: #D94350; /* Marrone rosato */
+    -fx-text-fill: white;
+    -fx-background-radius: 25px;
+    -fx-padding: 10 30;
+    -fx-cursor: hand;
+    -fx-border-color: white;
+    -fx-border-width: 1px;
+    -fx-border-radius: 25px;
+}
+
+#back-button:hover {
+    -fx-background-color: #590B2F;
+    -fx-scale-x: 1.05; /* Si ingrandisce leggermente */
+    -fx-scale-y: 1.05;
+}

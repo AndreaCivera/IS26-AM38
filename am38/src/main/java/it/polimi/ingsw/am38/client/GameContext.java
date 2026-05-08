@@ -1,20 +1,29 @@
 package it.polimi.ingsw.am38.client;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+
+import it.polimi.ingsw.am38.client.network.ConnectionToken;
+import it.polimi.ingsw.am38.client.network.IView;
+import it.polimi.ingsw.am38.client.network.TokenLoader;
 import it.polimi.ingsw.am38.client.view.cli.CliContext;
 import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.view.cli.output.CliOutPrinter;
 import it.polimi.ingsw.am38.client.view.cli.output.CliServerResponseHandler;
-import it.polimi.ingsw.am38.client.network.IView;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualBiddingCell;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualCardOnBoard;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.network.ConfigLoader;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
+import it.polimi.ingsw.am38.network.servermessage.errortype.ErrorType;
 import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +32,7 @@ public class GameContext implements IView {
     private final CliOutPrinter outPrinter;
     private VirtualGameState virtualGameState;
     private final CliContext cliContext;
-    private final List<VirtualTotem> totemsOrder;
+    private List<VirtualTotem> totemsOrder;
 
     public GameContext(CliContext cliContext, OutputStream outputStream) {
         this.outPrinter = new CliServerResponseHandler(outputStream, cliContext);
@@ -46,6 +55,15 @@ public class GameContext implements IView {
         virtualGameState.getBiddingTrail().getBiddingCells().get(position).setTotem(totem);
         totemsOrder.remove(totem);
         if(totemsOrder.getFirst().compare(cliContext.getTotem())) cliContext.setState(CliState.CHOOSING_POSITION);
+        if(totemsOrder.isEmpty()){
+            totemsOrder = virtualGameState
+                    .getBiddingTrail()
+                    .getBiddingCells()
+                    .stream()
+                    .filter(x -> x.getTotem() != null)
+                    .map(VirtualBiddingCell::getTotem)
+                    .toList();
+        }
     }
 
     @Override
@@ -61,6 +79,15 @@ public class GameContext implements IView {
 
     @Override
     public void onChooseCard(VirtualTotem totem, List<CardId> cards) {
+        if(!totem.compare(cliContext.getTotem())){
+            virtualGameState.getPlayerHands()
+                    .stream()
+                    .filter(hand -> hand.getTotem().equals(totem))
+                    .findFirst()
+                    .ifPresent(hand -> {hand.addAllCard(cards);
+                    });
+        }
+
         VirtualCardOnBoard board = virtualGameState.getCardOnBoard();
 
         // Upper row
@@ -81,6 +108,10 @@ public class GameContext implements IView {
 
     @Override
     public void onGameException(GameException gameException) {
+        if(gameException.getErrorType().equals(ErrorType.NO_VALID_POSITION)){
+            cliContext.setState(CliState.CHOOSING_POSITION);
+            outPrinter.onGameException(gameException);
+        }
 
     }
 
@@ -101,6 +132,20 @@ public class GameContext implements IView {
         cliContext.setTotem(totem);
         cliContext.setState(CliState.LOBBY);
         outPrinter.onAcceptedInGame(totem);
+
+        try {
+            Integer tokenSession =
+                new ConfigLoader("config.properties").getInt("network.client.sessiontoken.seconds");
+
+            String fileName =
+                    new ConfigLoader("config.properties").getString("network.client.sessionfile");
+
+            TokenLoader.writeToken(new ConnectionToken(totem, cliContext.getGameName(),tokenSession), fileName);
+        } catch (IOException e) {
+            System.err.println("Error loading config file");
+        }
+
+
     }
 
     @Override
@@ -113,7 +158,7 @@ public class GameContext implements IView {
 
     @Override
     public void onSocketConnectionError() {
-
+        cliContext.setState();
     }
 
     @Override

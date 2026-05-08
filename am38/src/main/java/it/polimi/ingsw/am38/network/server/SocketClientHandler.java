@@ -14,6 +14,7 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
+import java.net.SocketException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -63,7 +64,11 @@ public class SocketClientHandler implements Runnable {
             }
             System.out.println("SOCKET CLOSED (readLine returned null)");
 
-        } catch (Exception e) {
+        }
+        catch (SocketException e) {
+            System.out.println("Connessione chiusa dal client: " + socket);
+        }
+        catch (Exception e) {
             e.printStackTrace();
         }
         finally {

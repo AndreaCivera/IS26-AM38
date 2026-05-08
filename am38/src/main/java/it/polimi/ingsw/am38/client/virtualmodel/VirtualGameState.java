@@ -8,7 +8,7 @@ public class VirtualGameState{
     private final List<VirtualTotem> totems;
     private final VirtualBiddingTrail biddingTrail;
     private final VirtualCardOnBoard cardOnBoard;
-    private Map<VirtualTotem, VirtualPlayerHand> playerHands;
+    private List<VirtualPlayerHand> playerHands;
 
     public VirtualGameState(String gameName, List<VirtualTotem> totems, VirtualBiddingTrail biddingTrail, VirtualCardOnBoard cardOnBoard) {
         this.gameName = gameName;
@@ -33,7 +33,7 @@ public class VirtualGameState{
         return cardOnBoard;
     }
 
-    public Map<VirtualTotem, VirtualPlayerHand> getPlayerHands() {
+    public List<VirtualPlayerHand> getPlayerHands() {
         return playerHands;
     }
 }

@@ -16,13 +16,13 @@ import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.List;
 
-public class RmiClientHandler extends UnicastRemoteObject implements ClientToServer {
+public class RmiClientHandler implements ClientToServer {
 
     private LobbyGame lobbyGame;
     private Totem totem;
     private Callback callback;
 
-    protected RmiClientHandler() throws Exception {
+    protected RmiClientHandler() {
         super();
         this.lobbyGame = null;
         this.totem = null;
