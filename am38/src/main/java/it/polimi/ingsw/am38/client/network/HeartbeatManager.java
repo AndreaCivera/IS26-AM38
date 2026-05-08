@@ -34,7 +34,7 @@ public class HeartbeatManager {
     public HeartbeatManager(PingAction pingAction, GameContext gameContext) {
         this.pingAction = pingAction;
         this.gameContext = gameContext;
-        this.lastReceivedPong = System.nanoTime();
+        this.lastReceivedPong = System.currentTimeMillis();
         this.scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "Heartbeat-Thread");
             t.setDaemon(true);
@@ -45,16 +45,13 @@ public class HeartbeatManager {
     public void start() {
         scheduler.scheduleWithFixedDelay(() -> {
             try {
-                long now = System.nanoTime();
+                long now = System.currentTimeMillis();
 
-                // 1. Controllo timeout prima del ping
+                pingAction.ping();
+
                 if (now - lastReceivedPong > timeoutNanos) {
                     onConnectionLost();
-                    return;
                 }
-
-                // 2. Invio ping
-                pingAction.ping();
 
             } catch (Exception e) {
                 System.err.println("Errore durante heartbeat: " + e.getMessage());
