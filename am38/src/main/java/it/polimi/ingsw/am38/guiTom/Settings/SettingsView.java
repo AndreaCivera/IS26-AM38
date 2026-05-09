@@ -1,7 +1,6 @@
 package it.polimi.ingsw.am38.guiTom.Settings;
 
-import it.polimi.ingsw.am38.guiTom.Menu.MainMenuView;
-import javafx.geometry.Insets;
+import it.polimi.ingsw.am38.guiTom.GameView;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
@@ -12,51 +11,96 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-public class SettingsView {
+public class SettingsView implements GameView {
 
-    public static Parent getLayout() {
+    private final StackPane root;
 
-        SettingsController settingsController = new SettingsController();
+    public SettingsView(SettingsController controller) {
 
-        Image image = new Image(SettingsView.class.getResourceAsStream("/it/polimi/ingsw/am38/images/mani.png"));
-        ImageView imageView = new ImageView(image);
-        imageView.getStyleClass().add("background");
+        // =========================
+        // ROOT
+        // =========================
+        root = new StackPane();
 
-        Label titleLabel = new Label("SETTINGS");
-        titleLabel.getStyleClass().add("settings-title");
-
-        Slider musicSlider = new Slider(0, 100, 50);
-        musicSlider.setMaxWidth(200);
-
-        Slider sfxSlider = new Slider(0, 100, 70);
-        sfxSlider.setMaxWidth(200);
-
-        Button backButton = new Button("Back to Menu");
-        backButton.getStyleClass().add("button");
-        backButton.setId("back-button");
-        backButton.setOnAction(event -> settingsController.handleBack());
-
-        VBox settingsPanel = new VBox(20);
-        settingsPanel.setAlignment(Pos.CENTER);
-        settingsPanel.setMaxWidth(400);
-        settingsPanel.setMaxHeight(400);
-        settingsPanel.setPadding(new Insets(30));
-        settingsPanel.getStyleClass().add("settings-panel");
-
-        Label musicLabel = new Label("Music Volume");
-        musicLabel.getStyleClass().add("settings-label");
-
-        Label sfxLabel = new Label("SFX Volume");
-        sfxLabel.getStyleClass().add("settings-label");
-
-        settingsPanel.getChildren().addAll(titleLabel, musicLabel, musicSlider, sfxLabel, sfxSlider, backButton);
-        StackPane root = new StackPane(imageView, settingsPanel);
-
-        root.getStylesheets().add(
-                MainMenuView.class.getResource("/it/polimi/ingsw/am38/styles/SettingsStyle.css").toExternalForm()
+        // =========================
+        // BACKGROUND IMAGE
+        // =========================
+        Image img = new Image(
+                getClass().getResourceAsStream(
+                        "/it/polimi/ingsw/am38/images/sfondoSettings.jpg"
+                )
         );
 
-        return root;
+        ImageView background = new ImageView(img);
 
+        background.setPreserveRatio(true);
+
+        background.fitWidthProperty().bind(root.widthProperty());
+        background.fitHeightProperty().bind(root.heightProperty());
+
+        // =========================
+        // CONTENT
+        // =========================
+        Label title = new Label("Impostazioni");
+        title.getStyleClass().add("settings-title");
+
+        Label volLabel = new Label("Volume Audio");
+        volLabel.getStyleClass().add("settings-label");
+
+        Slider volumeSlider = new Slider(0, 100, 50);
+        volumeSlider.setMaxWidth(300);
+
+        volumeSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
+            controller.changeVolume(newVal.doubleValue());
+        });
+
+        Button backButton = new Button("Torna al Menu");
+        backButton.setId("back-button");
+        backButton.setOnAction(e -> controller.backToMenu());
+
+        VBox content = new VBox(
+                25,
+                title,
+                volLabel,
+                volumeSlider,
+                backButton
+        );
+
+        content.setAlignment(Pos.CENTER);
+
+        // =========================
+        // CENTER BOX
+        // =========================
+        StackPane settingsBox = new StackPane(content);
+
+        settingsBox.setPrefSize(500, 500);
+        settingsBox.setMaxSize(500, 500);
+
+        settingsBox.setAlignment(Pos.CENTER);
+        settingsBox.getStyleClass().add("settings-panel");
+
+        // =========================
+        // STACK ORDER
+        // =========================
+        root.getChildren().addAll(
+                background,
+                settingsBox
+        );
+
+        StackPane.setAlignment(settingsBox, Pos.CENTER);
+
+        // =========================
+        // CSS
+        // =========================
+        root.getStylesheets().add(
+                getClass()
+                        .getResource("/it/polimi/ingsw/am38/styles/SettingsStyle.css")
+                        .toExternalForm()
+        );
+    }
+
+    @Override
+    public Parent getRoot() {
+        return root;
     }
 }

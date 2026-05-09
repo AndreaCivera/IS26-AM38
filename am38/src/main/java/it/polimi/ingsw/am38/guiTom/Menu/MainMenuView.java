@@ -1,64 +1,95 @@
 package it.polimi.ingsw.am38.guiTom.Menu;
 
-import javafx.geometry.Insets; // Aggiungi questo import se usi il padding
+import it.polimi.ingsw.am38.guiTom.GameView;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-public class MainMenuView {
+public class MainMenuView implements GameView {
 
-    public static Parent getLayout() {
+    private final StackPane root;
 
-        MainMenuController controller = new MainMenuController();
+    public MainMenuView(MainMenuController controller) {
 
-        Button playButton = new Button("PlayGame");
+        root = new StackPane();
+
+        Button playButton = new Button("Play");
         playButton.getStyleClass().add("button");
         playButton.setId("play-button");
 
-        Button settingsBotton = new Button("Settings");
-        settingsBotton.getStyleClass().add("button");
-        settingsBotton.setOnAction(event -> controller.handleSettings());
-        settingsBotton.setId("settings-button");
+        Button settingsButton = new Button("Settings");
+        settingsButton.getStyleClass().add("button");
+        settingsButton.setId("settings-button");
+        settingsButton.setOnAction(e -> controller.handleSettings());
 
-        Button shamanButton = new Button("I sogni dello sciamano");
+        Button shamanButton = new Button("Shaman's Delirium");
         shamanButton.getStyleClass().add("button");
         shamanButton.setId("delirium-button");
-        shamanButton.setOnAction(event -> controller.handleShamanDelirium());
-
+        shamanButton.setOnAction(e -> controller.handleShamanDelirium());
 
         Button creditsButton = new Button("Credits");
         creditsButton.getStyleClass().add("button");
         creditsButton.setId("credits-button");
+        //creditsButton.setOnAction(e -> controller.handleShamanDelirium());
 
-        VBox leftMenu = new VBox(playButton, settingsBotton, shamanButton, creditsButton);
-        leftMenu.setAlignment(Pos.CENTER_LEFT);
-        leftMenu.setSpacing(40);
-
-        leftMenu.setPadding(new Insets(0, 0, 0, 30));
-
-        playButton.prefWidthProperty().bind(leftMenu.widthProperty().multiply(0.3));
-        settingsBotton.prefWidthProperty().bind(leftMenu.widthProperty().multiply(0.3));
-        shamanButton.prefWidthProperty().bind(leftMenu.widthProperty().multiply(0.3));
-        creditsButton.prefWidthProperty().bind(leftMenu.widthProperty().multiply(0.3));
-
-        Image image = new Image(MainMenuView.class.getResourceAsStream("/it/polimi/ingsw/am38/images/passatoFuturo.png"));
-        ImageView imageView = new ImageView(image);
-
-        leftMenu.setMaxWidth(image.getWidth());
-        leftMenu.setMaxHeight(image.getHeight());
-
-        StackPane background = new StackPane(imageView, leftMenu);
-        background.getStyleClass().add("background");
-
-        background.getStylesheets().add(
-                MainMenuView.class.getResource("/it/polimi/ingsw/am38/styles/MainMenuStyle.css").toExternalForm()
+        VBox buttons = new VBox(
+                playButton,
+                settingsButton,
+                shamanButton,
+                creditsButton
         );
 
-        return background;
+        buttons.setAlignment(Pos.CENTER);
+        buttons.setSpacing(40);
+
+        StackPane buttonBox = new StackPane(buttons);
+
+        buttonBox.setPrefSize(500, 500);
+        buttonBox.setMinSize(500, 500);
+        buttonBox.setMaxSize(500, 500);
+
+        buttonBox.getStyleClass().add("buttonBox");
+
+
+        Image img = new Image(
+                getClass().getResourceAsStream(
+                        "/it/polimi/ingsw/am38/images/sfondoMenu.jpeg"
+                )
+        );
+
+        ImageView background = new ImageView(img);
+        background.setPreserveRatio(true);
+
+        // immagine adattata alla finestra
+        background.fitWidthProperty().bind(root.widthProperty());
+        background.fitHeightProperty().bind(root.heightProperty());
+
+        StackPane imageContainer = new StackPane();
+
+        imageContainer.getChildren().addAll(
+                background,
+                buttonBox
+        );
+
+
+        root.getChildren().add(imageContainer);
+
+        root.getStylesheets().add(
+                getClass()
+                        .getResource(
+                                "/it/polimi/ingsw/am38/styles/MainMenuStyle.css"
+                        )
+                        .toExternalForm()
+        );
+    }
+
+    @Override
+    public Parent getRoot() {
+        return root;
     }
 }

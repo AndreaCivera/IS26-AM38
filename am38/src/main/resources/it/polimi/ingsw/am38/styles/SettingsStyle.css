@@ -1,71 +1,100 @@
-.background{
+.background {
     -fx-background-repeat: no-repeat;
     -fx-background-size: cover;
     -fx-background-position: center;
 }
 
-/* IL PANNELLO CENTRALE */
+/* =========================
+   PANNELLO CENTRALE
+   ========================= */
 .settings-panel {
-    /* Colore: un marrone cioccolato molto scuro, quasi nero, con trasparenza */
-    -fx-background-color: #590F54; /* Marrone terra scuro */
+    /* Marrone grotta / pietra calda */
+    -fx-background-color: rgba(58, 42, 28, 0.78);
 
-    /* Arrotondamento estremo per un look moderno */
     -fx-background-radius: 45px;
-    -fx-border-radius: 40px;
+    -fx-border-radius: 45px;
 
-    /* Bordo sottile color oro/sabbia per staccare dallo sfondo */
-    -fx-border-color: #F29C6B;
-    -fx-border-width: 1.5px;
+    /* bordo ocra / sabbia */
+    -fx-border-color: rgba(210, 170, 120, 0.55);
+    -fx-border-width: 2px;
 
-    /* Ombra profonda per dare l'effetto "sollevato" */
-    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.7), 20, 0, 0, 10);
-
+    -fx-effect: dropshadow(
+            three-pass-box,
+            rgba(0,0,0,0.65),
+            25,
+            0,
+            0,
+            10
+    );
 }
 
-
-/* TITOLO */
+/* =========================
+   TITOLO
+   ========================= */
 .settings-title {
     -fx-font: bold 32px "Montserrat";
-    -fx-effect: dropshadow(one-pass-box, black, 3, 0, 0, 0);
-    -fx-text-fill: #FEBF89; /* Sandy Brown */
+
+    /* ocra chiaro, simile alla roccia illuminata */
+    -fx-text-fill: #E6C28B;
+
+    -fx-effect: dropshadow(
+            one-pass-box,
+            rgba(0,0,0,0.6),
+            2,
+            0,
+            0,
+            1
+    );
 }
 
-/* ETICHETTE (Music, SFX) */
+/* =========================
+   LABEL
+   ========================= */
 .settings-label {
     -fx-font: bold 16px "Montserrat";
-    -fx-text-fill: #F5F5DC; /* Avorio per massimo contrasto sullo scuro */
+
+    /* beige polveroso */
+    -fx-text-fill: #E9DDC8;
 }
 
-/* GLI SLIDER */
-/* Rende la barra dello slider più spessa e visibile */
+/* =========================
+   SLIDER
+   ========================= */
 .slider .track {
-    -fx-background-color: #D94350;
+    -fx-background-color: #8B5E3C; /* terra bruciata */
     -fx-pref-height: 10px;
 }
 
-/* Rende il "pallino" dello slider più grande */
 .slider .thumb {
-    -fx-background-color: #F29C6B;
+    -fx-background-color: #D7A86E; /* ocra chiaro */
     -fx-pref-width: 20px;
     -fx-pref-height: 20px;
 }
 
-
-/* IL PULSANTE BACK */
+/* =========================
+   BACK BUTTON
+   ========================= */
 #back-button {
-    -fx-font: bold 12px "Montserrat";
-    -fx-background-color: #D94350; /* Marrone rosato */
-    -fx-text-fill: white;
+    -fx-font: bold 14px "Montserrat";
+
+    /* rosso ossido (coerente con pitture rupestri) */
+    -fx-background-color: #8E2F2F;
+
+    -fx-text-fill: #F5E6D3;
+
     -fx-background-radius: 25px;
     -fx-padding: 10 30;
+
     -fx-cursor: hand;
-    -fx-border-color: white;
-    -fx-border-width: 1px;
+
+    -fx-border-color: rgba(230, 194, 139, 0.6);
+    -fx-border-width: 1.5px;
     -fx-border-radius: 25px;
 }
 
 #back-button:hover {
-    -fx-background-color: #590B2F;
-    -fx-scale-x: 1.05; /* Si ingrandisce leggermente */
+    -fx-background-color: #6F2323;
+
+    -fx-scale-x: 1.05;
     -fx-scale-y: 1.05;
 }

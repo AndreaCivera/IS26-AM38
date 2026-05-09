@@ -1,10 +1,7 @@
 package it.polimi.ingsw.am38.guiTom;
 
 
-import com.sun.tools.javac.Main;
-import it.polimi.ingsw.am38.guiTom.Menu.MainMenuView;
 import javafx.application.Application;
-import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
 public class MesosApplication extends Application {
@@ -14,11 +11,12 @@ public class MesosApplication extends Application {
     }
 
     @Override
-    public void start(Stage stage) throws Exception {
+    public void start(Stage stage) {
 
-        SceneManager.getInstance().setMainStage(stage);
-        SceneManager.getInstance().init(MainMenuView.getLayout());
+        // passo lo stage al router e creo le mappe di view con la loro factoryview per crearle
+        GuiRouter router = new GuiRouter(stage);
 
+        // vado al menu iniziale
+        router.navigateTo(Screen.MAIN_MENU);
     }
-
 }
