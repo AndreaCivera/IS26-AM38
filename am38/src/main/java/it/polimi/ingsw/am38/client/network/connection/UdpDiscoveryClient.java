@@ -3,33 +3,37 @@ package it.polimi.ingsw.am38.client.network.connection;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
+import java.net.InetAddress;
 
 public class UdpDiscoveryClient {
 
     public static ServerInfo discover(int timeoutMs) throws IOException {
-        DatagramSocket socket = new DatagramSocket(8888);
-        socket.setSoTimeout(timeoutMs);
+        DatagramSocket socket = new DatagramSocket();
+        socket.setBroadcast(true);
+
+        byte[] request = "DISCOVER_SERVER".getBytes();
+
+        DatagramPacket packet = new DatagramPacket(
+                request,
+                request.length,
+                InetAddress.getByName("255.255.255.255"),
+                8888
+        );
+
+        socket.send(packet);
 
         byte[] buffer = new byte[256];
-        DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
+        DatagramPacket response = new DatagramPacket(buffer, buffer.length);
 
-        socket.receive(packet);
+        socket.setSoTimeout(timeoutMs);
+        socket.receive(response);
 
-        String received = new String(packet.getData(), 0, packet.getLength());
-
+        String received = new String(response.getData(), 0, response.getLength());
         String[] parts = received.split(";");
-
-        if (!parts[0].equals("MESOS_SERVER")) {
-            throw new IOException("Messaggio non valido");
-        }
-
-        String ip = parts[1];
-        int port = Integer.parseInt(parts[2]);
-        String service = parts[3];
 
         socket.close();
 
-        return new ServerInfo(ip, port, service);
+        return new ServerInfo(parts[1]);
     }
 }
 

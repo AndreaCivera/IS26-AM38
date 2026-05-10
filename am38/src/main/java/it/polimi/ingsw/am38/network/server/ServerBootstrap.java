@@ -84,12 +84,23 @@ public class ServerBootstrap {
         );
 
         // Log chiaro
-        System.out.println("=================================");
-        System.out.println("SERVER AVVIATO");
-        System.out.println("IP: " + localIp);
-        System.out.println("Registry: " + config.getInt("rmi.registry.port"));
-        System.out.println("RMI PORT: " + config.getInt("rmi.server.port"));
-        System.out.println("Service: " + config.getString("rmi.service.name"));
-        System.out.println("=================================");
+        System.out.println("===============================================================");
+        System.out.println("        SERVER AVVIATO");
+        System.out.println("===============================================================");
+
+        System.out.println("[INFO] Rete:");
+        System.out.println(" - IP Server:        " + localIp);
+
+        System.out.println("\n[INFO] Socket:");
+        System.out.println(" - Porta:            " + config.getInt("socket.server.port"));
+        System.out.println(" - Service Name:     " + config.getString("socket.service.name"));
+
+        System.out.println("\n[INFO] RMI:");
+        System.out.println(" - Registry Port:    " + config.getInt("rmi.registry.port"));
+        System.out.println(" - Server Port:      " + config.getInt("rmi.server.port"));
+        System.out.println(" - Service Name:     " + config.getString("rmi.service.name"));
+        System.out.println(" - URL:              rmi://" + localIp + ":" + config.getInt("rmi.registry.port") + "/" + config.getString("rmi.service.name"));
+
+        System.out.println("===============================================================");
     }
 }

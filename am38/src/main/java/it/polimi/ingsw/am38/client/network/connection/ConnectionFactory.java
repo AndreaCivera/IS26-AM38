@@ -28,27 +28,20 @@ public class ConnectionFactory {
     private static IConnectionToServer createRMI(ConfigLoader config, MessageServerQueue messageServerQueue) throws FailedConnectionError {
 
         try {
-            ServerInfo info = UdpDiscoveryClient.discover(config.getInt("rmi.udp.timeout.message"));
-
-            String url = "rmi://" + info.ip + ":" + info.port + "/" + info.service;
-
+            ServerInfo info = UdpDiscoveryClient.discover(config.getInt("udp.timeout.message"));
+            String url = "rmi://" + info.ip() + ":" + config.getInt("rmi.registry.port") + "/" + config.getString("rmi.service.name");
             ClientToServer stub = (ClientToServer) Naming.lookup(url);
-
-            System.setProperty("java.rmi.server.hostname", info.ip);
             Callback callback = new CallBackHandler(messageServerQueue);
-
             return new RMIConnectionHandler(stub, callback);
-
         } catch (Exception e) {
             throw new FailedConnectionError("Errore Connessione RMI (discovery): " + e.getMessage());
         }
     }
 
     private static IConnectionToServer createSocket(ConfigLoader config, MessageServerQueue messageServerQueue) throws FailedConnectionError {
-        String host = config.getString("server.host");
-        int port = config.getInt("socket.server.port");
         try {
-            Socket socketClient = new Socket(host, port);
+            ServerInfo info = UdpDiscoveryClient.discover(config.getInt("udp.timeout.message"));
+            Socket socketClient = new Socket(info.ip(), config.getInt("socket.server.port"));
             return new SocketConnectionHandler(socketClient, messageServerQueue);
         } catch (IOException e) {
             throw new FailedConnectionError("Errore Connessione TCP");
