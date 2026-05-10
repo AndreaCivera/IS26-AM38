@@ -27,7 +27,7 @@ public interface CliOutPrinter {
 
     void onGameException(GameException gameException);
 
-    void onConnectionToLobby(List<VirtualTotem> gameParameters);
+    void onConnectionToLobby(List<VirtualTotem> totems);
 
     void onNewPlayerConnected(VirtualTotem totem);
 

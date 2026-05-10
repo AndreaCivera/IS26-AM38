@@ -7,6 +7,7 @@ import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.client.view.cli.input.ParsedCommand;
 import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
 import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
+import it.polimi.ingsw.am38.client.view.cli.output.CliOutPrinter;
 import it.polimi.ingsw.am38.client.view.cli.output.CliServerResponseHandler;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewBottomRow;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewUpperRow;
@@ -14,9 +15,12 @@ import it.polimi.ingsw.am38.client.view.cli.resolver.CardSelection;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardSelectionResolver;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualScoringTable;
+import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.client.view.cli.rendering.BiddingTrailView;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewPlayer;
+import it.polimi.ingsw.am38.network.servermessage.errortype.ErrorType;
 
 import java.rmi.RemoteException;
 import java.util.*;
@@ -28,18 +32,20 @@ public class CliController {
     private final IConnectionToServer connectionToServer;
     private final CardSelectionResolver cardSelectionResolver;
     private final ClientStateView clientStateView;
+    private final CliOutPrinter cliOutPrinter;
 
     private final Map<Class<? extends ParsedCommand>, Consumer<ParsedCommand>> handlers = new HashMap<>();
 
     public CliController(CliContext cliContext,
                          IConnectionToServer connectionToServer,
                          CardSelectionResolver cardSelectionResolver,
-                         ClientStateView clientStateview) {
+                         ClientStateView clientStateview,
+                         CliOutPrinter cliOutPrinter) {
         this.connectionToServer = connectionToServer;
         this.cliContext = cliContext;
         this.cardSelectionResolver = cardSelectionResolver;
         this.clientStateView = clientStateview;
-
+        this.cliOutPrinter = cliOutPrinter;
         initHandlers();
     }
 
@@ -96,6 +102,14 @@ public class CliController {
         handlers.put(SelectGameCommand.class, cmd -> {
             handleSelectGame((SelectGameCommand) cmd);
         });
+
+        handlers.put(ShowPlayersInLobbyCommand.class, cmd -> {
+            handleShowPlayersInLobby((ShowPlayersInLobbyCommand) cmd);
+        });
+
+        handlers.put(ReadyCommand.class, cmd -> {
+            handleReady((ReadyCommand) cmd);
+        });
     }
 
     private void showHelp() {
@@ -104,8 +118,10 @@ public class CliController {
                 games                                   show available games
                 select game <gameName>                  select a game to join
                 join <gameName> <playerName> <color>    join a game
+                ready                                   mark yourself as ready
+                players                                 show other players in lobby
                 board                                   show board
-                me                                      show your tribe
+                player <playerName>                     show a player's tribe
                 position <cell>                         choose a BiddingTrail cell, example: position 1
                 pick <upper/lower> <n>                  pick a card, example: pick upper 2
                 quit                                    exit
@@ -133,8 +149,12 @@ public class CliController {
                 parsedCommand.row(),
                 parsedCommand.index()
         );
+        try{
+            connectionToServer.chooseCard(selection.selectedCharacters(),selection.selectedBuildings());
+        } catch (RemoteException e) {
+            System.out.println("Cannot choose card" + e.getMessage());
+        }
 
-        // eventualmente invio al server
     }
 
     private void handleShowGames() {
@@ -183,10 +203,21 @@ public class CliController {
             System.err.println("Tribe not available yet");
             return;
         }
-
         VirtualGameState state = clientStateView.getVirtualGameState();
-        VirtualPlayerHand playerHand =
-                state.getPlayerHands().get(cliContext.getTotem().getPlayerName());
+        if (state == null || state.getPlayerHands() == null) {
+            System.err.println("Tribe not available yet");
+            return;
+        }
+        VirtualPlayerHand playerHand = state.getPlayerHands()
+                .stream()
+                .filter(p -> p.getTotem().getPlayerName().equalsIgnoreCase(parsedCommand.playerName()))
+                .findFirst()
+                .orElse(null);
+
+        if (playerHand == null) {
+            System.err.println("Player not found: " + parsedCommand.playerName());
+            return;
+        }
 
         new ViewPlayer().print(playerHand);
     }
@@ -219,12 +250,20 @@ public class CliController {
     private void handleShowPlayersInLobby(ShowPlayersInLobbyCommand parsedCommand) {
         if (cliContext.getTotem() == null) {
             System.err.println("Totem is not set yet");
+            return;
         }
         if (cliContext.getState() != CliState.LOBBY) {
             System.err.println("You cannot see the other players connected");
+            return;
         }
-        CliServerResponseHandler cliServerResponseHandler = new CliServerResponseHandler(System.out, cliContext);
-        cliServerResponseHandler.onConnectionToLobby(clientStateView.getVirtualGameState().getTotems());
+        cliOutPrinter.onConnectionToLobby(clientStateView.getVirtualGameState().getTotems());
+    }
+    private void handleReady(ReadyCommand parsedCommand) {
+        try {
+            connectionToServer.readyToPlay();
+        } catch (RemoteException e) {
+            System.err.println("Cannot read your ready to play" + e.getMessage());
+        }
     }
 }
 

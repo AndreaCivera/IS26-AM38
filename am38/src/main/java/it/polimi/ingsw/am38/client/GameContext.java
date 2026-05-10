@@ -9,10 +9,7 @@ import it.polimi.ingsw.am38.client.view.cli.CliContext;
 import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.view.cli.output.CliOutPrinter;
 import it.polimi.ingsw.am38.client.view.cli.output.CliServerResponseHandler;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualBiddingCell;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualCardOnBoard;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.client.virtualmodel.*;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.ConfigLoader;
 import it.polimi.ingsw.am38.network.game.GameParameters;
@@ -44,10 +41,22 @@ public class GameContext implements IView {
     @Override
     public void onStartGame(VirtualGameState virtualGameState) {
         this.virtualGameState = virtualGameState;
-        cliContext.setState(CliState.START_GAME);
-        if(!totemsOrder.isEmpty()) totemsOrder.clear();
+
+        cliContext.setVirtualGameState(virtualGameState);
+
+        if (!totemsOrder.isEmpty()) {
+            totemsOrder.clear();
+        }
+
         totemsOrder.addAll(virtualGameState.getTotems());
-        if(totemsOrder.getFirst().compare(cliContext.getTotem())) cliContext.setState(CliState.WAITING_TURN);
+
+        if (totemsOrder.getFirst().compare(cliContext.getTotem())) {
+            cliContext.setState(CliState.CHOOSING_POSITION);
+        } else {
+            cliContext.setState(CliState.WAITING_TURN);
+        }
+
+        outPrinter.onStartGame(virtualGameState);
     }
 
     @Override
@@ -158,7 +167,7 @@ public class GameContext implements IView {
 
     @Override
     public void onSocketConnectionError() {
-        cliContext.setState();
+        cliContext.setState(CliState.MAIN_MENU);
     }
 
     @Override
@@ -168,10 +177,12 @@ public class GameContext implements IView {
 
     @Override
     public void onSelectedGameLobby(List<VirtualTotem> playerInLobby) {
+        cliContext.getVirtualGameState().getTotems().clear();
         for(VirtualTotem virtualTotem : playerInLobby) {
-            cliContext.getVirtualGameState().getPlayerHands().put(virtualTotem, null);
-        }
+            cliContext.getVirtualGameState().getTotems().add(virtualTotem);
 
+        }
+        cliContext.setState(CliState.LOBBY);
         outPrinter.onConnectionToLobby(playerInLobby);
     }
 

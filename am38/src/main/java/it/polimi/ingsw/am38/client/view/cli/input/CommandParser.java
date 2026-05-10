@@ -3,7 +3,6 @@ package it.polimi.ingsw.am38.client.view.cli.input;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 
 import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
-import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
 
 public class CommandParser {
     public ParsedCommand parse(String input) {
@@ -20,6 +19,7 @@ public class CommandParser {
             case "select", "s" -> parseSelect(tokens);
             case "players", "others" -> parseShowPlayersInLobby(tokens);
             case "join", "j" -> parseJoin(tokens);
+            case "ready", "r" -> parseReady(tokens);
             case "board", "b" -> parseBoard(tokens);
             case "me", "player", "tribe" -> parsePlayer(tokens);
             case "position", "pos" -> parsePosition(tokens);
@@ -44,10 +44,10 @@ public class CommandParser {
     }
 
     private ParsedCommand parsePlayer(String[] tokens) {
-        if (tokens.length != 1) {
-            return new InvalidCommand("Usage: me");
+        if (tokens.length != 2) {
+            return new InvalidCommand("Usage: player <playerName>");
         }
-        return new ShowPlayerCommand();
+        return new ShowPlayerCommand(tokens[1]);
     }
 
     private ParsedCommand parsePosition(String[] tokens) {
@@ -130,11 +130,18 @@ public class CommandParser {
         }
         return new SelectGameCommand(tokens[2]);
     }
-
-    private ParsedCommand parseShowPlayersInLobby(String[] tokens){
-        if (tokens.length != 4) {
-            return new InvalidCommand("Usage: show players in lobby");
+    private ParsedCommand parseShowPlayersInLobby(String[] tokens) {
+        if (tokens.length != 1) {
+            return new InvalidCommand("Usage: players");
         }
+
         return new ShowPlayersInLobbyCommand();
+    }
+
+    private ParsedCommand parseReady(String[] tokens) {
+        if (tokens.length != 1) {
+            return new InvalidCommand("Usage: ready");
+        }
+        return new ReadyCommand();
     }
 }

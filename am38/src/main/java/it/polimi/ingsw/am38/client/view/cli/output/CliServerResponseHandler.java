@@ -7,6 +7,7 @@ import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.utilities.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.utilities.CardId;
 
 import java.io.OutputStream;
@@ -38,12 +39,12 @@ public class CliServerResponseHandler implements CliOutPrinter {
 
     @Override
     public void onAcceptedInGame(Totem totem) {
-        printStream.println("Accepted in Game as:" + totem.getPlayerName() + totem.getColor() + totem.getId());
+        printStream.println("Accepted in Game as: " + totem.getPlayerName() + totem.getColor() + totem.getId());
     }
 
     @Override
     public void onSetPosition(VirtualTotem totem, Integer position) {
-        if(cliContext.getTotem().equals(totem)) {
+        if(totem.equals(cliContext.getTotem())) {
             printStream.println("You're set in position" + position + "of Bidding Trail");
         } else {
             printStream.println(totem.getPlayerName() + "'s totem is set in position" + position + "of Bidding Trail");
@@ -67,11 +68,17 @@ public class CliServerResponseHandler implements CliOutPrinter {
     }
 
     @Override
-    public void onChooseCard(VirtualTotem totem) {
-        if(cliContext.getTotem().equals(totem)) {
-            System.out.println();
+    public void onChooseCard(VirtualTotem totem, List<CardId> cardIds ) {
+        if(totem.equals(cliContext.getTotem())) {
+            printStream.println("You've chosen these cards: ");
+            for(CardId cardId : cardIds) {
+                printStream.println(CardDescriptionCatalog.getDescription(cardId));
+            }
         } else {
-            printStream.println("Here are the cards" + totem.getPlayerName() + " chose: " + cards);
+            printStream.println("Player" + totem.getPlayerName() + "chose these cards:");
+            for(CardId cardId : cardIds) {
+                printStream.println(CardDescriptionCatalog.getDescription(cardId));
+            }
         }
     }
 
@@ -86,7 +93,7 @@ public class CliServerResponseHandler implements CliOutPrinter {
 
         for (VirtualTotem totem : totems) {
             String nome = totem.getPlayerName();
-            String colore = totem.getPlayerName();   // o getColorName()
+            String colore = totem.getColorType().toString();   // o getColorName()
             String stato = totem.getPlayerState().toString();   // es: CONNECTED, READY, ecc.
 
             printStream.println(String.format(
@@ -99,7 +106,7 @@ public class CliServerResponseHandler implements CliOutPrinter {
 
     @Override
     public void onNewPlayerConnected(VirtualTotem totem) {
-        if(cliContext.getTotem().equals(totem)) {
+        if(totem.equals(cliContext.getTotem())) {
             printStream.println("You're now connected to game" + cliContext.getVirtualGameState().getGameName());
         }
         else{

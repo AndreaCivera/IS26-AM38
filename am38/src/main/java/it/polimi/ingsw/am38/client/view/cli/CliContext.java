@@ -8,23 +8,25 @@ import it.polimi.ingsw.am38.network.game.GameParameters;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class CliContext implements ClientStateView {
     private AtomicReference<CliState> state;
     private AtomicReference<String> gameName;
-    private boolean running = true;
+    private AtomicBoolean running = new AtomicBoolean(true);
     private AtomicReference<Totem> totem;
     private AtomicReference<List<GameParameters>> gameParameters;
     private AtomicReference<VirtualGameState> virtualGameState;
 
-    public CliContext(CliState state, boolean running) {
+    public CliContext(CliState state) {
         if (state == null) {
             throw new NullPointerException("state is null");
         }
         this.state = new AtomicReference<>(state);
         this.state.set(state);
-        this.running = running;
+        this.gameName = new AtomicReference<>();
+        this.virtualGameState = new AtomicReference<>();
         this.gameParameters = new AtomicReference<>(new ArrayList<>());
         this.totem = new AtomicReference<>();
     }
@@ -49,10 +51,10 @@ public class CliContext implements ClientStateView {
     }
 
     public boolean isRunning() {
-        return running;
+        return running.get();
     }
     public void stop() {
-        running = false;
+        running.set(false);
     }
 
     public Totem getTotem(){
@@ -63,7 +65,7 @@ public class CliContext implements ClientStateView {
         this.totem.set(totem);
     }
 
-    public void setGameParameters(String gameName) {
+    public void setGameName(String gameName) {
         this.gameName.set(gameName);
     }
 
@@ -73,5 +75,9 @@ public class CliContext implements ClientStateView {
 
     public VirtualGameState getVirtualGameState(){
         return virtualGameState.get();
+    }
+
+    public void setVirtualGameState(VirtualGameState virtualGameState) {
+        this.virtualGameState.set(virtualGameState);
     }
 }
