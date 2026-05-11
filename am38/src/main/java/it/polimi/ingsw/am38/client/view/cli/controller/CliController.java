@@ -118,7 +118,7 @@ public class CliController {
                 games                                   show available games
                 select game <gameName>                  select a game to join
                 join <gameName> <playerName> <color>    join a game
-                ready                                   mark yourself as ready
+                ready                                   mark yourself as read
                 players                                 show other players in lobby
                 board                                   show board
                 player <playerName>                     show a player's tribe
