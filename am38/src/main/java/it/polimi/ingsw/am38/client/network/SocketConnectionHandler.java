@@ -47,6 +47,11 @@ public class SocketConnectionHandler implements IConnectionToServer {
 
 
     @Override
+    public void showGames() {
+        send(new ShowGameLobbyMessage());
+    }
+
+    @Override
     public void selectLobbyGame(String gameName) throws ConnectionException {
         send(new SelectLobbyGameMessage(gameName));
     }

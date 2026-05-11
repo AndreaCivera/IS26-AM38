@@ -19,7 +19,7 @@ public class RMIConnectionHandler implements IConnectionToServer {
     public RMIConnectionHandler(ClientToServer server, Callback clientCallback) throws RemoteException {
         this.server = server;
         this.clientCallback = clientCallback;
-        clientCallback.onSendGameParameters(server.getGames());
+
     }
 
     @Override
@@ -32,6 +32,11 @@ public class RMIConnectionHandler implements IConnectionToServer {
         e.printStackTrace();
     }
 
+
+    @Override
+    public void showGames() throws RemoteException {
+        clientCallback.onSendGameParameters(server.getGames());
+    }
 
     @Override
     public void selectLobbyGame(String gameName) throws ConnectionException, RemoteException {

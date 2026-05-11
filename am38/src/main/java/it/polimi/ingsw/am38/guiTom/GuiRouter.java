@@ -19,11 +19,9 @@ public class GuiRouter {
     private final Map<Screen, ViewFactory> factories = new EnumMap<>(Screen.class);
 
     public GuiRouter(Stage stage) {
-
         this.stage = stage;
         this.stage.setTitle("Mesos");
         this.stage.setMaximized(true);
-
         registerRoutes();
 
     }
