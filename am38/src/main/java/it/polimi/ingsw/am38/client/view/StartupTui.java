@@ -27,10 +27,10 @@ public class StartupTui {
 
     public ViewType askViewType() throws IOException {
         while (true) {
-            System.out.println("=== MESOS ===");
+            System.out.print("=== MESOS ===");
             System.out.println("Scegli interfaccia: ");
-            System.out.println("1) CLI");
-            System.out.println("2) GUI");
+            System.out.print("1) CLI\n");
+            System.out.print("2) GUI\n");
             System.out.print("> ");
 
             String input = inputReader.readLine();
@@ -48,10 +48,10 @@ public class StartupTui {
     }
     public ConnectionProtocol askConnectionProtocol() throws IOException {
         while (true) {
-            System.out.println("=== CONNECTION ===");
+            System.out.print("=== CONNECTION ===");
             System.out.println("Scegli connessione: ");
-            System.out.println("1) SOCKET");
-            System.out.println("2) RMI");
+            System.out.print("1) SOCKET\n");
+            System.out.print("2) RMI\n");
             System.out.print("> ");
 
             String input = inputReader.readLine();
@@ -68,10 +68,10 @@ public class StartupTui {
     }
     public  boolean askConfirmation(ViewType viewType, ConnectionProtocol connectionProtocol) throws IOException {
         while (true) {
-            System.out.println("=== RIEPILOGO ===");
+            System.out.print("=== RIEPILOGO ===");
             System.out.println("Modalità di visualizzazione scelta: " + viewType.name());
-            System.out.println("Protocollo di connessione scelto: " + connectionProtocol.name());
-            System.out.print("Confermi? [y/n] >");
+            System.out.print("Protocollo di connessione scelto: " + connectionProtocol.name());
+            System.out.print("\n Confermi? [y/n] >");
 
             String input = inputReader.readLine();
 

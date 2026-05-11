@@ -30,7 +30,7 @@ public class GameContext implements IView {
     private List<VirtualTotem> totemsOrder;
 
     public GameContext(CliContext cliContext, OutputStream outputStream) {
-        this.outPrinter = new CliServerResponseHandler(outputStream);
+        this.outPrinter = new CliServerResponseHandler(outputStream, cliContext);
         this.virtualGameState = null;
         this.cliContext = cliContext;
         totemsOrder = new ArrayList<>();
@@ -39,10 +39,22 @@ public class GameContext implements IView {
     @Override
     public void onStartGame(VirtualGameState virtualGameState) {
         this.virtualGameState = virtualGameState;
-        cliContext.setState(CliState.START_GAME);
-        if(!totemsOrder.isEmpty()) totemsOrder.clear();
+
+        cliContext.setVirtualGameState(virtualGameState);
+
+        if (!totemsOrder.isEmpty()) {
+            totemsOrder.clear();
+        }
+
         totemsOrder.addAll(virtualGameState.getTotems());
-        if(totemsOrder.getFirst().compare(cliContext.getTotem())) cliContext.setState(CliState.WAITING_TURN);
+
+        if (totemsOrder.getFirst().compare(cliContext.getTotem())) {
+            cliContext.setState(CliState.CHOOSING_POSITION);
+        } else {
+            cliContext.setState(CliState.WAITING_TURN);
+        }
+
+        outPrinter.onStartGame(virtualGameState);
     }
 
     @Override
@@ -163,9 +175,12 @@ public class GameContext implements IView {
 
     @Override
     public void onSelectedGameLobby(List<VirtualTotem> playerInLobby) {
+        cliContext.getVirtualGameState().getTotems().clear();
         for(VirtualTotem virtualTotem : playerInLobby) {
-            //TODO salvare in una lista i player in lobby
+            cliContext.getVirtualGameState().getTotems().add(virtualTotem);
+
         }
+        cliContext.setState(CliState.LOBBY);
         outPrinter.onConnectionToLobby(playerInLobby);
     }
 

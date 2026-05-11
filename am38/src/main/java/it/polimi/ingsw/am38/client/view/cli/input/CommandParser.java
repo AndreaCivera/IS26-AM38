@@ -3,7 +3,6 @@ package it.polimi.ingsw.am38.client.view.cli.input;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 
 import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
-import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
 
 public class CommandParser {
     public ParsedCommand parse(String input) {
@@ -18,7 +17,9 @@ public class CommandParser {
             case "help", "h", "?" -> parseHelp(tokens);
             case "games", "g" -> parseGames(tokens);
             case "select", "s" -> parseSelect(tokens);
+            case "players", "others" -> parseShowPlayersInLobby(tokens);
             case "join", "j" -> parseJoin(tokens);
+            case "ready", "r" -> parseReady(tokens);
             case "board", "b" -> parseBoard(tokens);
             case "me", "player", "tribe" -> parsePlayer(tokens);
             case "position", "pos" -> parsePosition(tokens);
@@ -43,10 +44,10 @@ public class CommandParser {
     }
 
     private ParsedCommand parsePlayer(String[] tokens) {
-        if (tokens.length != 1) {
-            return new InvalidCommand("Usage: me");
+        if (tokens.length != 2) {
+            return new InvalidCommand("Usage: player <playerName>");
         }
-        return new ShowPlayerCommand();
+        return new ShowPlayerCommand(tokens[1]);
     }
 
     private ParsedCommand parsePosition(String[] tokens) {
@@ -105,22 +106,16 @@ public class CommandParser {
     }
 
     private ParsedCommand parseJoin(String[] tokens) {
-        if (tokens.length != 4) {
-            return new InvalidCommand("Usage: join <gameName> <playerName> <color>, example: join 1 John RED");
-        }
-        String gameName;
-        try {
-            gameName = tokens[1];
-        } catch (NumberFormatException e) {
-            return new InvalidCommand("Invalid gameName: " + tokens[1]);
+        if (tokens.length != 3) {
+            return new InvalidCommand("Usage: join <playerName> <color>, example: join 1 John RED");
         }
         ColorType color;
         try {
-            color = ColorType.valueOf(tokens[3].trim().toUpperCase());
+            color = ColorType.valueOf(tokens[2].trim().toUpperCase());
         } catch (IllegalArgumentException e) {
-            return new InvalidCommand("Invalid color: " + tokens[3]);
+            return new InvalidCommand("Invalid color: " + tokens[2]);
         }
-        return new JoinCommand(gameName, tokens[2], color);
+        return new JoinCommand(tokens[1], color);
     }
     private ParsedCommand parseGames(String[] tokens) {
         if (tokens.length != 1) {
@@ -134,5 +129,19 @@ public class CommandParser {
             return new  InvalidCommand("Usage: select game <gameName>");
         }
         return new SelectGameCommand(tokens[2]);
+    }
+    private ParsedCommand parseShowPlayersInLobby(String[] tokens) {
+        if (tokens.length != 1) {
+            return new InvalidCommand("Usage: players");
+        }
+
+        return new ShowPlayersInLobbyCommand();
+    }
+
+    private ParsedCommand parseReady(String[] tokens) {
+        if (tokens.length != 1) {
+            return new InvalidCommand("Usage: ready");
+        }
+        return new ReadyCommand();
     }
 }

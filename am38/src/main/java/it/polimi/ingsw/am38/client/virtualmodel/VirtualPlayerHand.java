@@ -6,13 +6,14 @@ import it.polimi.ingsw.am38.board.playerHand.ScoringTable;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.utilities.CardId;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class VirtualPlayerHand {
 
     private final VirtualTotem totemId;
     private final VirtualScoringTable scoringTable;
-    private List<CardId> playerCard = null;
+    private final List<CardId> playerCard = new ArrayList<>();
 
     public VirtualPlayerHand(VirtualTotem totemId, VirtualScoringTable scoringTable) {
         this.totemId = totemId;

@@ -1,9 +1,11 @@
 package it.polimi.ingsw.am38.client.virtualmodel;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 public class VirtualGameState{
+    private List<VirtualTotem> playersInLobby = new ArrayList<>();
     private final String gameName;
     private final List<VirtualTotem> totems;
     private final VirtualBiddingTrail biddingTrail;
