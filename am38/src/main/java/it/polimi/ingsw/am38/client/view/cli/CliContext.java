@@ -34,6 +34,7 @@ public class CliContext implements ClientStateView {
     public CliState getState() {
         return state.get();
     }
+
     public void setState(CliState state) {
         if(state == null) {
             throw  new IllegalArgumentException("State may not be null");
@@ -53,6 +54,7 @@ public class CliContext implements ClientStateView {
     public boolean isRunning() {
         return running;
     }
+
     public void stop() {
         running = false;
     }

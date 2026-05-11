@@ -164,9 +164,8 @@ public class GameContext implements IView {
     @Override
     public void onSelectedGameLobby(List<VirtualTotem> playerInLobby) {
         for(VirtualTotem virtualTotem : playerInLobby) {
-            cliContext.getVirtualGameState().getPlayerHands().add(new VirtualPlayerHand(virtualTotem, null));
+            //TODO salvare in una lista i player in lobby
         }
-
         outPrinter.onConnectionToLobby(playerInLobby);
     }
 
