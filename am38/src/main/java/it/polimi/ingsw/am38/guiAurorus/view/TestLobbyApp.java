@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.gui.lobby.view;
+package it.polimi.ingsw.am38.guiAurorus.view;
 
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import javafx.application.Application;

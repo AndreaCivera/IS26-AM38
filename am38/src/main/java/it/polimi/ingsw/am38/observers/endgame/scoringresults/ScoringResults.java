@@ -56,4 +56,33 @@ public class ScoringResults{
                 .map(PlayerHand::getTotem)
                 .map(TotemDTO::new).toList();
     }
+
+    public Map<Totem, Integer> getBestResults() {
+
+        Map<Totem, Integer> bestResults = new HashMap<>();
+
+        Comparator<PlayerHand> cmp = Comparator
+                .comparingInt((PlayerHand p) -> p.getScoringTable().getPrestigePoints().getValue())
+                .reversed()
+                .thenComparingInt(p -> p.getScoringTable().getFoodPoints().getValue())
+                .reversed();
+        
+        PlayerHand best = players.stream()
+                .max(cmp)
+                .orElseThrow(() -> new IllegalArgumentException("Lista vuota"));
+
+        int bestPrestige = best.getScoringTable().getPrestigePoints().getValue();
+        int bestFood = best.getScoringTable().getFoodPoints().getValue();
+
+        for (PlayerHand p : players) {
+            int prestige = p.getScoringTable().getPrestigePoints().getValue();
+            int food = p.getScoringTable().getFoodPoints().getValue();
+
+            if (prestige == bestPrestige && food == bestFood) {
+                bestResults.put(p.getTotem(), prestige);
+            }
+        }
+
+        return bestResults;
+    }
 }

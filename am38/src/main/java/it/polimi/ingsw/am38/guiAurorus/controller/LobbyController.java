@@ -1,7 +1,7 @@
-package it.polimi.ingsw.am38.gui.lobby.controller;
+package it.polimi.ingsw.am38.guiAurorus.controller;
 
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
-import it.polimi.ingsw.am38.gui.lobby.view.LobbyView;
+import it.polimi.ingsw.am38.guiAurorus.view.LobbyView;
 import javafx.application.Platform;
 
 public class LobbyController{
