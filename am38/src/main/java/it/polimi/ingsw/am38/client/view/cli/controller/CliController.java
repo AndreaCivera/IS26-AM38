@@ -265,6 +265,20 @@ public class CliController {
             System.err.println("Cannot read your ready to play" + e.getMessage());
         }
     }
+
+    private void handleAddGameConfiguration(AddNewGameParametersControl parsedCommand) {
+        if(cliContext.getState() != CliState.MAIN_MENU){
+            System.err.println("You cannot add game");
+        }
+
+        try{
+            connectionToServer.addNewGameLobby(parsedCommand.getGameParameters());
+        }
+        catch (RemoteException e){
+            System.err.println("Cannot add game: " + e.getMessage());
+        }
+
+    }
 }
 
 // Vecchia classe

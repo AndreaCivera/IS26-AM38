@@ -7,6 +7,7 @@ import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.api.ClientToServer;
 import it.polimi.ingsw.am38.DTO.CardDTO;
+import it.polimi.ingsw.am38.network.game.GameParameters;
 
 import java.rmi.RemoteException;
 import java.util.List;
@@ -59,5 +60,10 @@ public class RMIConnectionHandler implements IConnectionToServer {
         } catch (Exception e) {
             throw new PingException("Connessione RMI: ping error");
         }
+    }
+
+    @Override
+    public void addNewGameLobby(GameParameters gameParameters) throws ConnectionException, RemoteException {
+        server.addNewGameLobby(gameParameters);
     }
 }

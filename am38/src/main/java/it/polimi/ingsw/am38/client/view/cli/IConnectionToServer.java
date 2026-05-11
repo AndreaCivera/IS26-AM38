@@ -23,4 +23,6 @@ public interface IConnectionToServer extends PingAction {
     void chooseCard(List<CardDTO> selectedCharacters, List<CardDTO> selectedBuilding) throws RemoteException;
 
     void ping() throws PingException;
+
+    void addNewGameLobby(GameParameters gameParameters) throws ConnectionException, RemoteException;
 }

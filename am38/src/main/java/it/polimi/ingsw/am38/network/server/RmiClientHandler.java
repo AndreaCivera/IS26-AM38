@@ -123,6 +123,11 @@ public class RmiClientHandler implements ClientToServer {
         }
     }
 
+    @Override
+    public void addNewGameLobby(GameParameters game) throws RemoteException {
+        LobbyGameManager.addNewGameLobby(game);
+    }
+
     // =========================
     // VALIDATION
     // =========================

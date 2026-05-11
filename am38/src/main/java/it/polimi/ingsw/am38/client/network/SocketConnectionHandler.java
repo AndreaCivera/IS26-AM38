@@ -5,6 +5,7 @@ import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.client.exceptions.PingException;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
+import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.game.gamevent.ClientRequestMapper;
 import it.polimi.ingsw.am38.network.message.*;
 import it.polimi.ingsw.am38.DTO.CardDTO;
@@ -77,6 +78,11 @@ public class SocketConnectionHandler implements IConnectionToServer {
         } catch (RuntimeException e) {
             throw new PingException(e.getMessage());
         }
+    }
+
+    @Override
+    public void addNewGameLobby(GameParameters gameParameters) throws ConnectionException {
+        send(new AddNewGameLobbyMessage(gameParameters));
     }
 }
 

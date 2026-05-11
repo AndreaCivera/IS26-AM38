@@ -78,7 +78,6 @@ public class SocketClientHandler implements Runnable {
     }
 
     private void initHandlers() {
-
         handleMap.put(AddPlayerMessage.class, (HandleClientTCPMessageMethod<AddPlayerMessage>) this::handleAddPlayer);
 
         handleMap.put(ReadyToPlayMessage.class, (HandleClientTCPMessageMethod<ReadyToPlayMessage>) this::handleReady);
@@ -90,6 +89,8 @@ public class SocketClientHandler implements Runnable {
         handleMap.put(ChooseCardMessage.class, (HandleClientTCPMessageMethod<ChooseCardMessage>) this::handleChooseCard);
 
         handleMap.put(SelectLobbyGameMessage.class, (HandleClientTCPMessageMethod<SelectLobbyGameMessage>) this::handleSelectLobby);
+
+        handleMap.put(AddNewGameLobbyMessage.class,  (HandleClientTCPMessageMethod<AddNewGameLobbyMessage>) this::handleAddNewGame);
     }
 
     private void handleAddPlayer(AddPlayerMessage msg) {
@@ -221,6 +222,10 @@ public class SocketClientHandler implements Runnable {
         out.println(ServerUpdateMapper.convertServerMessage(msg));
     }
 
+
+    private void handleAddNewGame(AddNewGameLobbyMessage message) {
+        LobbyGameManager.addNewGameLobby(message.getGameParameters());
+    }
 
     public Socket getSocket() {
         return socket;
