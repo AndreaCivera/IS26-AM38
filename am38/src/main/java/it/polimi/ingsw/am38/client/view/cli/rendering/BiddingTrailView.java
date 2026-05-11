@@ -8,7 +8,7 @@ import java.util.List;
 
 public class BiddingTrailView {
 
-    public void print(VirtualBiddingTrail virtualBiddingTrail) {
+    public static void print(VirtualBiddingTrail virtualBiddingTrail) {
 
         List<VirtualBiddingCell> biddCells =  virtualBiddingTrail.getBiddingCells();
 
