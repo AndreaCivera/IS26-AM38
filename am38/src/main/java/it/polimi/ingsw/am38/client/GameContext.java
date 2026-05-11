@@ -175,6 +175,7 @@ public class GameContext implements IView {
     @Override
     public void onSocketConnectionError() {
         cliContext.setState(CliState.MAIN_MENU);
+        outPrinter.onConnectionServerFailed();
     }
 
     @Override

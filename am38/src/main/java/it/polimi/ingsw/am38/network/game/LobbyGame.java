@@ -85,7 +85,7 @@ public class LobbyGame implements Runnable {
     }
 
     private boolean readyToStartGame() {
-        return sessionManager.readyToStart();
+        return sessionManager.readyToStartPlayers() == gameParameters.numberOfPlayers();
     }
 
     private void startGame() {
