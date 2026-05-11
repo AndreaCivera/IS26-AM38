@@ -11,6 +11,7 @@ import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 
 import java.util.List;
+import java.util.Map;
 
 public interface IView {
     void onStartGame(StartGameVirtualGameState gameState);
@@ -37,6 +38,6 @@ public interface IView {
 
     void onConnectionError();
 
-    void onSelectedGameLobby(List<VirtualTotem> playerInLobby);
+    void onSelectedGameLobby(Map<VirtualTotem, PlayerState> playerInLobby);
 
 }

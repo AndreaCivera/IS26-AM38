@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class GameContext implements IView {
     private final CliOutPrinter outPrinter;
@@ -127,6 +128,7 @@ public class GameContext implements IView {
     @Override
     public void onConnectionToLobby(List<GameParameters> gameParameters) {
         outPrinter.onShowLobby(gameParameters);
+        cliContext.setState(CliState.MAIN_MENU);
     }
 
     @Override
@@ -183,11 +185,29 @@ public class GameContext implements IView {
     }
 
     @Override
-    public void onSelectedGameLobby(List<VirtualTotem> playerInLobby) {
+    public void onSelectedGameLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
         totemsOrder.clear();
-        totemsOrder.addAll(playerInLobby);
+        totemsOrder.addAll(playerInLobby.keySet());
+
         cliContext.setState(CliState.LOBBY);
-        outPrinter.onConnectionToLobby(playerInLobby);
+
+        for (Map.Entry<VirtualTotem, PlayerState> entry : playerInLobby.entrySet()) {
+            VirtualTotem incomingTotem = entry.getKey();
+            PlayerState state = entry.getValue();
+
+            virtualGameState.getPlayersInLobby().stream()
+                    .filter(t -> t.equals(incomingTotem))
+                    .findFirst()
+                    .ifPresentOrElse(
+                            existing -> existing.setPlayerState(state),
+                            () -> {
+                                incomingTotem.setPlayerState(state);
+                                virtualGameState.getPlayersInLobby().add(incomingTotem);
+                            }
+                    );
+        }
+
+        outPrinter.onConnectionToLobby(playerInLobby.keySet().stream().toList());
     }
 
     public void connectionFailed(){

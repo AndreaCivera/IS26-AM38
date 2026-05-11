@@ -12,11 +12,14 @@ import it.polimi.ingsw.am38.network.game.LobbyGame;
 import it.polimi.ingsw.am38.network.game.gamevent.event.*;
 
 import it.polimi.ingsw.am38.DTO.CardDTO;
+import it.polimi.ingsw.am38.network.message.PlayerState;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class RmiClientHandler implements ClientToServer {
 
@@ -174,15 +177,16 @@ public class RmiClientHandler implements ClientToServer {
 
     public synchronized void acceptLobby(LobbyGame lobbyGame) throws RemoteException {
         this.lobbyGame = lobbyGame;
-        List<Totem> totems = lobbyGame.getActivePlayer();
 
-        List<TotemDTO> totemDTOs = new ArrayList<>();
+        Map<Totem, PlayerState> players = lobbyGame.getPlayers();
 
-        for (Totem totem : totems) {
-            totemDTOs.add(new TotemDTO(totem));
+        Map<TotemDTO, PlayerState> dtoMap = new HashMap<>();
+
+        for (Map.Entry<Totem, PlayerState> entry : players.entrySet()) {
+            dtoMap.put(new TotemDTO(entry.getKey()), entry.getValue());
         }
 
-        callback.onSelectedLobby(totemDTOs);
+        callback.onSelectedLobby(dtoMap);
     }
 
     // =========================

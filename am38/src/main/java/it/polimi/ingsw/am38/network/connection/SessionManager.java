@@ -122,4 +122,20 @@ public class SessionManager {
         }
     }
 
+
+    public Map<Totem, PlayerState> getPlayerStateMap() {
+        Map<Totem, PlayerState> result = new HashMap<>();
+
+        for (Map.Entry<Totem, PlayerSession> entry : sessions.entrySet()) {
+            PlayerSession session = entry.getValue();
+
+            if (session != null) {
+                result.put(entry.getKey(), session.getPlayerState());
+            }
+        }
+
+        return result;
+    }
+
+
 }

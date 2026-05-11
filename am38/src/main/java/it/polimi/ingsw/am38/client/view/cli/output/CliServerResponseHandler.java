@@ -119,7 +119,7 @@ public class CliServerResponseHandler implements CliOutPrinter {
 
     @Override
     public void onReadyToPlay(VirtualTotem totem) {
-        if(totem.equals(cliContext.getTotem())) {
+        if(totem.compare(cliContext.getTotem())) {
             printStream.println("You're now playing a game");
         }
         else{
@@ -129,7 +129,7 @@ public class CliServerResponseHandler implements CliOutPrinter {
 
     @Override
     public void onPlayerDisconnected(VirtualTotem totem) {
-        if(totem.equals(cliContext.getTotem())) {
+        if(totem.compare(cliContext.getTotem())) {
             printStream.println("Player" + totem.getPlayerName() + "disconnected from game");
         }
     }

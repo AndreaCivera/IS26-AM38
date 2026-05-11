@@ -13,9 +13,10 @@ import it.polimi.ingsw.am38.DTO.TotemDTO;
 import java.rmi.Remote;
 import java.rmi.RemoteException;
 import java.util.List;
+import java.util.Map;
 
 public interface Callback extends Remote {
-    void onSelectedLobby(List<TotemDTO> playerInLobby) throws RemoteException;
+    void onSelectedLobby(Map<TotemDTO, PlayerState> playerInLobby) throws RemoteException;
     void onStartGame(GameStateDTO gameStateDTO) throws RemoteException;
     void onSetPosition(TotemDTO totemDTO, Integer position) throws RemoteException;
     void onRoundEnded(GameStateDTO gameStateDTO, Integer roundNumber) throws RemoteException;

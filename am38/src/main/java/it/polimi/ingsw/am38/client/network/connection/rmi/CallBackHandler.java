@@ -17,6 +17,7 @@ import java.io.Serializable;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.List;
+import java.util.Map;
 
 public class CallBackHandler extends UnicastRemoteObject implements Callback {
     private final MessageServerQueue queue;
@@ -27,7 +28,7 @@ public class CallBackHandler extends UnicastRemoteObject implements Callback {
 
 
     @Override
-    public void onSelectedLobby(List<TotemDTO> playerInLobby) throws RemoteException {
+    public void onSelectedLobby(Map<TotemDTO, PlayerState> playerInLobby) throws RemoteException {
         SelectedGameLobbyUpdate msg = new SelectedGameLobbyUpdate(playerInLobby);
         queue.enqueue(msg);
     }

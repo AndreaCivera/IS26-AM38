@@ -220,22 +220,6 @@ public class CliController {
     }
 
     private void handleSelectGame(SelectGameCommand parsedCommand) {
-        List<String> gameNames = cliContext.getGameParameters()
-                .stream()
-                .map(GameParameters::gameName)
-                .toList();
-
-        if (cliContext.getState() != CliState.MAIN_MENU) {
-            System.err.println("You cannot select your game");
-            return;
-        }
-
-        // Optional: validate that the selected game exists
-        if (!gameNames.contains(parsedCommand.gameName())) {
-            System.err.println("Game not found in available list");
-            return;
-        }
-
         try {
             connectionToServer.selectLobbyGame(parsedCommand.gameName());
         } catch (RemoteException e) {
@@ -250,6 +234,7 @@ public class CliController {
         }
         cliOutPrinter.onConnectionToLobby(clientStateView.getVirtualGameState().getPlayersInLobby());
     }
+
     private void handleReady(ReadyCommand parsedCommand) {
         try {
             connectionToServer.readyToPlay();

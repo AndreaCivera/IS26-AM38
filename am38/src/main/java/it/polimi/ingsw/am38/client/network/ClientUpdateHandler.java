@@ -6,6 +6,7 @@ import it.polimi.ingsw.am38.client.virtualmodel.DTOVirtualMapper;
 import it.polimi.ingsw.am38.client.virtualmodel.StartGameVirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.*;
 import it.polimi.ingsw.am38.utilities.CardId;
 
@@ -143,14 +144,14 @@ public class ClientUpdateHandler implements Runnable {
     }
 
     private void handle(SelectedGameLobbyUpdate update) {
-        List<VirtualTotem> totems = new ArrayList<>();
+        Map<VirtualTotem, PlayerState> virtualMap = new HashMap<>();
 
-        for (TotemDTO totemDTO : update.getPlayers()) {
-            VirtualTotem totem = DTOVirtualMapper.convertTo(totemDTO);
-            totems.add(totem);
+        for (Map.Entry<TotemDTO, PlayerState> entry : update.getPlayersMap().entrySet()) {
+            VirtualTotem totem = DTOVirtualMapper.convertTo(entry.getKey());
+            virtualMap.put(totem, entry.getValue());
         }
 
-        view.onSelectedGameLobby(totems);
+        view.onSelectedGameLobby(virtualMap);
     }
 
     private void handle(Pong pong) {

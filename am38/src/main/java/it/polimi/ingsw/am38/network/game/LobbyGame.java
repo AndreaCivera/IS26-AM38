@@ -280,4 +280,5 @@ public class LobbyGame implements Runnable {
     public List<Totem> getActivePlayer(){
         return sessionManager.getAllTotems();
     }
+    public Map<Totem,PlayerState> getPlayers(){return sessionManager.getPlayerStateMap(); }
 }

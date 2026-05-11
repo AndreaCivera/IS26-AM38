@@ -203,15 +203,17 @@ public class SocketClientHandler implements Runnable {
 
     public synchronized void acceptLobby(LobbyGame lobbyGame) {
         this.lobbyGame = lobbyGame;
-        List<Totem> totems = lobbyGame.getActivePlayer();
 
-        List<TotemDTO> totemDTOs = new ArrayList<>();
+        Map<Totem, PlayerState> players = lobbyGame.getPlayers();
 
-        for (Totem totem : totems) {
-            totemDTOs.add(new TotemDTO(totem));
+        Map<TotemDTO, PlayerState> dtoMap = new HashMap<>();
+
+        for (Map.Entry<Totem, PlayerState> entry : players.entrySet()) {
+            dtoMap.put(new TotemDTO(entry.getKey()), entry.getValue());
         }
 
-        ServerMessage msg = new SelectedGameLobbyUpdate(totemDTOs);
+        ServerMessage msg = new SelectedGameLobbyUpdate(dtoMap);
+
         out.println(ServerUpdateMapper.convertServerMessage(msg));
     }
 
