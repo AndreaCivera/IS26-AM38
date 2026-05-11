@@ -97,10 +97,11 @@ public class SessionManager {
     // GAME STATE
     // =========================
 
-    public boolean readyToStart() {
-        return sessions.values().stream()
+    public Integer readyToStartPlayers() {
+        return (int) sessions.values().stream()
                 .filter(s -> !s.isDisconnected())
-                .allMatch(s -> s.getPlayerState() == PlayerState.READY_TO_PLAY);
+                .filter(s -> s.getPlayerState() == PlayerState.READY_TO_PLAY)
+                .count();
     }
 
     public void setPlayerState(Totem totemId, PlayerState playerState) {

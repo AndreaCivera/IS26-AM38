@@ -1,16 +1,17 @@
 package it.polimi.ingsw.am38.client.virtualmodel;
 
-import it.polimi.ingsw.am38.DTO.GameStateDTO;
+import it.polimi.ingsw.am38.DTO.*;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.utilities.CardId;
-import it.polimi.ingsw.am38.DTO.BiddingTrailDTO;
-import it.polimi.ingsw.am38.DTO.CardOnBoardDTO;
-import it.polimi.ingsw.am38.DTO.TotemDTO;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class DTOVirtualMapper {
+    private static GameStateDTO gameStateDTO;
+
     public static VirtualCardOnBoard conventTo(CardOnBoardDTO cardOnBoardDTO){
         List<CardId> buildings = new ArrayList<>();
         List<CardId> characters = new ArrayList<>();
@@ -80,12 +81,69 @@ public class DTOVirtualMapper {
     }
 
     public static VirtualGameState convertTo(GameStateDTO gameStateDTO){
+        DTOVirtualMapper.gameStateDTO = gameStateDTO;
+        return new VirtualGameState(gameStateDTO.gameName(),
+                convertTo(gameStateDTO.biddingTrailDTO()),
+                conventTo(gameStateDTO.cardOnBoardDTO()));
+    }
+
+    public static StartGameVirtualGameState convertToStartGame(GameStateDTO gameStateDTO){
         List<VirtualTotem> virtualTotems = new ArrayList<>();
         for(TotemDTO totemDTO : gameStateDTO.playerTurn()){
             virtualTotems.add(convertTo(totemDTO));
         }
         VirtualBiddingTrail virtualBiddingTrail = convertTo(gameStateDTO.biddingTrailDTO());
         VirtualCardOnBoard virtualCardOnBoard = conventTo(gameStateDTO.cardOnBoardDTO());
-        return new VirtualGameState(gameStateDTO.gameName(),virtualTotems, virtualBiddingTrail, virtualCardOnBoard);
+        Map<VirtualTotem, VirtualScoringTable> map = new HashMap<>();
+
+        List<VirtualPlayerHand> virtualPlayerHands = new ArrayList<>();
+        for (PlayerHandDTO playerHandDTO: gameStateDTO.playerHandDTO()) {
+            virtualPlayerHands.add(convertTo(playerHandDTO));
+        }
+        for(VirtualTotem virtualTotem : virtualTotems){
+            VirtualPlayerHand playerHand = virtualPlayerHands
+                .stream()
+                .filter(p -> p.getTotem().equals(virtualTotem))
+                .findFirst()
+                .orElse(null);
+            assert playerHand != null;
+            map.put(virtualTotem,playerHand.getScoringTable());
+
+        }
+        return new StartGameVirtualGameState(map,virtualBiddingTrail,virtualCardOnBoard);
+    }
+
+    public static VirtualModifierTable convertTo(ModifierDTO modifierDTO) {
+        return new VirtualModifierTable(
+                modifierDTO.extraCard(),
+                modifierDTO.builderDiscount(),
+                modifierDTO.shamanStars()
+        );
+    }
+
+    public static VirtualPlayerHand convertTo(PlayerHandDTO playerHandDTO){
+        return new VirtualPlayerHand(
+                convertTo(playerHandDTO.totem()),
+                new VirtualScoringTable(
+                        convertTo(playerHandDTO.modifiers()),
+                        playerHandDTO.foodPoints(),
+                        playerHandDTO.prestigePoints(),
+                        playerHandDTO.charactersByType(),
+                        playerHandDTO.inventionsByType(),
+                        playerHandDTO.buildingDiscountPoints()
+                        )
+        );
+    }
+
+    public static VirtualScoringTable convertTo(ScoringTableDTO scoringTableDTO) {
+
+        return new VirtualScoringTable(
+                convertTo(scoringTableDTO.modifiers()),
+                scoringTableDTO.foodPoints(),
+                scoringTableDTO.prestigePoints(),
+                scoringTableDTO.numOfCharacters(),
+                scoringTableDTO.numOfInventions(),
+                scoringTableDTO.buildingDiscountPoints()
+        );
     }
 }

@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.client.network;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.client.virtualmodel.StartGameVirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.GameException;
@@ -12,7 +13,7 @@ import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import java.util.List;
 
 public interface IView {
-    void onStartGame(VirtualGameState gameState);
+    void onStartGame(StartGameVirtualGameState gameState);
 
     void onSetPosition(VirtualTotem totem, Integer position);
 
@@ -37,4 +38,5 @@ public interface IView {
     void onConnectionError();
 
     void onSelectedGameLobby(List<VirtualTotem> playerInLobby);
+
 }

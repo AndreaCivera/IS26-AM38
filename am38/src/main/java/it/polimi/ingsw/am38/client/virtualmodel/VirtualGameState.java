@@ -5,26 +5,27 @@ import java.util.List;
 import java.util.Map;
 
 public class VirtualGameState{
-    private List<VirtualTotem> playersInLobby = new ArrayList<>();
-    private final String gameName;
-    private final List<VirtualTotem> totems;
-    private final VirtualBiddingTrail biddingTrail;
-    private final VirtualCardOnBoard cardOnBoard;
+    private String gameName;
+    private VirtualBiddingTrail biddingTrail;
+    private VirtualCardOnBoard cardOnBoard;
     private List<VirtualPlayerHand> playerHands;
 
-    public VirtualGameState(String gameName, List<VirtualTotem> totems, VirtualBiddingTrail biddingTrail, VirtualCardOnBoard cardOnBoard) {
+    public VirtualGameState(String gameName, VirtualBiddingTrail biddingTrail, VirtualCardOnBoard cardOnBoard) {
         this.gameName = gameName;
-        this.totems = totems;
         this.biddingTrail = biddingTrail;
         this.cardOnBoard = cardOnBoard;
+        this.playerHands = new ArrayList<>();
+    }
+
+    public VirtualGameState(){
+        this.gameName = null;
+        this.biddingTrail = null;
+        this.cardOnBoard = null;
+        this.playerHands = new ArrayList<>();
     }
 
     public String getGameName() {
         return gameName;
-    }
-
-    public List<VirtualTotem> getTotems() {
-        return totems;
     }
 
     public VirtualBiddingTrail getBiddingTrail() {
@@ -37,5 +38,30 @@ public class VirtualGameState{
 
     public List<VirtualPlayerHand> getPlayerHands() {
         return playerHands;
+    }
+
+    public void setGameName(String gameName) {
+        this.gameName = gameName;
+    }
+
+    public void setBiddingTrail(VirtualBiddingTrail biddingTrail) {
+        this.biddingTrail = biddingTrail;
+    }
+
+    public void setCardOnBoard(VirtualCardOnBoard cardOnBoard) {
+        this.cardOnBoard = cardOnBoard;
+    }
+
+    public void addTotem(VirtualTotem totem) {
+        playerHands.add(new VirtualPlayerHand(totem, null));
+    }
+
+    public List<VirtualTotem> getPlayersInLobby() {
+        return playerHands.stream().map(c-> c.getTotem()).toList();
+    }
+
+    public void add(StartGameVirtualGameState startGameVirtualGameState) {
+        this.biddingTrail = startGameVirtualGameState.getBiddingTrail();
+        this.cardOnBoard = startGameVirtualGameState.getCardOnBoard();
     }
 }

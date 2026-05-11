@@ -39,7 +39,7 @@ public class CliServerResponseHandler implements CliOutPrinter {
 
     @Override
     public void onAcceptedInGame(Totem totem) {
-        printStream.println("Accepted in Game as: " + totem.getPlayerName() + totem.getColor() + totem.getId());
+        printStream.println("Accepted in Game as: " + totem.getPlayerName() + " " + totem.getColor());
     }
 
     @Override
@@ -113,6 +113,23 @@ public class CliServerResponseHandler implements CliOutPrinter {
             printStream.println("New player joined: \n");
             printStream.println("Name:\n " + totem.getPlayerName());
             printStream.println("Color: \n" + totem.getColorType());
+        }
+    }
+
+    @Override
+    public void onReadyToPlay(VirtualTotem totem) {
+        if(totem.equals(cliContext.getTotem())) {
+            printStream.println("You're now playing a game");
+        }
+        else{
+            printStream.println("You're now ready to play a game!");
+        }
+    }
+
+    @Override
+    public void onPlayerDisconnected(VirtualTotem totem) {
+        if(totem.equals(cliContext.getTotem())) {
+            printStream.println("Player" + totem.getPlayerName() + "disconnected from game");
         }
     }
 }

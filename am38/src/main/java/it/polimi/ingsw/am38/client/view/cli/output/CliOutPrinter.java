@@ -31,4 +31,8 @@ public interface CliOutPrinter {
 
     void onNewPlayerConnected(VirtualTotem totem);
 
+    void onReadyToPlay(VirtualTotem totem);
+
+    void onPlayerDisconnected(VirtualTotem totem);
+
 }

@@ -137,5 +137,11 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
         }
 
     }
+
+    public void updateReadyToPlay(Totem totem){
+        broadcast(conn -> {
+            conn.updatePlayerState(new TotemDTO(totem), PlayerState.READY_TO_PLAY);
+        });
+    }
 }
 
