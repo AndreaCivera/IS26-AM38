@@ -126,8 +126,7 @@ public class GameContext implements IView {
 
     @Override
     public void onConnectionToLobby(List<GameParameters> gameParameters) {
-        cliContext.setGameParameters(gameParameters);
-        cliContext.setState(CliState.MAIN_MENU);
+        outPrinter.onShowLobby(gameParameters);
     }
 
     @Override

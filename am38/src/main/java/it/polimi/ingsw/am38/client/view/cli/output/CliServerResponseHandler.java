@@ -7,6 +7,7 @@ import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.utilities.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.utilities.CardId;
 
@@ -132,4 +133,19 @@ public class CliServerResponseHandler implements CliOutPrinter {
             printStream.println("Player" + totem.getPlayerName() + "disconnected from game");
         }
     }
+
+
+    @Override
+    public void onShowLobby(List<GameParameters> gameParametersList) {
+        printStream.println("\n=== LOBBY DISPONIBILI ===");
+
+        for (GameParameters gp : gameParametersList) {
+            printStream.println(
+                    "\nNome partita : " + gp.gameName() +
+                            "\nGiocatori    : " + gp.numberOfPlayers() +
+                            "\n--------------------------"
+            );
+        }
+    }
+
 }

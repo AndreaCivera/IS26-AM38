@@ -199,6 +199,7 @@ public class CliController {
             System.err.println("Tribe not available yet");
             return;
         }
+
         VirtualGameState state = clientStateView.getVirtualGameState();
         if (state == null || state.getPlayerHands() == null) {
             System.err.println("Tribe not available yet");
@@ -219,7 +220,6 @@ public class CliController {
     }
 
     private void handleSelectGame(SelectGameCommand parsedCommand) {
-
         List<String> gameNames = cliContext.getGameParameters()
                 .stream()
                 .map(GameParameters::gameName)
