@@ -19,7 +19,6 @@ public class RMIConnectionHandler implements IConnectionToServer {
     public RMIConnectionHandler(ClientToServer server, Callback clientCallback) throws RemoteException {
         this.server = server;
         this.clientCallback = clientCallback;
-
     }
 
     @Override

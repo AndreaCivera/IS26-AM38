@@ -41,10 +41,6 @@ public class SocketClientHandler implements Runnable {
 
         this.totem = null;
         this.lobbyGame = null;
-
-
-        ServerMessage msg = new GameLobbyListUpdate(LobbyGameManager.getAllGamesAsList());
-        out.println(ServerUpdateMapper.convertServerMessage(msg));
     }
 
     @Override
@@ -91,6 +87,8 @@ public class SocketClientHandler implements Runnable {
         handleMap.put(SelectLobbyGameMessage.class, (HandleClientTCPMessageMethod<SelectLobbyGameMessage>) this::handleSelectLobby);
 
         handleMap.put(AddNewGameLobbyMessage.class,  (HandleClientTCPMessageMethod<AddNewGameLobbyMessage>) this::handleAddNewGame);
+
+        handleMap.put(ShowGameLobbyMessage.class, (HandleClientTCPMessageMethod<ShowGameLobbyMessage>) this::handleShowGameMessage);
     }
 
     private void handleAddPlayer(AddPlayerMessage msg) {
@@ -222,6 +220,10 @@ public class SocketClientHandler implements Runnable {
         out.println(ServerUpdateMapper.convertServerMessage(msg));
     }
 
+    private void handleShowGameMessage(ShowGameLobbyMessage showGameLobbyMessage) {
+        ServerMessage msg = new GameLobbyListUpdate(LobbyGameManager.getAllGamesAsList());
+        out.println(ServerUpdateMapper.convertServerMessage(msg));
+    }
 
     private void handleAddNewGame(AddNewGameLobbyMessage message) {
         LobbyGameManager.addNewGameLobby(message.getGameParameters());

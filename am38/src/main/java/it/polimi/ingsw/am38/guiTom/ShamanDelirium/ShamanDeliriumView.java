@@ -119,7 +119,7 @@ public class ShamanDeliriumView implements GameView {
         //visions.add(new Vision("/it/polimi/ingsw/am38/images/bambinoAstronauta.png",
         //        "LO SCIAMANO: Un cucciolo d'uomo che indossa i resti di una nuvola. Sembra felice, ma come fa a grattarsi il naso dentro quella palla di vetro?"));
         visions.add(new Vision("/it/polimi/ingsw/am38/images/insieme.png",
-                "LO SCIAMANO: Il futuro non cancella le impronte: ci costruisce sopra i propri passi."));
+                "LO SCIAMANO: Il futuro non cancella le impronte: ci costruisce sopra i propri passi. Dio BANANA!!!!!!!! :D"));
 
     }
 
