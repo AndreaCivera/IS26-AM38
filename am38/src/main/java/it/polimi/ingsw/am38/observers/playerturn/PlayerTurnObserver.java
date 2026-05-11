@@ -96,7 +96,7 @@ public class PlayerTurnObserver {
 
         if(player.getModifierTable().get(ModifierKey.ISINVENTOR)){
             for(Invention i : scoringTable.getNumOfInventionsMap().keySet()){
-                setOfCoupleOfInvention += player.getScoringTable().getNumofInventions(i) / 2;
+                setOfCoupleOfInvention += player.getScoringTable().getNumOfInventions(i) / 2;
             }
         }
 
@@ -122,7 +122,7 @@ public class PlayerTurnObserver {
         if(player.getModifierTable().get(ModifierKey.ISINVENTOR)){
             Integer newSetOfInvention = 0;
             for(Invention i : scoringTable.getNumOfInventionsMap().keySet()){
-                newSetOfInvention += player.getScoringTable().getNumofInventions(i) / 2;
+                newSetOfInvention += player.getScoringTable().getNumOfInventions(i) / 2;
             }
             if(newSetOfInvention > setOfCoupleOfInvention){
                 scoringTable.addFoodPoints(new FoodPoint(3));

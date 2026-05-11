@@ -117,7 +117,7 @@ public class CliController {
                 help                                    show this help
                 games                                   show available games
                 select game <gameName>                  select a game to join
-                join <gameName> <playerName> <color>    join a game
+                join <playerName> <color>               join a game
                 ready                                   mark yourself as read
                 players                                 show other players in lobby
                 board                                   show board
@@ -248,15 +248,11 @@ public class CliController {
     }
 
     private void handleShowPlayersInLobby(ShowPlayersInLobbyCommand parsedCommand) {
-        if (cliContext.getTotem() == null) {
-            System.err.println("Totem is not set yet");
-            return;
-        }
         if (cliContext.getState() != CliState.LOBBY) {
             System.err.println("You cannot see the other players connected");
             return;
         }
-        cliOutPrinter.onConnectionToLobby(clientStateView.getVirtualGameState().getTotems());
+        cliOutPrinter.onConnectionToLobby(clientStateView.getVirtualGameState().getPlayersInLobby());
     }
     private void handleReady(ReadyCommand parsedCommand) {
         try {

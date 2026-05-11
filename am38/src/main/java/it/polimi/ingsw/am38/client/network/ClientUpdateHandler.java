@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.client.network;
 import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.client.virtualmodel.DTOVirtualMapper;
+import it.polimi.ingsw.am38.client.virtualmodel.StartGameVirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.network.servermessage.*;
@@ -13,7 +14,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class ClientUpdateHandler implements Runnable{
+public class ClientUpdateHandler implements Runnable {
+
     private final MessageServerQueue serverQueue;
     private final IView view;
     private final HeartbeatManager heartbeatManager;
@@ -23,10 +25,11 @@ public class ClientUpdateHandler implements Runnable{
     private volatile boolean running = true;
 
     public ClientUpdateHandler(MessageServerQueue serverQueue, IView view, HeartbeatManager heartbeatManager) {
-        this.view = view;
         this.serverQueue = serverQueue;
+        this.view = view;
         this.heartbeatManager = heartbeatManager;
         this.messageMethodMap = new HashMap<>();
+
         register(NewPlayerConnectedUpdate.class, this::handle);
         register(GameLobbyListUpdate.class, this::handle);
         register(ChooseCardUpdate.class, this::handle);
@@ -49,20 +52,23 @@ public class ClientUpdateHandler implements Runnable{
 
     @Override
     public void run() {
-        while(running){
+        while (running) {
             try {
                 ServerMessage msg = serverQueue.take();
                 dispatch(msg);
             } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                running = false;
                 System.out.println("HANDLER INTERRUPTED");
-                throw new RuntimeException(e);
             }
         }
     }
 
     @SuppressWarnings("unchecked")
     private <T extends ServerMessage> void dispatch(T msg) {
-        HandleUpdateMessageMethod<T> handler = (HandleUpdateMessageMethod<T>) messageMethodMap.get(msg.getClass());
+        HandleUpdateMessageMethod<T> handler =
+                (HandleUpdateMessageMethod<T>) messageMethodMap.get(msg.getClass());
+
         if (handler != null) {
             heartbeatManager.notifyServerAlive();
             handler.handle(msg);
@@ -71,79 +77,91 @@ public class ClientUpdateHandler implements Runnable{
         }
     }
 
-    private void handle(NewPlayerConnectedUpdate newPlayerConnectedUpdate){
-        VirtualTotem totem = DTOVirtualMapper.convertTo(newPlayerConnectedUpdate.getNewPlayer());
-        new Thread(() -> view.onNewPlayerConnected(totem)).start();
+    private void handle(NewPlayerConnectedUpdate update) {
+        VirtualTotem totem = DTOVirtualMapper.convertTo(update.getNewPlayer());
+        view.onNewPlayerConnected(totem);
     }
 
-    private void handle(GameLobbyListUpdate  gameLobbyListUpdate){
-        new Thread(() -> view.onConnectionToLobby(gameLobbyListUpdate.getGameList())).start();
+    private void handle(GameLobbyListUpdate update) {
+        view.onConnectionToLobby(update.getGameList());
     }
 
-    private void handle(ChooseCardUpdate chooseCardUpdate){
-        VirtualTotem totem = DTOVirtualMapper.convertTo(chooseCardUpdate.getPlayerTotem());
+    private void handle(ChooseCardUpdate update) {
+        VirtualTotem totem = DTOVirtualMapper.convertTo(update.getPlayerTotem());
+
         List<CardId> cardIds = new ArrayList<>();
-        for (CardDTO card : chooseCardUpdate.getChosenCard()){
+        for (CardDTO card : update.getChosenCard()) {
             cardIds.add(card.Id());
         }
-        new Thread(() -> view.onChooseCard(totem, cardIds)).start();
+
+        view.onChooseCard(totem, cardIds);
     }
 
-    private void handle(AcceptedConnectionUpdate acceptedConnectionUpdate){
+    private void handle(AcceptedConnectionUpdate update) {
         heartbeatManager.start();
-        new Thread(() -> view.onAcceptedConnection(acceptedConnectionUpdate.getTotem())).start();
+        view.onAcceptedConnection(update.getTotem());
     }
 
-    private void handle(StartGameUpdate startGameUpdate){
-        VirtualGameState gameState = DTOVirtualMapper.convertTo(startGameUpdate.getGameStateDTO());
-        new Thread(() -> view.onStartGame(gameState)).start();
+    private void handle(StartGameUpdate update) {
+        StartGameVirtualGameState gameState =
+                DTOVirtualMapper.convertToStartGame(update.getGameStateDTO());
+
+        view.onStartGame(gameState);
     }
 
-    private void handle(SetPositionUpdate setPositionUpdate){
-        VirtualTotem totem = DTOVirtualMapper.convertTo(setPositionUpdate.getTotem());
-        new Thread(() -> view.onSetPosition(totem, setPositionUpdate.getPosition())).start();
+    private void handle(SetPositionUpdate update) {
+        VirtualTotem totem = DTOVirtualMapper.convertTo(update.getTotem());
+        view.onSetPosition(totem, update.getPosition());
     }
 
-    private void handle(RoundEndedUpdate roundEndedUpdate){
-        VirtualGameState gameState = DTOVirtualMapper.convertTo(roundEndedUpdate.getGameStateDTO());
-        new Thread(() -> view.onRoundEnded(gameState, roundEndedUpdate.getRoundNumber())).start();
+    private void handle(RoundEndedUpdate update) {
+        VirtualGameState gameState =
+                DTOVirtualMapper.convertTo(update.getGameStateDTO());
+
+        view.onRoundEnded(gameState, update.getRoundNumber());
     }
 
-    private void handle(NewPlayerStateUpdate newPlayerStateUpdate){
-        //TODO
+    private void handle(NewPlayerStateUpdate update) {
+        VirtualTotem totem = DTOVirtualMapper.convertTo(update.getTotemDTO());
+        view.onNewPlayerState(update.getPlayerState(), totem);
     }
 
-    private void handle(EndGameScoringUpdate endGameScoringUpdate){
-        new Thread(() -> view.onEndGame(endGameScoringUpdate.getScoringResultsDTO())).start();
+    private void handle(EndGameScoringUpdate update) {
+        view.onEndGame(update.getScoringResultsDTO());
     }
 
-    private void handle(ErrorSocketConnectionMessage errorSocketConnectionMessage){
-        //TODO
+    private void handle(ErrorSocketConnectionMessage update) {
+        // TODO: gestire errore socket
     }
 
-    private void handle(ErrorGameMessage errorGameMessage){
-        new Thread(() -> view.onGameException(errorGameMessage.getGameException())).start();
+    private void handle(ErrorGameMessage update) {
+        view.onGameException(update.getGameException());
     }
 
-    private void handle(ErrorConnectionMessage errorConnectionMessage){
-        //TODO
+    private void handle(ErrorConnectionMessage update) {
+        // TODO: gestire errore connessione
     }
 
-    private void handle(SelectedGameLobbyUpdate selectedGameLobbyUpdate){
+    private void handle(SelectedGameLobbyUpdate update) {
         List<VirtualTotem> totems = new ArrayList<>();
-        for(TotemDTO totemDTO : selectedGameLobbyUpdate.getPlayers()){
+
+        for (TotemDTO totemDTO : update.getPlayers()) {
             VirtualTotem totem = DTOVirtualMapper.convertTo(totemDTO);
             totems.add(totem);
         }
-        new Thread(() -> view.onSelectedGameLobby(totems)).start();
+
+        view.onSelectedGameLobby(totems);
     }
 
-    private void handle(Pong pong){
-        System.out.println("Bong Ricevuto");
+    private void handle(Pong pong) {
         heartbeatManager.notifyPong();
     }
 
     public MessageServerQueue getServerQueue() {
         return serverQueue;
+    }
+
+    public void stop() {
+        running = false;
     }
 }

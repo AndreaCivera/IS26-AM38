@@ -80,7 +80,7 @@ public class ScoringTable{
         numOfInventions.put(invention, numOfInventions.get(invention) + 1);
     }
 
-    public Integer getNumofInventions(Invention invention){
+    public Integer getNumOfInventions(Invention invention){
 
         return numOfInventions.getOrDefault( invention, 0);
     }

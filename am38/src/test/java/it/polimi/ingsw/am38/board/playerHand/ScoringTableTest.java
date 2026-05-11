@@ -109,12 +109,12 @@ class ScoringTableTest {
     }
 
     @Test
-    void getNumofInventions() {
+    void getNumOfInventions() {
 
         scoringTable.incrementInventions(Invention.BAKERY);
         scoringTable.incrementInventions(Invention.BAKERY);
 
-        assertEquals(2,  scoringTable.getNumofInventions(Invention.BAKERY));
+        assertEquals(2,  scoringTable.getNumOfInventions(Invention.BAKERY));
 
 
     }

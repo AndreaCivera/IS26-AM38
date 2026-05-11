@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class DTOMapper {
@@ -72,27 +73,30 @@ public class DTOMapper {
         ModifierTable modifierTable = playerHand.getModifierTable();
         ScoringTable scoringTable = playerHand.getScoringTable();
 
-        Map<String, Integer> charactersByType = Arrays.stream(CharacterType.values())
-                .collect(Collectors.toMap(
-                        Enum::name,
-                        scoringTable::getNumOfCharacters
-                ));
-        Map<String, Integer> inventionsByType = Arrays.stream(Invention.values())
-                .collect(Collectors.toMap(
-                        Enum::name,
-                        scoringTable::getNumofInventions
-                ));
+        Map<CharacterType, Integer> charactersByType =
+                Arrays.stream(CharacterType.values())
+                        .collect(Collectors.toMap(
+                                Function.identity(),
+                                scoringTable::getNumOfCharacters
+                        ));
+
+        Map<Invention, Integer> inventionsByType =
+                Arrays.stream(Invention.values())
+                        .collect(Collectors.toMap(
+                                Function.identity(),
+                                scoringTable::getNumOfInventions
+                        ));
+
         ModifierDTO modifiers = new ModifierDTO(
                 modifierTable.get(ModifierKey.EXTRACARD),
                 modifierTable.get(ModifierKey.BUILDERDISCOUNT),
                 modifierTable.get(ModifierKey.SHAMANSTARS)
-
         );
         return
                 new PlayerHandDTO(
                         new TotemDTO(playerHand.getTotem()),
-                        scoringTable.getFoodPoints().getValue(),
-                        scoringTable.getPrestigePoints().getValue(),
+                        scoringTable.getFoodPoints(),
+                        scoringTable.getPrestigePoints(),
                         scoringTable.getTotalCharacters(),
                         charactersByType,
                         inventionsByType,

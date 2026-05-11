@@ -31,22 +31,24 @@ public class GameContext implements IView {
 
     public GameContext(CliContext cliContext, OutputStream outputStream) {
         this.outPrinter = new CliServerResponseHandler(outputStream, cliContext);
-        this.virtualGameState = null;
+        this.virtualGameState = new VirtualGameState();
         this.cliContext = cliContext;
         totemsOrder = new ArrayList<>();
+
+        cliContext.setVirtualGameState(virtualGameState);
     }
 
     @Override
-    public void onStartGame(VirtualGameState virtualGameState) {
-        this.virtualGameState = virtualGameState;
+    public void onStartGame(StartGameVirtualGameState startGameVirtualGameState) {
+        this.virtualGameState.setBiddingTrail(startGameVirtualGameState.getBiddingTrail());
+        this.virtualGameState.setCardOnBoard(startGameVirtualGameState.getCardOnBoard());
+        this.virtualGameState.add(startGameVirtualGameState);
 
-        cliContext.setVirtualGameState(virtualGameState);
+        cliContext.setVirtualGameState(this.virtualGameState);
 
         if (!totemsOrder.isEmpty()) {
             totemsOrder.clear();
         }
-
-        totemsOrder.addAll(virtualGameState.getTotems());
 
         if (totemsOrder.getFirst().compare(cliContext.getTotem())) {
             cliContext.setState(CliState.CHOOSING_POSITION);
@@ -54,7 +56,7 @@ public class GameContext implements IView {
             cliContext.setState(CliState.WAITING_TURN);
         }
 
-        outPrinter.onStartGame(virtualGameState);
+        outPrinter.onStartGame(this.virtualGameState);
     }
 
     @Override
@@ -130,6 +132,7 @@ public class GameContext implements IView {
 
     @Override
     public void onNewPlayerConnected(VirtualTotem totem) {
+        virtualGameState.addTotem(totem);
         totemsOrder.add(totem);
         cliContext.setState(CliState.LOBBY);
     }
@@ -157,10 +160,16 @@ public class GameContext implements IView {
 
     @Override
     public void onNewPlayerState(PlayerState playerState, VirtualTotem totem) {
-        virtualGameState.getTotems().stream()
+        virtualGameState.getPlayersInLobby().stream()
                 .filter(virtualTotem -> virtualTotem.equals(totem))
                 .findFirst()
                 .ifPresent(virtualTotem -> {virtualTotem.setPlayerState(playerState);});
+        switch(playerState){
+            case READY_TO_PLAY -> outPrinter.onReadyToPlay(totem);
+            case DISCONNECTED -> outPrinter.onPlayerDisconnected(totem);
+            default -> throw new IllegalStateException("Unexpected value: " + playerState);
+        }
+
     }
 
     @Override
@@ -185,5 +194,6 @@ public class GameContext implements IView {
         cliContext.setState(CliState.MAIN_MENU);
         outPrinter.onConnectionServerFailed();
     }
+
 
 }

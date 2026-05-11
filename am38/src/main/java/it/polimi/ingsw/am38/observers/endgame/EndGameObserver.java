@@ -37,7 +37,7 @@ public class EndGameObserver {
 
             Integer countDifferentInvention = 0;
             for (Invention invention : Invention.values()){
-                if(player.getScoringTable().getNumofInventions(invention)>0){
+                if(player.getScoringTable().getNumOfInventions(invention)>0){
                     countDifferentInvention++;
                 }
             }

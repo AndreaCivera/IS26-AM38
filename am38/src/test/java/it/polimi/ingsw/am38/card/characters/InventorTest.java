@@ -38,7 +38,7 @@ public class InventorTest extends BaseCharactersTest {
 
         inventor.onDrawFromCardOnBoard(playerHand);
 
-        assertEquals(1, scoringTable.getNumofInventions(Invention.NAVIGATION));
+        assertEquals(1, scoringTable.getNumOfInventions(Invention.NAVIGATION));
     }
 
     @Test
@@ -51,8 +51,8 @@ public class InventorTest extends BaseCharactersTest {
 
         assertTrue(modifierTable.get(ModifierKey.ISINVENTOR));
         assertEquals(2, scoringTable.getNumOfCharacters(CharacterType.INVENTOR));
-        assertEquals(1, scoringTable.getNumofInventions(Invention.NAVIGATION));
-        assertEquals(1, scoringTable.getNumofInventions(Invention.BAKERY));
+        assertEquals(1, scoringTable.getNumOfInventions(Invention.NAVIGATION));
+        assertEquals(1, scoringTable.getNumOfInventions(Invention.BAKERY));
     }
 
     @Test
@@ -64,6 +64,6 @@ public class InventorTest extends BaseCharactersTest {
         secondInventor.onDrawFromCardOnBoard(playerHand);
 
         assertEquals(2, scoringTable.getNumOfCharacters(CharacterType.INVENTOR));
-        assertEquals(2, scoringTable.getNumofInventions(Invention.NAVIGATION));
+        assertEquals(2, scoringTable.getNumOfInventions(Invention.NAVIGATION));
     }
 }

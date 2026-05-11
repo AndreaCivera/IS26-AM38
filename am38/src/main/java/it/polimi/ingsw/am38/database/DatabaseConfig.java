@@ -1,9 +1,5 @@
 package it.polimi.ingsw.am38.database;
 
-/**
- * Configurazione della connessione al database.
- * Modificare i valori o caricarli da un file di properties/environment.
- */
 public class DatabaseConfig {
 
     public enum DbType { POSTGRESQL, MYSQL }

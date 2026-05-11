@@ -221,6 +221,7 @@ public class LobbyGame implements Runnable {
         Totem totem = e.getTotem();
         sessionManager.setPlayerState(totem, PlayerState.READY_TO_PLAY);
 
+        connectionBroadcaster.updateReadyToPlay(totem);
         if (!gameStarted && readyToStartGame()) {
             synchronized (this) {
                 if (!gameStarted && readyToStartGame()) {
