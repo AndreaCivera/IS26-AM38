@@ -15,7 +15,7 @@ public interface ClientToServer extends Remote {
 
     void selectLobbyGame(String gameName, Callback callback) throws RemoteException;
 
-    void addPlayer(ColorType color, String name, Callback callback) throws RemoteException;
+    void addPlayer(ColorType color, String name) throws RemoteException;
 
     void readyToPlay() throws RemoteException;
 

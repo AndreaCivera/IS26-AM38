@@ -18,9 +18,7 @@ import it.polimi.ingsw.am38.network.servermessage.errortype.ErrorType;
 import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.ObjectOutputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;

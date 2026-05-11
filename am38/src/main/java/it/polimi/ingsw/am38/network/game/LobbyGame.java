@@ -24,6 +24,7 @@ import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.net.Socket;
+import java.rmi.RemoteException;
 import java.util.*;
 
 public class LobbyGame implements Runnable {
@@ -107,7 +108,7 @@ public class LobbyGame implements Runnable {
             );
             timeoutManager.start();
         } catch (IOException e) {
-            System.out.println("Could not load config file");
+            System.err.println("Could not load config file");
         }
 
         sessionManager.setAllInGame();
@@ -206,6 +207,13 @@ public class LobbyGame implements Runnable {
         if (sessionManager.size() >= gameParameters.numberOfPlayers()) {
             throw new RmiException("Lobby full", e.getHandler().getCallback(),
                     ConnectionErrorType.LOBBY_FULL);
+        }
+        try{
+            e.getHandler().acceptLobby(this);
+
+        } catch (RemoteException ex) {
+            //TODO il server scoppia se perdo la connessione
+            throw new RuntimeException(ex);
         }
     }
 

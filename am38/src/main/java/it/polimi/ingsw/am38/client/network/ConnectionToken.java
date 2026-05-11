@@ -51,7 +51,7 @@ public class ConnectionToken {
         this.createdAt = (createdAt != null) ? createdAt : Instant.now();
         this.expiresAt = (expiresAt != null)
                 ? expiresAt
-                : this.createdAt.plusSeconds(); // default 1h
+                : this.createdAt.plusSeconds(600); // default 1h
     }
 
     public BigInteger getTokenId() {

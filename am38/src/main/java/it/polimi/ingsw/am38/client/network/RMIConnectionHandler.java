@@ -15,14 +15,15 @@ public class RMIConnectionHandler implements IConnectionToServer {
     private final ClientToServer server;
     private final Callback clientCallback;
 
-    public RMIConnectionHandler(ClientToServer server, Callback clientCallback) {
+    public RMIConnectionHandler(ClientToServer server, Callback clientCallback) throws RemoteException {
         this.server = server;
         this.clientCallback = clientCallback;
+        clientCallback.onSendGameParameters(server.getGames());
     }
 
     @Override
     public void addPlayer(ColorType color, String playerName) throws ConnectionException, RemoteException {
-        server.addPlayer(color, playerName, clientCallback);
+        server.addPlayer(color, playerName);
     }
 
     private void handleError(Exception e) {

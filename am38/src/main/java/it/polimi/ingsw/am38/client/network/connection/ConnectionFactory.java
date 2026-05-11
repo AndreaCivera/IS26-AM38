@@ -19,37 +19,29 @@ public class ConnectionFactory {
             MessageServerQueue messageServerQueue
     ) {
         return switch (protocol) {
-            case RMI -> {
-                Callback callback = new CallBackHandler(messageServerQueue);
-                yield createRMI(config, callback);
-            }
+            case RMI -> createRMI(config, messageServerQueue);
             case SOCKET -> createSocket(config, messageServerQueue);
             default -> throw new IllegalArgumentException("Protocollo non supportato");
         };
     }
 
-    private static IConnectionToServer createRMI(ConfigLoader config, Callback callback)
-            throws FailedConnectionError {
+    private static IConnectionToServer createRMI(ConfigLoader config, MessageServerQueue messageServerQueue) throws FailedConnectionError {
 
         try {
-            ServerInfo info = UdpDiscoveryClient.discover(config.getInt("rmi.udp.timeout.message"));
-
-            String url = "rmi://" + info.ip + ":" + info.port + "/" + info.service;
-
+            ServerInfo info = UdpDiscoveryClient.discover(config.getInt("udp.timeout.message"));
+            String url = "rmi://" + info.ip() + ":" + config.getInt("rmi.registry.port") + "/" + config.getString("rmi.service.name");
             ClientToServer stub = (ClientToServer) Naming.lookup(url);
-
+            Callback callback = new CallBackHandler(messageServerQueue);
             return new RMIConnectionHandler(stub, callback);
-
         } catch (Exception e) {
             throw new FailedConnectionError("Errore Connessione RMI (discovery): " + e.getMessage());
         }
     }
 
     private static IConnectionToServer createSocket(ConfigLoader config, MessageServerQueue messageServerQueue) throws FailedConnectionError {
-        String host = config.getString("server.host");
-        int port = config.getInt("socket.server.port");
         try {
-            Socket socketClient = new Socket(host, port);
+            ServerInfo info = UdpDiscoveryClient.discover(config.getInt("udp.timeout.message"));
+            Socket socketClient = new Socket(info.ip(), config.getInt("socket.server.port"));
             return new SocketConnectionHandler(socketClient, messageServerQueue);
         } catch (IOException e) {
             throw new FailedConnectionError("Errore Connessione TCP");

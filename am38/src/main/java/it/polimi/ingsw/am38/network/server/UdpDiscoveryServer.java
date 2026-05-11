@@ -10,24 +10,31 @@ public class UdpDiscoveryServer implements Runnable {
 
     @Override
     public void run() {
-        try (DatagramSocket socket = new DatagramSocket()) {
-            socket.setBroadcast(true);
+        try (DatagramSocket socket = new DatagramSocket(port)) {
 
-            String ip = ServerBootstrap.getLocalIp();
-            String message = "MESOS_SERVER;" + ip + ";1099;RMIMesosGames";
-
-            byte[] buffer = message.getBytes();
-
-            DatagramPacket packet = new DatagramPacket(
-                    buffer,
-                    buffer.length,
-                    InetAddress.getByName("255.255.255.255"),
-                    port
-            );
+            byte[] buffer = new byte[256];
 
             while (true) {
-                socket.send(packet);
-                Thread.sleep(2000);
+                DatagramPacket request = new DatagramPacket(buffer, buffer.length);
+                socket.receive(request);
+
+                String message = new String(request.getData(), 0, request.getLength());
+
+                if (!message.equals("DISCOVER_SERVER")) continue;
+
+                String ip = ServerBootstrap.getLocalIp();
+                String response = "MESOS_SERVER;" + ip + ";1099;RMIMesosGames";
+
+                byte[] data = response.getBytes();
+
+                DatagramPacket reply = new DatagramPacket(
+                        data,
+                        data.length,
+                        request.getAddress(),
+                        request.getPort()
+                );
+
+                socket.send(reply);
             }
 
         } catch (Exception e) {

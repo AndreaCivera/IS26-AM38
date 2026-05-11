@@ -21,7 +21,6 @@ public class SocketServer {
     public void start() {
         try (ServerSocket ss = new ServerSocket(port)) {
             this.serverSocket = ss;
-            System.out.println("Server Socket avviato sulla porta " + port);
 
             while (running) {
                 try {

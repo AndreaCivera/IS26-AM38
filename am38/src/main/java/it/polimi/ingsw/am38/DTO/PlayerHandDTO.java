@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.DTO;
 
+import java.io.Serializable;
 import java.util.Map;
 
 public record PlayerHandDTO(
@@ -12,5 +13,5 @@ public record PlayerHandDTO(
         Integer shamanStars,
         Integer buildingDiscountPoints,
         ModifierDTO modifiers
-) {
+) implements Serializable {
 }

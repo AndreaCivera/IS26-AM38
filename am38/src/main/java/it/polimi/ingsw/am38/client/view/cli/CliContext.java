@@ -29,11 +29,14 @@ public class CliContext implements ClientStateView {
         this.virtualGameState = new AtomicReference<>();
         this.gameParameters = new AtomicReference<>(new ArrayList<>());
         this.totem = new AtomicReference<>();
+        this.gameName = new AtomicReference<>();
+        this.virtualGameState = new AtomicReference<>();
     }
 
     public CliState getState() {
         return state.get();
     }
+
     public void setState(CliState state) {
         if(state == null) {
             throw  new IllegalArgumentException("State may not be null");
@@ -53,6 +56,7 @@ public class CliContext implements ClientStateView {
     public boolean isRunning() {
         return running.get();
     }
+
     public void stop() {
         running.set(false);
     }
@@ -74,6 +78,9 @@ public class CliContext implements ClientStateView {
     }
 
     public VirtualGameState getVirtualGameState(){
+        if (virtualGameState.get() == null) {
+            throw new IllegalStateException("virtualGameState not initialized yet");
+        }
         return virtualGameState.get();
     }
 
