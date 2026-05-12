@@ -1,39 +1,65 @@
 package it.polimi.ingsw.am38.client.network.connection;
 
 import java.io.IOException;
-import java.net.DatagramPacket;
-import java.net.DatagramSocket;
-import java.net.InetAddress;
+import java.net.*;
+import java.util.Enumeration;
 
 public class UdpDiscoveryClient {
 
     public static ServerInfo discover(int timeoutMs) throws IOException {
-        DatagramSocket socket = new DatagramSocket();
-        socket.setBroadcast(true);
 
-        byte[] request = "DISCOVER_SERVER".getBytes();
+        try (DatagramSocket socket = new DatagramSocket()) {
+            socket.setBroadcast(true);
+            socket.setSoTimeout(timeoutMs);
 
-        DatagramPacket packet = new DatagramPacket(
-                request,
-                request.length,
-                InetAddress.getByName("255.255.255.255"),
-                8888
-        );
+            byte[] request = "DISCOVER_SERVER".getBytes();
 
-        socket.send(packet);
+            // Invio su tutti i broadcast delle interfacce
+            Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
 
-        byte[] buffer = new byte[256];
-        DatagramPacket response = new DatagramPacket(buffer, buffer.length);
+            while (interfaces.hasMoreElements()) {
+                NetworkInterface ni = interfaces.nextElement();
 
-        socket.setSoTimeout(timeoutMs);
-        socket.receive(response);
+                if (!ni.isUp() || ni.isLoopback()) continue;
 
-        String received = new String(response.getData(), 0, response.getLength());
-        String[] parts = received.split(";");
+                for (InterfaceAddress ia : ni.getInterfaceAddresses()) {
+                    InetAddress broadcast = ia.getBroadcast();
 
-        socket.close();
+                    if (broadcast != null) {
+                        try {
+                            DatagramPacket packet = new DatagramPacket(
+                                    request,
+                                    request.length,
+                                    broadcast,
+                                    8888
+                            );
 
-        return new ServerInfo(parts[1]);
+                            socket.send(packet);
+                        } catch (Exception e) {
+                            // ignora interfacce problematiche
+                        }
+                    }
+                }
+            }
+
+            // Ricezione risposta
+            byte[] buffer = new byte[256];
+            DatagramPacket response = new DatagramPacket(buffer, buffer.length);
+
+            try {
+                socket.receive(response);
+            } catch (SocketTimeoutException e) {
+                throw new IOException("Server discovery timeout");
+            }
+
+            String received = new String(response.getData(), 0, response.getLength());
+            String[] parts = received.split(";");
+
+            if (parts.length < 2) {
+                throw new IOException("Invalid response: " + received);
+            }
+
+            return new ServerInfo(parts[1]);
+        }
     }
 }
-
