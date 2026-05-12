@@ -6,6 +6,7 @@ import it.polimi.ingsw.am38.client.view.cli.CliContext;
 import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.utilities.CardDescriptionCatalog;
@@ -33,10 +34,40 @@ public class CliServerResponseHandler implements CliOutPrinter {
     }
 
     @Override
-    public void onConnectionServerFailed() {
+    public void onConnectionException(ConnectionErrorType errorType) {
+        printStream.println("Connection error: " + errorType);
 
-        printStream.println("Connessione persa con il server!");
+        switch (errorType) {
+            case PLAYER_ALREADY_CONNECTED:
+                printStream.println("Player already connected.");
+                break;
+
+            case LOBBY_FULL:
+                printStream.println("Lobby is full.");
+                break;
+
+            case PLAYER_PARAMETERS_ALREADY_CHOSEN:
+                printStream.println("Player parameters already chosen.");
+                break;
+
+            case PLAYER_REQUEST_FAILED_SERVER_SIDE:
+                printStream.println("Request failed server side.");
+                break;
+
+            case PLAYER_NOT_IN_GAME:
+                printStream.println("Player is not in game.");
+                break;
+
+            case GAME_LOBBY_NOT_FOUND:
+                printStream.println("Game lobby not found.");
+                break;
+
+            default:
+                printStream.println("Unknown connection error.");
+                break;
+        }
     }
+
 
     @Override
     public void onAcceptedInGame(Totem totem) {
@@ -86,6 +117,7 @@ public class CliServerResponseHandler implements CliOutPrinter {
     @Override
     public void onGameException(GameException gameException) {
         printStream.println("Game exception: " + gameException.getErrorType());
+        printStream.println(gameException.getMessage());
     }
 
     @Override
@@ -147,5 +179,8 @@ public class CliServerResponseHandler implements CliOutPrinter {
             );
         }
     }
-
+    @Override
+    public void onConnectionServerFailed(){
+        printStream.println("Connection failed");
+    }
 }

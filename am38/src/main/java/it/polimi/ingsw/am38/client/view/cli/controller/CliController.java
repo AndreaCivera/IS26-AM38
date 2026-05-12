@@ -104,12 +104,16 @@ public class CliController {
         handlers.put(ReadyCommand.class, cmd -> {
             handleReady((ReadyCommand) cmd);
         });
+        handlers.put(AddNewGameParametersControl.class, cmd -> {
+            AddNewGameParametersControl c = (AddNewGameParametersControl) cmd;
+        });
     }
 
     private void showHelp() {
         System.out.println("""
                 help                                    show this help
                 games                                   show available games
+                create game <gameName> <numOfPlayers>   create a new game
                 select game <gameName>                  select a game to join
                 join <playerName> <color>               join a game
                 ready                                   mark yourself as read

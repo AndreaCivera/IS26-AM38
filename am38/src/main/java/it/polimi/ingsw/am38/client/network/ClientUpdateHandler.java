@@ -132,7 +132,7 @@ public class ClientUpdateHandler implements Runnable {
     }
 
     private void handle(ErrorSocketConnectionMessage update) {
-        // TODO: gestire errore socket
+       view.onSocketConnectionError();
     }
 
     private void handle(ErrorGameMessage update) {
@@ -140,7 +140,7 @@ public class ClientUpdateHandler implements Runnable {
     }
 
     private void handle(ErrorConnectionMessage update) {
-        // TODO: gestire errore connessione
+        view.onConnectionError(update.getConnectionException().getErrorType());
     }
 
 

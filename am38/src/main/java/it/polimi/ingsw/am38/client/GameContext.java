@@ -2,6 +2,7 @@ package it.polimi.ingsw.am38.client;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 
+import it.polimi.ingsw.am38.client.exceptions.FailedConnectionError;
 import it.polimi.ingsw.am38.client.network.ConnectionToken;
 import it.polimi.ingsw.am38.client.network.IView;
 import it.polimi.ingsw.am38.client.network.TokenLoader;
@@ -10,10 +11,12 @@ import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.view.cli.output.CliOutPrinter;
 import it.polimi.ingsw.am38.client.view.cli.output.CliServerResponseHandler;
 import it.polimi.ingsw.am38.client.virtualmodel.*;
+import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.ConfigLoader;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
+import it.polimi.ingsw.am38.network.servermessage.ErrorSocketConnectionMessage;
 import it.polimi.ingsw.am38.network.servermessage.errortype.ErrorType;
 import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
@@ -122,11 +125,21 @@ public class GameContext implements IView {
 
     @Override
     public void onGameException(GameException gameException) {
-        if(gameException.getErrorType().equals(ErrorType.NO_VALID_POSITION)){
-            cliContext.setState(CliState.CHOOSING_POSITION);
-            outPrinter.onGameException(gameException);
+        switch(gameException.getErrorType()){
+            case NO_ACTION_ALLOWED -> outPrinter.onGameException(gameException);
+            case NO_VALID_DRAWN_CARD ->  {
+                outPrinter.onGameException(gameException);
+                cliContext.setState(CliState.CHOOSING_CARD);
+            }
+            case NO_CURRENT_PLAYER -> {
+                outPrinter.onGameException(gameException);
+                cliContext.setState(CliState.WAITING_TURN);
+            }
+            case NO_VALID_POSITION -> {
+                outPrinter.onGameException(gameException);
+                cliContext.setState(CliState.CHOOSING_POSITION);
+            }
         }
-
     }
 
     @Override
@@ -185,8 +198,32 @@ public class GameContext implements IView {
     }
 
     @Override
-    public void onConnectionError() {
+    public void onConnectionError(ConnectionErrorType errorType) {
+        switch (errorType) {
+            case PLAYER_ALREADY_CONNECTED:
+                cliContext.setState(CliState.LOBBY);
+                break;
 
+            case LOBBY_FULL:
+                cliContext.setState(CliState.MAIN_MENU);
+                break;
+
+            case PLAYER_PARAMETERS_ALREADY_CHOSEN:
+                cliContext.setState(CliState.LOBBY);
+                break;
+
+            case PLAYER_REQUEST_FAILED_SERVER_SIDE:
+                cliContext.setState(CliState.MAIN_MENU);
+                break;
+
+            case PLAYER_NOT_IN_GAME:
+                cliContext.setState(CliState.LOBBY);
+                break;
+
+            case GAME_LOBBY_NOT_FOUND:
+                cliContext.setState(CliState.MAIN_MENU);
+                break;
+        }
     }
 
     @Override

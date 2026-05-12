@@ -4,6 +4,8 @@ import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
+import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.utilities.CardId;
@@ -14,6 +16,8 @@ public interface CliOutPrinter {
     void onStartGame(VirtualGameState gameState);
 
     void onConnectionServerFailed();
+
+    void onConnectionException(ConnectionErrorType connectionException);
 
     void onAcceptedInGame(Totem totem);
 
