@@ -14,7 +14,10 @@ import it.polimi.ingsw.am38.client.network.HeartbeatManager;
 import it.polimi.ingsw.am38.client.network.MessageServerQueue;
 import it.polimi.ingsw.am38.client.network.connection.ConnectionFactory;
 import it.polimi.ingsw.am38.client.network.connection.ConnectionProtocol;
+import it.polimi.ingsw.am38.guiTom.GuiContext;
+import it.polimi.ingsw.am38.guiTom.GuiRouter;
 import it.polimi.ingsw.am38.network.ConfigLoader;
+import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -36,8 +39,13 @@ public class Application {
             StartupTui startupTui = new StartupTui(inputReader);
             ClientLaunchOptions clientLaunchOptions = startupTui.askLaunchOptions();
             if (clientLaunchOptions.viewType() == ViewType.GUI) {
+
                 // TODO: pass launch options / connection / context to GUI bootstrap
                 System.out.println("GUI selected. GUI startup not implemented in this branch yet.");
+
+
+
+
                 return;
             }
             connectionToServer = ConnectionFactory.createConnection(clientLaunchOptions.connectionProtocol(), configLoader, messageServerQueue);

@@ -7,5 +7,6 @@ public enum Screen {
     MAIN_MENU,
     SETTINGS,
     SHAMAN_DELIRIUM,
-    CREDITS
+    CREDITS,
+    BOARD_GAME
 }

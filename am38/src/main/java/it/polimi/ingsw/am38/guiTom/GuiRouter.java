@@ -1,8 +1,10 @@
 package it.polimi.ingsw.am38.guiTom;
 
+import it.polimi.ingsw.am38.guiTom.Credits.CreditsFactory;
 import it.polimi.ingsw.am38.guiTom.Menu.MainMenuFactory;
 import it.polimi.ingsw.am38.guiTom.Settings.SettingsFactory;
 import it.polimi.ingsw.am38.guiTom.ShamanDelirium.ShamanDeliriumFactory;
+import it.polimi.ingsw.am38.guiTom.boardGameView.BoardGameFactory;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;
@@ -18,22 +20,26 @@ public class GuiRouter {
     // every View is built by a ViewFactory
     private final Map<Screen, ViewFactory> factories = new EnumMap<>(Screen.class);
 
-    public GuiRouter(Stage stage) {
+    public GuiRouter(Stage stage, GuiContext guiContext) {
 
         this.stage = stage;
         this.stage.setTitle("Mesos");
         this.stage.setMaximized(true);
 
-        registerRoutes();
+        registerRoutes(guiContext);
 
     }
 
-    private void registerRoutes() {
+    private void registerRoutes(GuiContext guiContext) {
 
         // ogni view con la sua factory per crearla
         factories.put(Screen.MAIN_MENU, new MainMenuFactory());
         factories.put(Screen.SETTINGS, new SettingsFactory());
         factories.put(Screen.SHAMAN_DELIRIUM, new ShamanDeliriumFactory());
+        factories.put(Screen.CREDITS, new CreditsFactory());
+
+        // factories che hanno bisogno di un virtualModel
+        factories.put(Screen.BOARD_GAME, new BoardGameFactory(guiContext));
 
     }
 

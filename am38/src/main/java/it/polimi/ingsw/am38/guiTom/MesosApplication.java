@@ -14,7 +14,7 @@ public class MesosApplication extends Application {
     public void start(Stage stage) {
 
         // passo lo stage al router e creo le mappe di view con la loro factoryview per crearle
-        GuiRouter router = new GuiRouter(stage);
+        GuiRouter router = new GuiRouter(stage, new GuiContext());
 
         // vado al menu iniziale
         router.navigateTo(Screen.MAIN_MENU);

@@ -35,7 +35,7 @@ public class MainMenuView implements GameView {
         Button creditsButton = new Button("Credits");
         creditsButton.getStyleClass().add("button");
         creditsButton.setId("credits-button");
-        //creditsButton.setOnAction(e -> controller.handleShamanDelirium());
+        creditsButton.setOnAction(e -> controller.handleCredits());
 
         VBox buttons = new VBox(
                 playButton,

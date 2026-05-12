@@ -17,4 +17,8 @@ public class MainMenuController {
     public void handleShamanDelirium() {
         router.navigateTo(Screen.SHAMAN_DELIRIUM);
     }
+
+    public void handleCredits(){
+        router.navigateTo(Screen.CREDITS);
+    }
 }
