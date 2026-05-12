@@ -13,11 +13,7 @@ import it.polimi.ingsw.am38.client.network.ClientUpdateHandler;
 import it.polimi.ingsw.am38.client.network.HeartbeatManager;
 import it.polimi.ingsw.am38.client.network.MessageServerQueue;
 import it.polimi.ingsw.am38.client.network.connection.ConnectionFactory;
-import it.polimi.ingsw.am38.client.network.connection.ConnectionProtocol;
-import it.polimi.ingsw.am38.guiTom.GuiContext;
-import it.polimi.ingsw.am38.guiTom.GuiRouter;
 import it.polimi.ingsw.am38.network.ConfigLoader;
-import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.io.InputStreamReader;

@@ -1,0 +1,20 @@
+package it.polimi.ingsw.am38.gui.FormMenuView;
+
+import it.polimi.ingsw.am38.gui.GuiRouter;
+import it.polimi.ingsw.am38.gui.ViewFactory;
+import javafx.scene.Parent;
+
+public class FormMenuFactory implements ViewFactory {
+
+
+    @Override
+    public Parent createView(GuiRouter router) {
+
+        FormMenuController controller = new FormMenuController(router);
+        FormMenuView view = new FormMenuView(controller);
+        return view.getRoot();
+
+    }
+
+
+}
