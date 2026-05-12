@@ -12,6 +12,8 @@ import java.util.List;
 
 public interface IConnectionToServer extends PingAction {
 
+    void showGames() throws RemoteException;
+
     void selectLobbyGame(String gameName) throws ConnectionException, RemoteException;
 
     void addPlayer(ColorType color, String name) throws ConnectionException, RemoteException;
@@ -23,4 +25,6 @@ public interface IConnectionToServer extends PingAction {
     void chooseCard(List<CardDTO> selectedCharacters, List<CardDTO> selectedBuilding) throws RemoteException;
 
     void ping() throws PingException;
+
+    void addNewGameLobby(GameParameters gameParameters) throws ConnectionException, RemoteException;
 }

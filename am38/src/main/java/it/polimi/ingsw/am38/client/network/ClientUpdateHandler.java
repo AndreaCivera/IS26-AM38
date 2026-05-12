@@ -1,11 +1,12 @@
 package it.polimi.ingsw.am38.client.network;
 
 import it.polimi.ingsw.am38.DTO.CardDTO;
-import it.polimi.ingsw.am38.DTO.TotemDTO;
+import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
 import it.polimi.ingsw.am38.client.virtualmodel.DTOVirtualMapper;
 import it.polimi.ingsw.am38.client.virtualmodel.StartGameVirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.*;
 import it.polimi.ingsw.am38.utilities.CardId;
 
@@ -142,16 +143,18 @@ public class ClientUpdateHandler implements Runnable {
         // TODO: gestire errore connessione
     }
 
-    private void handle(SelectedGameLobbyUpdate update) {
-        List<VirtualTotem> totems = new ArrayList<>();
 
-        for (TotemDTO totemDTO : update.getPlayers()) {
-            VirtualTotem totem = DTOVirtualMapper.convertTo(totemDTO);
-            totems.add(totem);
+    private void handle(SelectedGameLobbyUpdate update) {
+        Map<VirtualTotem, PlayerState> virtualMap = new HashMap<>();
+
+        for (PlayerInLobbyDTO dto : update.getPlayerInLobby()) {
+            VirtualTotem totem = DTOVirtualMapper.convertTo(dto.totemDTO());
+            virtualMap.put(totem, dto.playerState());
         }
 
-        view.onSelectedGameLobby(totems);
+        view.onSelectedGameLobby(virtualMap);
     }
+
 
     private void handle(Pong pong) {
         heartbeatManager.notifyPong();

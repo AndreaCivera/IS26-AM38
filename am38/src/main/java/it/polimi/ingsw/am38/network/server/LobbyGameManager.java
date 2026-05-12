@@ -11,14 +11,15 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class LobbyGameManager {
     private static final Map<GameParameters, LobbyGame> gameConfigurations;
     private static final Map<String, LobbyGame> gameIdMap;
 
     static {
-        Map<GameParameters, LobbyGame> map1 = new HashMap<>();
-        Map<String, LobbyGame> map2 = new HashMap<>();
+        Map<GameParameters, LobbyGame> map1 = new ConcurrentHashMap<>();
+        Map<String, LobbyGame> map2 = new ConcurrentHashMap<>();
 
         try {
             ConfigLoader config = new ConfigLoader("config.properties");
@@ -76,5 +77,12 @@ public class LobbyGameManager {
             throw new ConnectionException("Lobby game does not exists", ConnectionErrorType.GAME_LOBBY_NOT_FOUND);
         }
         return lobby;
+    }
+
+    public static void addNewGameLobby(GameParameters gameParameters){
+        LobbyGame lobbyGame = new LobbyGame(gameParameters);
+        gameConfigurations.put(gameParameters, lobbyGame);
+        gameIdMap.put(gameParameters.gameName(), lobbyGame);
+
     }
 }

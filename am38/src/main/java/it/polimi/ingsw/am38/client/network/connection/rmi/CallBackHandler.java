@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.client.network.connection.rmi;
 
+import it.polimi.ingsw.am38.DTO.*;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.network.MessageServerQueue;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
@@ -8,15 +9,12 @@ import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.*;
-import it.polimi.ingsw.am38.DTO.CardDTO;
-import it.polimi.ingsw.am38.DTO.GameStateDTO;
-import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
-import it.polimi.ingsw.am38.DTO.TotemDTO;
 
 import java.io.Serializable;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.List;
+import java.util.Map;
 
 public class CallBackHandler extends UnicastRemoteObject implements Callback {
     private final MessageServerQueue queue;
@@ -27,7 +25,7 @@ public class CallBackHandler extends UnicastRemoteObject implements Callback {
 
 
     @Override
-    public void onSelectedLobby(List<TotemDTO> playerInLobby) throws RemoteException {
+    public void onSelectedLobby(List<PlayerInLobbyDTO> playerInLobby) throws RemoteException {
         SelectedGameLobbyUpdate msg = new SelectedGameLobbyUpdate(playerInLobby);
         queue.enqueue(msg);
     }

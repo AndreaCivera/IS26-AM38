@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class GameContext implements IView {
     private final CliOutPrinter outPrinter;
@@ -73,16 +74,19 @@ public class GameContext implements IView {
                     .map(VirtualBiddingCell::getTotem)
                     .toList();
         }
+        outPrinter.onSetPosition(totem, position);
     }
 
     @Override
     public void onRoundEnded(VirtualGameState gameState, Integer roundNumber) {
         cliContext.setState(CliState.GAME_OVER);
+        outPrinter.onRoundEnded(gameState, roundNumber);
     }
 
     @Override
     public void onEndGame(ScoringResultsDTO scoringResults) {
         cliContext.setState(CliState.GAME_OVER);
+        outPrinter.onEndGame(scoringResults);
     }
 
 
@@ -111,6 +115,7 @@ public class GameContext implements IView {
 
         totemsOrder.remove(totem);
         if(totemsOrder.getFirst().compare(cliContext.getTotem())) {cliContext.setState(CliState.CHOOSING_CARD);}
+        outPrinter.onChooseCard(totem, cards);
     }
 
 
@@ -126,7 +131,7 @@ public class GameContext implements IView {
 
     @Override
     public void onConnectionToLobby(List<GameParameters> gameParameters) {
-        cliContext.setGameParameters(gameParameters);
+        outPrinter.onShowLobby(gameParameters);
         cliContext.setState(CliState.MAIN_MENU);
     }
 
@@ -135,6 +140,7 @@ public class GameContext implements IView {
         virtualGameState.addTotem(totem);
         totemsOrder.add(totem);
         cliContext.setState(CliState.LOBBY);
+        outPrinter.onNewPlayerConnected(totem);
     }
 
     @Override
@@ -184,17 +190,34 @@ public class GameContext implements IView {
     }
 
     @Override
-    public void onSelectedGameLobby(List<VirtualTotem> playerInLobby) {
+    public void onSelectedGameLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
         totemsOrder.clear();
-        totemsOrder.addAll(playerInLobby);
+        totemsOrder.addAll(playerInLobby.keySet());
+
         cliContext.setState(CliState.LOBBY);
-        outPrinter.onConnectionToLobby(playerInLobby);
+
+        for (Map.Entry<VirtualTotem, PlayerState> entry : playerInLobby.entrySet()) {
+            VirtualTotem incomingTotem = entry.getKey();
+            PlayerState state = entry.getValue();
+
+            virtualGameState.getPlayersInLobby().stream()
+                    .filter(t -> t.equals(incomingTotem))
+                    .findFirst()
+                    .ifPresentOrElse(
+                            existing -> existing.setPlayerState(state),
+                            () -> {
+                                incomingTotem.setPlayerState(state);
+                                virtualGameState.getPlayersInLobby().add(incomingTotem);
+                            }
+                    );
+        }
+
+        outPrinter.onConnectionToLobby(playerInLobby.keySet().stream().toList());
     }
 
     public void connectionFailed(){
         cliContext.setState(CliState.MAIN_MENU);
         outPrinter.onConnectionServerFailed();
     }
-
 
 }

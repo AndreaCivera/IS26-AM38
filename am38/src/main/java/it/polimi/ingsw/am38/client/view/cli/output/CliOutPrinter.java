@@ -35,4 +35,5 @@ public interface CliOutPrinter {
 
     void onPlayerDisconnected(VirtualTotem totem);
 
+    void onShowLobby(List<GameParameters> gameParametersList);
 }

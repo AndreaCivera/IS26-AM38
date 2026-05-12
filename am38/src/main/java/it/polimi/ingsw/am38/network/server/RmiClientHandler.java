@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.network.server;
 
+import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
@@ -12,11 +13,14 @@ import it.polimi.ingsw.am38.network.game.LobbyGame;
 import it.polimi.ingsw.am38.network.game.gamevent.event.*;
 
 import it.polimi.ingsw.am38.DTO.CardDTO;
+import it.polimi.ingsw.am38.network.message.PlayerState;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class RmiClientHandler implements ClientToServer {
 
@@ -123,6 +127,11 @@ public class RmiClientHandler implements ClientToServer {
         }
     }
 
+    @Override
+    public void addNewGameLobby(GameParameters game) throws RemoteException {
+        LobbyGameManager.addNewGameLobby(game);
+    }
+
     // =========================
     // VALIDATION
     // =========================
@@ -169,15 +178,10 @@ public class RmiClientHandler implements ClientToServer {
 
     public synchronized void acceptLobby(LobbyGame lobbyGame) throws RemoteException {
         this.lobbyGame = lobbyGame;
-        List<Totem> totems = lobbyGame.getActivePlayer();
 
-        List<TotemDTO> totemDTOs = new ArrayList<>();
+        List<PlayerInLobbyDTO> players = lobbyGame.getPlayers();
 
-        for (Totem totem : totems) {
-            totemDTOs.add(new TotemDTO(totem));
-        }
-
-        callback.onSelectedLobby(totemDTOs);
+        callback.onSelectedLobby(players);
     }
 
     // =========================

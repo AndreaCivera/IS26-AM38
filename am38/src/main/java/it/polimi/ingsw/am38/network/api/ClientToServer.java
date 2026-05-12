@@ -24,4 +24,6 @@ public interface ClientToServer extends Remote {
     void chooseCard(List<CardDTO> selectedCharacters, List<CardDTO> selectedBuilding) throws RemoteException;
 
     void ping() throws RemoteException;
+
+    void addNewGameLobby(GameParameters game) throws RemoteException;
 }

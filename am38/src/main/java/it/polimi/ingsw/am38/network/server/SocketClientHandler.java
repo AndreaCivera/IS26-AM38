@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.network.server;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
@@ -41,10 +42,6 @@ public class SocketClientHandler implements Runnable {
 
         this.totem = null;
         this.lobbyGame = null;
-
-
-        ServerMessage msg = new GameLobbyListUpdate(LobbyGameManager.getAllGamesAsList());
-        out.println(ServerUpdateMapper.convertServerMessage(msg));
     }
 
     @Override
@@ -78,7 +75,6 @@ public class SocketClientHandler implements Runnable {
     }
 
     private void initHandlers() {
-
         handleMap.put(AddPlayerMessage.class, (HandleClientTCPMessageMethod<AddPlayerMessage>) this::handleAddPlayer);
 
         handleMap.put(ReadyToPlayMessage.class, (HandleClientTCPMessageMethod<ReadyToPlayMessage>) this::handleReady);
@@ -90,6 +86,10 @@ public class SocketClientHandler implements Runnable {
         handleMap.put(ChooseCardMessage.class, (HandleClientTCPMessageMethod<ChooseCardMessage>) this::handleChooseCard);
 
         handleMap.put(SelectLobbyGameMessage.class, (HandleClientTCPMessageMethod<SelectLobbyGameMessage>) this::handleSelectLobby);
+
+        handleMap.put(AddNewGameLobbyMessage.class,  (HandleClientTCPMessageMethod<AddNewGameLobbyMessage>) this::handleAddNewGame);
+
+        handleMap.put(ShowGameLobbyMessage.class, (HandleClientTCPMessageMethod<ShowGameLobbyMessage>) this::handleShowGameMessage);
     }
 
     private void handleAddPlayer(AddPlayerMessage msg) {
@@ -204,15 +204,11 @@ public class SocketClientHandler implements Runnable {
 
     public synchronized void acceptLobby(LobbyGame lobbyGame) {
         this.lobbyGame = lobbyGame;
-        List<Totem> totems = lobbyGame.getActivePlayer();
 
-        List<TotemDTO> totemDTOs = new ArrayList<>();
+        List<PlayerInLobbyDTO> players = lobbyGame.getPlayers();
 
-        for (Totem totem : totems) {
-            totemDTOs.add(new TotemDTO(totem));
-        }
+        ServerMessage msg = new SelectedGameLobbyUpdate(players);
 
-        ServerMessage msg = new SelectedGameLobbyUpdate(totemDTOs);
         out.println(ServerUpdateMapper.convertServerMessage(msg));
     }
 
@@ -221,6 +217,14 @@ public class SocketClientHandler implements Runnable {
         out.println(ServerUpdateMapper.convertServerMessage(msg));
     }
 
+    private void handleShowGameMessage(ShowGameLobbyMessage showGameLobbyMessage) {
+        ServerMessage msg = new GameLobbyListUpdate(LobbyGameManager.getAllGamesAsList());
+        out.println(ServerUpdateMapper.convertServerMessage(msg));
+    }
+
+    private void handleAddNewGame(AddNewGameLobbyMessage message) {
+        LobbyGameManager.addNewGameLobby(message.getGameParameters());
+    }
 
     public Socket getSocket() {
         return socket;
