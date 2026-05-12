@@ -3,8 +3,10 @@ package it.polimi.ingsw.am38.guiTom;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.network.IView;
+import it.polimi.ingsw.am38.client.virtualmodel.StartGameVirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
@@ -12,11 +14,12 @@ import it.polimi.ingsw.am38.utilities.CardId;
 import javafx.application.Platform;
 
 import java.util.List;
+import java.util.Map;
 
 public class GuiContext implements IView {
 
     private GuiRouter router;
-    private VirtualGameState gameState;
+    private StartGameVirtualGameState startGameVirtualGameState;
     private VirtualTotem totem;
     private ScoringResultsDTO scoringResults;
     private List<VirtualTotem> playerInLobby;
@@ -28,9 +31,9 @@ public class GuiContext implements IView {
     }
 
     @Override
-    public void onStartGame(VirtualGameState virtualGameState) {
+    public void onStartGame(StartGameVirtualGameState startGameVirtualGameState) {
 
-        this.gameState = virtualGameState;
+        this.startGameVirtualGameState = startGameVirtualGameState;
         Platform.runLater(() -> router.navigateTo(Screen.BOARD_GAME));
 
     }
@@ -86,12 +89,12 @@ public class GuiContext implements IView {
     }
 
     @Override
-    public void onConnectionError() {
+    public void onConnectionError(ConnectionErrorType connectionErrorType) {
 
     }
 
     @Override
-    public void onSelectedGameLobby(List<VirtualTotem> playerInLobby) {
+    public void onSelectedGameLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
 
     }
 
