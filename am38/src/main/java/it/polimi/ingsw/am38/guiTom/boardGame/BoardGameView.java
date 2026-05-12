@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.guiTom.boardGameView;
+package it.polimi.ingsw.am38.guiTom.boardGame;
 
 import it.polimi.ingsw.am38.guiTom.GameView;
 import javafx.geometry.Insets;

@@ -1,9 +1,7 @@
-package it.polimi.ingsw.am38.guiTom.boardGameView;
+package it.polimi.ingsw.am38.guiTom.boardGame;
 
 import it.polimi.ingsw.am38.guiTom.GuiContext;
 import it.polimi.ingsw.am38.guiTom.GuiRouter;
-import it.polimi.ingsw.am38.guiTom.Menu.MainMenuController;
-import it.polimi.ingsw.am38.guiTom.Menu.MainMenuView;
 import it.polimi.ingsw.am38.guiTom.ViewFactory;
 import javafx.scene.Parent;
 

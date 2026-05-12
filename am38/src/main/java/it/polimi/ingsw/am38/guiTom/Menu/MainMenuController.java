@@ -10,6 +10,10 @@ public class MainMenuController {
         this.router = router;
     }
 
+    public void handlePlay(){
+        router.navigateTo(Screen.FORM_MENU);
+    }
+
     public void handleSettings() {
         router.navigateTo(Screen.SETTINGS);
     }

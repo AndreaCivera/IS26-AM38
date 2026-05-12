@@ -1,13 +1,15 @@
 package it.polimi.ingsw.am38.guiTom;
 
+import it.polimi.ingsw.am38.guiTom.CreateLobbyView.CreateLobbyFactory;
 import it.polimi.ingsw.am38.guiTom.Credits.CreditsFactory;
+import it.polimi.ingsw.am38.guiTom.FormMenuView.FormMenuFactory;
 import it.polimi.ingsw.am38.guiTom.Menu.MainMenuFactory;
 import it.polimi.ingsw.am38.guiTom.Settings.SettingsFactory;
 import it.polimi.ingsw.am38.guiTom.ShamanDelirium.ShamanDeliriumFactory;
-import it.polimi.ingsw.am38.guiTom.boardGameView.BoardGameFactory;
+import it.polimi.ingsw.am38.guiTom.boardGame.BoardGameFactory;
+import it.polimi.ingsw.am38.guiTom.loadingMenu.LoadingFactory;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import java.util.EnumMap;
 import java.util.Map;
@@ -37,9 +39,13 @@ public class GuiRouter {
         factories.put(Screen.SETTINGS, new SettingsFactory());
         factories.put(Screen.SHAMAN_DELIRIUM, new ShamanDeliriumFactory());
         factories.put(Screen.CREDITS, new CreditsFactory());
+        factories.put(Screen.FORM_MENU, new FormMenuFactory());
+        factories.put(Screen.CREATE_LOBBY, new CreateLobbyFactory());
+        factories.put(Screen.LOADING, new LoadingFactory());
 
         // factories che hanno bisogno di un virtualModel
         factories.put(Screen.BOARD_GAME, new BoardGameFactory(guiContext));
+
 
     }
 

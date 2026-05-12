@@ -21,6 +21,7 @@ public class MainMenuView implements GameView {
         Button playButton = new Button("Play");
         playButton.getStyleClass().add("button");
         playButton.setId("play-button");
+        playButton.setOnAction(e-> controller.handlePlay());
 
         Button settingsButton = new Button("Settings");
         settingsButton.getStyleClass().add("button");
