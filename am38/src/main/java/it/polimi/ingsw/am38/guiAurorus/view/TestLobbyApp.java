@@ -17,10 +17,10 @@ public class TestLobbyApp extends Application {
         stage.setScene(scene);
         stage.show();
 
-        lobbyView.addPlayer(new VirtualTotem(BLACK, "Aurora", null));
-        lobbyView.addPlayer(new VirtualTotem(CYAN, "Marco", null));
-        lobbyView.addPlayer(new VirtualTotem(YELLOW, "Andrea", null));
-        lobbyView.addPlayer(new VirtualTotem(ORANGE, "Tom", null));
+        lobbyView.addPlayer(new VirtualTotem(BLACK, "Aurora"));
+        lobbyView.addPlayer(new VirtualTotem(CYAN, "Marco"));
+        lobbyView.addPlayer(new VirtualTotem(YELLOW, "Andrea"));
+        lobbyView.addPlayer(new VirtualTotem(ORANGE, "Tom"));
     }
 
     public static void main(String[] args) {

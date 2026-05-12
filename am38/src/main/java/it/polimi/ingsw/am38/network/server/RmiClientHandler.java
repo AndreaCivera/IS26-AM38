@@ -132,6 +132,12 @@ public class RmiClientHandler implements ClientToServer {
         LobbyGameManager.addNewGameLobby(game);
     }
 
+    @Override
+    public void showPlayerInLobby() throws ConnectionException, RemoteException {
+        List<PlayerInLobbyDTO> players = lobbyGame.getPlayers();
+        callback.onSelectedLobby(players);
+    }
+
     // =========================
     // VALIDATION
     // =========================

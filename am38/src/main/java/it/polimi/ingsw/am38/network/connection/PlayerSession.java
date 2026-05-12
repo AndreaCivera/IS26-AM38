@@ -65,6 +65,7 @@ public class PlayerSession {
     }
 
     public synchronized void setPlayerState(PlayerState playerState) {
+
         if (!disconnected) {
             this.playerState = playerState;
         }

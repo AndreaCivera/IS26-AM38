@@ -29,6 +29,7 @@ public class TCPConnection implements IConnection {
     public void updateStartGame(GameStateDTO gameStateDTO) {
         StartGameUpdate startGameUpdate = new StartGameUpdate(gameStateDTO);
 
+
         String json = ServerUpdateMapper.convertServerMessage(startGameUpdate);
 
         out.println(json);

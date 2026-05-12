@@ -6,9 +6,11 @@ import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.game.GameParameters;
+import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.utilities.CardId;
 
 import java.util.List;
+import java.util.Map;
 
 public interface CliOutPrinter {
     void onStartGame(VirtualGameState gameState);
@@ -27,7 +29,7 @@ public interface CliOutPrinter {
 
     void onGameException(GameException gameException);
 
-    void onConnectionToLobby(List<VirtualTotem> totems);
+    void onConnectionToLobby(Map<VirtualTotem, PlayerState> totems);
 
     void onNewPlayerConnected(VirtualTotem totem);
 

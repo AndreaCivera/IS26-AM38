@@ -98,7 +98,11 @@ public class CliController {
         });
 
         handlers.put(ShowPlayersInLobbyCommand.class, cmd -> {
-            handleShowPlayersInLobby((ShowPlayersInLobbyCommand) cmd);
+            try {
+                handleShowPlayersInLobby((ShowPlayersInLobbyCommand) cmd);
+            } catch (RemoteException e) {
+                throw new RuntimeException(e);
+            }
         });
 
         handlers.put(ReadyCommand.class, cmd -> {
@@ -221,16 +225,17 @@ public class CliController {
         }
     }
 
-    private void handleShowPlayersInLobby(ShowPlayersInLobbyCommand parsedCommand) {
+    private void handleShowPlayersInLobby(ShowPlayersInLobbyCommand parsedCommand) throws RemoteException {
         if (cliContext.getState() != CliState.LOBBY) {
             System.err.println("You cannot see the other players connected");
             return;
         }
-        cliOutPrinter.onConnectionToLobby(clientStateView.getVirtualGameState().getPlayersInLobby());
+        connectionToServer.showPlayersInLobby();
     }
 
     private void handleReady(ReadyCommand parsedCommand) {
         try {
+            cliContext.setState(CliState.WAITING_SERVER);
             connectionToServer.readyToPlay();
         } catch (RemoteException e) {
             System.err.println("Cannot read your ready to play" + e.getMessage());
