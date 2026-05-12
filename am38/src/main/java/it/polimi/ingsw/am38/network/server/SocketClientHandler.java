@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.network.server;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
@@ -204,15 +205,9 @@ public class SocketClientHandler implements Runnable {
     public synchronized void acceptLobby(LobbyGame lobbyGame) {
         this.lobbyGame = lobbyGame;
 
-        Map<Totem, PlayerState> players = lobbyGame.getPlayers();
+        List<PlayerInLobbyDTO> players = lobbyGame.getPlayers();
 
-        Map<TotemDTO, PlayerState> dtoMap = new HashMap<>();
-
-        for (Map.Entry<Totem, PlayerState> entry : players.entrySet()) {
-            dtoMap.put(new TotemDTO(entry.getKey()), entry.getValue());
-        }
-
-        ServerMessage msg = new SelectedGameLobbyUpdate(dtoMap);
+        ServerMessage msg = new SelectedGameLobbyUpdate(players);
 
         out.println(ServerUpdateMapper.convertServerMessage(msg));
     }

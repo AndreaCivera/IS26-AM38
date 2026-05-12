@@ -74,16 +74,19 @@ public class GameContext implements IView {
                     .map(VirtualBiddingCell::getTotem)
                     .toList();
         }
+        outPrinter.onSetPosition(totem, position);
     }
 
     @Override
     public void onRoundEnded(VirtualGameState gameState, Integer roundNumber) {
         cliContext.setState(CliState.GAME_OVER);
+        outPrinter.onRoundEnded(gameState, roundNumber);
     }
 
     @Override
     public void onEndGame(ScoringResultsDTO scoringResults) {
         cliContext.setState(CliState.GAME_OVER);
+        outPrinter.onEndGame(scoringResults);
     }
 
 
@@ -112,6 +115,7 @@ public class GameContext implements IView {
 
         totemsOrder.remove(totem);
         if(totemsOrder.getFirst().compare(cliContext.getTotem())) {cliContext.setState(CliState.CHOOSING_CARD);}
+        outPrinter.onChooseCard(totem, cards);
     }
 
 
@@ -136,6 +140,7 @@ public class GameContext implements IView {
         virtualGameState.addTotem(totem);
         totemsOrder.add(totem);
         cliContext.setState(CliState.LOBBY);
+        outPrinter.onNewPlayerConnected(totem);
     }
 
     @Override
@@ -214,6 +219,5 @@ public class GameContext implements IView {
         cliContext.setState(CliState.MAIN_MENU);
         outPrinter.onConnectionServerFailed();
     }
-
 
 }

@@ -6,21 +6,15 @@ import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.client.view.cli.input.ParsedCommand;
 import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
-import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
 import it.polimi.ingsw.am38.client.view.cli.output.CliOutPrinter;
-import it.polimi.ingsw.am38.client.view.cli.output.CliServerResponseHandler;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewBottomRow;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewUpperRow;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardSelection;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardSelectionResolver;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualScoringTable;
-import it.polimi.ingsw.am38.exceptions.GameException;
-import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.client.view.cli.rendering.BiddingTrailView;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewPlayer;
-import it.polimi.ingsw.am38.network.servermessage.errortype.ErrorType;
 
 import java.rmi.RemoteException;
 import java.util.*;
@@ -249,7 +243,7 @@ public class CliController {
         }
 
         try{
-            connectionToServer.addNewGameLobby(parsedCommand.getGameParameters());
+            connectionToServer.addNewGameLobby(parsedCommand.gameParameters());
         }
         catch (RemoteException e){
             System.err.println("Cannot add game: " + e.getMessage());

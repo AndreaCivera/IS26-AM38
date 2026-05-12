@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.client.view.cli.input;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 
 import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
+import it.polimi.ingsw.am38.network.game.GameParameters;
 
 public class CommandParser {
     public ParsedCommand parse(String input) {
@@ -15,6 +16,7 @@ public class CommandParser {
 
         return switch (command) {
             case "help", "h", "?" -> parseHelp(tokens);
+            case "create", "c" -> parseCreate(tokens);
             case "games", "g" -> parseGames(tokens);
             case "select", "s" -> parseSelect(tokens);
             case "players", "others" -> parseShowPlayersInLobby(tokens);
@@ -143,5 +145,12 @@ public class CommandParser {
             return new InvalidCommand("Usage: ready");
         }
         return new ReadyCommand();
+    }
+    private ParsedCommand parseCreate(String[] tokens) {
+        if (tokens.length != 4) {
+            return new InvalidCommand("Usage: create game <gameName> <number of players>");
+        }
+        Integer numberOfPlayers = Integer.parseInt(tokens[3]);
+        return new AddNewGameParametersControl(new GameParameters(numberOfPlayers, tokens[2]));
     }
 }

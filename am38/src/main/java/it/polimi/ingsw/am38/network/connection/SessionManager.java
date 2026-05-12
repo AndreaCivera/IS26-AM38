@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.network.connection;
 
+import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.network.message.PlayerState;
@@ -123,19 +124,22 @@ public class SessionManager {
     }
 
 
-    public Map<Totem, PlayerState> getPlayerStateMap() {
-        Map<Totem, PlayerState> result = new HashMap<>();
+    public List<PlayerInLobbyDTO> getPlayerStateMap() {
+        List<PlayerInLobbyDTO> list = new ArrayList<>();
 
-        for (Map.Entry<Totem, PlayerSession> entry : sessions.entrySet()) {
+        List<Map.Entry<Totem, PlayerSession>> snapshot =
+                new ArrayList<>(sessions.entrySet());
+
+        for (Map.Entry<Totem, PlayerSession> entry : snapshot) {
             PlayerSession session = entry.getValue();
 
             if (session != null) {
-                result.put(entry.getKey(), session.getPlayerState());
+                list.add(new PlayerInLobbyDTO(
+                        new TotemDTO(entry.getKey()),
+                        session.getPlayerState()
+                ));
             }
         }
-
-        return result;
+        return list;
     }
-
-
 }

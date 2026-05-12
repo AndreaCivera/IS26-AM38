@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.network.server;
 
+import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
@@ -178,15 +179,9 @@ public class RmiClientHandler implements ClientToServer {
     public synchronized void acceptLobby(LobbyGame lobbyGame) throws RemoteException {
         this.lobbyGame = lobbyGame;
 
-        Map<Totem, PlayerState> players = lobbyGame.getPlayers();
+        List<PlayerInLobbyDTO> players = lobbyGame.getPlayers();
 
-        Map<TotemDTO, PlayerState> dtoMap = new HashMap<>();
-
-        for (Map.Entry<Totem, PlayerState> entry : players.entrySet()) {
-            dtoMap.put(new TotemDTO(entry.getKey()), entry.getValue());
-        }
-
-        callback.onSelectedLobby(dtoMap);
+        callback.onSelectedLobby(players);
     }
 
     // =========================

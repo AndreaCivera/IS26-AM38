@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.network.game;
 
+import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.*;
@@ -280,5 +281,5 @@ public class LobbyGame implements Runnable {
     public List<Totem> getActivePlayer(){
         return sessionManager.getAllTotems();
     }
-    public Map<Totem,PlayerState> getPlayers(){return sessionManager.getPlayerStateMap(); }
+    public List<PlayerInLobbyDTO> getPlayers(){return sessionManager.getPlayerStateMap(); }
 }
