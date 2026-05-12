@@ -1,0 +1,71 @@
+/* Sfondo: il Violetto Scuro (quasi prugna) che si vede nelle ombre profonde della roccia */
+.credits-screen {
+    -fx-background-color: #BF8C45;
+}
+
+/* Contenitore: il Marroncino Chiaro/Beige che fa da base a tutta la pittura */
+.glass-container {
+    -fx-background-color: #D9B99B;
+    -fx-background-radius: 30;
+    -fx-padding: 60;
+    /* Ombra che usa il violetto dello sfondo per non sporcare la palette */
+    -fx-effect: dropshadow(three-pass-box, rgba(61, 43, 61, 0.6), 40, 0, 0, 20);
+    -fx-max-width: 500px;
+}
+
+/* Titolo: il Rosso vibrante delle figure principali */
+.main-title {
+    -fx-font-size: 42px;
+    -fx-font-family: "Inter", "Segoe UI", sans-serif;
+    -fx-font-weight: 900;
+    -fx-text-fill: #A63D2D; /* Rosso Rupestre */
+    -fx-letter-spacing: -1.5px;
+}
+
+/* Nomi del team: il Violetto Scuro usato per il testo per massima leggibilità */
+.team-member {
+    -fx-font-size: 24px;
+    -fx-font-family: "Inter", sans-serif;
+    -fx-text-fill: #3D2B3D;
+    -fx-font-weight: 700;
+}
+
+/* Hover: il Rosato/Fucsia acceso che si vede in alcuni tratti della pittura */
+.team-member:hover {
+    -fx-text-fill: #D95284; /* Il rosa vibrante dell'immagine */
+    -fx-translate-x: 10px;
+}
+
+/* Testi secondari: il Giallo Ocra */
+.inspired-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: black; /* Giallo Ocra */
+    -fx-text-transform: uppercase;
+    -fx-letter-spacing: 2px;
+    -fx-padding: 40 0 5 0;
+}
+
+.author-names {
+    -fx-font-size: 17px;
+    -fx-text-fill: #734F36; /* Marrone medio della roccia */
+    -fx-font-weight: 700;
+}
+
+/* Bottone: il Giallo Ocra per farlo risaltare come elemento cliccabile */
+.custom-button {
+    -fx-background-color: #3D2B3D;
+    -fx-text-fill: #BF8C45; /* Testo violetto scuro per contrasto */
+    -fx-font-size: 14px;
+    -fx-font-weight: 900;
+    -fx-background-radius: 50;
+    -fx-padding: 15 45;
+    -fx-cursor: hand;
+    -fx-text-transform: uppercase;
+}
+
+.custom-button:hover {
+    /* Al passaggio del mouse il bottone diventa il Rosso del titolo */
+    -fx-background-color: #A63D2D;
+    -fx-text-fill: #D9B99B; /* Testo beige */
+    -fx-translate-y: 2px;
+}

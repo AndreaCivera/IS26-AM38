@@ -10,11 +10,19 @@ public class MainMenuController {
         this.router = router;
     }
 
+    public void handlePlay(){
+        router.navigateTo(Screen.FORM_MENU);
+    }
+
     public void handleSettings() {
         router.navigateTo(Screen.SETTINGS);
     }
 
     public void handleShamanDelirium() {
         router.navigateTo(Screen.SHAMAN_DELIRIUM);
+    }
+
+    public void handleCredits(){
+        router.navigateTo(Screen.CREDITS);
     }
 }
