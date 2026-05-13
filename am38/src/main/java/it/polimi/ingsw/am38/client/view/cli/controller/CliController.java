@@ -6,7 +6,7 @@ import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.client.view.cli.input.ParsedCommand;
 import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
-import it.polimi.ingsw.am38.client.view.cli.output.CliOutPrinter;
+import it.polimi.ingsw.am38.client.view.cli.output.UIUpdater;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewBottomRow;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewUpperRow;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardSelection;
@@ -26,7 +26,7 @@ public class CliController {
     private final IConnectionToServer connectionToServer;
     private final CardSelectionResolver cardSelectionResolver;
     private final ClientStateView clientStateView;
-    private final CliOutPrinter cliOutPrinter;
+    private final UIUpdater UIUpdater;
 
     private final Map<Class<? extends ParsedCommand>, Consumer<ParsedCommand>> handlers = new HashMap<>();
 
@@ -34,12 +34,12 @@ public class CliController {
                          IConnectionToServer connectionToServer,
                          CardSelectionResolver cardSelectionResolver,
                          ClientStateView clientStateview,
-                         CliOutPrinter cliOutPrinter) {
+                         UIUpdater UIUpdater) {
         this.connectionToServer = connectionToServer;
         this.cliContext = cliContext;
         this.cardSelectionResolver = cardSelectionResolver;
         this.clientStateView = clientStateview;
-        this.cliOutPrinter = cliOutPrinter;
+        this.UIUpdater = UIUpdater;
         initHandlers();
     }
 

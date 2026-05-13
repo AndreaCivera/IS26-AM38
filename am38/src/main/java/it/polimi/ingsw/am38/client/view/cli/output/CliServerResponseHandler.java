@@ -3,7 +3,6 @@ package it.polimi.ingsw.am38.client.view.cli.output;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.view.cli.CliContext;
-import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.GameException;
@@ -17,7 +16,7 @@ import java.io.PrintStream;
 import java.util.List;
 import java.util.Map;
 
-public class CliServerResponseHandler implements CliOutPrinter {
+public class CliServerResponseHandler implements UIUpdater {
     private final OutputStream outputStream;
     private final PrintStream printStream;
     private final CliContext cliContext;

@@ -12,7 +12,7 @@ import it.polimi.ingsw.am38.utilities.CardId;
 import java.util.List;
 import java.util.Map;
 
-public interface CliOutPrinter {
+public interface UIUpdater {
     void onStartGame(VirtualGameState gameState);
 
     void onConnectionServerFailed();

@@ -12,7 +12,6 @@ import java.rmi.RemoteException;
 import java.util.List;
 
 public interface IConnectionToServer extends PingAction {
-
     void showGames() throws RemoteException;
 
     void selectLobbyGame(String gameName) throws ConnectionException, RemoteException;

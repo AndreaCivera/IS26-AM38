@@ -7,7 +7,7 @@ import it.polimi.ingsw.am38.client.network.IView;
 import it.polimi.ingsw.am38.client.network.TokenLoader;
 import it.polimi.ingsw.am38.client.view.cli.CliContext;
 import it.polimi.ingsw.am38.client.view.cli.CliState;
-import it.polimi.ingsw.am38.client.view.cli.output.CliOutPrinter;
+import it.polimi.ingsw.am38.client.view.cli.output.UIUpdater;
 import it.polimi.ingsw.am38.client.view.cli.output.CliServerResponseHandler;
 import it.polimi.ingsw.am38.client.virtualmodel.*;
 import it.polimi.ingsw.am38.exceptions.GameException;
@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 public class GameContext implements IView {
-    private final CliOutPrinter outPrinter;
+    private final UIUpdater outPrinter;
     private VirtualGameState virtualGameState;
     private final CliContext cliContext;
     private List<VirtualTotem> totemsOrder;

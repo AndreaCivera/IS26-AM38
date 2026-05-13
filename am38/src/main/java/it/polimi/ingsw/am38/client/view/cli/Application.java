@@ -9,15 +9,13 @@ import it.polimi.ingsw.am38.client.view.cli.controller.CliController;
 import it.polimi.ingsw.am38.client.view.cli.input.CommandParser;
 import it.polimi.ingsw.am38.client.view.cli.input.InputReader;
 import it.polimi.ingsw.am38.client.view.cli.input.ParsedCommand;
-import it.polimi.ingsw.am38.client.view.cli.output.CliOutPrinter;
+import it.polimi.ingsw.am38.client.view.cli.output.UIUpdater;
 import it.polimi.ingsw.am38.client.view.cli.output.CliServerResponseHandler;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardSelectionResolver;
 import it.polimi.ingsw.am38.client.network.ClientUpdateHandler;
 import it.polimi.ingsw.am38.client.network.HeartbeatManager;
 import it.polimi.ingsw.am38.client.network.MessageServerQueue;
 import it.polimi.ingsw.am38.client.network.connection.ConnectionFactory;
-import it.polimi.ingsw.am38.client.network.connection.ConnectionProtocol;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.network.ConfigLoader;
 
 import java.io.IOException;
@@ -64,7 +62,7 @@ public class Application {
 
             ClientStateView view = context;
 
-            CliOutPrinter printer = new CliServerResponseHandler(System.out,context);
+            UIUpdater printer = new CliServerResponseHandler(System.out,context);
 
             CliController controller = new CliController(context, connectionToServer, resolver,view,printer);
 
