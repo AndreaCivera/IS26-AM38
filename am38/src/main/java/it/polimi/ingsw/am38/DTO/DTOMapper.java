@@ -95,8 +95,8 @@ public class DTOMapper {
         return
                 new PlayerHandDTO(
                         new TotemDTO(playerHand.getTotem()),
-                        scoringTable.getFoodPoints(),
-                        scoringTable.getPrestigePoints(),
+                        getDTO(scoringTable.getFoodPoints()),
+                        getDTO(scoringTable.getPrestigePoints()),
                         scoringTable.getTotalCharacters(),
                         charactersByType,
                         inventionsByType,
@@ -106,7 +106,7 @@ public class DTOMapper {
                 );
     }
 
-    public  static ScoringResultsDTO getDTO(ScoringResults scoringResults) {
+    public static ScoringResultsDTO getDTO(ScoringResults scoringResults) {
         return
             new ScoringResultsDTO(
                     scoringResults.getWinners(),
@@ -138,4 +138,13 @@ public class DTOMapper {
                 totemDTOS
         );
     }
+
+    public static FoodPointDTO getDTO(FoodPoint foodPoint) {
+        return new FoodPointDTO(foodPoint.getValue());
+    }
+
+    public static PrestigePointDTO getDTO(PrestigePoint prestigePoint) {
+        return new PrestigePointDTO(prestigePoint.getValue());
+    }
+
 }

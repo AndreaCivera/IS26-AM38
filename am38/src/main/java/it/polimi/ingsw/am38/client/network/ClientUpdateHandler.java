@@ -159,10 +159,6 @@ public class ClientUpdateHandler implements Runnable {
         heartbeatManager.notifyPong();
     }
 
-    public MessageServerQueue getServerQueue() {
-        return serverQueue;
-    }
-
     public void stop() {
         running = false;
     }
