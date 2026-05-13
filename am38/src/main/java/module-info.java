@@ -19,8 +19,9 @@ module it.polimi.ingsw.am38 {
     opens it.polimi.ingsw.am38.card to javafx.fxml;
     exports it.polimi.ingsw.am38.turnmachine;
     opens it.polimi.ingsw.am38.turnmachine to javafx.fxml;
-    exports it.polimi.ingsw.am38.guiTom.Menu to javafx.graphics;
-    exports it.polimi.ingsw.am38.guiTom.Settings to javafx.graphics;
-    exports it.polimi.ingsw.am38.guiTom to javafx.graphics;
+    exports it.polimi.ingsw.am38.network.message to com.fasterxml.jackson.databind;
+    //exports it.polimi.ingsw.am38.guiTom.Menu to javafx.graphics;
+    //exports it.polimi.ingsw.am38.guiTom.Settings to javafx.graphics;
+    //exports it.polimi.ingsw.am38.guiTom to javafx.graphics;
 
 }
