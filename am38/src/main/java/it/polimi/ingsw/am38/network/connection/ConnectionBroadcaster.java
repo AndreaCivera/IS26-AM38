@@ -50,7 +50,6 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
         System.out.println("Updating game state...");
         broadcast(conn -> {
             try {
-                System.out.println(objectMapper.writeValueAsString(dto));
                 conn.updateStartGame(dto);
             } catch (Exception e) {
                 System.out.println("Errore invio updateStartGame: " + e.getMessage());

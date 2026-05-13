@@ -122,21 +122,13 @@ public class DTOVirtualMapper {
         );
     }
 
-    public static FoodPoint convertTo(FoodPointDTO foodPointDTO) {
-        return new FoodPoint(foodPointDTO.foodPoint());
-    }
-
-    public static PrestigePoint convertTo(PrestigePointDTO prestigePointDTO) {
-        return new PrestigePoint(prestigePointDTO.prestigePoint());
-    }
-
     public static VirtualPlayerHand convertTo(PlayerHandDTO playerHandDTO){
         return new VirtualPlayerHand(
                 convertTo(playerHandDTO.totem()),
                 new VirtualScoringTable(
                         convertTo(playerHandDTO.modifiers()),
-                        convertTo(playerHandDTO.foodPoints()),
-                        convertTo(playerHandDTO.prestigePoints()),
+                        new FoodPoint(playerHandDTO.foodPoints()),
+                        new PrestigePoint(playerHandDTO.prestigePoints()),
                         playerHandDTO.charactersByType(),
                         playerHandDTO.inventionsByType(),
                         playerHandDTO.buildingDiscountPoints()
