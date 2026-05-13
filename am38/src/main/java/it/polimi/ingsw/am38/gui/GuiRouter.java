@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.gui;
 
+import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.gui.CreateLobbyView.CreateLobbyFactory;
 import it.polimi.ingsw.am38.gui.Credits.CreditsFactory;
 import it.polimi.ingsw.am38.gui.FormMenuView.FormMenuFactory;
@@ -19,6 +20,8 @@ public class GuiRouter {
 
     private final Stage stage;
     private Scene scene;
+    private final GuiContext context;
+    private IConnectionToServer connectionToServer;
 
     // every View is built by a ViewFactory
     private final Map<Screen, ViewFactory> factories = new EnumMap<>(Screen.class);
@@ -26,6 +29,8 @@ public class GuiRouter {
     public GuiRouter(Stage stage, GuiContext guiContext) {
 
         this.stage = stage;
+        this.context = guiContext;
+
         this.stage.setTitle("Mesos");
         this.stage.setMaximized(true);
 
@@ -72,4 +77,9 @@ public class GuiRouter {
         }
 
     }
+
+    public void init(IConnectionToServer connectionToServer) {
+        this.connectionToServer = connectionToServer;
+    }
+
 }

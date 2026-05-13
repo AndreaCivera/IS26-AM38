@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class HeartbeatManager {
 
-    private final GameContext gameContext;
+    private final IView view;
     private final PingAction pingAction;
     private final Long timeoutMillis;
     private final Long playerInactiveMillis;
@@ -18,9 +18,9 @@ public class HeartbeatManager {
     private final ScheduledExecutorService scheduler;
     private final AtomicBoolean connectionLost = new AtomicBoolean(false);
 
-    public HeartbeatManager(PingAction pingAction, GameContext gameContext) {
+    public HeartbeatManager(PingAction pingAction, IView view) {
         this.pingAction = pingAction;
-        this.gameContext = gameContext;
+        this.view = view;
         this.lastReceivedPong = System.currentTimeMillis();
         long tempTimeout;
         try {
@@ -82,7 +82,7 @@ public class HeartbeatManager {
         System.err.println("Connessione persa con il server!");
 
         try {
-            gameContext.connectionFailed();
+            view.onSocketConnectionError();
         } finally {
             stop();
         }

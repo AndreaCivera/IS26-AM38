@@ -25,21 +25,15 @@ public class CliController {
     private final CliContext cliContext;
     private final IConnectionToServer connectionToServer;
     private final CardSelectionResolver cardSelectionResolver;
-    private final ClientStateView clientStateView;
-    private final CliOutPrinter cliOutPrinter;
 
     private final Map<Class<? extends ParsedCommand>, Consumer<ParsedCommand>> handlers = new HashMap<>();
 
     public CliController(CliContext cliContext,
                          IConnectionToServer connectionToServer,
-                         CardSelectionResolver cardSelectionResolver,
-                         ClientStateView clientStateview,
-                         CliOutPrinter cliOutPrinter) {
+                         CardSelectionResolver cardSelectionResolver) {
         this.connectionToServer = connectionToServer;
         this.cliContext = cliContext;
         this.cardSelectionResolver = cardSelectionResolver;
-        this.clientStateView = clientStateview;
-        this.cliOutPrinter = cliOutPrinter;
         initHandlers();
     }
 
@@ -109,7 +103,7 @@ public class CliController {
             handleReady((ReadyCommand) cmd);
         });
         handlers.put(AddNewGameParametersControl.class, cmd -> {
-            AddNewGameParametersControl c = (AddNewGameParametersControl) cmd;
+             handleAddGameConfiguration((AddNewGameParametersControl) cmd);
         });
     }
 
@@ -147,6 +141,10 @@ public class CliController {
     }
 
     private void handlePickCard(PickCardCommand parsedCommand) {
+        if(cliContext.getState() != CliState.CHOOSING_CARD) {
+            System.err.println("You cannot pick a card");
+            return;
+        }
         CardSelection selection = cardSelectionResolver.resolveCardSelection(
                 parsedCommand.row(),
                 parsedCommand.index()
@@ -171,7 +169,7 @@ public class CliController {
     }
 
     private void handleShowBoard() {
-        VirtualGameState state = clientStateView.getVirtualGameState();
+        VirtualGameState state = cliContext.getVirtualGameState();
 
         if (state == null) {
             System.err.println("Board not available yet");
@@ -202,7 +200,7 @@ public class CliController {
             return;
         }
 
-        VirtualGameState state = clientStateView.getVirtualGameState();
+        VirtualGameState state = cliContext.getVirtualGameState();
         if (state == null || state.getPlayerHands() == null) {
             System.err.println("Tribe not available yet");
             return;
@@ -223,6 +221,7 @@ public class CliController {
 
     private void handleSelectGame(SelectGameCommand parsedCommand) {
         try {
+            cliContext.setGameName(parsedCommand.gameName());
             connectionToServer.selectLobbyGame(parsedCommand.gameName());
         } catch (RemoteException e) {
             System.err.println("Cannot select your game: " + e.getMessage());

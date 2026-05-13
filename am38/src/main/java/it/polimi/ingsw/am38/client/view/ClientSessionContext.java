@@ -1,0 +1,51 @@
+package it.polimi.ingsw.am38.client.view;
+
+import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
+
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+
+public class ClientSessionContext {
+
+    private final AtomicReference<VirtualGameState> virtualGameState = new AtomicReference<>();
+    private final AtomicReference<Totem> totem = new AtomicReference<>();
+    private final AtomicReference<String> gameName = new AtomicReference<>();
+    private final AtomicBoolean running = new AtomicBoolean(true);
+
+    public Totem getTotem() {
+        return totem.get();
+    }
+
+    public void setTotem(Totem totem) {
+        this.totem.set(totem);
+    }
+
+    public String getGameName() {
+        return gameName.get();
+    }
+
+    public void setGameName(String gameName) {
+        this.gameName.set(gameName);
+    }
+
+    public VirtualGameState getVirtualGameState() {
+        return virtualGameState.get();
+    }
+
+    public void setVirtualGameState(VirtualGameState virtualGameState) {
+        this.virtualGameState.set(virtualGameState);
+    }
+
+    public boolean isRunning() {
+        return running.get();
+    }
+
+    public void setRunning(boolean running) {
+        this.running.set(running);
+    }
+
+    public void stop() {
+        this.running.set(false);
+    }
+}

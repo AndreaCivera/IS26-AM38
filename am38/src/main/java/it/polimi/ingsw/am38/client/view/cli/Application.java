@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.client.view.cli;
+/*package it.polimi.ingsw.am38.client.view.cli;
 
 import it.polimi.ingsw.am38.client.ClientLaunchOptions;
 import it.polimi.ingsw.am38.client.GameContext;
@@ -91,3 +91,4 @@ public class Application {
         }
     }
 }
+*/
