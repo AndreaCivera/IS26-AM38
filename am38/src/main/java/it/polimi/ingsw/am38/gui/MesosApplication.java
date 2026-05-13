@@ -3,8 +3,7 @@ package it.polimi.ingsw.am38.gui;
 
 import it.polimi.ingsw.am38.client.ClientLaunchOptions;
 import it.polimi.ingsw.am38.client.GameContext;
-import it.polimi.ingsw.am38.client.view.ClientRuntime;
-import it.polimi.ingsw.am38.client.view.GuiBootstrap;
+import it.polimi.ingsw.am38.client.view.*;
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.network.ConfigLoader;
 import javafx.application.Application;
@@ -39,7 +38,13 @@ public class MesosApplication extends Application {
         GuiRouter router = new GuiRouter(stage, guiContext);
         guiContext.setRouter(router);
 
+        ClientSessionContext clientSessionContext = new ClientSessionContext();
+
+        ClientFrontend frontend = new GuiFrontend();
+
         GameContext context = new GameContext(
+                clientSessionContext,
+                frontend
         );
 
         try{
