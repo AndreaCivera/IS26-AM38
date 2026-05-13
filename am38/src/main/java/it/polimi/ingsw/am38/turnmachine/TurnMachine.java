@@ -20,6 +20,7 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
 
     @Override
     public void startGame(GameConfiguration gameConfiguration){
+        state = TurnMachineState.INIT_GAME;
         state.startGame(gameConfiguration);
     }
 

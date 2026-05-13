@@ -76,8 +76,8 @@ public class DTOVirtualMapper {
     }
 
 
-    public static VirtualTotem convertTo(TotemDTO totemDTO){
-        return new VirtualTotem(totemDTO.getColorType(), totemDTO.getPlayerName(), PlayerState.WAITING_FOR_PLAY);
+    public static VirtualTotem convertTo(TotemDTO totemDTO) {
+        return new VirtualTotem(totemDTO.getColorType(), totemDTO.getPlayerName());
     }
 
     public static VirtualGameState convertTo(GameStateDTO gameStateDTO){

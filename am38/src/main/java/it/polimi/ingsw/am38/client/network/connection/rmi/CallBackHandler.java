@@ -10,11 +10,9 @@ import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.*;
 
-import java.io.Serializable;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.List;
-import java.util.Map;
 
 public class CallBackHandler extends UnicastRemoteObject implements Callback {
     private final MessageServerQueue queue;
@@ -26,7 +24,7 @@ public class CallBackHandler extends UnicastRemoteObject implements Callback {
 
     @Override
     public void onSelectedLobby(List<PlayerInLobbyDTO> playerInLobby) throws RemoteException {
-        SelectedGameLobbyUpdate msg = new SelectedGameLobbyUpdate(playerInLobby);
+        PlayerInLobbyUpdate msg = new PlayerInLobbyUpdate(playerInLobby);
         queue.enqueue(msg);
     }
 

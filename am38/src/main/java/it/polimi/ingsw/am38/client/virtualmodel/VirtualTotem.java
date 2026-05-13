@@ -10,10 +10,8 @@ public class VirtualTotem {
 
     private final ColorType colorType;
     private final String playerName;
-    private PlayerState playerState;
 
-    public VirtualTotem(ColorType colorType, String playerName, PlayerState playerState) {
-        this.playerState = playerState;
+    public VirtualTotem(ColorType colorType, String playerName) {
         this.colorType = colorType;
         this.playerName = playerName;
     }
@@ -24,14 +22,6 @@ public class VirtualTotem {
 
     public String getPlayerName() {
         return playerName;
-    }
-
-    public PlayerState getPlayerState() {
-        return playerState;
-    }
-
-    public void setPlayerState(PlayerState playerState) {
-        this.playerState = playerState;
     }
 
     public Boolean compare(Totem totem) {

@@ -101,6 +101,8 @@ public class LobbyGame implements Runnable {
 
         gameStarted = true;
 
+        messageReceiver.startGame(config);
+
         try {
             timeoutManager = new TimeoutManager(
                     sessionManager,

@@ -43,7 +43,7 @@ public class ClientUpdateHandler implements Runnable {
         register(ErrorSocketConnectionMessage.class, this::handle);
         register(ErrorGameMessage.class, this::handle);
         register(ErrorConnectionMessage.class, this::handle);
-        register(SelectedGameLobbyUpdate.class, this::handle);
+        register(PlayerInLobbyUpdate.class, this::handle);
         register(Pong.class, this::handle);
     }
 
@@ -106,7 +106,6 @@ public class ClientUpdateHandler implements Runnable {
     private void handle(StartGameUpdate update) {
         StartGameVirtualGameState gameState =
                 DTOVirtualMapper.convertToStartGame(update.getGameStateDTO());
-
         view.onStartGame(gameState);
     }
 
@@ -144,7 +143,7 @@ public class ClientUpdateHandler implements Runnable {
     }
 
 
-    private void handle(SelectedGameLobbyUpdate update) {
+    private void handle(PlayerInLobbyUpdate update) {
         Map<VirtualTotem, PlayerState> virtualMap = new HashMap<>();
 
         for (PlayerInLobbyDTO dto : update.getPlayerInLobby()) {
@@ -152,7 +151,7 @@ public class ClientUpdateHandler implements Runnable {
             virtualMap.put(totem, dto.playerState());
         }
 
-        view.onSelectedGameLobby(virtualMap);
+        view.onShowPlayerInLobby(virtualMap);
     }
 
 

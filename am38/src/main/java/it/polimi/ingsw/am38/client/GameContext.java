@@ -150,8 +150,6 @@ public class GameContext implements IView {
 
     @Override
     public void onNewPlayerConnected(VirtualTotem totem) {
-        virtualGameState.addTotem(totem);
-        totemsOrder.add(totem);
         cliContext.setState(CliState.LOBBY);
         outPrinter.onNewPlayerConnected(totem);
     }
@@ -179,10 +177,12 @@ public class GameContext implements IView {
 
     @Override
     public void onNewPlayerState(PlayerState playerState, VirtualTotem totem) {
+        /*
         virtualGameState.getPlayersInLobby().stream()
                 .filter(virtualTotem -> virtualTotem.equals(totem))
                 .findFirst()
                 .ifPresent(virtualTotem -> {virtualTotem.setPlayerState(playerState);});
+         */
         switch(playerState){
             case READY_TO_PLAY -> outPrinter.onReadyToPlay(totem);
             case DISCONNECTED -> outPrinter.onPlayerDisconnected(totem);
@@ -227,29 +227,10 @@ public class GameContext implements IView {
     }
 
     @Override
-    public void onSelectedGameLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
-        totemsOrder.clear();
-        totemsOrder.addAll(playerInLobby.keySet());
-
+    public void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
         cliContext.setState(CliState.LOBBY);
 
-        for (Map.Entry<VirtualTotem, PlayerState> entry : playerInLobby.entrySet()) {
-            VirtualTotem incomingTotem = entry.getKey();
-            PlayerState state = entry.getValue();
-
-            virtualGameState.getPlayersInLobby().stream()
-                    .filter(t -> t.equals(incomingTotem))
-                    .findFirst()
-                    .ifPresentOrElse(
-                            existing -> existing.setPlayerState(state),
-                            () -> {
-                                incomingTotem.setPlayerState(state);
-                                virtualGameState.getPlayersInLobby().add(incomingTotem);
-                            }
-                    );
-        }
-
-        outPrinter.onConnectionToLobby(playerInLobby.keySet().stream().toList());
+        outPrinter.onConnectionToLobby(playerInLobby);
     }
 
     public void connectionFailed(){

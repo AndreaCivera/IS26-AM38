@@ -26,4 +26,6 @@ public interface ClientToServer extends Remote {
     void ping() throws RemoteException;
 
     void addNewGameLobby(GameParameters game) throws RemoteException;
+
+    void showPlayerInLobby() throws ConnectionException, RemoteException;
 }

@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.client.view.cli;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.client.exceptions.PingException;
 import it.polimi.ingsw.am38.client.network.PingAction;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.DTO.CardDTO;
@@ -27,4 +28,6 @@ public interface IConnectionToServer extends PingAction {
     void ping() throws PingException;
 
     void addNewGameLobby(GameParameters gameParameters) throws ConnectionException, RemoteException;
+
+    void showPlayersInLobby() throws ConnectionException, RemoteException;
 }

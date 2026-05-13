@@ -2,7 +2,6 @@ package it.polimi.ingsw.am38.network.server;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
-import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
@@ -16,7 +15,6 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.net.SocketException;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -90,6 +88,8 @@ public class SocketClientHandler implements Runnable {
         handleMap.put(AddNewGameLobbyMessage.class,  (HandleClientTCPMessageMethod<AddNewGameLobbyMessage>) this::handleAddNewGame);
 
         handleMap.put(ShowGameLobbyMessage.class, (HandleClientTCPMessageMethod<ShowGameLobbyMessage>) this::handleShowGameMessage);
+
+        handleMap.put(ShowPlayerInLobbyMessage.class, (HandleClientTCPMessageMethod<ShowPlayerInLobbyMessage>) this::handleShowPlayerInLobby);
     }
 
     private void handleAddPlayer(AddPlayerMessage msg) {
@@ -156,7 +156,6 @@ public class SocketClientHandler implements Runnable {
         catch (ConnectionException e) {
             handleConnectionError(e);
         }
-
     }
 
     @SuppressWarnings("unchecked")
@@ -207,7 +206,7 @@ public class SocketClientHandler implements Runnable {
 
         List<PlayerInLobbyDTO> players = lobbyGame.getPlayers();
 
-        ServerMessage msg = new SelectedGameLobbyUpdate(players);
+        ServerMessage msg = new PlayerInLobbyUpdate(players);
 
         out.println(ServerUpdateMapper.convertServerMessage(msg));
     }
@@ -224,6 +223,15 @@ public class SocketClientHandler implements Runnable {
 
     private void handleAddNewGame(AddNewGameLobbyMessage message) {
         LobbyGameManager.addNewGameLobby(message.getGameParameters());
+    }
+
+    private void handleShowPlayerInLobby(ShowPlayerInLobbyMessage message) {
+        List<PlayerInLobbyDTO> players = lobbyGame.getPlayers();
+        for(PlayerInLobbyDTO playerInLobbyDTO : players) {
+            System.out.println(playerInLobbyDTO);
+        }
+        ServerMessage msg = new PlayerInLobbyUpdate(players);
+        out.println(ServerUpdateMapper.convertServerMessage(msg));
     }
 
     public Socket getSocket() {

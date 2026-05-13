@@ -9,12 +9,14 @@ import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.game.GameParameters;
+import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.utilities.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.utilities.CardId;
 
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.List;
+import java.util.Map;
 
 public class CliServerResponseHandler implements CliOutPrinter {
     private final OutputStream outputStream;
@@ -121,13 +123,13 @@ public class CliServerResponseHandler implements CliOutPrinter {
     }
 
     @Override
-    public void onConnectionToLobby(List<VirtualTotem> totems) {
+    public void onConnectionToLobby(Map<VirtualTotem, PlayerState> totems) {
         printStream.println("=== Giocatori nella lobby ===\n");
 
-        for (VirtualTotem totem : totems) {
+        for (VirtualTotem totem : totems.keySet()) {
             String nome = totem.getPlayerName();
             String colore = totem.getColorType().toString();   // o getColorName()
-            String stato = totem.getPlayerState().toString();   // es: CONNECTED, READY, ecc.
+            String stato = totems.get(totem).toString();   // es: CONNECTED, READY, ecc.
 
             printStream.println(String.format(
                     "• %s  |  Pedina: %s  |  Stato: %s",
@@ -152,10 +154,10 @@ public class CliServerResponseHandler implements CliOutPrinter {
     @Override
     public void onReadyToPlay(VirtualTotem totem) {
         if(totem.compare(cliContext.getTotem())) {
-            printStream.println("You're now playing a game");
+            printStream.println("You're ready");
         }
         else{
-            printStream.println("You're now ready to play a game!");
+            printStream.println(totem.getPlayerName()+ " is now ready to play a game!");
         }
     }
 
