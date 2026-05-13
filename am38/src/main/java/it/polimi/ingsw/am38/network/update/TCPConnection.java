@@ -28,12 +28,11 @@ public class TCPConnection implements IConnection {
     @Override
     public void updateStartGame(GameStateDTO gameStateDTO) {
         StartGameUpdate startGameUpdate = new StartGameUpdate(gameStateDTO);
-
-
         String json = ServerUpdateMapper.convertServerMessage(startGameUpdate);
-
         out.println(json);
         out.flush();
+        System.out.println(json);
+
     }
 
     @Override
@@ -43,6 +42,7 @@ public class TCPConnection implements IConnection {
         String json = ServerUpdateMapper.convertServerMessage(setPositionUpdate);
         out.println(json);
         out.flush();
+
     }
 
     @Override
@@ -97,7 +97,10 @@ public class TCPConnection implements IConnection {
 
     @Override
     public void updateError(ConnectionException error) {
-        //TODO
+        ErrorConnectionMessage errorConnectionMessage = new ErrorConnectionMessage(error);
+        String json = ServerUpdateMapper.convertServerMessage(errorConnectionMessage);
+        out.println(json);
+        out.flush();
     }
 
     @Override

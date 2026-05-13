@@ -91,11 +91,8 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     // LOGICA DI GIOCO
     @Override
     public void notifyStartGame(GameConfiguration gameConfiguration) {
-        System.out.println(">>> notifyStartGame");
         biddingTrail.init(gameConfiguration);
         cardOnBoard.init(gameConfiguration);
-        Collections.shuffle(playerOrder);
-
 
         for (Totem totem : gameConfiguration.getTotems()) {
             playerOrder.add(totem);
@@ -103,8 +100,6 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         }
 
         Collections.shuffle(playerOrder);
-
-        System.out.println(">>> chiamo updateStartGame");
         iVirtualView.updateStartGame(DTOMapper.getDTO(this));
     }
 

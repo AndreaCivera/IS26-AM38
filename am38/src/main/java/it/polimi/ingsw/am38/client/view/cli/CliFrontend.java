@@ -2,7 +2,7 @@ package it.polimi.ingsw.am38.client.view.cli;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.view.ClientFrontend;
-import it.polimi.ingsw.am38.client.view.cli.output.CliOutPrinter;
+import it.polimi.ingsw.am38.client.view.cli.output.CliPrinter;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
@@ -18,9 +18,9 @@ import java.util.Map;
 public class CliFrontend implements ClientFrontend {
 
     private final CliContext cliContext;
-    private final CliOutPrinter outPrinter;
+    private final CliPrinter outPrinter;
 
-    public CliFrontend(CliContext cliContext, CliOutPrinter outPrinter) {
+    public CliFrontend(CliContext cliContext, CliPrinter outPrinter) {
         if (cliContext == null) {
             throw new IllegalArgumentException("cliContext cannot be null");
         }

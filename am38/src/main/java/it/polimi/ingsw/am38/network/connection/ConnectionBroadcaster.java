@@ -47,7 +47,6 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
 
     @Override
     public void updateStartGame(GameStateDTO dto) {
-        System.out.println("Updating game state...");
         broadcast(conn -> {
             try {
                 conn.updateStartGame(dto);

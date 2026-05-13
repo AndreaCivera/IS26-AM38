@@ -123,19 +123,13 @@ public class DTOMapper {
         CardOnBoardDTO cardOnBoardDTO = getDTO(gameState.getCardOnBoard());
         BiddingTrailDTO biddingTrailDTO = getDTO(gameState.getBiddingTrail());
 
-        List<TotemDTO> totemDTOS = new ArrayList<>();
-        for (Totem totem : gameState.getPlayerOrder()) {
-            totemDTOS.add(new TotemDTO(totem));
-        }
-
         String gameName = gameState.getGameName();
 
         return new GameStateDTO(
                 gameName,
                 playerHandDTOS,
                 cardOnBoardDTO,
-                biddingTrailDTO,
-                totemDTOS
+                biddingTrailDTO
         );
     }
 }
