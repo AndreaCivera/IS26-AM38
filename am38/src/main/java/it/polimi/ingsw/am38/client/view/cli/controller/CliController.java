@@ -6,7 +6,7 @@ import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.client.view.cli.input.ParsedCommand;
 import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
-import it.polimi.ingsw.am38.client.view.cli.output.UIUpdater;
+import it.polimi.ingsw.am38.client.view.cli.output.CliOutPrinter;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewBottomRow;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewUpperRow;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardSelection;
@@ -25,21 +25,15 @@ public class CliController {
     private final CliContext cliContext;
     private final IConnectionToServer connectionToServer;
     private final CardSelectionResolver cardSelectionResolver;
-    private final ClientStateView clientStateView;
-    private final UIUpdater UIUpdater;
 
     private final Map<Class<? extends ParsedCommand>, Consumer<ParsedCommand>> handlers = new HashMap<>();
 
     public CliController(CliContext cliContext,
                          IConnectionToServer connectionToServer,
-                         CardSelectionResolver cardSelectionResolver,
-                         ClientStateView clientStateview,
-                         UIUpdater UIUpdater) {
+                         CardSelectionResolver cardSelectionResolver) {
         this.connectionToServer = connectionToServer;
         this.cliContext = cliContext;
         this.cardSelectionResolver = cardSelectionResolver;
-        this.clientStateView = clientStateview;
-        this.UIUpdater = UIUpdater;
         initHandlers();
     }
 
@@ -108,12 +102,16 @@ public class CliController {
         handlers.put(ReadyCommand.class, cmd -> {
             handleReady((ReadyCommand) cmd);
         });
+        handlers.put(AddNewGameParametersControl.class, cmd -> {
+             handleAddGameConfiguration((AddNewGameParametersControl) cmd);
+        });
     }
 
     private void showHelp() {
         System.out.println("""
                 help                                    show this help
                 games                                   show available games
+                create game <gameName> <numOfPlayers>   create a new game
                 select game <gameName>                  select a game to join
                 join <playerName> <color>               join a game
                 ready                                   mark yourself as read
@@ -143,6 +141,10 @@ public class CliController {
     }
 
     private void handlePickCard(PickCardCommand parsedCommand) {
+        if(cliContext.getState() != CliState.CHOOSING_CARD) {
+            System.err.println("You cannot pick a card");
+            return;
+        }
         CardSelection selection = cardSelectionResolver.resolveCardSelection(
                 parsedCommand.row(),
                 parsedCommand.index()
@@ -167,7 +169,7 @@ public class CliController {
     }
 
     private void handleShowBoard() {
-        VirtualGameState state = clientStateView.getVirtualGameState();
+        VirtualGameState state = cliContext.getVirtualGameState();
 
         if (state == null) {
             System.err.println("Board not available yet");
@@ -198,7 +200,7 @@ public class CliController {
             return;
         }
 
-        VirtualGameState state = clientStateView.getVirtualGameState();
+        VirtualGameState state = cliContext.getVirtualGameState();
         if (state == null || state.getPlayerHands() == null) {
             System.err.println("Tribe not available yet");
             return;
@@ -219,6 +221,7 @@ public class CliController {
 
     private void handleSelectGame(SelectGameCommand parsedCommand) {
         try {
+            cliContext.setGameName(parsedCommand.gameName());
             connectionToServer.selectLobbyGame(parsedCommand.gameName());
         } catch (RemoteException e) {
             System.err.println("Cannot select your game: " + e.getMessage());

@@ -57,6 +57,7 @@ public class ClientUpdateHandler implements Runnable {
             try {
                 ServerMessage msg = serverQueue.take();
                 dispatch(msg);
+                System.out.println("Starting game " + msg.getClass().getSimpleName());
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 running = false;
@@ -131,7 +132,7 @@ public class ClientUpdateHandler implements Runnable {
     }
 
     private void handle(ErrorSocketConnectionMessage update) {
-        // TODO: gestire errore socket
+       view.onSocketConnectionError();
     }
 
     private void handle(ErrorGameMessage update) {
@@ -139,7 +140,7 @@ public class ClientUpdateHandler implements Runnable {
     }
 
     private void handle(ErrorConnectionMessage update) {
-        // TODO: gestire errore connessione
+        view.onConnectionError(update.getConnectionException().getErrorType());
     }
 
 
@@ -157,10 +158,6 @@ public class ClientUpdateHandler implements Runnable {
 
     private void handle(Pong pong) {
         heartbeatManager.notifyPong();
-    }
-
-    public MessageServerQueue getServerQueue() {
-        return serverQueue;
     }
 
     public void stop() {

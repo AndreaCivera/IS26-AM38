@@ -2,6 +2,7 @@ package it.polimi.ingsw.am38.client.view.cli;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.ClientStateView;
+import it.polimi.ingsw.am38.client.view.ClientSessionContext;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 
@@ -12,7 +13,60 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class CliContext implements ClientStateView {
-    private AtomicReference<CliState> state;
+    private final ClientSessionContext sessionContext;
+    private final AtomicReference<CliState> state;
+    private final AtomicReference<List<GameParameters>> gameParameters;
+
+    public CliContext(CliState initialState, ClientSessionContext sessionContext) {
+        this.state = new AtomicReference<>(initialState);
+        this.sessionContext = sessionContext;
+        this.gameParameters = new AtomicReference<>(new ArrayList<>());
+    }
+
+    public CliState getState() {
+        return state.get();
+    }
+
+    public void setState(CliState state) {
+        this.state.set(state);
+    }
+
+    public boolean isRunning() {
+        return sessionContext.isRunning();
+    }
+
+    public void stop() {
+        sessionContext.stop();
+    }
+
+    public Totem getTotem() {
+        return sessionContext.getTotem();
+    }
+
+    public void setTotem(Totem totem) {
+        sessionContext.setTotem(totem);
+    }
+
+    public String getGameName() {
+        return sessionContext.getGameName();
+    }
+
+    public void setGameName(String gameName) {
+        sessionContext.setGameName(gameName);
+    }
+
+    @Override
+    public VirtualGameState getVirtualGameState() {
+        return sessionContext.getVirtualGameState();
+    }
+
+    @Override
+    public void setVirtualGameState(VirtualGameState virtualGameState) {
+        sessionContext.setVirtualGameState(virtualGameState);
+    }
+
+
+    /*private AtomicReference<CliState> state;
     private AtomicReference<String> gameName;
     private AtomicBoolean running = new AtomicBoolean(true);
     private AtomicReference<Totem> totem;
@@ -86,5 +140,6 @@ public class CliContext implements ClientStateView {
 
     public void setVirtualGameState(VirtualGameState virtualGameState) {
         this.virtualGameState.set(virtualGameState);
-    }
+    }*/
+
 }

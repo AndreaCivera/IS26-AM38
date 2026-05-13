@@ -1,7 +1,8 @@
 package it.polimi.ingsw.am38.client.virtualmodel;
 
 import it.polimi.ingsw.am38.DTO.*;
-import it.polimi.ingsw.am38.network.message.PlayerState;
+import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
+import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.utilities.CardId;
 
 import java.util.ArrayList;
@@ -126,8 +127,8 @@ public class DTOVirtualMapper {
                 convertTo(playerHandDTO.totem()),
                 new VirtualScoringTable(
                         convertTo(playerHandDTO.modifiers()),
-                        playerHandDTO.foodPoints(),
-                        playerHandDTO.prestigePoints(),
+                        new FoodPoint(playerHandDTO.foodPoints()),
+                        new PrestigePoint(playerHandDTO.prestigePoints()),
                         playerHandDTO.charactersByType(),
                         playerHandDTO.inventionsByType(),
                         playerHandDTO.buildingDiscountPoints()

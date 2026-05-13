@@ -10,8 +10,8 @@ import java.util.Map;
 
 public record PlayerHandDTO(
         TotemDTO totem,
-        FoodPoint foodPoints,
-        PrestigePoint prestigePoints,
+        Integer foodPoints,
+        Integer prestigePoints,
         Integer totalCharacters,
         Map<CharacterType, Integer> charactersByType,
         Map<Invention, Integer> inventionsByType,

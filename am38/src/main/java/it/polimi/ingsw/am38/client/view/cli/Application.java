@@ -1,7 +1,6 @@
-package it.polimi.ingsw.am38.client.view.cli;
+/*package it.polimi.ingsw.am38.client.view.cli;
 
 import it.polimi.ingsw.am38.client.ClientLaunchOptions;
-import it.polimi.ingsw.am38.client.ClientStateView;
 import it.polimi.ingsw.am38.client.GameContext;
 import it.polimi.ingsw.am38.client.view.StartupTui;
 import it.polimi.ingsw.am38.client.view.ViewType;
@@ -9,14 +8,16 @@ import it.polimi.ingsw.am38.client.view.cli.controller.CliController;
 import it.polimi.ingsw.am38.client.view.cli.input.CommandParser;
 import it.polimi.ingsw.am38.client.view.cli.input.InputReader;
 import it.polimi.ingsw.am38.client.view.cli.input.ParsedCommand;
-import it.polimi.ingsw.am38.client.view.cli.output.UIUpdater;
-import it.polimi.ingsw.am38.client.view.cli.output.CliServerResponseHandler;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardSelectionResolver;
 import it.polimi.ingsw.am38.client.network.ClientUpdateHandler;
 import it.polimi.ingsw.am38.client.network.HeartbeatManager;
 import it.polimi.ingsw.am38.client.network.MessageServerQueue;
 import it.polimi.ingsw.am38.client.network.connection.ConnectionFactory;
+import it.polimi.ingsw.am38.client.network.connection.ConnectionProtocol;
+import it.polimi.ingsw.am38.guiTom.GuiContext;
+import it.polimi.ingsw.am38.guiTom.GuiRouter;
 import it.polimi.ingsw.am38.network.ConfigLoader;
+import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -25,7 +26,7 @@ import java.util.concurrent.Executors;
 
 public class Application {
     public static void main(String[] args) {
-        CliContext context = new CliContext(CliState.MAIN_MENU);
+        CliContext context = new CliContext(CliState.MAIN_MENU, true);
         InputReader inputReader = new InputReader(new InputStreamReader(System.in));
 
         ExecutorService executorService = Executors.newSingleThreadScheduledExecutor();
@@ -38,8 +39,13 @@ public class Application {
             StartupTui startupTui = new StartupTui(inputReader);
             ClientLaunchOptions clientLaunchOptions = startupTui.askLaunchOptions();
             if (clientLaunchOptions.viewType() == ViewType.GUI) {
+
                 // TODO: pass launch options / connection / context to GUI bootstrap
                 System.out.println("GUI selected. GUI startup not implemented in this branch yet.");
+
+
+
+
                 return;
             }
             connectionToServer = ConnectionFactory.createConnection(clientLaunchOptions.connectionProtocol(), configLoader, messageServerQueue);
@@ -60,11 +66,7 @@ public class Application {
 
             CardSelectionResolver resolver = new CardSelectionResolver(context);
 
-            ClientStateView view = context;
-
-            UIUpdater printer = new CliServerResponseHandler(System.out,context);
-
-            CliController controller = new CliController(context, connectionToServer, resolver,view,printer);
+            CliController controller = new CliController(context, connectionToServer, resolver, context);
 
             System.out.println("CLI started. Type 'help' to show commands");
 
@@ -75,7 +77,6 @@ public class Application {
 
                 if (input == null) {
                     context.stop();
-                    break;
                 }
                 ParsedCommand parsedCommand = commandParser.parse(input);
                 controller.handleCommand(parsedCommand);
@@ -90,3 +91,4 @@ public class Application {
         }
     }
 }
+*/

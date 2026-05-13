@@ -11,16 +11,20 @@ import java.util.List;
 
 public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextStateSetter{
     private TurnMachineState state;
+    private final IVirtualView virtualView;
 
     public TurnMachine(IVirtualView virtualView) {
+        this.virtualView = virtualView;
         this.state = TurnMachineState.IDLE;
-        state.setGameGameVirtualView(new GameState(virtualView), virtualView);
         state.setTurnMachineNextStateSetter(this);
     }
 
     @Override
     public void startGame(GameConfiguration gameConfiguration){
+        System.out.println(">>> TurnMachine startGame");
         state = TurnMachineState.INIT_GAME;
+        GameState gameState = new GameState(virtualView);
+        state.setGameGameVirtualView(gameState, virtualView);
         state.startGame(gameConfiguration);
     }
 

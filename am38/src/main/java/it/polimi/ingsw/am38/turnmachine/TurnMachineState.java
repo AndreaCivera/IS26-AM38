@@ -14,6 +14,8 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
     INIT_GAME{
         @Override
         public void startGame(GameConfiguration gameConfiguration){
+            System.out.println(">>> INIT_GAME startGame chiamato");
+            System.out.println(">>> gameState = " + gameState);
             gameState.notifyStartGame(gameConfiguration);
             transitionToNextState();
         }

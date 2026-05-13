@@ -23,6 +23,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = GameLobbyListUpdate.class, name = "GAME_LOBBY_LIST"),
         @JsonSubTypes.Type(value = PlayerInLobbyUpdate.class, name = "PLAYER_IN_LOBBY"),
         @JsonSubTypes.Type(value = Pong.class, name = "PONG"),
+        @JsonSubTypes.Type(value = StartGameUpdate.class, name = "START_GAME"),
 })
 
 public abstract class ServerMessage {
