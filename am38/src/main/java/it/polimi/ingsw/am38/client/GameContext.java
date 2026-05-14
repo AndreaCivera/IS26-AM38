@@ -16,9 +16,8 @@ import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.utilities.CardId;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class GameContext implements IView {
 
@@ -51,37 +50,31 @@ public class GameContext implements IView {
         this.sessionContext.setVirtualGameState(startGameVirtualGameState);
 
         if (virtualGameState.getPlayerHands() != null) {
-            startGameVirtualGameState.setTotemsOrder(virtualGameState.getPlayerHands()
-                    .stream()
-                    .map(VirtualPlayerHand::getTotem)
-                    .toList());
+            startGameVirtualGameState.setTotemsOrder(
+                    new LinkedList<>(
+                            virtualGameState.getPlayerHands()
+                                    .stream()
+                                    .map(VirtualPlayerHand::getTotem)
+                                    .toList()
+                    )
+            );
         }
 
         frontend.onStartGame(this.virtualGameState);
     }
 
+
     @Override
     public void onSetPosition(VirtualTotem totem, Integer position) {
-        System.out.println("scemo");
         virtualGameState.getBiddingTrail()
                 .getBiddingCells()
                 .get(position)
                 .setTotem(totem);
+
         List<VirtualTotem> virtualTotemsOrder = virtualGameState.getTotemsOrder();
 
-        virtualTotemsOrder.removeFirst();
+        virtualTotemsOrder.remove(0);
 
-        if (virtualTotemsOrder.isEmpty()) {
-            virtualTotemsOrder = virtualGameState
-                    .getBiddingTrail()
-                    .getBiddingCells()
-                    .stream()
-                    .filter(cell -> cell.getTotem() != null)
-                    .map(VirtualBiddingCell::getTotem)
-                    .toList();
-        }
-
-        sessionContext.setVirtualGameState(virtualGameState);
         frontend.onSetPosition(totem, position);
     }
 

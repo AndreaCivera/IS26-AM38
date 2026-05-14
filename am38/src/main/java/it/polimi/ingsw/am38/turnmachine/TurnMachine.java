@@ -55,10 +55,7 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
     }
 
     @Override
-    public void chooseCard(List<Characters> selectedCharacters,
-                           List<Building> selectedBuildings,
-                           Totem totem) {
-
+    public void chooseCard(List<Characters> selectedCharacters,List<Building> selectedBuildings,Totem totem) {
         try {
             state.chooseCard(this, selectedCharacters, selectedBuildings, totem);
         } catch (GameException e) {
@@ -68,6 +65,6 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
 
     @Override
     public void playerDisconnected(Totem totem) {
-        // TODO
+        gameState.notifyDisconnectedPlayer(totem);
     }
 }

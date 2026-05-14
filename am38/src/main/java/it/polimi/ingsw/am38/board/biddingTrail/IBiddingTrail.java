@@ -20,4 +20,6 @@ public interface IBiddingTrail extends INextRoundListener, IBiddingTrailListenin
 
     @Override
     Action getAction(Totem totem);
+
+    void playerDisconnected(Totem totem);
 }

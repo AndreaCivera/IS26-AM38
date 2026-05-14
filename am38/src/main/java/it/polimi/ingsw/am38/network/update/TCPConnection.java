@@ -67,6 +67,7 @@ public class TCPConnection implements IConnection {
         String json = ServerUpdateMapper.convertServerMessage(chooseCardUpdate);
         out.println(json);
         out.flush();
+        System.out.println(json);
     }
 
     @Override

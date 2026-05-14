@@ -15,4 +15,5 @@ public interface IVirtualView {
     void updateEndGame(ScoringResultsDTO scoringResultsDTO);
     void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList);
     void updateGameException(GameException gameException);
+    void updatePlayerDisconnected(TotemDTO totemDTO);
 }

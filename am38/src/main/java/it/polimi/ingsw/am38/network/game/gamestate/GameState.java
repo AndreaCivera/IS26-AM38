@@ -43,9 +43,9 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     private final PlayerTurnObserver playerTurnEnabler;
     private final NextRoundObserver  nextRoundEnabler;
 
-    List<Totem> playerOrder;
+    private List<Totem> playerOrder;
     private Totem extraCardPlayer;
-    IVirtualView iVirtualView;
+    private IVirtualView iVirtualView;
 
     public GameState(IVirtualView iVirtualView) {
         this.players = new LinkedList<>();
@@ -98,7 +98,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
             playerOrder.add(totem);
             players.add(new PlayerHand(totem));
         }
-
+        this.gameName = gameConfiguration.getGameName();
         iVirtualView.updateStartGame(DTOMapper.getDTO(this));
     }
 
@@ -106,9 +106,9 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     public void notifySetPosition(Totem totem, Integer position) {
         if(totem.equals(playerOrder.getFirst())) {
             biddingTrail.placeTotem(totem, position);
-            playerOrder.removeFirst();
+            playerOrder.remove(0);
             iVirtualView.updateSetPosition(new TotemDTO(totem), position);
-            System.out.println("Update");
+            System.out.println(totem.getPlayerName());
         }
         else throw new GameException("Puzzone non è il tuo turno", ErrorType.NO_CURRENT_PLAYER, totem);
     }
@@ -158,7 +158,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
                 cardDTOS.add(DTOMapper.getDTO(card));
             }
             iVirtualView.updateChooseCard(new TotemDTO(totem),  cardDTOS);
-            playerOrder.remove(totem);
+            playerOrder.remove(0);
         }
     }
 
@@ -180,7 +180,9 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
     @Override
     public void notifyDisconnectedPlayer(Totem totem) {
-        //TODO
+        playerOrder.remove(totem);
+        biddingTrail.playerDisconnected(totem);
+        iVirtualView.updatePlayerDisconnected(new TotemDTO(totem));
     }
 
     @Override
@@ -211,12 +213,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         return biddingTrail;
     }
 
-    public List<Totem> getPlayerOrder() {
-        return playerOrder;
-    }
-
     public String getGameName() {
-        //TODO
-        return "TODO";
+        return gameName;
     }
 }

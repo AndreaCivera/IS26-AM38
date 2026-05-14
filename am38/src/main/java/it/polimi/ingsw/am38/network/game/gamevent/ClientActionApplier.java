@@ -65,5 +65,4 @@ public class ClientActionApplier implements IGameEventReceiver {
     public void startGame(GameConfiguration gameConfiguration) {
         controller.startGame(gameConfiguration);
     }
-
 }

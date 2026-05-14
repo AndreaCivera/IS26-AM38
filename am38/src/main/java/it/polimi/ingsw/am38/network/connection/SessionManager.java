@@ -60,23 +60,8 @@ public class SessionManager {
 
     public void removePlayer(Totem totemId) {
         PlayerSession removed = sessions.remove(totemId);
-
         if (removed != null) {
             removed.closeSession();
-
-            // Notifica agli altri (opzionale)
-            List<PlayerSession> snapshot = new ArrayList<>(sessions.values());
-
-            for (PlayerSession s : snapshot) {
-                try {
-                    if (!s.isDisconnected()) {
-                        // Se hai un metodo tipo updateRemovePlayer, mettilo qui
-                        // s.getConnection().updateRemovePlayer(new TotemDTO(totemId));
-                    }
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
         }
     }
 

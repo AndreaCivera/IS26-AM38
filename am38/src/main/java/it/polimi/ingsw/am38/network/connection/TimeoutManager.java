@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.network.connection;
 
 import it.polimi.ingsw.am38.network.game.LobbyGame;
+import it.polimi.ingsw.am38.network.game.gamevent.event.PlayerDisconnected;
 
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -41,6 +42,7 @@ public class TimeoutManager{
 
     private void handleDisconnect(PlayerSession session) {
         sessionManager.removePlayer(session.getTotem());
+        lobby.onPlayerDisconnected(session.getTotem());
     }
 
     private void stop() {

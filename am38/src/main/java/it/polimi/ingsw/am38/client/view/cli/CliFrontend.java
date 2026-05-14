@@ -4,6 +4,7 @@ import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.view.ClientApplication;
 import it.polimi.ingsw.am38.client.view.ClientFrontend;
 import it.polimi.ingsw.am38.client.view.cli.output.CliPrinter;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualBiddingCell;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
@@ -14,6 +15,7 @@ import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -72,30 +74,64 @@ public class CliFrontend implements ClientFrontend {
     }
 
     @Override
-    public void onSetPosition(
-            VirtualTotem totem,
-            Integer position
-    ) {
+    public void onSetPosition(VirtualTotem totem, Integer position) {
         outPrinter.onSetPosition(totem, position);
-        Totem myTotem = cliContext.getTotem();
-        VirtualTotem firstTotem = cliContext.getVirtualGameState().getPlayerHands().getFirst().getTotem();
-        VirtualTotem lastTotem = cliContext.getVirtualGameState().getPlayerHands()
-                .getLast()
-                .getTotem();
 
-        boolean amIFirst = firstTotem.compare(myTotem);
-        boolean isLastPlayer = lastTotem.equals(totem);
+        System.out.println("> Il totem " + totem.getPlayerName() + " ha effettuato la sua mossa");
 
-        if (isLastPlayer) {
-            if (amIFirst) {
-                cliContext.setState(CliState.CHOOSING_CARD);
+        List<VirtualTotem> order = cliContext
+                .getVirtualGameState()
+                .getTotemsOrder();
+
+        if (!order.isEmpty()) {
+            VirtualTotem current = order.get(0);
+
+            System.out.println("> Prossimo turno: " + current.getPlayerName());
+
+            if (current.compare(cliContext.getTotem())) {
+                System.out.println("> Choose your starting position.");
+                cliContext.setState(CliState.CHOOSING_POSITION);
             } else {
+                System.out.println("> È il turno di un altro giocatore...");
                 cliContext.setState(CliState.WAITING_TURN);
             }
-        } else {
-            cliContext.setState(CliState.WAITING_TURN);
+            return;
         }
-        System.out.println("--> Turn position: " + totem.getPlayerName());
+
+        System.out.println("> Tutti i giocatori hanno giocato. Ora si pescano le carte...");
+
+        List<VirtualTotem> newOrder = new LinkedList<>();
+
+        for (VirtualBiddingCell cell :
+                cliContext.getVirtualGameState().getBiddingTrail().getBiddingCells()) {
+
+            if (cell.getTotem() != null) {
+                newOrder.add(cell.getTotem());
+                System.out.println("> Aggiunto: " + cell.getTotem());
+            }
+        }
+
+        cliContext.getVirtualGameState().setTotemsOrder(newOrder);
+
+        System.out.println("> Nuovo ordine di gioco:");
+        newOrder.forEach(x -> System.out.println(x.getPlayerName()));
+
+        if (!newOrder.isEmpty()) {
+            VirtualTotem first = newOrder.getFirst();
+
+            System.out.println("> Primo giocatore del nuovo round: " + first);
+
+            if (first.compare(cliContext.getTotem())) {
+                System.out.println("> Inizia il nuovo round! Scegli una carta.");
+                cliContext.setState(CliState.CHOOSING_CARD);
+            } else {
+                System.out.println("> Nuovo round iniziato. Attendi il tuo turno.");
+                cliContext.setState(CliState.WAITING_TURN);
+            }
+            return;
+        }
+
+        throw new RuntimeException("Set position rotta");
     }
 
     @Override

@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.network.game;
 
 import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
+import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.*;
@@ -18,7 +19,6 @@ import it.polimi.ingsw.am38.network.request.EventQueue;
 import it.polimi.ingsw.am38.network.request.IGameEventReceiver;
 import it.polimi.ingsw.am38.network.server.RmiClientHandler;
 import it.polimi.ingsw.am38.network.server.SocketClientHandler;
-import it.polimi.ingsw.am38.network.servermessage.SetPositionUpdate;
 import it.polimi.ingsw.am38.network.update.RMIConnection;
 import it.polimi.ingsw.am38.network.update.TCPConnection;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
@@ -69,6 +69,7 @@ public class LobbyGame implements Runnable {
         registerHandler(ConnectSocketPlayer.class, this::connectLobby);
         registerHandler(ConnectRmiPlayer.class, this::connectLobby);
         registerHandler(PingEvent.class, this::playerConnectionAlive);
+        registerHandler(PlayerDisconnected.class,this::hancleDisconnection);
     }
 
     @Override
@@ -244,6 +245,10 @@ public class LobbyGame implements Runnable {
         messageReceiver.handle(e);
     }
 
+    private void hancleDisconnection(PlayerDisconnected playerDisconnected) {
+       messageReceiver.handle(playerDisconnected);
+    }
+
     private void dispatch(GameEvent event)
             throws ConnectionException, GameException, SocketException, RmiException {
 
@@ -281,8 +286,15 @@ public class LobbyGame implements Runnable {
         }
     }
 
-    public List<Totem> getActivePlayer(){
-        return sessionManager.getAllTotems();
+    public void onPlayerDisconnected(Totem totem){
+        if(gameStarted) {
+            addGameEvent(new PlayerDisconnected(totem));
+        }
+        else {
+            sessionManager.removePlayer(totem);
+            connectionBroadcaster.updatePlayerDisconnected(new TotemDTO(totem));
+        }
     }
+
     public List<PlayerInLobbyDTO> getPlayers(){return sessionManager.getPlayerStateMap(); }
 }

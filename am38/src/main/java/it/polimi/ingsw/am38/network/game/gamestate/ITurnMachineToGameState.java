@@ -16,6 +16,7 @@ public interface ITurnMachineToGameState {
     void notifyChooseCard(List<Characters> selectedCharacters, List<Building> selectedBuildings, Totem totem); // throws NoValidDrawnCardException, NoCurrentPlayerActionException;
 
     void notifyEventApplication();
+    
     Integer getCurrentRound();
 
     void notifyEndGame();

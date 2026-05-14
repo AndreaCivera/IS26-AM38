@@ -68,13 +68,6 @@ public class CliController {
 
             try {
                 connectionToServer.addPlayer(c.color(), c.playerName());
-                List<VirtualTotem> totems = cliContext.getVirtualGameState().getPlayersInLobby();
-                for(VirtualTotem totem : totems) {
-                    if(totem.getColorType().equals(c.color())){
-                        System.out.println("This color has already been chosen");
-                        cliContext.setState(CliState.LOBBY);
-                    }
-                }
             } catch (RemoteException e) {
                 System.err.println("Errore RMI " + e.getMessage());
             }

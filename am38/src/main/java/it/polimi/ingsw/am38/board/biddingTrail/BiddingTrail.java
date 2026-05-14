@@ -128,4 +128,16 @@ public class BiddingTrail implements IBiddingTrail{
         return orderPath.placeTotem(totem);
     }
 
+    public void playerDisconnected(Totem totem){
+        for(BiddingCell cell : biddingCells){
+            if(!cell.isFree()){
+                if(cell.getTotem().equals(totem)){
+                    cell.clear();
+                }
+            }
+        }
+    };
+
+
+
 }

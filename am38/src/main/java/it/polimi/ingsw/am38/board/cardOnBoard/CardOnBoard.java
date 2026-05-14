@@ -111,6 +111,10 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
 
         playDeck = new Deck(1, config.getNumOfPlayer(), DeckType.PLAYDECK);
         buildingDeck = new Deck(1, config.getNumOfPlayer(), DeckType.BUILDINGDECK);
+
+        playDeck.shuffle();
+        buildingDeck.shuffle();
+
         this.numOfPlayers = config.getNumOfPlayer();
         initTable();
 

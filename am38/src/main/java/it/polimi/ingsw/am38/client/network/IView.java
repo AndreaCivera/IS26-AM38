@@ -41,5 +41,4 @@ public interface IView {
     void onConnectionError(ConnectionErrorType errorType);
 
     void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby);
-
 }

@@ -76,7 +76,6 @@ public class PlayerSession {
     }
 
     public synchronized void closeSession() {
-        // Idempotenza: eseguito una sola volta
         if (disconnected) {
             return;
         }
@@ -89,7 +88,6 @@ public class PlayerSession {
                 connection.close();
             }
         } catch (Exception e) {
-            // Evita che un errore rompa il thread chiamante
             e.printStackTrace();
         }
 
