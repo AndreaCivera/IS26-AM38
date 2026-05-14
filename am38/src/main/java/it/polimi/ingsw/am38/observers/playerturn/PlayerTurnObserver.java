@@ -46,12 +46,19 @@ public class PlayerTurnObserver {
     }
 
     public void applyPlayerTurn(List<Characters> selectedCharacters, List<Building> selectedBuildings, Totem totem){
+        if (selectedCharacters == null) {
+            selectedCharacters = new ArrayList<>();
+        }
+        if (selectedBuildings == null) {
+            selectedBuildings = new ArrayList<>();
+        }
         Action action = biddingTrail.getAction(totem);
+        //TODO RIPRENDI DA QUA (LA LAMBDA è ROTTA)
         PlayerHand player = playerHands.stream()
                 .filter(p -> p.getTotem().equals(totem))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Totem not found"));
-
+        System.out.println("Mi rompo qua");
         if(action.getFoodGains().getValue() == 0){
             try{
                 cardOnBoard.drawSetOfCard(biddingTrail.getAction(totem), selectedCharacters, selectedBuildings);

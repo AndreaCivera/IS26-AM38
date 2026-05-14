@@ -23,7 +23,6 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
     }
 
     public void setState(TurnMachineState state) {
-        System.out.println("STATE CHANGE: " + this.state + " -> " + state);
         this.state = state;
     }
 
@@ -47,7 +46,6 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
     @Override
     public void setPosition(Totem totem, Integer position) {
         try {
-            System.out.println("CURRENT STATE: " + state);
             state.setPosition(this, totem, position);
         } catch (GameException e) {
             virtualView.updateGameException(e);
