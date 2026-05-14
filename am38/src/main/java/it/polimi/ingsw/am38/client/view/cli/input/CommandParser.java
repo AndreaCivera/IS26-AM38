@@ -20,6 +20,7 @@ public class CommandParser {
             case "games", "g" -> parseGames(tokens);
             case "select", "s" -> parseSelect(tokens);
             case "players", "others" -> parseShowPlayersInLobby(tokens);
+            case "colors", "col", "color" -> parseColors(tokens);
             case "join", "j" -> parseJoin(tokens);
             case "ready", "r" -> parseReady(tokens);
             case "board", "b" -> parseBoard(tokens);
@@ -152,5 +153,11 @@ public class CommandParser {
         }
         Integer numberOfPlayers = Integer.parseInt(tokens[3]);
         return new AddNewGameParametersControl(new GameParameters(numberOfPlayers, tokens[2]));
+    }
+    private ParsedCommand parseColors(String[] tokens) {
+        if(tokens.length!=1){
+            return new InvalidCommand("Usage: colors");
+        }
+        return new ColorsCommand();
     }
 }

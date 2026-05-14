@@ -79,10 +79,10 @@ public class StartupTui {
                 throw new IOException("Input closed");
             }
             switch (input.trim()) {
-                case "y","yes","sì","s", "si" -> {
+                case "y","yes","sì","s", "si", "Y", "YES" -> {
                     return true;
                 }
-                case "n", "no" -> {
+                case "n", "no", "NO", "N" -> {
                     return false;
                 }
                 default -> System.out.println("Scelta non valida. Inserisci y o n\n");

@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.client.view.cli;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.client.view.ClientApplication;
 import it.polimi.ingsw.am38.client.view.ClientFrontend;
 import it.polimi.ingsw.am38.client.view.cli.output.CliPrinter;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
@@ -175,7 +176,8 @@ public class CliFrontend implements ClientFrontend {
 
     @Override
     public void onSocketConnectionError() {
-        cliContext.setState(CliState.MAIN_MENU);
+        ClientApplication clientApplication = new ClientApplication();
+        clientApplication.start();
         outPrinter.onConnectionServerFailed();
     }
 

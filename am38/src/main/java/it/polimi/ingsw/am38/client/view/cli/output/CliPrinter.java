@@ -17,7 +17,7 @@ import java.io.PrintStream;
 import java.util.List;
 import java.util.Map;
 
-public class CliPrinter {
+public class CliPrinter implements UIUpdater {
     private final OutputStream outputStream;
     private final PrintStream printStream;
     private final CliContext cliContext;

@@ -14,6 +14,7 @@ import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
 import it.polimi.ingsw.am38.client.view.cli.rendering.BiddingTrailView;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewPlayer;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 
 import java.rmi.RemoteException;
 import java.util.*;
@@ -67,6 +68,13 @@ public class CliController {
 
             try {
                 connectionToServer.addPlayer(c.color(), c.playerName());
+                List<VirtualTotem> totems = cliContext.getVirtualGameState().getPlayersInLobby();
+                for(VirtualTotem totem : totems) {
+                    if(totem.getColorType().equals(c.color())){
+                        System.out.println("This color has already been chosen");
+                        cliContext.setState(CliState.LOBBY);
+                    }
+                }
             } catch (RemoteException e) {
                 System.err.println("Errore RMI " + e.getMessage());
             }
@@ -104,6 +112,9 @@ public class CliController {
         handlers.put(AddNewGameParametersControl.class, cmd -> {
              handleAddGameConfiguration((AddNewGameParametersControl) cmd);
         });
+        handlers.put(ColorsCommand.class, cmd -> {
+            handleColors((ColorsCommand) cmd);
+        });
     }
 
     private void showHelp() {
@@ -112,6 +123,7 @@ public class CliController {
                 games                                   show available games
                 create game <gameName> <numOfPlayers>   create a new game
                 select game <gameName>                  select a game to join
+                colors                                  show available colors
                 join <playerName> <color>               join a game
                 ready                                   mark yourself as read
                 players                                 show other players in lobby
@@ -259,6 +271,21 @@ public class CliController {
             System.err.println("Cannot add game: " + e.getMessage());
         }
 
+    }
+    private void handleColors(ColorsCommand parsedCommand) {
+        if(cliContext.getState() != CliState.LOBBY){
+            System.err.println("You cannot choose a color now");
+        }
+        else{
+            System.out.println("""
+                    Available colors:
+                    YELLOW
+                    ORANGE
+                    CYAN 
+                    WHITE
+                    BLACK
+                    """);
+        }
     }
 }
 
