@@ -9,18 +9,26 @@ import java.io.InputStreamReader;
 
 public class ClientApplication {
 
-    static void main(String[] args) {
-        try{
+    public static void main(String[] args) {
+        new ClientApplication().start();
+    }
+
+    public void start() {
+        try {
             ConfigLoader configLoader = new ConfigLoader("config.properties");
-            StartupTui startupTui = new StartupTui(new InputReader(new InputStreamReader(System.in)));
+
+            StartupTui startupTui =
+                    new StartupTui(new InputReader(new InputStreamReader(System.in)));
+
             ClientLaunchOptions options = startupTui.askLaunchOptions();
 
-            if(options.viewType() == ViewType.CLI){
+            if (options.viewType() == ViewType.CLI) {
                 new CliBootstrap().start(options, configLoader);
-            } else{
+            } else {
                 new GuiBootstrap().start(options, configLoader);
             }
-        } catch(IOException e){
+
+        } catch (IOException e) {
             System.out.println("Startup error: " + e.getMessage());
         }
     }

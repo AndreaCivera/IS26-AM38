@@ -14,6 +14,7 @@ import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
 import it.polimi.ingsw.am38.client.view.cli.rendering.BiddingTrailView;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewPlayer;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 
 import java.rmi.RemoteException;
 import java.util.*;
@@ -67,6 +68,13 @@ public class CliController {
 
             try {
                 connectionToServer.addPlayer(c.color(), c.playerName());
+                List<VirtualTotem> totems = cliContext.getVirtualGameState().getPlayersInLobby();
+                for(VirtualTotem totem : totems) {
+                    if(totem.getColorType().equals(c.color())){
+                        System.out.println("This color has already been chosen");
+                        cliContext.setState(CliState.LOBBY);
+                    }
+                }
             } catch (RemoteException e) {
                 System.err.println("Errore RMI " + e.getMessage());
             }
