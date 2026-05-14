@@ -3,7 +3,6 @@ package it.polimi.ingsw.am38.client.network;
 import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
 import it.polimi.ingsw.am38.client.virtualmodel.DTOVirtualMapper;
-import it.polimi.ingsw.am38.client.virtualmodel.StartGameVirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.network.message.PlayerState;
@@ -57,7 +56,6 @@ public class ClientUpdateHandler implements Runnable {
             try {
                 ServerMessage msg = serverQueue.take();
                 dispatch(msg);
-                System.out.println("Starting game " + msg.getClass().getSimpleName());
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 running = false;
@@ -105,8 +103,8 @@ public class ClientUpdateHandler implements Runnable {
     }
 
     private void handle(StartGameUpdate update) {
-        StartGameVirtualGameState gameState =
-                DTOVirtualMapper.convertToStartGame(update.getGameStateDTO());
+        VirtualGameState gameState =
+                DTOVirtualMapper.convertTo(update.getGameStateDTO());
         view.onStartGame(gameState);
     }
 

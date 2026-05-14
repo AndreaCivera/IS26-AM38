@@ -248,6 +248,9 @@ public class CliController {
     }
 
     private void handleReady(ReadyCommand parsedCommand) {
+        if (cliContext.getState() != CliState.LOBBY) {
+            System.err.println("You cannot set ready");
+        }
         try {
             cliContext.setState(CliState.WAITING_SERVER);
             connectionToServer.readyToPlay();

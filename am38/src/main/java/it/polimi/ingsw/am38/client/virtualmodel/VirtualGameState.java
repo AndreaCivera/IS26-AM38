@@ -9,12 +9,13 @@ public class VirtualGameState{
     private VirtualBiddingTrail biddingTrail;
     private VirtualCardOnBoard cardOnBoard;
     private List<VirtualPlayerHand> playerHands;
+    private List<VirtualTotem>  totemsOrder;
 
-    public VirtualGameState(String gameName, VirtualBiddingTrail biddingTrail, VirtualCardOnBoard cardOnBoard) {
+    public VirtualGameState(String gameName, List<VirtualPlayerHand> playerHands, VirtualBiddingTrail biddingTrail, VirtualCardOnBoard cardOnBoard) {
         this.gameName = gameName;
         this.biddingTrail = biddingTrail;
         this.cardOnBoard = cardOnBoard;
-        this.playerHands = new ArrayList<>();
+        this.playerHands = playerHands;
     }
 
     public VirtualGameState(){
@@ -52,16 +53,16 @@ public class VirtualGameState{
         this.cardOnBoard = cardOnBoard;
     }
 
-    public void addTotem(VirtualTotem totem) {
-        playerHands.add(new VirtualPlayerHand(totem, null));
-    }
-
-    public List<VirtualTotem> getPlayersInLobby() {
-        return playerHands.stream().map(c-> c.getTotem()).toList();
-    }
-
     public void add(StartGameVirtualGameState startGameVirtualGameState) {
         this.biddingTrail = startGameVirtualGameState.getBiddingTrail();
         this.cardOnBoard = startGameVirtualGameState.getCardOnBoard();
+    }
+
+    public void setTotemsOrder(List<VirtualTotem> totemsOrder) {
+        this.totemsOrder = totemsOrder;
+    }
+
+    public List<VirtualTotem> getTotemsOrder() {
+        return totemsOrder;
     }
 }

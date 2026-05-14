@@ -81,12 +81,10 @@ public class SessionManager {
     }
 
     public boolean isAlreadyChosen(ColorType colorType, String playerName) {
-        // Snapshot = consistenza migliore
         List<Totem> snapshot = new ArrayList<>(sessions.keySet());
 
         for (Totem t : snapshot) {
-            if (t.getColor().equals(colorType) ||
-                    t.getPlayerName().equals(playerName)) {
+            if (t.getColor().equals(colorType) || t.getPlayerName().equals(playerName)) {
                 return true;
             }
         }

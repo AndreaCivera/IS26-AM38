@@ -78,25 +78,27 @@ public class DTOVirtualMapper {
 
 
     public static VirtualTotem convertTo(TotemDTO totemDTO) {
+        if (totemDTO == null) {
+            return null;
+        }
         return new VirtualTotem(totemDTO.getColorType(), totemDTO.getPlayerName());
     }
 
     public static VirtualGameState convertTo(GameStateDTO gameStateDTO){
         DTOVirtualMapper.gameStateDTO = gameStateDTO;
+        List<VirtualPlayerHand>  playerHands = new ArrayList<>();
+        for(PlayerHandDTO playerHandDTO: gameStateDTO.playerHandDTO()){
+            playerHands.add(convertTo(playerHandDTO));
+        }
         return new VirtualGameState(gameStateDTO.gameName(),
+                playerHands,
                 convertTo(gameStateDTO.biddingTrailDTO()),
                 conventTo(gameStateDTO.cardOnBoardDTO()));
     }
 
     public static StartGameVirtualGameState convertToStartGame(GameStateDTO gameStateDTO){
         List<VirtualTotem> virtualTotems = new ArrayList<>();
-        for (TotemDTO totemDTO : gameStateDTO.playerHandDTO().stream().map(PlayerHandDTO::totem).toList()) {
-            VirtualTotem vt = convertTo(totemDTO);
-            virtualTotems.add(vt);
-            System.out.println("playerTurn -> " + vt.getPlayerName());
-        }
 
-        // TODO sistemare codice
         VirtualBiddingTrail virtualBiddingTrail = convertTo(gameStateDTO.biddingTrailDTO());
         VirtualCardOnBoard virtualCardOnBoard = conventTo(gameStateDTO.cardOnBoardDTO());
 
@@ -104,7 +106,6 @@ public class DTOVirtualMapper {
         for (PlayerHandDTO playerHandDTO : gameStateDTO.playerHandDTO()) {
             VirtualPlayerHand vph = convertTo(playerHandDTO);
             virtualPlayerHands.add(vph);
-            System.out.println("playerHandDTO -> " + vph.getTotem());
         }
 
         Map<VirtualTotem, VirtualPlayerHand> handMap = new HashMap<>();
@@ -117,13 +118,8 @@ public class DTOVirtualMapper {
         for (VirtualTotem virtualTotem : virtualTotems) {
             VirtualPlayerHand playerHand = handMap.get(virtualTotem);
             if (playerHand == null) {
-                System.out.println("❌ BUG: mismatch tra playerTurn e playerHandDTO");
-                System.out.println("Totem non trovato: " + virtualTotem);
-
-                System.out.println("---- playerTurn ----");
                 virtualTotems.forEach(System.out::println);
 
-                System.out.println("---- playerHandDTO ----");
                 virtualPlayerHands.forEach(p -> System.out.println(p.getTotem()));
 
                 throw new IllegalStateException(
@@ -133,8 +129,6 @@ public class DTOVirtualMapper {
 
             map.put(virtualTotem, playerHand.getScoringTable());
         }
-
-        System.out.println("---- virtualPlayerHands ----");
         return new StartGameVirtualGameState(map, virtualBiddingTrail, virtualCardOnBoard);
     }
 

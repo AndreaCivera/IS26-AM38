@@ -13,29 +13,29 @@ import it.polimi.ingsw.am38.utilities.CardId;
 import java.util.List;
 import java.util.Map;
 
-public class GuiFrontend implements  ClientFrontend{
+public class GuiFrontend implements ClientFrontend{
     @Override
     public void onStartGame(VirtualGameState virtualGameState) {
 
     }
 
     @Override
-    public void onSetPosition(VirtualGameState virtualGameState, VirtualTotem totem, Integer position) {
+    public void onSetPosition(VirtualTotem totem, Integer position) {
 
     }
 
     @Override
-    public void onRoundEnded(VirtualGameState virtualGameState, Integer roundNumber) {
+    public void onRoundEnded(Integer roundNumber) {
 
     }
 
     @Override
-    public void onEndGame(VirtualGameState virtualGameState, Integer roundNumber, ScoringResultsDTO scoringResultsDTO) {
+    public void onEndGame(Integer roundNumber, ScoringResultsDTO scoringResultsDTO) {
 
     }
 
     @Override
-    public void onChooseCard(VirtualGameState virtualGameState, VirtualTotem totem, List<CardId> cards) {
+    public void onChooseCard(VirtualTotem totem, List<CardId> cards) {
 
     }
 

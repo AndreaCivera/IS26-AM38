@@ -1,13 +1,30 @@
 package it.polimi.ingsw.am38.exceptions;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.network.servermessage.errortype.ErrorType;
 
+
+@JsonIgnoreProperties({
+        "stackTrace",
+        "cause",
+        "suppressed",
+        "localizedMessage"
+})
+
 public class GameException extends RuntimeException {
+
     private final ErrorType errorType;
     private final Totem totem;
 
-    public GameException(String message, ErrorType errorType, Totem totem) {
+    @JsonCreator
+    public GameException(
+            @JsonProperty("message") String message,
+            @JsonProperty("errorType") ErrorType errorType,
+            @JsonProperty("totem") Totem totem
+    ) {
         super(message);
         this.errorType = errorType;
         this.totem = totem;

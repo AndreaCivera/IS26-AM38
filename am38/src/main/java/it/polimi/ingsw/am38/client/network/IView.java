@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 public interface IView {
-    void onStartGame(StartGameVirtualGameState gameState);
+    void onStartGame(VirtualGameState gameState);
 
     void onSetPosition(VirtualTotem totem, Integer position);
 

@@ -18,6 +18,7 @@ import it.polimi.ingsw.am38.network.request.EventQueue;
 import it.polimi.ingsw.am38.network.request.IGameEventReceiver;
 import it.polimi.ingsw.am38.network.server.RmiClientHandler;
 import it.polimi.ingsw.am38.network.server.SocketClientHandler;
+import it.polimi.ingsw.am38.network.servermessage.SetPositionUpdate;
 import it.polimi.ingsw.am38.network.update.RMIConnection;
 import it.polimi.ingsw.am38.network.update.TCPConnection;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
@@ -76,7 +77,6 @@ public class LobbyGame implements Runnable {
             try {
                 GameEvent gameEvent = eventQueue.take();
                 dispatch(gameEvent);
-                System.out.println("RICEVUTO: " + gameEvent.getClass());
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 break;

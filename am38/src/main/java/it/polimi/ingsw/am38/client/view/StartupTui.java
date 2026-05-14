@@ -27,7 +27,7 @@ public class StartupTui {
 
     public ViewType askViewType() throws IOException {
         while (true) {
-            System.out.print("=== MESOS ===");
+            System.out.print("=== MESOS ===\n");
             System.out.println("Scegli interfaccia: ");
             System.out.print("1) CLI\n");
             System.out.print("2) GUI\n");
@@ -48,7 +48,7 @@ public class StartupTui {
     }
     public ConnectionProtocol askConnectionProtocol() throws IOException {
         while (true) {
-            System.out.print("=== CONNECTION ===");
+            System.out.print("=== CONNECTION ===\n");
             System.out.println("Scegli connessione: ");
             System.out.print("1) SOCKET\n");
             System.out.print("2) RMI\n");
@@ -71,7 +71,7 @@ public class StartupTui {
             System.out.print("=== RIEPILOGO ===");
             System.out.println("Modalità di visualizzazione scelta: " + viewType.name());
             System.out.print("Protocollo di connessione scelto: " + connectionProtocol.name());
-            System.out.print("\n Confermi? [y/n] >");
+            System.out.print("\n Confermi? [y/n] > ");
 
             String input = inputReader.readLine();
 
