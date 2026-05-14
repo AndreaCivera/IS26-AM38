@@ -105,6 +105,9 @@ public class CliController {
         handlers.put(AddNewGameParametersControl.class, cmd -> {
              handleAddGameConfiguration((AddNewGameParametersControl) cmd);
         });
+        handlers.put(ColorsCommand.class, cmd -> {
+            handleColors((ColorsCommand) cmd);
+        });
     }
 
     private void showHelp() {
@@ -113,6 +116,7 @@ public class CliController {
                 games                                   show available games
                 create game <gameName> <numOfPlayers>   create a new game
                 select game <gameName>                  select a game to join
+                colors                                  show available colors
                 join <playerName> <color>               join a game
                 ready                                   mark yourself as read
                 players                                 show other players in lobby
@@ -257,6 +261,21 @@ public class CliController {
             System.err.println("Cannot add game: " + e.getMessage());
         }
 
+    }
+    private void handleColors(ColorsCommand parsedCommand) {
+        if(cliContext.getState() != CliState.LOBBY){
+            System.err.println("You cannot choose a color now");
+        }
+        else{
+            System.out.println("""
+                    Available colors:
+                    YELLOW
+                    ORANGE
+                    CYAN 
+                    WHITE
+                    BLACK
+                    """);
+        }
     }
 }
 
