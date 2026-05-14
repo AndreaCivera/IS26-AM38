@@ -54,14 +54,6 @@ public class LobbyGameManager {
 
     private LobbyGameManager() {}
 
-    public static LobbyGame getGame(GameParameters params) {
-        return gameConfigurations.get(params);
-    }
-
-    public static Map<GameParameters, LobbyGame> getAllGames() {
-        return gameConfigurations;
-    }
-
     public static List<GameParameters> getAllGamesAsList() {
         return new ArrayList<>(gameConfigurations.keySet());
     }

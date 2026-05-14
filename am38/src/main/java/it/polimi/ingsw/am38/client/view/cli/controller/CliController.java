@@ -6,7 +6,6 @@ import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.client.view.cli.input.ParsedCommand;
 import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
-import it.polimi.ingsw.am38.client.view.cli.output.CliOutPrinter;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewBottomRow;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewUpperRow;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardSelection;

@@ -19,8 +19,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class DTOMapper {
-    public static CardDTO getDTO(Card card){
-        return new CardDTO( card.getCardId());
+    public static CardDTO getDTO(Card card) {
+        return new CardDTO(card.getCardId());
     }
 
     public static BiddingTrailDTO getDTO(BiddingTrail biddingTrail) {
@@ -46,7 +46,7 @@ public class DTOMapper {
         List<CardDTO> bottomRowIDs =
                 cards1.stream()
                         .map(card ->
-                            new CardDTO(card.getCardId()))
+                                new CardDTO(card.getCardId()))
                         .toList();
 
         UpperRow upperRow = cardOnBoard.getUpperRow();
@@ -62,7 +62,7 @@ public class DTOMapper {
                         .toList();
 
         return new CardOnBoardDTO(
-               new BottomRowDTO(bottomRowIDs),
+                new BottomRowDTO(bottomRowIDs),
                 new UpperRowDTO(upperRowIDs),
                 cardOnBoard.getPlayDeck().getCurrentEra(),
                 cardOnBoard.getPlayDeck().size()
@@ -95,8 +95,8 @@ public class DTOMapper {
         return
                 new PlayerHandDTO(
                         new TotemDTO(playerHand.getTotem()),
-                        scoringTable.getFoodPoints(),
-                        scoringTable.getPrestigePoints(),
+                        scoringTable.getFoodPoints().getValue(),
+                        scoringTable.getPrestigePoints().getValue(),
                         scoringTable.getTotalCharacters(),
                         charactersByType,
                         inventionsByType,
@@ -106,27 +106,22 @@ public class DTOMapper {
                 );
     }
 
-    public  static ScoringResultsDTO getDTO(ScoringResults scoringResults) {
+    public static ScoringResultsDTO getDTO(ScoringResults scoringResults) {
         return
-            new ScoringResultsDTO(
-                    scoringResults.getWinners(),
-                    scoringResults.getOrder()
-            );
+                new ScoringResultsDTO(
+                        scoringResults.getWinners(),
+                        scoringResults.getOrder()
+                );
     }
 
     public static GameStateDTO getDTO(GameState gameState) {
         List<PlayerHandDTO> playerHandDTOS = new ArrayList<>();
-        for(PlayerHand player : gameState.getPlayers()){
+        for (PlayerHand player : gameState.getPlayers()) {
             playerHandDTOS.add(getDTO(player));
         }
 
         CardOnBoardDTO cardOnBoardDTO = getDTO(gameState.getCardOnBoard());
         BiddingTrailDTO biddingTrailDTO = getDTO(gameState.getBiddingTrail());
-
-        List<TotemDTO> totemDTOS = new ArrayList<>();
-        for(Totem totem: gameState.getPlayerOrder()){
-            totemDTOS.add(new  TotemDTO(totem));
-        }
 
         String gameName = gameState.getGameName();
 
@@ -134,8 +129,7 @@ public class DTOMapper {
                 gameName,
                 playerHandDTOS,
                 cardOnBoardDTO,
-                biddingTrailDTO,
-                totemDTOS
+                biddingTrailDTO
         );
     }
 }

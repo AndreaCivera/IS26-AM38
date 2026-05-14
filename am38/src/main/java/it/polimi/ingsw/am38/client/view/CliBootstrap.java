@@ -9,8 +9,6 @@ import it.polimi.ingsw.am38.client.view.cli.controller.CliController;
 import it.polimi.ingsw.am38.client.view.cli.input.CommandParser;
 import it.polimi.ingsw.am38.client.view.cli.input.InputReader;
 import it.polimi.ingsw.am38.client.view.cli.input.ParsedCommand;
-import it.polimi.ingsw.am38.client.view.cli.output.CliOutPrinter;
-import it.polimi.ingsw.am38.client.view.cli.output.CliPrinter;
 import it.polimi.ingsw.am38.client.view.cli.output.CliPrinter;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardSelectionResolver;
 import it.polimi.ingsw.am38.network.ConfigLoader;
@@ -24,7 +22,7 @@ public class CliBootstrap {
         ClientSessionContext context = new ClientSessionContext();
 
         CliContext cliContext = new CliContext(CliState.MAIN_MENU, context);
-        CliOutPrinter printer = new CliPrinter(System.out, cliContext);
+        CliPrinter printer = new CliPrinter(System.out, cliContext);
         ClientFrontend frontend = new CliFrontend(cliContext, printer);
 
         GameContext gameContext = new GameContext(context, frontend);

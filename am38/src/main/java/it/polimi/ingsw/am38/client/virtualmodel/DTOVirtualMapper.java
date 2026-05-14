@@ -1,7 +1,8 @@
 package it.polimi.ingsw.am38.client.virtualmodel;
 
 import it.polimi.ingsw.am38.DTO.*;
-import it.polimi.ingsw.am38.network.message.PlayerState;
+import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
+import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.utilities.CardId;
 
 import java.util.ArrayList;
@@ -89,28 +90,52 @@ public class DTOVirtualMapper {
 
     public static StartGameVirtualGameState convertToStartGame(GameStateDTO gameStateDTO){
         List<VirtualTotem> virtualTotems = new ArrayList<>();
-        for(TotemDTO totemDTO : gameStateDTO.playerTurn()){
-            virtualTotems.add(convertTo(totemDTO));
+        for (TotemDTO totemDTO : gameStateDTO.playerHandDTO().stream().map(PlayerHandDTO::totem).toList()) {
+            VirtualTotem vt = convertTo(totemDTO);
+            virtualTotems.add(vt);
+            System.out.println("playerTurn -> " + vt.getPlayerName());
         }
+
+        // TODO sistemare codice
         VirtualBiddingTrail virtualBiddingTrail = convertTo(gameStateDTO.biddingTrailDTO());
         VirtualCardOnBoard virtualCardOnBoard = conventTo(gameStateDTO.cardOnBoardDTO());
-        Map<VirtualTotem, VirtualScoringTable> map = new HashMap<>();
 
         List<VirtualPlayerHand> virtualPlayerHands = new ArrayList<>();
-        for (PlayerHandDTO playerHandDTO: gameStateDTO.playerHandDTO()) {
-            virtualPlayerHands.add(convertTo(playerHandDTO));
+        for (PlayerHandDTO playerHandDTO : gameStateDTO.playerHandDTO()) {
+            VirtualPlayerHand vph = convertTo(playerHandDTO);
+            virtualPlayerHands.add(vph);
+            System.out.println("playerHandDTO -> " + vph.getTotem());
         }
-        for(VirtualTotem virtualTotem : virtualTotems){
-            VirtualPlayerHand playerHand = virtualPlayerHands
-                .stream()
-                .filter(p -> p.getTotem().equals(virtualTotem))
-                .findFirst()
-                .orElse(null);
-            assert playerHand != null;
-            map.put(virtualTotem,playerHand.getScoringTable());
 
+        Map<VirtualTotem, VirtualPlayerHand> handMap = new HashMap<>();
+        for (VirtualPlayerHand vph : virtualPlayerHands) {
+            handMap.put(vph.getTotem(), vph);
         }
-        return new StartGameVirtualGameState(map,virtualBiddingTrail,virtualCardOnBoard);
+
+        Map<VirtualTotem, VirtualScoringTable> map = new HashMap<>();
+
+        for (VirtualTotem virtualTotem : virtualTotems) {
+            VirtualPlayerHand playerHand = handMap.get(virtualTotem);
+            if (playerHand == null) {
+                System.out.println("❌ BUG: mismatch tra playerTurn e playerHandDTO");
+                System.out.println("Totem non trovato: " + virtualTotem);
+
+                System.out.println("---- playerTurn ----");
+                virtualTotems.forEach(System.out::println);
+
+                System.out.println("---- playerHandDTO ----");
+                virtualPlayerHands.forEach(p -> System.out.println(p.getTotem()));
+
+                throw new IllegalStateException(
+                        "Mismatch tra playerTurn e playerHandDTO per totem: " + virtualTotem
+                );
+            }
+
+            map.put(virtualTotem, playerHand.getScoringTable());
+        }
+
+        System.out.println("---- virtualPlayerHands ----");
+        return new StartGameVirtualGameState(map, virtualBiddingTrail, virtualCardOnBoard);
     }
 
     public static VirtualModifierTable convertTo(ModifierDTO modifierDTO) {
@@ -126,8 +151,8 @@ public class DTOVirtualMapper {
                 convertTo(playerHandDTO.totem()),
                 new VirtualScoringTable(
                         convertTo(playerHandDTO.modifiers()),
-                        playerHandDTO.foodPoints(),
-                        playerHandDTO.prestigePoints(),
+                        new FoodPoint(playerHandDTO.foodPoints()),
+                        new PrestigePoint(playerHandDTO.prestigePoints()),
                         playerHandDTO.charactersByType(),
                         playerHandDTO.inventionsByType(),
                         playerHandDTO.buildingDiscountPoints()

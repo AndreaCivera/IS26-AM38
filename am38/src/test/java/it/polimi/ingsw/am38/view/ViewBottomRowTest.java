@@ -6,7 +6,7 @@ import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewBottomRow;
 import it.polimi.ingsw.am38.client.virtualmodel.DTOVirtualMapper;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
-import it.polimi.ingsw.am38.virtualview.DTO.DTOMapper;
+import it.polimi.ingsw.am38.DTO.DTOMapper;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigInteger;

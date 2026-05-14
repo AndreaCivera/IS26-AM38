@@ -93,8 +93,6 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     public void notifyStartGame(GameConfiguration gameConfiguration) {
         biddingTrail.init(gameConfiguration);
         cardOnBoard.init(gameConfiguration);
-        Collections.shuffle(playerOrder);
-
 
         for (Totem totem : gameConfiguration.getTotems()) {
             playerOrder.add(totem);
@@ -102,7 +100,6 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         }
 
         Collections.shuffle(playerOrder);
-
         iVirtualView.updateStartGame(DTOMapper.getDTO(this));
     }
 

@@ -6,7 +6,6 @@ import java.util.List;
 public record GameStateDTO(String gameName,
                            List<PlayerHandDTO> playerHandDTO,
                            CardOnBoardDTO cardOnBoardDTO,
-                           BiddingTrailDTO biddingTrailDTO,
-                           List<TotemDTO> playerTurn
+                           BiddingTrailDTO biddingTrailDTO
 ) implements Serializable {
 }

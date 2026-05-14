@@ -33,6 +33,7 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
     }
 
     private void broadcast(ConnectionAction action) {
+        System.out.println(">>> SESSIONS SIZE: " + sessionManager.getAllSessions().size());
         for (PlayerSession session : sessionManager.getAllSessions()) {
                 IConnection conn = session.getConnection();
                 action.execute(conn);
@@ -51,6 +52,7 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
                 conn.updateStartGame(dto);
             } catch (Exception e) {
                 System.out.println("Errore invio updateStartGame: " + e.getMessage());
+                e.printStackTrace();
             }
         });
     }

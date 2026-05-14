@@ -17,7 +17,7 @@ import java.io.PrintStream;
 import java.util.List;
 import java.util.Map;
 
-public class CliPrinter implements CliOutPrinter {
+public class CliPrinter {
     private final OutputStream outputStream;
     private final PrintStream printStream;
     private final CliContext cliContext;
@@ -28,13 +28,10 @@ public class CliPrinter implements CliOutPrinter {
         this.cliContext = cliContext;
     }
 
-
-    @Override
     public void onStartGame(VirtualGameState gameState) {
         printStream.println("Game started");
     }
 
-    @Override
     public void onConnectionException(ConnectionErrorType errorType) {
         printStream.println("Connection error: " + errorType);
 
@@ -42,55 +39,43 @@ public class CliPrinter implements CliOutPrinter {
             case PLAYER_ALREADY_CONNECTED:
                 printStream.println("Player already connected.");
                 break;
-
             case LOBBY_FULL:
                 printStream.println("Lobby is full.");
                 break;
-
             case PLAYER_PARAMETERS_ALREADY_CHOSEN:
                 printStream.println("Player parameters already chosen.");
                 break;
-
             case PLAYER_REQUEST_FAILED_SERVER_SIDE:
                 printStream.println("Request failed server side.");
                 break;
-
             case PLAYER_NOT_IN_GAME:
                 printStream.println("Player is not in game.");
                 break;
-
             case GAME_LOBBY_NOT_FOUND:
                 printStream.println("Game lobby not found.");
                 break;
-
             default:
                 printStream.println("Unknown connection error.");
                 break;
         }
     }
 
-
-    @Override
     public void onAcceptedInGame(Totem totem) {
         printStream.println("Accepted in Game as: " + totem.getPlayerName() + " " + totem.getColor());
     }
 
-    @Override
     public void onSetPosition(VirtualTotem totem, Integer position) {
         if(totem.equals(cliContext.getTotem())) {
             printStream.println("You're set in position" + position + "of Bidding Trail");
         } else {
             printStream.println(totem.getPlayerName() + "'s totem is set in position" + position + "of Bidding Trail");
         }
-
     }
 
-    @Override
     public void onRoundEnded(VirtualGameState gameState, Integer roundNumber) {
         printStream.println("Round " + roundNumber + "of game" + gameState.getGameName() + " ended");
     }
 
-    @Override
     public void onEndGame(ScoringResultsDTO scoringResults) {
         printStream.println("Game ended! Well played you all!");
         printStream.println("And the winner is...: \n");
@@ -100,7 +85,6 @@ public class CliPrinter implements CliOutPrinter {
         printStream.println(scoringResults.order());
     }
 
-    @Override
     public void onChooseCard(VirtualTotem totem, List<CardId> cardIds ) {
         if(totem.equals(cliContext.getTotem())) {
             printStream.println("You've chosen these cards: ");
@@ -115,20 +99,18 @@ public class CliPrinter implements CliOutPrinter {
         }
     }
 
-    @Override
     public void onGameException(GameException gameException) {
         printStream.println("Game exception: " + gameException.getErrorType());
         printStream.println(gameException.getMessage());
     }
 
-    @Override
     public void onConnectionToLobby(Map<VirtualTotem, PlayerState> totems) {
         printStream.println("=== Giocatori nella lobby ===\n");
 
         for (VirtualTotem totem : totems.keySet()) {
             String nome = totem.getPlayerName();
-            String colore = totem.getColorType().toString();   // o getColorName()
-            String stato = totems.get(totem).toString();   // es: CONNECTED, READY, ecc.
+            String colore = totem.getColorType().toString();
+            String stato = totems.get(totem).toString();
 
             printStream.println(String.format(
                     "• %s  |  Pedina: %s  |  Stato: %s",
@@ -138,7 +120,6 @@ public class CliPrinter implements CliOutPrinter {
         printStream.println("\n=============================\n");
     }
 
-    @Override
     public void onNewPlayerConnected(VirtualTotem totem) {
         if(totem.equals(cliContext.getTotem())) {
             printStream.println("You're now connected to game" + cliContext.getVirtualGameState().getGameName());
@@ -150,7 +131,6 @@ public class CliPrinter implements CliOutPrinter {
         }
     }
 
-    @Override
     public void onReadyToPlay(VirtualTotem totem) {
         if(totem.compare(cliContext.getTotem())) {
             printStream.println("You're ready");
@@ -160,15 +140,12 @@ public class CliPrinter implements CliOutPrinter {
         }
     }
 
-    @Override
     public void onPlayerDisconnected(VirtualTotem totem) {
         if(totem.compare(cliContext.getTotem())) {
             printStream.println("Player" + totem.getPlayerName() + "disconnected from game");
         }
     }
 
-
-    @Override
     public void onShowLobby(List<GameParameters> gameParametersList) {
         printStream.println("\n=== LOBBY DISPONIBILI ===");
 
@@ -180,7 +157,7 @@ public class CliPrinter implements CliOutPrinter {
             );
         }
     }
-    @Override
+
     public void onConnectionServerFailed(){
         printStream.println("Connection failed");
     }
