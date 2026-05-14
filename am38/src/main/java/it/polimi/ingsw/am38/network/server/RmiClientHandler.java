@@ -64,10 +64,6 @@ public class RmiClientHandler implements ClientToServer {
         }
     }
 
-    // =========================
-    // HANDLER → EVENTI
-    // =========================
-
     @Override
     public void addPlayer(ColorType color, String name) throws ConnectionException {
         checkLobby();
@@ -136,6 +132,12 @@ public class RmiClientHandler implements ClientToServer {
     public void showPlayerInLobby() throws ConnectionException, RemoteException {
         List<PlayerInLobbyDTO> players = lobbyGame.getPlayers();
         callback.onSelectedLobby(players);
+    }
+
+    @Override
+    public void reconnect(Totem totem, String gameId) throws ConnectionException, RemoteException {
+        LobbyGame lobby = LobbyGameManager.getGameById(gameId);
+        lobby.onPlayerReconnected(totem);
     }
 
     // =========================

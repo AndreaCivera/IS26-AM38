@@ -5,10 +5,7 @@ import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.controller.IControllerToTurnMachine;
 import it.polimi.ingsw.am38.exceptions.GameException;
-import it.polimi.ingsw.am38.network.game.gamevent.event.ChooseCard;
-import it.polimi.ingsw.am38.network.game.gamevent.event.GameEvent;
-import it.polimi.ingsw.am38.network.game.gamevent.event.PlayerDisconnected;
-import it.polimi.ingsw.am38.network.game.gamevent.event.SetPosition;
+import it.polimi.ingsw.am38.network.game.gamevent.event.*;
 import it.polimi.ingsw.am38.network.connection.SessionManager;
 import it.polimi.ingsw.am38.network.request.IGameEventReceiver;
 import it.polimi.ingsw.am38.network.update.IVirtualView;
@@ -59,6 +56,11 @@ public class ClientActionApplier implements IGameEventReceiver {
 
     public void handle(PlayerDisconnected event){
         controller.playerDisconnected(event.getTotem());
+    }
+
+    @Override
+    public void handle(PlayerReconnected playerReconnected) {
+        controller.playerReconnetected(playerReconnected.getTotem());
     }
 
     @Override

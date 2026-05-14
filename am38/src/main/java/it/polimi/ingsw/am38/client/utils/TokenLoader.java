@@ -1,6 +1,7 @@
-package it.polimi.ingsw.am38.client.network;
+package it.polimi.ingsw.am38.client.utils;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import it.polimi.ingsw.am38.client.network.ConnectionToken;
 
 import java.io.File;
 import java.io.IOException;
@@ -11,14 +12,10 @@ public class TokenLoader {
 
     private static final ObjectMapper mapper = new ObjectMapper().findAndRegisterModules();
 
-    /**
-     * Aggiunge un token al file JSON (senza perdere quelli esistenti)
-     */
     public static synchronized void writeToken(ConnectionToken token, String fileName) {
         try {
             File file = new File(fileName);
 
-            // Lista esistente
             List<ConnectionToken> tokens = new ArrayList<>();
 
             if (file.exists() && file.length() > 0) {
@@ -28,10 +25,8 @@ public class TokenLoader {
                 );
             }
 
-            // aggiungi nuovo token
             tokens.add(token);
 
-            // riscrivi tutto il file
             mapper.writeValue(file, tokens);
 
         } catch (IOException e) {

@@ -8,6 +8,7 @@ import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
+import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import it.polimi.ingsw.am38.utilities.CardId;
 
 import java.util.List;
@@ -40,4 +41,6 @@ public interface ClientFrontend {
     void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerStateMap);
 
     void onConnectionToLobby(List<GameParameters> gameParametersList);
+
+    void onEventApplied(List<EventEffect> events, CardId cardId);
 }

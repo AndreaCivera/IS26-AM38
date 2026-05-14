@@ -5,10 +5,12 @@ import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
+import it.polimi.ingsw.am38.network.connection.PlayerSession;
 import it.polimi.ingsw.am38.network.game.LobbyGame;
 import it.polimi.ingsw.am38.network.game.gamevent.event.*;
 import it.polimi.ingsw.am38.network.message.*;
 import it.polimi.ingsw.am38.network.servermessage.*;
+import it.polimi.ingsw.am38.network.update.TCPConnection;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -68,6 +70,9 @@ public class SocketClientHandler implements Runnable {
         }
         finally {
             System.out.println("CLEANUP CALLED");
+            if(lobbyGame != null && totem != null) {
+                lobbyGame.onPlayerDisconnected(totem);
+            }
             cleanup();
         }
     }
@@ -90,6 +95,10 @@ public class SocketClientHandler implements Runnable {
         handleMap.put(ShowGameLobbyMessage.class, (HandleClientTCPMessageMethod<ShowGameLobbyMessage>) this::handleShowGameMessage);
 
         handleMap.put(ShowPlayerInLobbyMessage.class, (HandleClientTCPMessageMethod<ShowPlayerInLobbyMessage>) this::handleShowPlayerInLobby);
+
+        handleMap.put(ReconnectMessage.class, (HandleClientTCPMessageMethod<ReconnectMessage>) this::handleReconnection);
+
+
     }
 
     private void handleAddPlayer(AddPlayerMessage msg) {
@@ -165,6 +174,27 @@ public class SocketClientHandler implements Runnable {
             handler.handle(message);
         } else {
             System.out.println("[WARN] No handler for " + message.getClass().getSimpleName());
+        }
+    }
+    private void handleReconnection(ReconnectMessage message) {
+        try {
+            LobbyGame lobby = LobbyGameManager.getGameById(message.getGameId());
+
+            this.lobbyGame = lobby;
+            this.totem = message.getTotem();
+
+            lobby.onPlayerReconnected(message.getTotem());
+
+            PlayerSession session = lobby.getSessionManager().getPlayerSession(message.getTotem());
+
+            if (session != null) {
+                session.setConnection(new TCPConnection(socket, out));
+            }
+
+            System.out.println("[RECONNECT] " + totem.getPlayerName() + " reconnected");
+
+        } catch (ConnectionException e) {
+            handleConnectionError(e);
         }
     }
 

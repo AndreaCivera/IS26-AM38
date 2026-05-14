@@ -1,6 +1,8 @@
 package it.polimi.ingsw.am38.client.view.cli.controller;
 
-import it.polimi.ingsw.am38.client.ClientStateView;
+import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.client.network.ConnectionToken;
+import it.polimi.ingsw.am38.client.utils.TokenLoader;
 import it.polimi.ingsw.am38.client.view.cli.CliContext;
 import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
@@ -14,7 +16,7 @@ import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
 import it.polimi.ingsw.am38.client.view.cli.rendering.BiddingTrailView;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewPlayer;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.exceptions.ConnectionException;
 
 import java.rmi.RemoteException;
 import java.util.*;
@@ -108,6 +110,15 @@ public class CliController {
         handlers.put(ColorsCommand.class, cmd -> {
             handleColors((ColorsCommand) cmd);
         });
+
+        handlers.put(ReconnectCommand.class, cmd -> {
+            handleReconnection((ReconnectCommand) cmd);
+        });
+
+        handlers.put(ReconnectLastCommand.class, cmd -> {
+            handleReconnectLast();
+        });
+
     }
 
     private void showHelp() {
@@ -283,7 +294,79 @@ public class CliController {
         }
     }
 
-    private void handleReconnection(ReconnectionRequestCommand requestCommand) {
+    private void handleReconnection(ReconnectCommand cmd) {
+        try {
+            List<ConnectionToken> tokens = TokenLoader.loadTokens("sessions.json");
+
+            if (tokens.isEmpty()) {
+                System.err.println("No saved sessions found.");
+                return;
+            }
+
+            // cerca il token giusto
+            ConnectionToken selected = tokens.stream()
+                    .filter(t -> t.getGameId().equalsIgnoreCase(cmd.gameName()) &&
+                            t.getPlayerName().equalsIgnoreCase(cmd.playerName()))
+                    .findFirst()
+                    .orElse(null);
+
+            if (selected == null) {
+                System.err.println("No saved session found for this player/game.");
+                return;
+            }
+
+            cliContext.setState(CliState.WAITING_SERVER);
+
+            // usa direttamente il totem salvato
+            connectionToServer.reconnect(
+                    new Totem(selected.getPlayerName(), selected.getColorType(), selected.getTokenId()) ,
+                    selected.getGameId()
+            );
+
+            System.out.println("Reconnecting to game "
+                    + selected.getGameId() + " as "
+                    + selected.getPlayerName());
+
+        } catch (ConnectionException e) {
+            System.err.println("Reconnection failed: " + e.getMessage());
+            cliContext.setState(CliState.MAIN_MENU);
+
+        } catch (RemoteException e) {
+            System.err.println("Network error during reconnection: " + e.getMessage());
+            cliContext.setState(CliState.MAIN_MENU);
+        }
+    }
+
+    private void handleReconnectLast() {
+        try {
+            List<ConnectionToken> tokens = TokenLoader.loadTokens("sessions.json");
+
+            if (tokens.isEmpty()) {
+                System.err.println("No saved sessions found.");
+                return;
+            }
+
+            ConnectionToken last = tokens.get(tokens.size() - 1);
+
+            cliContext.setState(CliState.WAITING_SERVER);
+
+            connectionToServer.reconnect(
+                    new Totem(last.getPlayerName(), last.getColorType(), last.getTokenId()),
+                    last.getGameId()
+            );
+
+            System.out.println("Reconnecting to last session: "
+                    + last.getGameId() + " as "
+                    + last.getPlayerName());
+
+        } catch (ConnectionException e) {
+            System.err.println("Reconnection failed: " + e.getMessage());
+            cliContext.setState(CliState.MAIN_MENU);
+
+        } catch (RemoteException e) {
+            System.err.println("Network error during reconnection: " + e.getMessage());
+            cliContext.setState(CliState.MAIN_MENU);
+        }
     }
 }
 

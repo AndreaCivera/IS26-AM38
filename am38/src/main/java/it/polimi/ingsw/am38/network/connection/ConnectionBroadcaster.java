@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.network.connection;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.card.events.EventType;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
@@ -10,6 +11,7 @@ import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.server.SocketClientHandler;
 import it.polimi.ingsw.am38.network.servermessage.ErrorConnectionMessage;
+import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import it.polimi.ingsw.am38.network.update.IConnection;
 import it.polimi.ingsw.am38.network.update.IVirtualView;
 import it.polimi.ingsw.am38.DTO.CardDTO;
@@ -34,10 +36,28 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
 
     private void broadcast(ConnectionAction action) {
         for (PlayerSession session : sessionManager.getAllSessions()) {
-                IConnection conn = session.getConnection();
+
+            if (session == null || session.isDisconnected()) {
+                continue;
+            }
+            IConnection conn = session.getConnection();
+
+            if (conn == null || conn.isClosed()) {
+                continue;
+            }
+
+            try {
                 action.execute(conn);
+                session.markServerCallSuccess();
+            } catch (Exception e) {
+                System.out.println("[Broadcast ERROR] " + e.getMessage());
+
+                // opzionale: segna disconnesso
+                session.setDisconnected(true);
+            }
         }
     }
+
 
     @FunctionalInterface
     interface ConnectionAction {
@@ -79,10 +99,6 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
     @Override
     public void updateGameException(GameException ex) {
         broadcast(conn -> {conn.updateError(ex);});
-    }
-
-    public void notifyNewPlayer(Totem totem) {
-        broadcast(conn -> conn.updateAddNewPlayer(new TotemDTO(totem)));
     }
 
     public void notifyPlayerState(Totem totem, PlayerState state) {
@@ -145,10 +161,24 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
         });
     }
 
+    @Override
     public void updatePlayerDisconnected(TotemDTO totemDTO){
         broadcast(conn -> {
             updatePlayerDisconnected(totemDTO);
         });
+    }
+
+    @Override
+    public void updatePlayerReconnected(TotemDTO totemDTO) {
+        broadcast(conn -> {
+            updatePlayerReconnected(totemDTO);
+        });
+    }
+
+    @Override
+    public void updateEventApllied(List<EventEffect> eventEffects, CardDTO event) {
+        broadcast(connection ->
+                connection.updateEventApplied(eventEffects, event));
     }
 
 }

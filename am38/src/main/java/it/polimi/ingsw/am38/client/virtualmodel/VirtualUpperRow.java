@@ -9,7 +9,6 @@ public class VirtualUpperRow {
     private List<CardId> events;
     private List<CardId> characters;
 
-    // Costruttore
     public VirtualUpperRow(List<CardId> buildings, List<CardId> events, List<CardId> characters) {
         this.buildings = buildings;
         this.events = events;
@@ -40,5 +39,23 @@ public class VirtualUpperRow {
 
     public void setCharacters(List<CardId> characters) {
         this.characters = characters;
+    }
+
+    public boolean removeCard(CardId cardId) {
+        if (cardId == null) return false;
+
+        if (buildings != null && buildings.remove(cardId)) {
+            return true;
+        }
+
+        if (events != null && events.remove(cardId)) {
+            return true;
+        }
+
+        if (characters != null && characters.remove(cardId)) {
+            return true;
+        }
+
+        return false;
     }
 }

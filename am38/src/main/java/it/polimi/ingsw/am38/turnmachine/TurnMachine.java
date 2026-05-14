@@ -1,14 +1,18 @@
 package it.polimi.ingsw.am38.turnmachine;
 
+import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.controller.IControllerToTurnMachine;
+import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.exceptions.NoValidGameStartCallException;
 import it.polimi.ingsw.am38.network.game.gamestate.GameState;
 import it.polimi.ingsw.am38.network.update.IVirtualView;
 
+import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 
 public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextStateSetter {
@@ -16,10 +20,12 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
     private IControllerToTurnMachineState state;
     private final IVirtualView virtualView;
     private GameState gameState;
+    private List<Totem> playerReconnected;
 
     public TurnMachine(IVirtualView virtualView) {
         this.virtualView = virtualView;
         this.state = TurnMachineState.IDLE;
+        this.playerReconnected = new LinkedList<>();
     }
 
     public void setState(TurnMachineState state) {
@@ -64,5 +70,11 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
     @Override
     public void playerDisconnected(Totem totem) {
         gameState.notifyDisconnectedPlayer(totem);
+    }
+
+    @Override
+    public void playerReconnetected(Totem totem) {
+        playerReconnected.add(totem);
+        virtualView.updatePlayerReconnected(new TotemDTO(totem));
     }
 }

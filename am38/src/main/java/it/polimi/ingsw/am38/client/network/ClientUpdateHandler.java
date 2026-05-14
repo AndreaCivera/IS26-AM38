@@ -44,6 +44,7 @@ public class ClientUpdateHandler implements Runnable {
         register(ErrorConnectionMessage.class, this::handle);
         register(PlayerInLobbyUpdate.class, this::handle);
         register(Pong.class, this::handle);
+        register(EventEffectUpdate.class, this::handle);
     }
 
     private <T extends ServerMessage> void register(Class<T> clazz, HandleUpdateMessageMethod<T> handler) {
@@ -153,6 +154,9 @@ public class ClientUpdateHandler implements Runnable {
         view.onShowPlayerInLobby(virtualMap);
     }
 
+    private void handle(EventEffectUpdate eventEffectUpdate){
+        view.onEventApplied(eventEffectUpdate.getEffectOnPlayers(), eventEffectUpdate.getEvent().Id());
+    }
 
     private void handle(Pong pong) {
         heartbeatManager.notifyPong();

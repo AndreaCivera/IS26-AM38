@@ -9,6 +9,7 @@ import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.DTO.GameStateDTO;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
+import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 
 import java.rmi.RemoteException;
 import java.util.List;
@@ -17,17 +18,22 @@ public class RMIConnection implements IConnection {
 
     private final Callback callback;
     private volatile long lastSuccesfulCall = System.currentTimeMillis();
+    private volatile boolean closed;
 
     public RMIConnection(Callback callback) {
         this.callback = callback;
     }
 
     private void safeCall(Runnable remoteCall){
-        try{
+        try {
+            if (closed) return;
+
             remoteCall.run();
             lastSuccesfulCall = System.currentTimeMillis();
-        }catch (Exception e){
-            throw new RuntimeException("Client not connected", e);
+
+        } catch (Exception e) {
+            closed = true;
+            System.out.println("[RMI] Client disconnected: " + e.getMessage());
         }
     }
     @Override
@@ -130,6 +136,17 @@ public class RMIConnection implements IConnection {
     }
 
     @Override
+    public void updateEventApplied(List<EventEffect> eventEffects, CardDTO eventCardDTO) {
+        safeCall(() -> {
+            try {
+                callback.updateEventApplied(eventEffects, eventCardDTO);
+            } catch (RemoteException e) {
+                throw new RuntimeException(e);
+            }
+        });
+    }
+
+    @Override
     public void updateError(GameException error) {
         safeCall(() -> {
             try {
@@ -140,22 +157,25 @@ public class RMIConnection implements IConnection {
         });
     }
 
+
     @Override
     public Boolean isClosed() {
-        //TODO
-        return null;
+        return closed;
     }
+
+
 
     @Override
     public void close() {
-        safeCall(() -> {
-            try {
-                callback.close();
-            } catch (RemoteException e) {
-                throw new RuntimeException(e);
-            }
-        });
+        if (closed) return;
+
+        try {
+            callback.close();
+        } catch (Exception ignored) {}
+
+        closed = true;
     }
+
 
     @Override
     public void updateError(ConnectionException error) {

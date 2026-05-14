@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.network.api;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.DTO.CardDTO;
@@ -28,4 +29,6 @@ public interface ClientToServer extends Remote {
     void addNewGameLobby(GameParameters game) throws RemoteException;
 
     void showPlayerInLobby() throws ConnectionException, RemoteException;
+
+    void reconnect(Totem totem, String gameId) throws ConnectionException, RemoteException;
 }

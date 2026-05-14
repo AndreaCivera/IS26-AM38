@@ -76,7 +76,17 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
                 ctx.setState(CHOOSE_ACTION);
             }
         }
+
+        @Override
+        public void reconnectPlayers(List<Totem> totems, ITurnMachineNextStateSetter ctx){
+            for(Totem totem : totems){
+                ctx.getGameState().notifyReconnection(totem);
+            }
+            totems.clear();
+        }
     },
+
+
 
     END_GAME {
         @Override

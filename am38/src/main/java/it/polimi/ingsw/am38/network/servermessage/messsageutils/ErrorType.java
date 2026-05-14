@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.network.servermessage.errortype;
+package it.polimi.ingsw.am38.network.servermessage.messsageutils;
 
 public enum ErrorType {
     NO_CURRENT_PLAYER,

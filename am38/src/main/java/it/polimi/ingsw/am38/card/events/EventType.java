@@ -4,5 +4,5 @@ public enum EventType {
     SHAMANICRITUAL,
     STARVATION,
     HUNTING,
-    CAVEPAINTING,
+    CAVEPAINTING;
 }

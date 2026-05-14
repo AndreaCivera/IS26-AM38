@@ -125,4 +125,10 @@ public class SessionManager {
         }
         return list;
     }
+
+    public boolean containsTotem(Totem totem) {
+        return sessions.containsKey(totem);
+    }
+
+
 }

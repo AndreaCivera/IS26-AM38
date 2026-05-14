@@ -9,6 +9,7 @@ import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
+import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import it.polimi.ingsw.am38.utilities.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.utilities.CardId;
 
@@ -156,6 +157,11 @@ public class CliPrinter implements UIUpdater {
                             "\n--------------------------"
             );
         }
+    }
+
+    @Override
+    public void onEventApplied(List<EventEffect> eventEffects, CardId cardId) {
+        // TODO
     }
 
     public void onConnectionServerFailed(){

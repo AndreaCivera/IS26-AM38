@@ -5,7 +5,7 @@ import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.exceptions.NoValidGameStartCallException;
-import it.polimi.ingsw.am38.network.servermessage.errortype.ErrorType;
+import it.polimi.ingsw.am38.network.servermessage.messsageutils.ErrorType;
 
 import java.util.List;
 
@@ -24,6 +24,10 @@ public interface IControllerToTurnMachineState {
                             List<Building> selectedBuildings,
                             Totem totem) throws GameException {
         throw new GameException("Invalid state for chooseCard",  ErrorType.NO_ACTION_ALLOWED, totem);
+    }
+
+    default void reconnectPlayers(List<Totem> totems, ITurnMachineNextStateSetter ctx) throws GameException {
+        return;
     }
 
     void transitionToNextState(ITurnMachineNextStateSetter ctx);

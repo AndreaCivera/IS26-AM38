@@ -9,6 +9,7 @@ import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.*;
+import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
@@ -77,6 +78,12 @@ public class CallBackHandler extends UnicastRemoteObject implements Callback {
     }
 
     @Override
+    public void updateEventApplied(List<EventEffect> eventApplied, CardDTO event) throws RemoteException {
+        EventEffectUpdate eventEffectUpdate = new EventEffectUpdate(event, eventApplied);
+        queue.enqueue(eventEffectUpdate);
+    }
+
+    @Override
     public void onSendGameParameters(List<GameParameters> gameParameters) {
         queue.enqueue(new GameLobbyListUpdate(gameParameters));
     }
@@ -98,8 +105,9 @@ public class CallBackHandler extends UnicastRemoteObject implements Callback {
         queue.enqueue(msg);
     }
 
-    @Override
-    public void onError(ConnectionException error) throws RemoteException {
-        //TODO
+
+    public void onError(ConnectionException error) {
+        ErrorConnectionMessage msg = new ErrorConnectionMessage(error);
+        queue.enqueue(msg);
     }
 }

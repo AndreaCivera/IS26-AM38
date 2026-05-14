@@ -12,7 +12,7 @@ import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.exceptions.NoValidActionException;
 import it.polimi.ingsw.am38.utilities.Invention;
-import it.polimi.ingsw.am38.network.servermessage.errortype.ErrorType;
+import it.polimi.ingsw.am38.network.servermessage.messsageutils.ErrorType;
 
 import java.util.ArrayList;
 import java.util.List;

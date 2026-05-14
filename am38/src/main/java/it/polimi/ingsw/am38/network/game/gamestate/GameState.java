@@ -20,14 +20,13 @@ import it.polimi.ingsw.am38.observers.playerturn.IBuildingOnPlayVisitor;
 import it.polimi.ingsw.am38.observers.playerturn.PlayerTurnObserver;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.exceptions.*;
-import it.polimi.ingsw.am38.network.servermessage.errortype.ErrorType;
+import it.polimi.ingsw.am38.network.servermessage.messsageutils.ErrorType;
 import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.DTO.DTOMapper;
 
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -52,7 +51,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         this.biddingTrail = new BiddingTrail();
         this.cardOnBoard = new CardOnBoard();
 
-        this.eventEnabler = new EventObserver();
+        this.eventEnabler = new EventObserver(iVirtualView);
         eventEnabler.addCardOnBoardAsListener(cardOnBoard);
 
         this.endGameEnabler = new EndGameObserver();
@@ -183,6 +182,11 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         playerOrder.remove(totem);
         biddingTrail.playerDisconnected(totem);
         iVirtualView.updatePlayerDisconnected(new TotemDTO(totem));
+    }
+
+    @Override
+    public void notifyReconnection(Totem totem) {
+        playerOrder.add(totem);
     }
 
     @Override

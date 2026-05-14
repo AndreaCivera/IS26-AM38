@@ -1,10 +1,14 @@
 package it.polimi.ingsw.am38.observers.event;
 
+import it.polimi.ingsw.am38.DTO.CardDTO;
+import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
 import it.polimi.ingsw.am38.board.cardOnBoard.ICardOnBoard;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.card.buildings.onevent.*;
 import it.polimi.ingsw.am38.card.events.*;
+import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
+import it.polimi.ingsw.am38.network.update.IVirtualView;
 
 import java.util.*;
 
@@ -13,8 +17,9 @@ public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventPar
     private List<PlayerHand> observedPlayer;
     private ICardOnBoard cardOnBoard;
     private Map<EventType,List<BuildingOnEventEffect>> buildings;
+    private IVirtualView virtualView;
 
-    public EventObserver() {
+    public EventObserver(IVirtualView iVirtualView) {
         this.observedPlayer = new LinkedList<PlayerHand>();
         this.buildings = new HashMap<EventType, List<BuildingOnEventEffect>>();
 
@@ -23,7 +28,7 @@ public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventPar
 
         this.buildings.put(EventType.CAVEPAINTING,new LinkedList<>());
         this.buildings.put(EventType.STARVATION,new LinkedList<>());
-
+        this.virtualView = iVirtualView;
     }
 
     public void addPlayerAsListener(PlayerHand newListener) {
@@ -80,6 +85,20 @@ public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventPar
     public void applyEvent(){
         for(Event e: cardOnBoard.getEvents()){
             this.applyEvent(e);
+
+            List<EventEffect> eventEffects = new LinkedList<>();
+
+            for(PlayerHand playerHand: observedPlayer){
+                eventEffects.add(
+                        new EventEffect(
+                                new TotemDTO(playerHand.getTotem()),
+                                playerHand.getScoringTable().getPrestigePoints().getValue(),
+                                playerHand.getScoringTable().getFoodPoints().getValue()
+                        )
+                );
+            }
+
+            virtualView.updateEventApllied(eventEffects, new CardDTO(e.getCardId()));
         }
     }
 

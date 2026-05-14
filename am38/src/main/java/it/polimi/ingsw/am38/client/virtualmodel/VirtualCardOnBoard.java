@@ -1,5 +1,7 @@
 package it.polimi.ingsw.am38.client.virtualmodel;
 
+import it.polimi.ingsw.am38.utilities.CardId;
+
 public class VirtualCardOnBoard {
     private VirtualUpperRow virtualUpperRow;
     private VirtualBottomRow virtualBottomRow;
@@ -40,6 +42,24 @@ public class VirtualCardOnBoard {
 
     public Integer getNumOfCard() {
         return numOfCard;
+    }
+
+    public void removeCard(CardId cardId) {
+        boolean removed = false;
+
+        if (virtualUpperRow != null && virtualUpperRow.removeCard(cardId)) {
+            removed = true;
+        } else if (virtualBottomRow != null && virtualBottomRow.removeCard(cardId)) {
+            removed = true;
+        }
+
+        if (!removed) {
+            throw new IllegalArgumentException("Card not found: " + cardId);
+        }
+
+        if (numOfCard != null && numOfCard > 0) {
+            numOfCard--;
+        }
     }
 
     public void setNumOfCard(Integer numOfCard) {

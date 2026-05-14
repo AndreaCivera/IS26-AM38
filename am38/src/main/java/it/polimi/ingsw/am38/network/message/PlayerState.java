@@ -5,4 +5,5 @@ public enum PlayerState {
     WAITING_FOR_PLAY,
     IN_GAME,
     DISCONNECTED,
+    RECONNECTING,
 }

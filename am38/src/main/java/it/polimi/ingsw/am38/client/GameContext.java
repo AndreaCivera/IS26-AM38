@@ -4,7 +4,7 @@ import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.network.ConnectionToken;
 import it.polimi.ingsw.am38.client.network.IView;
-import it.polimi.ingsw.am38.client.network.TokenLoader;
+import it.polimi.ingsw.am38.client.utils.TokenLoader;
 import it.polimi.ingsw.am38.client.view.ClientFrontend;
 import it.polimi.ingsw.am38.client.view.ClientSessionContext;
 import it.polimi.ingsw.am38.client.virtualmodel.*;
@@ -13,11 +13,11 @@ import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.ConfigLoader;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
+import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import it.polimi.ingsw.am38.utilities.CardId;
 
 import java.io.IOException;
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class GameContext implements IView {
 
@@ -119,6 +119,11 @@ public class GameContext implements IView {
         virtualGameState.getTotemsOrder().removeFirst();
         sessionContext.setVirtualGameState(virtualGameState);
         frontend.onChooseCard(totem, cards);
+    }
+
+    @Override
+    public void onEventApplied(List<EventEffect> events, CardId cardId) {
+        frontend.onEventApplied(events, cardId);
     }
 
     @Override

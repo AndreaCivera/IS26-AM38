@@ -44,4 +44,25 @@ public class VirtualBottomRow {
     public void setCharacters(List<CardId> characters) {
         this.characters = characters;
     }
+
+    public boolean removeCard(CardId cardId) {
+        if (cardId == null) return false;
+
+        // prova nelle buildings
+        if (buildings != null && buildings.remove(cardId)) {
+            return true;
+        }
+
+        // prova negli eventi
+        if (events != null && events.remove(cardId)) {
+            return true;
+        }
+
+        // prova nei characters
+        if (characters != null && characters.remove(cardId)) {
+            return true;
+        }
+
+        return false;
+    }
 }

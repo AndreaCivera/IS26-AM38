@@ -1,11 +1,11 @@
 package it.polimi.ingsw.am38.client.view.cli.input;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
-
 import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 
 public class CommandParser {
+
     public ParsedCommand parse(String input) {
         if (input == null || input.isBlank()) {
             return new InvalidCommand("Empty command");
@@ -29,8 +29,25 @@ public class CommandParser {
             case "pick" -> parsePick(tokens);
             case "quit", "exit", "q" -> parseQuit(tokens);
             case "disconnect", "d" -> parseDisconnect(tokens);
+
+            case "reconnect", "rec" -> parseReconnect(tokens);
+
             default -> new InvalidCommand("Unknown command: " + tokens[0]);
         };
+    }
+
+    private ParsedCommand parseReconnect(String[] tokens) {
+        // reconnect → usa ultimo token salvato
+        if (tokens.length == 1) {
+            return new ReconnectLastCommand();
+        }
+
+        // reconnect <gameName> <playerName>
+        if (tokens.length == 3) {
+            return new ReconnectCommand(tokens[1], tokens[2]);
+        }
+
+        return new InvalidCommand("Usage: reconnect OR reconnect <gameName> <playerName>");
     }
 
     private ParsedCommand parseHelp(String[] tokens) {
@@ -56,7 +73,7 @@ public class CommandParser {
 
     private ParsedCommand parsePosition(String[] tokens) {
         if (tokens.length != 2) {
-            return new InvalidCommand("Usage: position <cell>, example: position 1");
+            return new InvalidCommand("Usage: position <cell>");
         }
 
         int cell;
@@ -75,7 +92,7 @@ public class CommandParser {
 
     private ParsedCommand parsePick(String[] tokens) {
         if (tokens.length != 3) {
-            return new InvalidCommand("Usage: pick <upper|lower> <index>, example: pick upper 2");
+            return new InvalidCommand("Usage: pick <upper|lower> <index>");
         }
 
         CardRow row = switch (tokens[1].toLowerCase()) {
@@ -111,16 +128,19 @@ public class CommandParser {
 
     private ParsedCommand parseJoin(String[] tokens) {
         if (tokens.length != 3) {
-            return new InvalidCommand("Usage: join <playerName> <color>, example: join 1 John RED");
+            return new InvalidCommand("Usage: join <playerName> <color>");
         }
+
         ColorType color;
         try {
             color = ColorType.valueOf(tokens[2].trim().toUpperCase());
         } catch (IllegalArgumentException e) {
             return new InvalidCommand("Invalid color: " + tokens[2]);
         }
+
         return new JoinCommand(tokens[1], color);
     }
+
     private ParsedCommand parseGames(String[] tokens) {
         if (tokens.length != 1) {
             return new InvalidCommand("Usage: games");
@@ -128,17 +148,17 @@ public class CommandParser {
         return new GamesCommand();
     }
 
-    private ParsedCommand parseSelect(String[] tokens){
-        if(tokens.length!=3){
-            return new  InvalidCommand("Usage: select game <gameName>");
+    private ParsedCommand parseSelect(String[] tokens) {
+        if (tokens.length != 3) {
+            return new InvalidCommand("Usage: select game <gameName>");
         }
         return new SelectGameCommand(tokens[2]);
     }
+
     private ParsedCommand parseShowPlayersInLobby(String[] tokens) {
         if (tokens.length != 1) {
             return new InvalidCommand("Usage: players");
         }
-
         return new ShowPlayersInLobbyCommand();
     }
 
@@ -148,23 +168,28 @@ public class CommandParser {
         }
         return new ReadyCommand();
     }
+
     private ParsedCommand parseCreate(String[] tokens) {
         if (tokens.length != 4) {
-            return new InvalidCommand("Usage: create game <gameName> <number of players>");
+            return new InvalidCommand("Usage: create game <gameName> <numberOfPlayers>");
         }
+
         Integer numberOfPlayers = Integer.parseInt(tokens[3]);
         return new AddNewGameParametersControl(new GameParameters(numberOfPlayers, tokens[2]));
     }
+
     private ParsedCommand parseColors(String[] tokens) {
-        if(tokens.length!=1){
+        if (tokens.length != 1) {
             return new InvalidCommand("Usage: colors");
         }
         return new ColorsCommand();
     }
+
     private ParsedCommand parseDisconnect(String[] tokens) {
-        if(tokens.length!=3){
+        if (tokens.length != 3) {
             return new InvalidCommand("Usage: disconnect <gameName> <playerName>");
         }
         return new DisconnectCommand();
     }
 }
+

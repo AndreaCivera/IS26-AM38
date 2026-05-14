@@ -6,6 +6,7 @@ import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
+import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 
 import java.rmi.Remote;
 import java.rmi.RemoteException;
@@ -22,6 +23,7 @@ public interface Callback extends Remote {
     void onAddNewPlayer(TotemDTO totemDTO) throws RemoteException;
     void onNewStatePlayer(TotemDTO totemDTO, PlayerState playerState)throws RemoteException;
     void onPong() throws RemoteException;
+    void updateEventApplied(List<EventEffect> eventApplied, CardDTO event) throws RemoteException;
 
     void onSendGameParameters(List<GameParameters> gameParameters) throws  RemoteException;
     void updateAcceptedConnection(Totem totem) throws RemoteException;

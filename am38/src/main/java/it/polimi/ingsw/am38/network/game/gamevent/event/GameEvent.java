@@ -1,4 +1,3 @@
-
 package it.polimi.ingsw.am38.network.game.gamevent.event;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
@@ -33,6 +32,11 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(
                 value = AddRmiPlayer.class,
                 name = "ADD_RMI_PLAYER"
+        ),
+
+        @JsonSubTypes.Type(
+                value = PlayerReconnected.class,
+                name = "PLAYER_RECONNECTED"
         ),
 })
 public abstract class GameEvent {

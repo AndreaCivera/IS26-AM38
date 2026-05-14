@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.client.view.cli;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.exceptions.PingException;
 import it.polimi.ingsw.am38.client.network.PingAction;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
@@ -27,6 +28,8 @@ public interface IConnectionToServer extends PingAction {
     void ping() throws PingException;
 
     void addNewGameLobby(GameParameters gameParameters) throws ConnectionException, RemoteException;
+
+    void reconnect(Totem totem, String gameId) throws ConnectionException, RemoteException;
 
     void showPlayersInLobby() throws ConnectionException, RemoteException;
 }

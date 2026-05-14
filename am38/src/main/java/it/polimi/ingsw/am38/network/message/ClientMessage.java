@@ -17,7 +17,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = ChooseCardMessage.class, name = "CHOOSE_CARD_MESSAGE"),
         @JsonSubTypes.Type(value = SelectLobbyGameMessage.class, name = "SELECT_LOBBY_GAME"),
         @JsonSubTypes.Type(value = ShowGameLobbyMessage.class, name = "SHOW_GAME_LOBBY"),
-        @JsonSubTypes.Type(value = ShowPlayerInLobbyMessage.class, name = "SHOW_PLAYER_IN_LOBBY")
+        @JsonSubTypes.Type(value = ShowPlayerInLobbyMessage.class, name = "SHOW_PLAYER_IN_LOBBY"),
+        @JsonSubTypes.Type(value = ReconnectMessage.class, name = "RECONNECT")
 })
 
 public abstract class ClientMessage {

@@ -1,7 +1,6 @@
 package it.polimi.ingsw.am38.network.game;
 
 import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
-import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.*;
@@ -70,6 +69,7 @@ public class LobbyGame implements Runnable {
         registerHandler(ConnectRmiPlayer.class, this::connectLobby);
         registerHandler(PingEvent.class, this::playerConnectionAlive);
         registerHandler(PlayerDisconnected.class,this::hancleDisconnection);
+        registerHandler(PlayerReconnected.class, this::handleReconnetion);
     }
 
     @Override
@@ -249,6 +249,10 @@ public class LobbyGame implements Runnable {
        messageReceiver.handle(playerDisconnected);
     }
 
+    private void handleReconnetion(PlayerReconnected playerReconnected) {
+        messageReceiver.handle(playerReconnected);
+    }
+
     private void dispatch(GameEvent event)
             throws ConnectionException, GameException, SocketException, RmiException {
 
@@ -292,8 +296,46 @@ public class LobbyGame implements Runnable {
         }
         else {
             sessionManager.removePlayer(totem);
-            connectionBroadcaster.updatePlayerDisconnected(new TotemDTO(totem));
+            connectionBroadcaster.notifyPlayerState(totem,  PlayerState.DISCONNECTED);
         }
+    }
+
+    public void onPlayerReconnected(Totem totem) throws ConnectionException {
+        PlayerSession session = sessionManager.getPlayerSession(totem);
+
+        if (session == null) {
+            throw new ConnectionException(
+                    "Reconnection failed: player not found",
+                    ConnectionErrorType.RECONNECTION_FAILED
+            );
+        }
+
+        synchronized (session) {
+            if (!session.isDisconnected()) {
+                throw new ConnectionException(
+                        "Player already connected",
+                        ConnectionErrorType.RECONNECTION_FAILED
+                );
+            }
+
+            session.setDisconnected(false);
+            session.markClientAlive();
+
+            if (gameStarted) {
+                session.setPlayerState(PlayerState.IN_GAME);
+                addGameEvent(new PlayerReconnected(totem));
+            } else {
+                session.setPlayerState(PlayerState.WAITING_FOR_PLAY);
+            }
+        }
+
+        connectionBroadcaster.notifyPlayerState(totem, PlayerState.RECONNECTING);
+
+        System.out.println("[RECONNECT] Player reconnected: " + totem.getPlayerName());
+    }
+
+    public SessionManager getSessionManager() {
+        return sessionManager;
     }
 
     public List<PlayerInLobbyDTO> getPlayers(){return sessionManager.getPlayerStateMap(); }

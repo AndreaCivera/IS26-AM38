@@ -7,14 +7,13 @@ import it.polimi.ingsw.am38.network.update.IConnection;
 public class PlayerSession {
 
     private final Totem totem;
-    private final IConnection connection;
+    private IConnection connection;
 
     private volatile long lastClientMessageTime;
     private volatile long lastServerCallTime;
 
     private PlayerState playerState;
 
-    // Flag per evitare doppie chiusure / azioni concorrenti
     private volatile boolean disconnected = false;
 
     public PlayerSession(Totem totem, IConnection connection) {
@@ -93,5 +92,14 @@ public class PlayerSession {
 
         lastClientMessageTime = 0;
         lastServerCallTime = 0;
+    }
+
+
+    public void setDisconnected(boolean disconnected) {
+        this.disconnected = disconnected;
+    }
+
+    public void setConnection(IConnection connection) {
+        this.connection = connection;
     }
 }

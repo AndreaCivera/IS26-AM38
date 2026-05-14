@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.network.update;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.card.events.EventType;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.message.PlayerState;
@@ -10,6 +11,7 @@ import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.DTO.GameStateDTO;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
+import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -82,6 +84,15 @@ public class TCPConnection implements IConnection {
     public void updatePlayerState(TotemDTO totemDTO, PlayerState playerState) {
         NewPlayerStateUpdate newPlayerStateUpdate = new NewPlayerStateUpdate(playerState, totemDTO);
         String json = ServerUpdateMapper.convertServerMessage(newPlayerStateUpdate);
+        out.println(json);
+        out.flush();
+    }
+
+    @Override
+    public void updateEventApplied(List<EventEffect> eventEffects, CardDTO event) {
+        EventEffectUpdate eventEffectUpdate = new EventEffectUpdate(event, eventEffects);
+        String json = ServerUpdateMapper.convertServerMessage(eventEffectUpdate);
+
         out.println(json);
         out.flush();
     }
