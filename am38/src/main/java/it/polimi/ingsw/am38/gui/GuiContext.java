@@ -94,8 +94,14 @@ public class GuiContext implements IView {
     }
 
     @Override
+    public void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
+
+    }
+/*
+    @Override
     public void onSelectedGameLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
 
     }
+ */
 
 }
