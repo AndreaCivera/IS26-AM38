@@ -28,6 +28,7 @@ public class CommandParser {
             case "position", "pos" -> parsePosition(tokens);
             case "pick" -> parsePick(tokens);
             case "quit", "exit", "q" -> parseQuit(tokens);
+            case "disconnect", "d" -> parseDisconnect(tokens);
             default -> new InvalidCommand("Unknown command: " + tokens[0]);
         };
     }
@@ -159,5 +160,11 @@ public class CommandParser {
             return new InvalidCommand("Usage: colors");
         }
         return new ColorsCommand();
+    }
+    private ParsedCommand parseDisconnect(String[] tokens) {
+        if(tokens.length!=3){
+            return new InvalidCommand("Usage: disconnect <gameName> <playerName>");
+        }
+        return new DisconnectCommand();
     }
 }

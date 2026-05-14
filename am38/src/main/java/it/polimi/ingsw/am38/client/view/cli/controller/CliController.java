@@ -156,12 +156,14 @@ public class CliController {
             System.err.println("You cannot pick a card");
             return;
         }
-        CardSelection selection = cardSelectionResolver.resolveCardSelection(
-                parsedCommand.row(),
-                parsedCommand.index()
-        );
         try{
+            CardSelection selection = cardSelectionResolver.resolveCardSelection(
+                    parsedCommand.row(),
+                    parsedCommand.index()
+            );
             connectionToServer.chooseCard(selection.selectedCharacters(),selection.selectedBuildings());
+        } catch(IllegalArgumentException e){
+            System.err.println("Invalid selection" + e.getMessage());
         } catch (RemoteException e) {
             System.out.println("Cannot choose card" + e.getMessage());
         }
