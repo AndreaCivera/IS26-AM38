@@ -53,12 +53,13 @@ public class PlayerTurnObserver {
             selectedBuildings = new ArrayList<>();
         }
         Action action = biddingTrail.getAction(totem);
-        //TODO RIPRENDI DA QUA (LA LAMBDA è ROTTA)
+
+
         PlayerHand player = playerHands.stream()
-                .filter(p -> p.getTotem().equals(totem))
+                .filter(p -> totem.equals(p.getTotem()))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Totem not found"));
-        System.out.println("Mi rompo qua");
+
         if(action.getFoodGains().getValue() == 0){
             try{
                 cardOnBoard.drawSetOfCard(biddingTrail.getAction(totem), selectedCharacters, selectedBuildings);
@@ -66,8 +67,6 @@ public class PlayerTurnObserver {
             catch(NoValidActionException e){
                 throw new GameException(e.getMessage(),ErrorType.NO_VALID_DRAWN_CARD, totem);
             }
-
-
 
             // Parsing delle building
             //Buildings are applied immediately on draw, before resolving characters of the same turn

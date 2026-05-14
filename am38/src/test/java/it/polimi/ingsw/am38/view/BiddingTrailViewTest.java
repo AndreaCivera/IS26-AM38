@@ -1,12 +1,14 @@
 package it.polimi.ingsw.am38.view;
 
+import it.polimi.ingsw.am38.DTO.BiddingCellDTO;
+import it.polimi.ingsw.am38.DTO.DTOMapper;
 import it.polimi.ingsw.am38.board.biddingTrail.BiddingTrail;
 import it.polimi.ingsw.am38.client.view.cli.rendering.BoxUtils;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
-import it.polimi.ingsw.am38.virtualview.DTO.BiddingCellDTO;
-import it.polimi.ingsw.am38.virtualview.mapper.DTOVisitor;
+
 import org.junit.jupiter.api.Test;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,9 +19,9 @@ class BiddingTrailViewTest {
 
         BiddingTrail biddingTrail = new BiddingTrail();
 
-        biddingTrail.init(new GameConfiguration(3,1,"game1"));
+        biddingTrail.init(new GameConfiguration(3, BigInteger.ONE,"game1",  null));
 
-        List<BiddingCellDTO> biddingCellDTOList = biddingTrail.toDTO(new DTOVisitor()).biddingCells();
+        List<BiddingCellDTO> biddingCellDTOList = DTOMapper.getDTO(biddingTrail).biddingCells();
 
         List<String[]> data = new ArrayList<>();
 

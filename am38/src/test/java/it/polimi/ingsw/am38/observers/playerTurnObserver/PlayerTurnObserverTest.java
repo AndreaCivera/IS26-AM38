@@ -19,14 +19,13 @@ import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.utilities.Invention;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class PlayerTurnObserverTest {
-
     @Test
     void applyPlayerTurn_shouldApplyExtraShamanStarsOnDrawBuildingEffect(){
         Totem totem = new Totem("Player1", ColorType.BLACK);
@@ -39,7 +38,7 @@ public class PlayerTurnObserverTest {
         playerTurnObserver.addPlayerAsListener(playerHand);
 
         BiddingTrail biddingTrail = new BiddingTrail();
-        biddingTrail.init(new GameConfiguration(2, 1, "game1"));
+        biddingTrail.init(new GameConfiguration(2, BigInteger.ONE, "game1", null));
         biddingTrail.placeTotem(totem,2);
         playerTurnObserver.addBiddingTrailAsListener(biddingTrail);
 
@@ -102,7 +101,7 @@ public class PlayerTurnObserverTest {
         playerTurnObserver.addPlayerAsListener(playerHand);
 
         BiddingTrail biddingTrail = new BiddingTrail();
-        biddingTrail.init(new GameConfiguration(5, 1, "game1"));
+        biddingTrail.init(new GameConfiguration(5, BigInteger.ONE, "game1", null));
         biddingTrail.placeTotem(totem,0);
         playerTurnObserver.addBiddingTrailAsListener(biddingTrail);
 
@@ -140,7 +139,7 @@ public class PlayerTurnObserverTest {
         playerTurnObserver.addPlayerAsListener(playerHand);
 
         BiddingTrail biddingTrail = new BiddingTrail();
-        biddingTrail.init(new GameConfiguration(5, 1, "game1"));
+        biddingTrail.init(new GameConfiguration(5, BigInteger.ONE, "game1", null));
         biddingTrail.placeTotem(totem,0);
         playerTurnObserver.addBiddingTrailAsListener(biddingTrail);
 
@@ -214,7 +213,7 @@ public class PlayerTurnObserverTest {
         playerTurnObserver.addCardOnBoardAsListener(new FakeCardOnBoard());
 
         BiddingTrail biddingTrail = new BiddingTrail();
-        biddingTrail.init(new GameConfiguration(2, 1, "game1"));
+        biddingTrail.init(new GameConfiguration(2, BigInteger.ONE, "game1", null));
         biddingTrail.placeTotem(totem,2);
         playerTurnObserver.addBiddingTrailAsListener(biddingTrail);
 
@@ -253,5 +252,108 @@ public class PlayerTurnObserverTest {
         public void drawSetOfCard(Action action, List<Characters> selectedCharacters, List<Building> selectedBuildings){
             //do nothing
         }
+    }
+
+    @Test
+    void applyPlayerTurn_shouldSelectCorrectPlayer() {
+        Totem t1 = new Totem("P1", ColorType.BLACK);
+        Totem t2 = new Totem("P2", ColorType.WHITE);
+
+        PlayerHand p1 = new PlayerHand(t1);
+        PlayerHand p2 = new PlayerHand(t2);
+
+        PlayerTurnObserver observer = new PlayerTurnObserver(new TestBuildingVisitor());
+        observer.addPlayerAsListener(p1);
+        observer.addPlayerAsListener(p2);
+
+        BiddingTrail bt = new BiddingTrail();
+        bt.init(new GameConfiguration(2, BigInteger.ONE, "g", null));
+        bt.placeTotem(t2, 2);
+
+        observer.addBiddingTrailAsListener(bt);
+        observer.addCardOnBoardAsListener(new FakeCardOnBoard());
+
+        observer.applyPlayerTurn(new ArrayList<>(), new ArrayList<>(), t2);
+
+    }
+
+    @Test
+    void applyPlayerTurn_basicFlow_shouldNotThrow() {
+        Totem totem = new Totem("P1", ColorType.BLACK);
+        PlayerHand player = new PlayerHand(totem);
+
+        PlayerTurnObserver observer = new PlayerTurnObserver(new TestBuildingVisitor());
+        observer.addPlayerAsListener(player);
+
+        BiddingTrail bt = new BiddingTrail();
+        bt.init(new GameConfiguration(2, BigInteger.ONE, "g", null));
+        bt.placeTotem(totem, 2);
+
+        observer.addBiddingTrailAsListener(bt);
+        observer.addCardOnBoardAsListener(new FakeCardOnBoard());
+
+        assertDoesNotThrow(() ->
+                observer.applyPlayerTurn(new ArrayList<>(), new ArrayList<>(), totem)
+        );
+    }
+
+    @Test
+    void applyPlayerTurn_fullFlow_shouldApplyBuildingsAndCharacters() {
+        Totem totem = new Totem("Player1", ColorType.BLACK);
+        PlayerHand player = new PlayerHand(totem);
+
+        TestBuildingVisitor visitor = new TestBuildingVisitor();
+        PlayerTurnObserver observer = new PlayerTurnObserver(visitor);
+        visitor.setPlayerTurnObserver(observer);
+
+        observer.addPlayerAsListener(player);
+        observer.addCardOnBoardAsListener(new FakeCardOnBoard());
+
+        // Setup bidding trail (azione senza food → draw carte)
+        BiddingTrail bt = new BiddingTrail();
+        bt.init(new GameConfiguration(2, BigInteger.ONE, "g", null));
+        bt.placeTotem(totem, 2);
+        observer.addBiddingTrailAsListener(bt);
+
+        // Building: aggiunge stelle sciamano
+        Building building = new BuildingOnDrawEffect(
+                2,
+                new PrestigePoint(0),
+                BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW,
+                new FoodPoint(0),
+                CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW
+        );
+
+        Characters character = new Inventor(
+                1,
+                Invention.NAVIGATION,
+                CardId.INVENTOR_E1_NAVIGATION
+        );
+
+        int initialStars = player.getModifierTable().get(ModifierKey.SHAMANSTARS);
+        int initialCharacters = player.getScoringTable().getNumOfCharactersMap().values().stream().mapToInt(i -> i).sum();
+
+        List<Characters> characters = new ArrayList<>();
+        characters.add(character);
+
+        List<Building> buildings = new ArrayList<>();
+        buildings.add(building);
+
+        // ACT
+        observer.applyPlayerTurn(characters, buildings, totem);
+
+        // ASSERT
+
+        assertEquals(initialStars + 3,
+                player.getModifierTable().get(ModifierKey.SHAMANSTARS));
+
+        int newCharacters = player.getScoringTable()
+                .getNumOfCharactersMap()
+                .values()
+                .stream()
+                .mapToInt(i -> i)
+                .sum();
+
+        assertEquals(initialCharacters + 1, newCharacters);
     }
 }

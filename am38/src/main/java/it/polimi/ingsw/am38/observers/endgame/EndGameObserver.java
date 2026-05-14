@@ -13,11 +13,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class EndGameObserver {
-    private List<Building> buildingOnEndGameEffect;
-    private List<PlayerHand> players;
+    private final List<Building> buildingOnEndGameEffect;
+    private final List<PlayerHand> players;
 
     public EndGameObserver() {
         this.buildingOnEndGameEffect = new ArrayList<Building>();
+        this.players = new ArrayList<>();
     }
 
     public ScoringResults applyEndGameScoring(){
@@ -61,6 +62,5 @@ public class EndGameObserver {
     public void addBuildingAsListener(BuildingOnEndGameEffect building){
         buildingOnEndGameEffect.add(building);
     }
-
 
 }

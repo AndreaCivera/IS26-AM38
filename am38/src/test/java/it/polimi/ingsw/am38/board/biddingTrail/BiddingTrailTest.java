@@ -7,27 +7,49 @@ import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigInteger;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class BiddingTrailTest {
+
     private BiddingTrail biddingTrail;
+
     private Totem yellowTotem;
     private Totem orangeTotem;
     private Totem cyanTotem;
+    private Totem greenTotem;
+    private Totem blueTotem;
+
+    private List<Totem> twoPlayersTotems;
+    private List<Totem> threePlayersTotems;
+    private List<Totem> fivePlayersTotems;
 
     @BeforeEach
     void setup() {
         biddingTrail = new BiddingTrail();
+
         yellowTotem = new Totem("YellowPlayer", ColorType.YELLOW);
         orangeTotem = new Totem("OrangePlayer", ColorType.ORANGE);
         cyanTotem = new Totem("CyanPlayer", ColorType.CYAN);
+        greenTotem = new Totem("BlackPlayer", ColorType.BLACK);
+        blueTotem = new Totem("CyanPlayer", ColorType.CYAN);
+
+        twoPlayersTotems = List.of(yellowTotem, orangeTotem);
+        threePlayersTotems = List.of(yellowTotem, orangeTotem, cyanTotem);
+        fivePlayersTotems = List.of(yellowTotem, orangeTotem, cyanTotem, greenTotem, blueTotem);
     }
 
+    // =============================
+    // INIT
+    // =============================
+
     @Test
-    void init_twoPlayers_createsOnlyBaseSet(){
-        GameConfiguration configuration = new GameConfiguration(2, 1, "test");
+    void init_twoPlayers_createsOnlyBaseSet() {
+        GameConfiguration configuration =
+                new GameConfiguration(2, BigInteger.ONE, "test", twoPlayersTotems);
+
         biddingTrail.init(configuration);
 
         List<BiddingCell> cells = biddingTrail.getBiddingCells();
@@ -41,8 +63,10 @@ public class BiddingTrailTest {
     }
 
     @Test
-    void init_fivePlayers_addsFoodCell(){
-        GameConfiguration configuration = new GameConfiguration(5, 1, "test");
+    void init_fivePlayers_addsFoodCell() {
+        GameConfiguration configuration =
+                new GameConfiguration(5, BigInteger.ONE, "test", fivePlayersTotems);
+
         biddingTrail.init(configuration);
 
         List<BiddingCell> cells = biddingTrail.getBiddingCells();
@@ -50,7 +74,7 @@ public class BiddingTrailTest {
         assertEquals(7, cells.size());
 
         BiddingCell foodCell = cells.stream()
-                .filter(c-> c.getAction().getPosition() == 0)
+                .filter(c -> c.getAction().getPosition() == 0)
                 .findFirst()
                 .orElseThrow();
 
@@ -59,14 +83,18 @@ public class BiddingTrailTest {
         assertEquals(0, foodCell.getAction().getNumOfCardsFromUpperRow());
     }
 
+    // =============================
+    // PLACE TOTEM
+    // =============================
+
     @Test
-    void placeTotem_onFreeCell_placesTotemCorrectly(){
-        biddingTrail.init(new GameConfiguration(2, 1, "test"));
+    void placeTotem_onFreeCell_placesTotemCorrectly() {
+        biddingTrail.init(new GameConfiguration(2, BigInteger.ONE, "test", twoPlayersTotems));
 
         biddingTrail.placeTotem(yellowTotem, 1);
 
         BiddingCell cell = biddingTrail.getBiddingCells().stream()
-                .filter (c-> c.getAction().getPosition() == 1)
+                .filter(c -> c.getAction().getPosition() == 1)
                 .findFirst()
                 .orElseThrow();
 
@@ -75,30 +103,36 @@ public class BiddingTrailTest {
     }
 
     @Test
-    void placeTotem_onOccupiedCell_throwsNoValidPositionException(){
-        biddingTrail.init(new GameConfiguration(2, 1, "test"));
+    void placeTotem_onOccupiedCell_throwsException() {
+        biddingTrail.init(new GameConfiguration(2, BigInteger.ONE, "test", twoPlayersTotems));
 
         biddingTrail.placeTotem(yellowTotem, 1);
 
-        assertThrows(GameException.class, () -> biddingTrail.placeTotem(orangeTotem, 1));
+        assertThrows(GameException.class,
+                () -> biddingTrail.placeTotem(orangeTotem, 1));
     }
 
     @Test
-    void placeTotem_onInvalidPosition_throwsIllegalArgumentException(){
-        biddingTrail.init(new GameConfiguration(2, 1, "test"));
+    void placeTotem_onInvalidPosition_throwsIllegalArgumentException() {
+        biddingTrail.init(new GameConfiguration(2, BigInteger.ONE, "test", twoPlayersTotems));
 
-        assertThrows(IllegalArgumentException.class, () -> biddingTrail.placeTotem(yellowTotem, 99));
+        assertThrows(IllegalArgumentException.class,
+                () -> biddingTrail.placeTotem(yellowTotem, 99));
     }
 
+    // =============================
+    // ORDER
+    // =============================
+
     @Test
-    void getTotemsOrder_returnsTotemsOrderByCellPosition(){
-        biddingTrail.init(new GameConfiguration(3, 1, "test"));
+    void getTotemsOrder_returnsSortedTotems() {
+        biddingTrail.init(new GameConfiguration(3, BigInteger.ONE, "test", threePlayersTotems));
 
         biddingTrail.placeTotem(yellowTotem, 4);
         biddingTrail.placeTotem(orangeTotem, 1);
         biddingTrail.placeTotem(cyanTotem, 3);
 
-        List<Totem> orderedTotems  = biddingTrail.getTotemsOrder();
+        List<Totem> orderedTotems = biddingTrail.getTotemsOrder();
 
         assertEquals(3, orderedTotems.size());
         assertEquals(orangeTotem, orderedTotems.get(0));
@@ -106,24 +140,31 @@ public class BiddingTrailTest {
         assertEquals(yellowTotem, orderedTotems.get(2));
     }
 
+    // =============================
+    // GET ACTION
+    // =============================
+
     @Test
-    void getAction_returnsCorrectActionForPlacedTotem(){
-        biddingTrail.init(new GameConfiguration(3, 1, "test"));
+    void getAction_returnsCorrectAction() {
+        biddingTrail.init(new GameConfiguration(3, BigInteger.ONE, "test", threePlayersTotems));
+
         biddingTrail.placeTotem(yellowTotem, 4);
 
-        Action action= biddingTrail.getAction(yellowTotem);
+        Action action = biddingTrail.getAction(yellowTotem);
 
         assertEquals(4, action.getPosition());
         assertEquals(1, action.getNumOfCardsFromBottomRow());
         assertEquals(1, action.getNumOfCardsFromUpperRow());
         assertEquals(0, action.getFoodGains().getValue());
     }
+
     @Test
-    void getAction_forFoodCellReturnsCorrectAction(){
-        biddingTrail.init(new GameConfiguration(5, 1, "test"));
+    void getAction_forFoodCell() {
+        biddingTrail.init(new GameConfiguration(5, BigInteger.ONE, "test", fivePlayersTotems));
+
         biddingTrail.placeTotem(yellowTotem, 0);
 
-        Action action= biddingTrail.getAction(yellowTotem);
+        Action action = biddingTrail.getAction(yellowTotem);
 
         assertEquals(0, action.getPosition());
         assertEquals(3, action.getFoodGains().getValue());
@@ -131,9 +172,13 @@ public class BiddingTrailTest {
         assertEquals(0, action.getNumOfCardsFromUpperRow());
     }
 
+    // =============================
+    // ORDER PATH
+    // =============================
+
     @Test
-    void placeTotemBackToOrderPath_placesTotemsInFirstFreeCells(){
-        biddingTrail.init(new GameConfiguration(3, 1, "test"));
+    void placeTotemBackToOrderPath_placesCorrectly() {
+        biddingTrail.init(new GameConfiguration(3, BigInteger.ONE, "test", threePlayersTotems));
 
         int firstIndex = biddingTrail.placeTotemBackToOrderPath(yellowTotem);
         int secondIndex = biddingTrail.placeTotemBackToOrderPath(orangeTotem);
@@ -146,23 +191,27 @@ public class BiddingTrailTest {
         assertEquals(orangeTotem, orderPath.getOrderPathCell(1).getTotem());
     }
 
+    // =============================
+    // RESET ROUND
+    // =============================
+
     @Test
-    void setForNextRound_clearsAllBiddingCells(){
-        biddingTrail.init(new GameConfiguration(3, 1, "test"));
+    void setForNextRound_clearsBiddingCells() {
+        biddingTrail.init(new GameConfiguration(3, BigInteger.ONE, "test", threePlayersTotems));
 
         biddingTrail.placeTotem(yellowTotem, 1);
         biddingTrail.placeTotem(orangeTotem, 3);
 
         biddingTrail.setForNextRound();
 
-        for(BiddingCell cell: biddingTrail.getBiddingCells()){
+        for (BiddingCell cell : biddingTrail.getBiddingCells()) {
             assertTrue(cell.isFree());
         }
     }
 
     @Test
-    void setForNextRound_clearsAlsoOrderPath(){
-        biddingTrail.init(new GameConfiguration(3, 1, "test"));
+    void setForNextRound_clearsOrderPath() {
+        biddingTrail.init(new GameConfiguration(3, BigInteger.ONE, "test", threePlayersTotems));
 
         biddingTrail.placeTotemBackToOrderPath(yellowTotem);
         biddingTrail.placeTotemBackToOrderPath(orangeTotem);
@@ -171,7 +220,7 @@ public class BiddingTrailTest {
 
         OrderPath orderPath = biddingTrail.getOrderPath();
 
-        for(int i=0; i<orderPath.getNumOfCells(); i++){
+        for (int i = 0; i < orderPath.getNumOfCells(); i++) {
             assertNull(orderPath.getOrderPathCell(i).getTotem());
             assertTrue(orderPath.getOrderPathCell(i).isFree());
         }

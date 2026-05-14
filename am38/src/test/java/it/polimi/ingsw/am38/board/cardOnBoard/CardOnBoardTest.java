@@ -24,6 +24,7 @@ import it.polimi.ingsw.am38.utilities.Invention;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigInteger;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -45,7 +46,7 @@ class CardOnBoardTest {
         cardFromUpperRow = new UpperRow();
         cardFromBottomRow = new BottomRow();
 
-        gameConfiguration = new GameConfiguration(2,1,"game1");
+        gameConfiguration = new GameConfiguration(2, BigInteger.ONE,"game1", null);
         //cardOnBoard.init(gameConfiguration);
 
     }
@@ -78,16 +79,11 @@ class CardOnBoardTest {
 
     @Test
     void refillUpperRowInvalid(){
-
         cardOnBoard.init(gameConfiguration);
         cardOnBoard.getPlayDeck().getCardList().clear();
-
-
         assertThrows(NoValidEraException.class, () -> {
             cardOnBoard.refillUpperRow();
         });
-
-
     }
 
     @Test

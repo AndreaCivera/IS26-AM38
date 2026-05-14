@@ -10,6 +10,7 @@ import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
+import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import it.polimi.ingsw.am38.utilities.CardId;
 import javafx.application.Platform;
 
@@ -55,6 +56,11 @@ public class GuiContext implements IView {
 
     @Override
     public void onChooseCard(VirtualTotem totem, List<CardId> cards) {
+
+    }
+
+    @Override
+    public void onEventApplied(List<EventEffect> events, CardId cardId) {
 
     }
 

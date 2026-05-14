@@ -8,6 +8,7 @@ import it.polimi.ingsw.am38.observers.playerturn.IBuildingOnPlayVisitor;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,7 +32,7 @@ public class BaseEventTest {
 
     @BeforeEach
     public void setUp() {
-        GameConfiguration gameConfiguration = new GameConfiguration(3,69, "Mesos non fa paura");
+        GameConfiguration gameConfiguration = new GameConfiguration(3, BigInteger.ONE, "Mesos non fa paura", null);
         Totem totem1 = new Totem("First", ColorType.ORANGE);
         playerHand = new PlayerHand(totem1);
 

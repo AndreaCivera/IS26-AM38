@@ -93,9 +93,15 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         biddingTrail.init(gameConfiguration);
         cardOnBoard.init(gameConfiguration);
 
+        registerBiddingTrailToObservers(biddingTrail);
+        registerCardOnBoardToObservers(cardOnBoard);
+
         for (Totem totem : gameConfiguration.getTotems()) {
             playerOrder.add(totem);
-            players.add(new PlayerHand(totem));
+            PlayerHand playerHand = new PlayerHand(totem);
+            registerPlayerhandToObservers(playerHand);
+            players.add(playerHand);
+
         }
         this.gameName = gameConfiguration.getGameName();
         iVirtualView.updateStartGame(DTOMapper.getDTO(this));
@@ -159,6 +165,9 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
             iVirtualView.updateChooseCard(new TotemDTO(totem),  cardDTOS);
             playerOrder.remove(0);
         }
+        else {
+            throw new GameException("Not your turn", ErrorType.NO_CURRENT_PLAYER, totem);
+        }
     }
 
     @Override
@@ -220,4 +229,26 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     public String getGameName() {
         return gameName;
     }
+
+    private void registerPlayerhandToObservers(PlayerHand playerHand) {
+        eventEnabler.addPlayerAsListener(playerHand);
+        endGameEnabler.addPlayerListener(playerHand);
+        playerTurnEnabler.addPlayerAsListener(playerHand);
+    }
+
+    private void registerCardOnBoardToObservers(CardOnBoard cardOnBoard) {
+        eventEnabler.addCardOnBoardAsListener(cardOnBoard);
+        nextRoundEnabler.addCardOnBoardAsListener(cardOnBoard);
+        playerTurnEnabler.addCardOnBoardAsListener(cardOnBoard);
+    }
+
+    private void registerBiddingTrailToObservers(BiddingTrail biddingTrail) {
+        nextRoundEnabler.addBiddingTrailAsListener(biddingTrail);
+        playerTurnEnabler.addBiddingTrailAsListener(biddingTrail);
+    }
+
+    public void setCardOnBoard(CardOnBoard cardOnBoard) {
+        this.cardOnBoard = cardOnBoard;
+    }
+
 }
