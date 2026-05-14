@@ -289,5 +289,8 @@ public class CliController {
                     """);
         }
     }
+
+    private void handleReconnection(ReconnectionRequestCommand requestCommand) {
+    }
 }
 
