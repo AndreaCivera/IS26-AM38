@@ -57,7 +57,6 @@ public class ClientUpdateHandler implements Runnable {
             try {
                 ServerMessage msg = serverQueue.take();
                 dispatch(msg);
-                System.out.println("Starting game " + msg.getClass().getSimpleName());
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 running = false;

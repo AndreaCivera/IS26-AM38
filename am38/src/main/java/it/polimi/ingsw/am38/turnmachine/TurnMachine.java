@@ -21,7 +21,6 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
 
     @Override
     public void startGame(GameConfiguration gameConfiguration){
-        System.out.println(">>> TurnMachine startGame");
         state = TurnMachineState.INIT_GAME;
         GameState gameState = new GameState(virtualView);
         state.setGameGameVirtualView(gameState, virtualView);

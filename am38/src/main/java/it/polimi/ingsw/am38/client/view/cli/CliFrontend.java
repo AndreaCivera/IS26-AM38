@@ -35,8 +35,18 @@ public class CliFrontend implements ClientFrontend {
     @Override
     public void onStartGame(VirtualGameState gameState) {
         cliContext.setVirtualGameState(gameState);
-
         outPrinter.onStartGame(gameState);
+
+        VirtualTotem firstTotem = gameState.getPlayerHands().getFirst().getTotem();
+
+        System.out.println(firstTotem.getPlayerName());
+
+        if (firstTotem.compare(cliContext.getTotem())) {
+            System.out.println(firstTotem.getClass().getSimpleName());
+            cliContext.setState(CliState.CHOOSING_POSITION);
+        } else {
+            cliContext.setState(CliState.WAITING_TURN);
+        }
     }
 
     @Override
@@ -47,6 +57,25 @@ public class CliFrontend implements ClientFrontend {
     ) {
         cliContext.setVirtualGameState(gameState);
         outPrinter.onSetPosition(totem, position);
+
+        Totem myTotem = cliContext.getTotem();
+        VirtualTotem firstTotem = gameState.getPlayerHands().getFirst().getTotem();
+        VirtualTotem lastTotem = gameState.getPlayerHands()
+                .getLast()
+                .getTotem();
+
+        boolean amIFirst = firstTotem.compare(myTotem);
+        boolean isLastPlayer = lastTotem.equals(totem);
+
+        if (isLastPlayer) {
+            if (amIFirst) {
+                cliContext.setState(CliState.CHOOSING_CARD);
+            } else {
+                cliContext.setState(CliState.WAITING_TURN);
+            }
+        } else {
+            cliContext.setState(CliState.WAITING_TURN);
+        }
     }
 
     @Override
@@ -122,6 +151,7 @@ public class CliFrontend implements ClientFrontend {
 
     @Override
     public void onNewPlayerState(PlayerState playerState, VirtualTotem totem) {
+        cliContext.setState(CliState.LOBBY);
         switch (playerState) {
             case READY_TO_PLAY -> outPrinter.onReadyToPlay(totem);
             case DISCONNECTED -> outPrinter.onPlayerDisconnected(totem);
