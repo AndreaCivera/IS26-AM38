@@ -86,7 +86,12 @@ public class DTOVirtualMapper {
 
     public static VirtualGameState convertTo(GameStateDTO gameStateDTO){
         DTOVirtualMapper.gameStateDTO = gameStateDTO;
+        List<VirtualPlayerHand>  playerHands = new ArrayList<>();
+        for(PlayerHandDTO playerHandDTO: gameStateDTO.playerHandDTO()){
+            playerHands.add(convertTo(playerHandDTO));
+        }
         return new VirtualGameState(gameStateDTO.gameName(),
+                playerHands,
                 convertTo(gameStateDTO.biddingTrailDTO()),
                 conventTo(gameStateDTO.cardOnBoardDTO()));
     }

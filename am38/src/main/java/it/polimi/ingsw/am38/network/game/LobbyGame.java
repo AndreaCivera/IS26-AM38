@@ -77,7 +77,6 @@ public class LobbyGame implements Runnable {
             try {
                 GameEvent gameEvent = eventQueue.take();
                 dispatch(gameEvent);
-                System.out.println(gameEvent.getClass().getSimpleName());
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 break;

@@ -28,8 +28,6 @@ module it.polimi.ingsw.am38 {
     opens it.polimi.ingsw.am38.client.network to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.exceptions to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.utilities to com.fasterxml.jackson.databind;
-    //exports it.polimi.ingsw.am38.guiTom.Menu to javafx.graphics;
-    //exports it.polimi.ingsw.am38.guiTom.Settings to javafx.graphics;
-    //exports it.polimi.ingsw.am38.guiTom to javafx.graphics;
+    opens it.polimi.ingsw.am38.network.servermessage.errortype to com.fasterxml.jackson.databind;
 
 }

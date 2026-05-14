@@ -71,7 +71,7 @@ public class StartupTui {
             System.out.print("=== RIEPILOGO ===");
             System.out.println("Modalità di visualizzazione scelta: " + viewType.name());
             System.out.print("Protocollo di connessione scelto: " + connectionProtocol.name());
-            System.out.print("\n Confermi? [y/n] >");
+            System.out.print("\n Confermi? [y/n] > ");
 
             String input = inputReader.readLine();
 

@@ -99,7 +99,6 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
             players.add(new PlayerHand(totem));
         }
 
-        Collections.shuffle(playerOrder);
         iVirtualView.updateStartGame(DTOMapper.getDTO(this));
     }
 
@@ -107,8 +106,9 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     public void notifySetPosition(Totem totem, Integer position) {
         if(totem.equals(playerOrder.getFirst())) {
             biddingTrail.placeTotem(totem, position);
-            playerOrder.remove(totem);
+            playerOrder.removeFirst();
             iVirtualView.updateSetPosition(new TotemDTO(totem), position);
+            System.out.println("Update");
         }
         else throw new GameException("Puzzone non è il tuo turno", ErrorType.NO_CURRENT_PLAYER, totem);
     }

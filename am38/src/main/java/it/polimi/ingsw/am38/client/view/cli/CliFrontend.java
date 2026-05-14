@@ -4,6 +4,7 @@ import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.view.ClientFrontend;
 import it.polimi.ingsw.am38.client.view.cli.output.CliPrinter;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
@@ -37,30 +38,47 @@ public class CliFrontend implements ClientFrontend {
         cliContext.setVirtualGameState(gameState);
         outPrinter.onStartGame(gameState);
 
-        VirtualTotem firstTotem = gameState.getPlayerHands().getFirst().getTotem();
+        List<VirtualTotem> order = gameState.getTotemsOrder();
 
-        System.out.println(firstTotem.getPlayerName());
+        System.out.println("> Turn order:");
+
+        for (int i = 0; i < order.size(); i++) {
+            VirtualTotem totem = order.get(i);
+
+            StringBuilder line = new StringBuilder();
+            line.append("> ").append(i + 1).append(") ").append(totem.getPlayerName());
+
+            if (totem.compare(cliContext.getTotem())) {
+                line.append(" (you)");
+            }
+
+            if (i == 0) {
+                line.append(" [first]");
+            }
+
+            System.out.println(line);
+        }
+
+        VirtualTotem firstTotem = order.getFirst();
 
         if (firstTotem.compare(cliContext.getTotem())) {
-            System.out.println(firstTotem.getClass().getSimpleName());
+            System.out.println("> You are the first player. Choose your starting position.");
             cliContext.setState(CliState.CHOOSING_POSITION);
         } else {
+            System.out.println("> Waiting for other players to choose their position.");
             cliContext.setState(CliState.WAITING_TURN);
         }
     }
 
     @Override
     public void onSetPosition(
-            VirtualGameState gameState,
             VirtualTotem totem,
             Integer position
     ) {
-        cliContext.setVirtualGameState(gameState);
         outPrinter.onSetPosition(totem, position);
-
         Totem myTotem = cliContext.getTotem();
-        VirtualTotem firstTotem = gameState.getPlayerHands().getFirst().getTotem();
-        VirtualTotem lastTotem = gameState.getPlayerHands()
+        VirtualTotem firstTotem = cliContext.getVirtualGameState().getPlayerHands().getFirst().getTotem();
+        VirtualTotem lastTotem = cliContext.getVirtualGameState().getPlayerHands()
                 .getLast()
                 .getTotem();
 
@@ -76,23 +94,21 @@ public class CliFrontend implements ClientFrontend {
         } else {
             cliContext.setState(CliState.WAITING_TURN);
         }
+        System.out.println("--> Turn position: " + totem.getPlayerName());
     }
 
     @Override
-    public void onRoundEnded(VirtualGameState gameState, Integer roundNumber) {
-        cliContext.setVirtualGameState(gameState);
+    public void onRoundEnded(Integer roundNumber) {
         cliContext.setState(CliState.GAME_OVER);
 
-        outPrinter.onRoundEnded(gameState, roundNumber);
+        outPrinter.onRoundEnded(cliContext.getVirtualGameState(), roundNumber);
     }
 
     @Override
     public void onEndGame(
-            VirtualGameState gameState,
             Integer roundNumber,
             ScoringResultsDTO scoringResults
     ) {
-        cliContext.setVirtualGameState(gameState);
         cliContext.setState(CliState.GAME_OVER);
 
         outPrinter.onEndGame(scoringResults);
@@ -100,11 +116,9 @@ public class CliFrontend implements ClientFrontend {
 
     @Override
     public void onChooseCard(
-            VirtualGameState gameState,
             VirtualTotem totem,
             List<CardId> cards
     ) {
-        cliContext.setVirtualGameState(gameState);
         outPrinter.onChooseCard(totem, cards);
     }
 

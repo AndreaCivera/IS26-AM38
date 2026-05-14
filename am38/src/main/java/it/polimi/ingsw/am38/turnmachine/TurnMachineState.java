@@ -3,117 +3,93 @@ package it.polimi.ingsw.am38.turnmachine;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Characters;
-import it.polimi.ingsw.am38.network.game.gamestate.GameState;
-import it.polimi.ingsw.am38.network.game.gamestate.ITurnMachineToGameState;
-import it.polimi.ingsw.am38.network.update.IVirtualView;
 
 import java.util.List;
 
 public enum TurnMachineState implements IControllerToTurnMachineState {
 
-    INIT_GAME{
+    INIT_GAME {
         @Override
-        public void startGame(GameConfiguration gameConfiguration){
-            gameState.notifyStartGame(gameConfiguration);
-            transitionToNextState();
+        public void startGame(ITurnMachineNextStateSetter ctx, GameConfiguration gameConfiguration) {
+            ctx.getGameState().notifyStartGame(gameConfiguration);
+            transitionToNextState(ctx);
         }
 
         @Override
-        void transitionToNextState(){
-            turnMachineNextStateSetter.setNextState(CHOOSE_ACTION);
-        }
-    },
-
-
-    CHOOSE_ACTION{
-        @Override
-        public void setPosition(Totem totem, Integer position){
-                gameState.notifySetPosition(totem, position);
-                if(!gameState.validRemainingPlayer()){
-                    transitionToNextState();
-                }
-        }
-
-        @Override
-        public void transitionToNextState(){
-            turnMachineNextStateSetter.setNextState(PLAYER_TURN);
+        public void transitionToNextState(ITurnMachineNextStateSetter ctx) {
+            ctx.setState(TurnMachineState.CHOOSE_ACTION);
         }
     },
 
-    PLAYER_TURN{
+    CHOOSE_ACTION {
         @Override
-        public void chooseCard(List<Characters> selectedCharacters, List<Building> selectedBuildings, Totem totem){
-            gameState.notifyChooseCard(selectedCharacters,selectedBuildings,totem);
-            if(!gameState.validRemainingPlayer()){
-                transitionToNextState();
+        public void setPosition(ITurnMachineNextStateSetter ctx, Totem totem, Integer position) {
+            ctx.getGameState().notifySetPosition(totem, position);
+
+            if (!ctx.getGameState().validRemainingPlayer()) {
+                transitionToNextState(ctx);
             }
         }
 
         @Override
-        public void transitionToNextState(){
-            TurnMachineState nextState = EVENT_APPLICATION;
-            nextState.transitionToNextState();
+        public void transitionToNextState(ITurnMachineNextStateSetter ctx) {
+            ctx.setState(PLAYER_TURN);
         }
     },
 
-    EVENT_APPLICATION{
+    PLAYER_TURN {
         @Override
-        public void transitionToNextState(){
-            applyEvent();
-            TurnMachineState nextState = NEXT_ROUND;
-            nextState.transitionToNextState();
-        }
+        public void chooseCard(ITurnMachineNextStateSetter ctx,
+                               List<Characters> selectedCharacters,
+                               List<Building> selectedBuildings,
+                               Totem totem) {
 
-        private void applyEvent(){
-            gameState.notifyEventApplication();
-        }
-    },
+            ctx.getGameState().notifyChooseCard(selectedCharacters, selectedBuildings, totem);
 
-    NEXT_ROUND{
-        @Override
-        public void transitionToNextState(){
-            gameState.notifyEndRound();
-            TurnMachineState nextState;
-
-            if(gameState.getCurrentRound().equals(10)){
-                nextState = END_GAME;
-                nextState.transitionToNextState();
-            }
-            else {
-                nextState = CHOOSE_ACTION;
+            if (!ctx.getGameState().validRemainingPlayer()) {
+                transitionToNextState(ctx);
             }
         }
-    },
 
-    END_GAME{
         @Override
-        public void transitionToNextState(){
-            TurnMachineState nextState = IDLE;
-            gameState.notifyEndGame();
-            nextState.transitionToNextState();
+        public void transitionToNextState(ITurnMachineNextStateSetter ctx) {
+            ctx.setState(EVENT_APPLICATION);
         }
     },
 
-    IDLE{
+    EVENT_APPLICATION {
         @Override
-        public void transitionToNextState(){
-            turnMachineNextStateSetter.setNextState(IDLE);
+        public void transitionToNextState(ITurnMachineNextStateSetter ctx) {
+            ctx.getGameState().notifyEventApplication();
+            ctx.setState(NEXT_ROUND);
+        }
+    },
+
+    NEXT_ROUND {
+        @Override
+        public void transitionToNextState(ITurnMachineNextStateSetter ctx) {
+            ctx.getGameState().notifyEndRound();
+
+            if (ctx.getGameState().getCurrentRound().equals(10)) {
+                ctx.setState(END_GAME);
+            } else {
+                ctx.setState(CHOOSE_ACTION);
+            }
+        }
+    },
+
+    END_GAME {
+        @Override
+        public void transitionToNextState(ITurnMachineNextStateSetter ctx) {
+            ctx.getGameState().notifyEndGame();
+            ctx.setState(IDLE);
+        }
+    },
+
+    IDLE {
+        @Override
+        public void transitionToNextState(ITurnMachineNextStateSetter ctx) {
+            ctx.setState(IDLE);
         }
     };
-
-    private static ITurnMachineToGameState gameState;
-    private static IVirtualView gameView;
-
-    public void setTurnMachineNextStateSetter(ITurnMachineNextStateSetter turnMachineNextStateSetter) {
-        TurnMachineState.turnMachineNextStateSetter = turnMachineNextStateSetter;
-    }
-
-    private static ITurnMachineNextStateSetter turnMachineNextStateSetter;
-
-    public void setGameGameVirtualView(GameState gameState, IVirtualView gameView) {
-        this.gameView = gameView;
-        this.gameState = gameState;
-    }
-
-    abstract void transitionToNextState();
 }

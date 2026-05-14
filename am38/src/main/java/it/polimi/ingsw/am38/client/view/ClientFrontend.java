@@ -17,13 +17,13 @@ public interface ClientFrontend {
 
     void onStartGame(VirtualGameState virtualGameState);
 
-    void onSetPosition(VirtualGameState virtualGameState, VirtualTotem totem, Integer position);
+    void onSetPosition(VirtualTotem totem, Integer position);
 
-    void onRoundEnded(VirtualGameState virtualGameState, Integer roundNumber);
+    void onRoundEnded(Integer roundNumber);
 
-    void onEndGame(VirtualGameState virtualGameState, Integer roundNumber, ScoringResultsDTO scoringResultsDTO);
+    void onEndGame(Integer roundNumber, ScoringResultsDTO scoringResultsDTO);
 
-    void onChooseCard(VirtualGameState virtualGameState, VirtualTotem totem, List<CardId> cards);
+    void onChooseCard(VirtualTotem totem, List<CardId> cards);
 
     void onGameException(GameException gameException);
 

@@ -19,7 +19,7 @@ import java.util.Map;
 public class GuiContext implements IView {
 
     private GuiRouter router;
-    private StartGameVirtualGameState startGameVirtualGameState;
+    private VirtualGameState startGameVirtualGameState;
     private VirtualTotem totem;
     private ScoringResultsDTO scoringResults;
     private List<VirtualTotem> playerInLobby;
@@ -31,7 +31,7 @@ public class GuiContext implements IView {
     }
 
     @Override
-    public void onStartGame(StartGameVirtualGameState startGameVirtualGameState) {
+    public void onStartGame(VirtualGameState startGameVirtualGameState) {
 
         this.startGameVirtualGameState = startGameVirtualGameState;
         Platform.runLater(() -> router.navigateTo(Screen.BOARD_GAME));
