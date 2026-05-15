@@ -40,10 +40,14 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     private final EventObserver eventEnabler;
     private final EndGameObserver endGameEnabler;
     private final PlayerTurnObserver playerTurnEnabler;
-    private final NextRoundObserver  nextRoundEnabler;
+    private final NextRoundObserver nextRoundEnabler;
 
     private List<Totem> playerOrder;
+
+    // ✅ FIX: gestione corretta extra turn
     private Totem extraCardPlayer;
+    private boolean extraTurnActive;
+
     private IVirtualView iVirtualView;
 
     public GameState(IVirtualView iVirtualView) {
@@ -68,9 +72,13 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
         this.playerOrder = new ArrayList<>();
         this.extraCardPlayer = null;
+        this.extraTurnActive = false; // ✅ init
     }
 
-    // Parsing delle Building con Visitor Pattern (implementazione di IBuildingOnPlayVisitor)
+    // =========================
+    // BUILDING VISITOR
+    // =========================
+
     @Override
     public void addBuildingAsListener(BuildingOnDrawEffect buildingOnDrawEffect) {
         playerTurnEnabler.addBuildingAsListener(buildingOnDrawEffect);
@@ -83,11 +91,13 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
     @Override
     public void addBuildingAsListener(BuildingOnEventEffect buildingOnEventEffect) {
-        // Parsing delle Building per effetto applicazione del visitor pattern
         buildingOnEventEffect.addAsEffectListener(eventEnabler);
     }
 
-    // LOGICA DI GIOCO
+    // =========================
+    // GAME START
+    // =========================
+
     @Override
     public void notifyStartGame(GameConfiguration gameConfiguration) {
         biddingTrail.init(gameConfiguration);
@@ -98,24 +108,30 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
         for (Totem totem : gameConfiguration.getTotems()) {
             playerOrder.add(totem);
+
             PlayerHand playerHand = new PlayerHand(totem);
             registerPlayerhandToObservers(playerHand);
             players.add(playerHand);
-
         }
+
         this.gameName = gameConfiguration.getGameName();
         iVirtualView.updateStartGame(DTOMapper.getDTO(this));
     }
 
+    // =========================
+    // POSITION PHASE
+    // =========================
+
     @Override
     public void notifySetPosition(Totem totem, Integer position) {
-        if(totem.equals(playerOrder.getFirst())) {
+        if (totem.equals(playerOrder.getFirst())) {
             biddingTrail.placeTotem(totem, position);
             playerOrder.remove(0);
             iVirtualView.updateSetPosition(new TotemDTO(totem), position);
             System.out.println(totem.getPlayerName());
+        } else {
+            throw new GameException("Puzzone non è il tuo turno", ErrorType.NO_CURRENT_PLAYER, totem);
         }
-        else throw new GameException("Puzzone non è il tuo turno", ErrorType.NO_CURRENT_PLAYER, totem);
     }
 
     @Override
@@ -123,52 +139,69 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         return !playerOrder.isEmpty();
     }
 
+    // =========================
+    // CORE LOGIC
+    // =========================
+
     @Override
-    public void notifyChooseCard(List<Characters> selectedCharacters, List<Building> selectedBuildings, Totem totem) {
-        if(playerOrder == null || playerOrder.isEmpty()){
-            playerOrder = biddingTrail.getTotemsOrder();
-            for(PlayerHand player: players){
-                if(player.getModifierTable().get(ModifierKey.EXTRACARD)){
-                    playerOrder.add(player.getTotem());
-                    if(extraCardPlayer == null){
-                        extraCardPlayer = player.getTotem();
-                    }
+    public void notifyChooseCard(List<Characters> selectedCharacters,
+                                 List<Building> selectedBuildings,
+                                 Totem totem) {
+
+        if (playerOrder.isEmpty()) {
+            playerOrder = new ArrayList<>(biddingTrail.getTotemsOrder());
+
+            for (PlayerHand player : players) {
+                if (player.getModifierTable().get(ModifierKey.EXTRACARD)) {
+                    extraCardPlayer = player.getTotem();
+                    extraTurnActive = true;
                     break;
                 }
             }
         }
 
-        if (totem.equals(playerOrder.getFirst())) {
-
-            //Distinguish between a normal turn and the extra turn granted by EXTRACARD
-            boolean isExtraCardTurn = extraCardPlayer != null && extraCardPlayer.equals(totem);
-
-            if(isExtraCardTurn){
-                if (!validateExtraCardChoice(selectedCharacters, selectedBuildings)){
-                    throw new GameException("not valid extra carddraw", ErrorType.NO_ACTION_ALLOWED, totem);
-                }
-                //Special extra turn: the player may draw exactly one card from the upper row only
-                playerTurnEnabler.applyExtraCardTurn(selectedCharacters, selectedBuildings, totem);
-                extraCardPlayer = null;
-            }
-            else{
-                playerTurnEnabler.applyPlayerTurn(selectedCharacters, selectedBuildings, totem);
-            }
-
-            List<Card> drawnCard = new ArrayList<>();
-            drawnCard.addAll(selectedBuildings);
-            drawnCard.addAll(selectedCharacters);
-            List<CardDTO> cardDTOS = new ArrayList<>();
-            for(Card card : drawnCard){
-                cardDTOS.add(DTOMapper.getDTO(card));
-            }
-            iVirtualView.updateChooseCard(new TotemDTO(totem),  cardDTOS);
-            playerOrder.remove(0);
-        }
-        else {
+        if (!totem.equals(playerOrder.getFirst())) {
             throw new GameException("Not your turn", ErrorType.NO_CURRENT_PLAYER, totem);
         }
+
+        // ✅ controllo corretto extra turno
+        boolean isExtraTurn =
+                extraTurnActive &&
+                        extraCardPlayer != null &&
+                        extraCardPlayer.equals(totem);
+
+        if (isExtraTurn) {
+            if (!validateExtraCardChoice(selectedCharacters, selectedBuildings)) {
+                throw new GameException("not valid extra carddraw", ErrorType.NO_ACTION_ALLOWED, totem);
+            }
+
+            playerTurnEnabler.applyExtraCardTurn(selectedCharacters, selectedBuildings, totem);
+
+            // ✅ consuma il turno extra
+            extraTurnActive = false;
+            extraCardPlayer = null;
+        } else {
+            playerTurnEnabler.applyPlayerTurn(selectedCharacters, selectedBuildings, totem);
+        }
+
+        // update DTO
+        List<Card> drawnCard = new ArrayList<>();
+        drawnCard.addAll(selectedBuildings);
+        drawnCard.addAll(selectedCharacters);
+
+        List<CardDTO> cardDTOS = new ArrayList<>();
+        for (Card card : drawnCard) {
+            cardDTOS.add(DTOMapper.getDTO(card));
+        }
+
+        iVirtualView.updateChooseCard(new TotemDTO(totem), cardDTOS);
+
+        playerOrder.remove(0);
     }
+
+    // =========================
+    // OTHER METHODS
+    // =========================
 
     @Override
     public void notifyEventApplication() {
@@ -204,14 +237,9 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         iVirtualView.updateEndGame(DTOMapper.getDTO(scoringResults));
     }
 
-    //During an EXTRACARD turn, the player must select exactly one card
-    private boolean validateExtraCardChoice(List<Characters> selectedCharacters, List<Building> selectedBuildings) {
-        int totalSelected = selectedCharacters.size() + selectedBuildings.size();
-
-        if(totalSelected != 1){
-            return false;
-        }
-        return true;
+    private boolean validateExtraCardChoice(List<Characters> selectedCharacters,
+                                            List<Building> selectedBuildings) {
+        return selectedCharacters.size() + selectedBuildings.size() == 1;
     }
 
     public List<PlayerHand> getPlayers() {
@@ -250,5 +278,4 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     public void setCardOnBoard(CardOnBoard cardOnBoard) {
         this.cardOnBoard = cardOnBoard;
     }
-
 }
