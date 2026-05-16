@@ -18,7 +18,7 @@ public interface ClientFrontend {
 
     void onStartGame(VirtualGameState gameState);
 
-    void onSetPosition(VirtualGameState gameState, VirtualTotem totem, Integer position);
+    void onSetPosition(VirtualGameState gameState, VirtualTotem totem, Integer position, boolean placementHasEnded);
 
     void onRoundEnded(VirtualGameState gameState, Integer roundNumber);
 

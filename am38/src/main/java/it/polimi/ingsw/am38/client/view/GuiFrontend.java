@@ -28,7 +28,8 @@ public class GuiFrontend implements ClientFrontend {
     public void onSetPosition(
             VirtualGameState virtualGameState,
             VirtualTotem totem,
-            Integer position
+            Integer position,
+            boolean placementHasEnded
     ) {
         Platform.runLater(() -> {
             // TODO: update/render board
