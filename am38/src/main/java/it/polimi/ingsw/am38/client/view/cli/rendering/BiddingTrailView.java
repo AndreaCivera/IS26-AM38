@@ -10,21 +10,25 @@ public class BiddingTrailView {
 
     public static void print(VirtualBiddingTrail virtualBiddingTrail) {
 
-        List<VirtualBiddingCell> biddCells =  virtualBiddingTrail.getBiddingCells();
+        List<VirtualBiddingCell> biddingCells =
+                virtualBiddingTrail.getBiddingCells();
 
-        List<String[]> data = new ArrayList<>(virtualBiddingTrail.getBiddingCells().size());
+        List<String[]> data = new ArrayList<>(biddingCells.size());
 
-        for(VirtualBiddingCell biddingCell : biddCells){
-            data.add(new String[]{"Totem: " + biddingCell.getTotem(),
-                    "NumUpperCardToDraw: " + biddingCell.getNumOfCardsFromUpperRow(),
-                    "NumBottomCardToDraw: " + biddingCell.getNumOfCardFromBottomRow()});
+        for (int i = 0; i < biddingCells.size(); i++) {
+
+            VirtualBiddingCell biddingCell = biddingCells.get(i);
+
+            data.add(new String[]{
+                    "Position: " + (i + 1),
+                    "Totem: " + biddingCell.getTotem(),
+                    "NumUpperCardToDraw: "
+                            + biddingCell.getNumOfCardsFromUpperRow(),
+                    "NumBottomCardToDraw: "
+                            + biddingCell.getNumOfCardFromBottomRow()
+            });
         }
 
         BoxUtils.printHorizontalBoxes(data);
-
-
     }
-
-
-
 }

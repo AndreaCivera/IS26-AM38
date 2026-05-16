@@ -4,23 +4,15 @@ import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.ClientStateView;
 import it.polimi.ingsw.am38.client.view.ClientSessionContext;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
-import it.polimi.ingsw.am38.network.game.GameParameters;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class CliContext implements ClientStateView {
     private final ClientSessionContext sessionContext;
     private final AtomicReference<CliState> state;
-    private final AtomicReference<List<GameParameters>> gameParameters;
 
     public CliContext(CliState initialState, ClientSessionContext sessionContext) {
         this.state = new AtomicReference<>(initialState);
         this.sessionContext = sessionContext;
-        this.gameParameters = new AtomicReference<>(new ArrayList<>());
     }
 
     public CliState getState() {

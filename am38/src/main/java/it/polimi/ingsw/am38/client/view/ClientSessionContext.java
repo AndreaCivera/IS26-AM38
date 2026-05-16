@@ -41,10 +41,6 @@ public class ClientSessionContext {
         return running.get();
     }
 
-    public void setRunning(boolean running) {
-        this.running.set(running);
-    }
-
     public void stop() {
         this.running.set(false);
     }
