@@ -102,6 +102,5 @@ public class SocketConnectionHandler implements IConnectionToServer {
         send(new ShowPlayerInLobbyMessage());
     }
 
-
 }
 

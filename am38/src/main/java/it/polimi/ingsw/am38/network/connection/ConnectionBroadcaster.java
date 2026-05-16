@@ -51,8 +51,6 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
                 session.markServerCallSuccess();
             } catch (Exception e) {
                 System.out.println("[Broadcast ERROR] " + e.getMessage());
-
-                // opzionale: segna disconnesso
                 session.setDisconnected(true);
             }
         }

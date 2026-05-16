@@ -212,13 +212,7 @@ public class LobbyGame implements Runnable {
             throw new RmiException("Lobby full", e.getHandler().getCallback(),
                     ConnectionErrorType.LOBBY_FULL);
         }
-        try{
-            e.getHandler().acceptLobby(this);
-
-        } catch (RemoteException ex) {
-            //TODO il server scoppia se perdo la connessione
-            throw new RuntimeException(ex);
-        }
+        e.getHandler().acceptLobby(this);
     }
 
     private void setPlayerReady(ReadyToPlay e) {
@@ -290,12 +284,14 @@ public class LobbyGame implements Runnable {
     }
 
     public void onPlayerDisconnected(Totem totem){
+        connectionBroadcaster.notifyPlayerState(totem,  PlayerState.DISCONNECTED);
+
         if(gameStarted) {
             addGameEvent(new PlayerDisconnected(totem));
+            sessionManager.makePlayerDisconnected(totem);
         }
         else {
             sessionManager.removePlayer(totem);
-            connectionBroadcaster.notifyPlayerState(totem,  PlayerState.DISCONNECTED);
         }
     }
 

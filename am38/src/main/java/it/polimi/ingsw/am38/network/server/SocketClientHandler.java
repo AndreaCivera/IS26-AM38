@@ -59,14 +59,15 @@ public class SocketClientHandler implements Runnable {
                     handleConnectionError(e);
                 }
             }
-            System.out.println("SOCKET CLOSED (readLine returned null)");
-
         }
         catch (SocketException e) {
             System.out.println("Connessione chiusa dal client: " + socket);
         }
         catch (Exception e) {
             e.printStackTrace();
+            if(lobbyGame != null && totem != null) {
+                lobbyGame.onPlayerDisconnected(totem);
+            }
         }
         finally {
             System.out.println("CLEANUP CALLED");

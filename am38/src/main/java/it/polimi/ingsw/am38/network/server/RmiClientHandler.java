@@ -1,7 +1,6 @@
 package it.polimi.ingsw.am38.network.server;
 
 import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
-import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
@@ -13,69 +12,97 @@ import it.polimi.ingsw.am38.network.game.LobbyGame;
 import it.polimi.ingsw.am38.network.game.gamevent.event.*;
 
 import it.polimi.ingsw.am38.DTO.CardDTO;
-import it.polimi.ingsw.am38.network.message.PlayerState;
 
 import java.rmi.RemoteException;
-import java.rmi.server.UnicastRemoteObject;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class RmiClientHandler implements ClientToServer {
 
     private LobbyGame lobbyGame;
     private Totem totem;
     private Callback callback;
+
     private final Object lock = new Object();
 
     protected RmiClientHandler() {
-        super();
         this.lobbyGame = null;
         this.totem = null;
         this.callback = null;
     }
 
+    // =========================
+    // SAFE CALLBACK UTILS
+    // =========================
+
+    @FunctionalInterface
+    private interface CallbackCall {
+        void call() throws RemoteException;
+    }
+
+    private void safeCallback(CallbackCall action) {
+        try {
+            action.call();
+        } catch (RemoteException e) {
+            handleDisconnection(e);
+        }
+    }
+
+    private void handleDisconnection(Exception e) {
+        System.err.println("⚠ Client disconnesso (RMI)");
+        e.printStackTrace();
+        synchronized (lock) {
+            if (lobbyGame != null && totem != null) {
+                lobbyGame.addGameEvent(new PlayerDisconnected(totem));
+            }
+        }
+    }
+
+    // =========================
+    // METHODS
+    // =========================
+
     @Override
-    public List<GameParameters> getGames() throws RemoteException {
+    public List<GameParameters> getGames() {
         return LobbyGameManager.getAllGamesAsList();
     }
 
     @Override
-    public void selectLobbyGame(String gameName, Callback callback) throws ConnectionException, RemoteException {
-        if (totem != null) {
-            throw new ConnectionException(
-                    "Already connected",
-                    ConnectionErrorType.PLAYER_ALREADY_CONNECTED
-            );
+    public void selectLobbyGame(String gameName, Callback callback)
+            throws ConnectionException {
+
+        synchronized (lock) {
+            if (totem != null) {
+                throw new ConnectionException(
+                        "Already connected",
+                        ConnectionErrorType.PLAYER_ALREADY_CONNECTED
+                );
+            }
+            this.callback = callback;
         }
 
-        this.callback = callback;
-
-
-        try{
+        try {
             LobbyGame lobby = LobbyGameManager.getGameById(gameName);
             lobby.addGameEvent(new ConnectRmiPlayer(this));
         } catch (ConnectionException e) {
-            callback.onError(new ConnectionException(
-                    "Game not found",
-                    ConnectionErrorType.GAME_LOBBY_NOT_FOUND
-            ));
+
+            safeCallback(() ->
+                    callback.onError(new ConnectionException(
+                            "Game not found",
+                            ConnectionErrorType.GAME_LOBBY_NOT_FOUND
+                    ))
+            );
         }
     }
 
     @Override
-    public void addPlayer(ColorType color, String name) throws ConnectionException {
+    public void addPlayer(ColorType color, String name)
+            throws ConnectionException {
+
         checkLobby();
         ensureNotConnected();
 
         lobbyGame.addGameEvent(
-                new AddRmiPlayer(
-                        name,
-                        this,
-                        color,
-                        callback
-                )
+                new AddRmiPlayer(name, this, color, callback)
         );
     }
 
@@ -85,9 +112,12 @@ public class RmiClientHandler implements ClientToServer {
         LobbyGame g;
 
         synchronized (lock) {
-            if (!isPlayerReady())
-                throw new ConnectionException("Totem o lobbygame null", ConnectionErrorType.PLAYER_NOT_IN_GAME);
-
+            if (!isPlayerReady()) {
+                throw new ConnectionException(
+                        "Player not ready",
+                        ConnectionErrorType.PLAYER_NOT_IN_GAME
+                );
+            }
             t = totem;
             g = lobbyGame;
         }
@@ -96,17 +126,16 @@ public class RmiClientHandler implements ClientToServer {
     }
 
     @Override
-    public void setPosition(Integer position) throws RemoteException {
+    public void setPosition(Integer position) {
         if (isPlayerReady()) {
-            lobbyGame.addGameEvent(
-                    new SetPosition(totem, position)
-            );
+            lobbyGame.addGameEvent(new SetPosition(totem, position));
         }
     }
 
     @Override
     public void chooseCard(List<CardDTO> characterCards,
-                           List<CardDTO> buildingCards) throws RemoteException {
+                           List<CardDTO> buildingCards) {
+
         if (isPlayerReady()) {
             lobbyGame.addGameEvent(
                     new ChooseCard(totem, characterCards, buildingCards)
@@ -117,26 +146,37 @@ public class RmiClientHandler implements ClientToServer {
     @Override
     public void ping() {
         if (isPlayerReady()) {
-            lobbyGame.addGameEvent(
-                    new PingEvent(totem)
-            );
+            lobbyGame.addGameEvent(new PingEvent(totem));
         }
     }
 
     @Override
-    public void addNewGameLobby(GameParameters game) throws RemoteException {
+    public void addNewGameLobby(GameParameters game) {
         LobbyGameManager.addNewGameLobby(game);
     }
 
     @Override
-    public void showPlayerInLobby() throws ConnectionException, RemoteException {
+    public void showPlayerInLobby()
+            throws ConnectionException {
+
         List<PlayerInLobbyDTO> players = lobbyGame.getPlayers();
-        callback.onSelectedLobby(players);
+
+        safeCallback(() ->
+                callback.onSelectedLobby(players)
+        );
     }
 
     @Override
-    public void reconnect(Totem totem, String gameId) throws ConnectionException, RemoteException {
+    public void reconnect(Totem totem, String gameId)
+            throws ConnectionException {
+
         LobbyGame lobby = LobbyGameManager.getGameById(gameId);
+
+        synchronized (lock) {
+            this.totem = totem;
+            this.lobbyGame = lobby;
+        }
+
         lobby.onPlayerReconnected(totem);
     }
 
@@ -150,17 +190,6 @@ public class RmiClientHandler implements ClientToServer {
                     "Not connected to lobby",
                     ConnectionErrorType.PLAYER_NOT_IN_GAME
             );
-        }
-    }
-
-    private void checkPlayer() {
-        synchronized (lock) {
-            if (!isPlayerReady()) {
-                throw new ConnectionException(
-                        "Player not ready",
-                        ConnectionErrorType.PLAYER_NOT_IN_GAME
-                );
-            }
         }
     }
 
@@ -179,22 +208,26 @@ public class RmiClientHandler implements ClientToServer {
         }
     }
 
-    public synchronized void acceptConnection(Totem totem, Callback callback) {
-        this.totem = totem;
-        this.callback = callback;
+    // =========================
+    // SERVER HOOKS
+    // =========================
+
+    public void acceptConnection(Totem totem, Callback callback) {
+        synchronized (lock) {
+            this.totem = totem;
+            this.callback = callback;
+        }
     }
 
-    public synchronized void acceptLobby(LobbyGame lobbyGame) throws RemoteException {
-        this.lobbyGame = lobbyGame;
+    public void acceptLobby(LobbyGame lobbyGame) {
+        synchronized (lock) {
+            this.lobbyGame = lobbyGame;
+        }
 
-        List<PlayerInLobbyDTO> players = lobbyGame.getPlayers();
-
-        callback.onSelectedLobby(players);
+        safeCallback(() ->
+                callback.onSelectedLobby(lobbyGame.getPlayers())
+        );
     }
-
-    // =========================
-    // GETTER
-    // =========================
 
     public Callback getCallback() {
         synchronized (lock) {

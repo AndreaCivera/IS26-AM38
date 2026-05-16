@@ -115,9 +115,9 @@ public class SessionManager {
         return list;
     }
 
-    public boolean containsTotem(Totem totem) {
-        return sessions.containsKey(totem);
+    public void makePlayerDisconnected(Totem totemId) {
+        PlayerSession s = sessions.get(totemId);
+        s.closeSession();
     }
-
 
 }
