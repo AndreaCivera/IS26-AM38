@@ -87,7 +87,7 @@ public class GuiFrontend implements ClientFrontend {
     }
 
     @Override
-    public void onConnectionToLobby(List<GameParameters> gameParametersList) {
+    public void onShowLobby(List<GameParameters> gameParametersList) {
         Platform.runLater(() -> {
             // TODO: show available lobbies
         });

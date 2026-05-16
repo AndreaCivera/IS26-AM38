@@ -169,7 +169,7 @@ public class GameContext implements IView {
 
     @Override
     public void onConnectionToLobby(List<GameParameters> gameParameters) {
-        frontend.onConnectionToLobby(gameParameters);
+        frontend.onShowLobby(gameParameters);
     }
 
     @Override

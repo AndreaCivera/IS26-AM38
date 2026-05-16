@@ -30,7 +30,7 @@ public interface ClientFrontend {
 
     void onGameException(GameException gameException);
 
-    void onConnectionToLobby(List<GameParameters> gameParameters);
+    void onShowLobby(List<GameParameters> gameParameters);
 
     void onNewPlayerConnected(VirtualTotem totem);
 

@@ -130,7 +130,6 @@ public class CliFrontend implements ClientFrontend {
             Integer roundNumber,
             ScoringResultsDTO scoringResults
     ) {
-        cliContext.setVirtualGameState(gameState);
         cliContext.setState(CliState.GAME_OVER);
 
         outPrinter.onEndGame(scoringResults);
@@ -199,7 +198,7 @@ public class CliFrontend implements ClientFrontend {
     }
 
     @Override
-    public void onConnectionToLobby(List<GameParameters> gameParameters) {
+    public void onShowLobby(List<GameParameters> gameParameters) {
         outPrinter.onShowLobby(gameParameters);
         cliContext.setState(CliState.MAIN_MENU);
     }
