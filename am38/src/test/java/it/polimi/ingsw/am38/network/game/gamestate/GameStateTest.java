@@ -26,9 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class GameStateTest {
 
-    // =========================
-    // ✅ FAKE VIEW
-    // =========================
+    //FAKE VIEW
     private static class FakeVirtualView implements IVirtualView {
         @Override public void updateStartGame(GameStateDTO dto) {}
         @Override public void updateSetPosition(TotemDTO t, Integer p) {}
@@ -41,9 +39,7 @@ public class GameStateTest {
         @Override public void updateEventApllied(List<EventEffect> e, CardDTO c) {}
     }
 
-    // =========================
-    // ✅ FAKE BOARD
-    // =========================
+    //FAKE BOARD
     private static class FakeCardOnBoard extends CardOnBoard {
         @Override
         public void drawSetOfCard(Action action,
@@ -52,13 +48,11 @@ public class GameStateTest {
         }
     }
 
-    // =========================
-    // ✅ FAKE OBSERVER (mock-safe)
-    // =========================
+    //FAKE OBSERVER
     private static class FakePlayerTurnObserver extends PlayerTurnObserver {
 
-        boolean playerTurnCalled = false;
-        boolean extraTurnCalled = false;
+        int playerTurnCalls = 0;
+        int extraTurnCalls = 0;
 
         public FakePlayerTurnObserver() {
             super(null);
@@ -68,20 +62,18 @@ public class GameStateTest {
         public void applyPlayerTurn(List<Characters> selectedCharacters,
                                     List<Building> selectedBuildings,
                                     Totem totem) {
-            playerTurnCalled = true;
+            playerTurnCalls++;
         }
 
         @Override
         public void applyExtraCardTurn(List<Characters> selectedCharacters,
                                        List<Building> selectedBuildings,
                                        Totem totem) {
-            extraTurnCalled = true;
+            extraTurnCalls++;
         }
     }
 
-    // =========================
-    // ✅ INIT GAME
-    // =========================
+    //INIT GAME
     private GameState initGame() {
         GameState gameState = new GameState(new FakeVirtualView());
 
@@ -95,7 +87,7 @@ public class GameStateTest {
         gameState.notifyStartGame(config);
 
         FakeCardOnBoard fakeBoard = new FakeCardOnBoard();
-        fakeBoard.init(config); // ✅ ESSENZIALE
+        fakeBoard.init(config);
 
         gameState.setCardOnBoard(fakeBoard);
 
@@ -108,18 +100,14 @@ public class GameStateTest {
         return gameState;
     }
 
-    // =========================
-    // ✅ INJECT OBSERVER
-    // =========================
+    //INJECT OBSERVER
     private void injectObserver(GameState gameState, PlayerTurnObserver observer) throws Exception {
         Field f = GameState.class.getDeclaredField("playerTurnEnabler");
         f.setAccessible(true);
         f.set(gameState, observer);
     }
 
-    // =========================
-    // ✅ TURNO CORRETTO
-    // =========================
+    //TURNO CORRETTO
     @Test
     void chooseCard_validTurn_callsPlayerTurn() throws Exception {
         GameState gameState = initGame();
@@ -134,12 +122,11 @@ public class GameStateTest {
 
         gameState.notifyChooseCard(chars, new ArrayList<>(), current);
 
-        assertTrue(fake.playerTurnCalled);
+        assertEquals(1, fake.playerTurnCalls);
+        assertEquals(0, fake.extraTurnCalls);
     }
 
-    // =========================
-    // ❌ TURNO SBAGLIATO
-    // =========================
+    //TURNO SBAGLIATO
     @Test
     void chooseCard_wrongTurn_shouldThrow() throws Exception {
         GameState gameState = initGame();
@@ -157,14 +144,13 @@ public class GameStateTest {
                 gameState.notifyChooseCard(chars, new ArrayList<>(), wrong)
         );
 
-        assertFalse(fake.playerTurnCalled);
+        assertEquals(0, fake.playerTurnCalls);
+        assertEquals(0, fake.extraTurnCalls);
     }
 
-    // =========================
-    // ✅ AVANZAMENTO TURNO
-    // =========================
+    //AVANZAMENTO TURNO
     @Test
-    void chooseCard_shouldAdvanceTurn() throws Exception {
+    void chooseCard_shouldAdvanceTurn_fromFirstToSecondPlayer() throws Exception {
         GameState gameState = initGame();
 
         FakePlayerTurnObserver fake = new FakePlayerTurnObserver();
@@ -175,22 +161,25 @@ public class GameStateTest {
         Totem first = order.get(0);
         Totem second = order.get(1);
 
-        List<Characters> c1 = new ArrayList<>();
-        c1.add(new Inventor(1, Invention.NAVIGATION, CardId.INVENTOR_E1_NAVIGATION));
+        gameState.notifyChooseCard(
+                List.of(new Inventor(1, Invention.NAVIGATION, CardId.INVENTOR_E1_NAVIGATION)),
+                new ArrayList<>(),
+                first
+        );
 
-        gameState.notifyChooseCard(c1, new ArrayList<>(), first);
+        assertDoesNotThrow(() ->
+                gameState.notifyChooseCard(
+                        List.of(new Inventor(1, Invention.NAVIGATION, CardId.INVENTOR_E1_NAVIGATION)),
+                        new ArrayList<>(),
+                        second
+                )
+        );
 
-        List<Characters> c2 = new ArrayList<>();
-        c2.add(new Inventor(1, Invention.NAVIGATION, CardId.INVENTOR_E1_NAVIGATION));
-
-        gameState.notifyChooseCard(c2, new ArrayList<>(), second);
-
-        assertTrue(fake.playerTurnCalled);
+        assertEquals(2, fake.playerTurnCalls);
+        assertEquals(0, fake.extraTurnCalls);
     }
 
-    // =========================
-    // ✅ EXTRA CARD OK
-    // =========================
+    //EXTRA CARD VALIDA
     @Test
     void chooseCard_extraCard_valid_callsExtraTurn() throws Exception {
         GameState gameState = initGame();
@@ -205,55 +194,72 @@ public class GameStateTest {
         Totem first = order.get(0);
         Totem second = order.get(1);
 
-        // ✅ P1
+        // P1
         gameState.notifyChooseCard(
                 List.of(new Inventor(1, Invention.NAVIGATION, CardId.INVENTOR_E1_NAVIGATION)),
                 new ArrayList<>(),
                 first);
 
-        // ✅ P2
+        // P2
         gameState.notifyChooseCard(
                 List.of(new Inventor(1, Invention.NAVIGATION, CardId.INVENTOR_E1_NAVIGATION)),
                 new ArrayList<>(),
                 second);
 
-        // ✅ EXTRA P1
+        //EXTRA P1
         gameState.notifyChooseCard(
                 List.of(new Inventor(1, Invention.NAVIGATION, CardId.INVENTOR_E1_NAVIGATION)),
                 new ArrayList<>(),
                 first);
 
-        assertTrue(fake.extraTurnCalled);
+        assertEquals(2, fake.playerTurnCalls);
+        assertEquals(1, fake.extraTurnCalls);
     }
 
-    // =========================
-    // ❌ EXTRA CARD INVALIDA
-    // =========================
+    //EXTRA CARD INVALIDA
     @Test
-    void chooseCard_extraCard_invalid_shouldThrow() throws Exception {
+    void chooseCard_extraCard_invalidChoice_shouldThrowDuringExtraTurn() throws Exception {
         GameState gameState = initGame();
 
-        PlayerHand player = gameState.getPlayers().get(0);
-        player.getModifierTable().put(ModifierKey.EXTRACARD, true);
+        PlayerHand playerWithExtraCard = gameState.getPlayers().get(0);
+        playerWithExtraCard.getModifierTable().put(ModifierKey.EXTRACARD, true);
 
         FakePlayerTurnObserver fake = new FakePlayerTurnObserver();
         injectObserver(gameState, fake);
 
-        Totem first = gameState.getBiddingTrail().getTotemsOrder().get(0);
+        List<Totem> order = new ArrayList<>(gameState.getBiddingTrail().getTotemsOrder());
 
-        List<Characters> normal = new ArrayList<>();
-        normal.add(new Inventor(1, Invention.NAVIGATION, CardId.INVENTOR_E1_NAVIGATION));
-        gameState.notifyChooseCard(normal, new ArrayList<>(), first);
+        Totem first = order.get(0);
+        Totem second = order.get(1);
 
-        List<Characters> extraC = new ArrayList<>();
-        extraC.add(new Inventor(1, Invention.NAVIGATION, CardId.INVENTOR_E1_NAVIGATION));
+        // turno normale P1
+        gameState.notifyChooseCard(
+                List.of(new Inventor(1, Invention.NAVIGATION, CardId.INVENTOR_E1_NAVIGATION)),
+                new ArrayList<>(),
+                first
+        );
 
-        List<Building> extraB = new ArrayList<>();
-        extraB.add(null);
+        // turno normale P2
+        gameState.notifyChooseCard(
+                List.of(new Inventor(1, Invention.NAVIGATION, CardId.INVENTOR_E1_NAVIGATION)),
+                new ArrayList<>(),
+                second
+        );
+
+        // ora playerOrder è vuoto: alla prossima chooseCard viene attivato l'extra turn
+        List<Characters> extraCharacters = List.of(
+                new Inventor(1, Invention.NAVIGATION, CardId.INVENTOR_E1_NAVIGATION)
+        );
+
+        List<Building> extraBuildings = new ArrayList<>();
+        extraBuildings.add(null);
 
         assertThrows(GameException.class, () ->
-                gameState.notifyChooseCard(extraC, extraB, first)
+                gameState.notifyChooseCard(extraCharacters, extraBuildings, first)
         );
+
+        assertEquals(2, fake.playerTurnCalls);
+        assertEquals(0, fake.extraTurnCalls);
     }
 
     @Test
@@ -337,18 +343,47 @@ public class GameStateTest {
     }
 
     @Test
-    void reconnection_shouldAddPlayerBack() {
+    void reconnection_shouldAllowPlayerToPlayAgainWhenHisTurnComes() throws Exception {
         GameState gameState = initGame();
 
-        Totem player = gameState.getPlayers().get(0).getTotem();
+        FakePlayerTurnObserver fake = new FakePlayerTurnObserver();
+        injectObserver(gameState, fake);
 
-        gameState.notifyDisconnectedPlayer(player);
-        gameState.notifyReconnection(player);
+        List<Totem> order = new ArrayList<>(gameState.getBiddingTrail().getTotemsOrder());
 
-        // non dà errori (è tornato nella lista)
-        assertDoesNotThrow(() ->
-                gameState.notifyReconnection(player)
+        Totem first = order.get(0);
+        Totem second = order.get(1);
+
+        gameState.notifyDisconnectedPlayer(first);
+
+        assertThrows(GameException.class, () ->
+                gameState.notifyChooseCard(
+                        List.of(new Inventor(1, Invention.NAVIGATION, CardId.INVENTOR_E1_NAVIGATION)),
+                        new ArrayList<>(),
+                        first
+                )
         );
+
+        gameState.notifyReconnection(first);
+
+        // dopo la riconnessione first viene aggiunto in fondo.
+        // Quindi prima gioca second.
+        gameState.notifyChooseCard(
+                List.of(new Inventor(1, Invention.NAVIGATION, CardId.INVENTOR_E1_NAVIGATION)),
+                new ArrayList<>(),
+                second
+        );
+
+        assertDoesNotThrow(() ->
+                gameState.notifyChooseCard(
+                        List.of(new Inventor(1, Invention.NAVIGATION, CardId.INVENTOR_E1_NAVIGATION)),
+                        new ArrayList<>(),
+                        first
+                )
+        );
+
+        assertEquals(2, fake.playerTurnCalls);
+        assertEquals(0, fake.extraTurnCalls);
     }
 
     @Test
@@ -358,7 +393,4 @@ public class GameStateTest {
         assertDoesNotThrow(gameState::notifyEndRound
         );
     }
-
-
 }
-

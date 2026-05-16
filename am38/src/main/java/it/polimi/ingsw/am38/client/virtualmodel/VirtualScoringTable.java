@@ -66,4 +66,11 @@ public class VirtualScoringTable  {
         return numOfInventions;
     }
 
+    public void setPrestigePoints(PrestigePoint prestigePoints) {
+        this.prestigePoints = prestigePoints;
+    }
+    public void setFoodPoints(FoodPoint foodPoints) {
+        this.foodPoints = foodPoints;
+    }
+
 }

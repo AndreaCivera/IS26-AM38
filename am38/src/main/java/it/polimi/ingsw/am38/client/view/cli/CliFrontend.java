@@ -1,12 +1,11 @@
 package it.polimi.ingsw.am38.client.view.cli;
 
+import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.client.view.ClientApplication;
 import it.polimi.ingsw.am38.client.view.ClientFrontend;
 import it.polimi.ingsw.am38.client.view.cli.output.CliPrinter;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualBiddingCell;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
@@ -14,7 +13,6 @@ import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import it.polimi.ingsw.am38.utilities.CardId;
-import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -44,6 +42,11 @@ public class CliFrontend implements ClientFrontend {
 
         List<VirtualTotem> order = gameState.getTotemsOrder();
 
+        if (order == null || order.isEmpty()) {
+            cliContext.setState(CliState.WAITING_TURN);
+            return;
+        }
+
         System.out.println("> Turn order:");
 
         for (int i = 0; i < order.size(); i++) {
@@ -63,7 +66,7 @@ public class CliFrontend implements ClientFrontend {
             System.out.println(line);
         }
 
-        VirtualTotem firstTotem = order.getFirst();
+        VirtualTotem firstTotem = order.get(0);
 
         if (firstTotem.compare(cliContext.getTotem())) {
             System.out.println("> You are the first player. Choose your starting position.");
@@ -75,16 +78,19 @@ public class CliFrontend implements ClientFrontend {
     }
 
     @Override
-    public void onSetPosition(VirtualTotem totem, Integer position) {
+    public void onSetPosition(
+            VirtualGameState gameState,
+            VirtualTotem totem,
+            Integer position
+    ) {
+        cliContext.setVirtualGameState(gameState);
         outPrinter.onSetPosition(totem, position);
 
         System.out.println("> Il totem " + totem.getPlayerName() + " ha effettuato la sua mossa");
 
-        List<VirtualTotem> order = cliContext
-                .getVirtualGameState()
-                .getTotemsOrder();
+        List<VirtualTotem> order = gameState.getTotemsOrder();
 
-        if (!order.isEmpty()) {
+        if (order != null && !order.isEmpty()) {
             VirtualTotem current = order.get(0);
 
             System.out.println("> Prossimo turno: " + current.getPlayerName());
@@ -96,57 +102,57 @@ public class CliFrontend implements ClientFrontend {
                 System.out.println("> È il turno di un altro giocatore...");
                 cliContext.setState(CliState.WAITING_TURN);
             }
+
             return;
         }
 
-        System.out.println("> Tutti i giocatori hanno giocato. Ora si pescano le carte...");
+        System.out.println("> Tutti i giocatori hanno piazzato il totem. Ora si scelgono le carte...");
 
         List<VirtualTotem> newOrder = new LinkedList<>();
 
-        for (VirtualBiddingCell cell :
-                cliContext.getVirtualGameState().getBiddingTrail().getBiddingCells()) {
-
+        for (VirtualBiddingCell cell : gameState.getBiddingTrail().getBiddingCells()) {
             if (cell.getTotem() != null) {
                 newOrder.add(cell.getTotem());
-                System.out.println("> Aggiunto: " + cell.getTotem());
             }
         }
 
-        cliContext.getVirtualGameState().setTotemsOrder(newOrder);
-
-        System.out.println("> Nuovo ordine di gioco:");
-        newOrder.forEach(x -> System.out.println(x.getPlayerName()));
+        gameState.setTotemsOrder(newOrder);
+        cliContext.setVirtualGameState(gameState);
 
         if (!newOrder.isEmpty()) {
-            VirtualTotem first = newOrder.getFirst();
+            VirtualTotem first = newOrder.get(0);
 
-            System.out.println("> Primo giocatore del nuovo round: " + first);
+            System.out.println("> Primo giocatore a scegliere carte: " + first.getPlayerName());
 
             if (first.compare(cliContext.getTotem())) {
-                System.out.println("> Inizia il nuovo round! Scegli una carta.");
+                System.out.println("> Scegli una carta.");
                 cliContext.setState(CliState.CHOOSING_CARD);
             } else {
-                System.out.println("> Nuovo round iniziato. Attendi il tuo turno.");
+                System.out.println("> Attendi il tuo turno per scegliere carte.");
                 cliContext.setState(CliState.WAITING_TURN);
             }
+
             return;
         }
 
-        throw new RuntimeException("Set position rotta");
+        cliContext.setState(CliState.WAITING_TURN);
     }
 
     @Override
-    public void onRoundEnded(Integer roundNumber) {
-        cliContext.setState(CliState.GAME_OVER);
+    public void onRoundEnded(VirtualGameState gameState, Integer roundNumber) {
+        cliContext.setVirtualGameState(gameState);
+        cliContext.setState(CliState.WAITING_TURN);
 
-        outPrinter.onRoundEnded(cliContext.getVirtualGameState(), roundNumber);
+        outPrinter.onRoundEnded(gameState, roundNumber);
     }
 
     @Override
     public void onEndGame(
+            VirtualGameState gameState,
             Integer roundNumber,
             ScoringResultsDTO scoringResults
     ) {
+        cliContext.setVirtualGameState(gameState);
         cliContext.setState(CliState.GAME_OVER);
 
         outPrinter.onEndGame(scoringResults);
@@ -154,10 +160,41 @@ public class CliFrontend implements ClientFrontend {
 
     @Override
     public void onChooseCard(
+            VirtualGameState gameState,
             VirtualTotem totem,
             List<CardId> cards
     ) {
+        cliContext.setVirtualGameState(gameState);
         outPrinter.onChooseCard(totem, cards);
+
+        List<VirtualTotem> order = gameState.getTotemsOrder();
+
+        if (order != null && !order.isEmpty()) {
+            VirtualTotem current = order.get(0);
+
+            if (current.compare(cliContext.getTotem())) {
+                cliContext.setState(CliState.CHOOSING_CARD);
+                System.out.println("> Tocca a te scegliere una carta.");
+            } else {
+                cliContext.setState(CliState.WAITING_TURN);
+                System.out.println("> Attendi il tuo turno.");
+            }
+
+            return;
+        }
+
+        cliContext.setState(CliState.WAITING_TURN);
+        System.out.println("> Tutti i giocatori hanno scelto le carte. Attendi la fine del round.");
+    }
+
+    @Override
+    public void onEventApplied(
+            VirtualGameState gameState,
+            List<EventEffect> events,
+            CardId cardId
+    ) {
+        cliContext.setVirtualGameState(gameState);
+        outPrinter.onEventApplied(events, cardId);
     }
 
     @Override
@@ -189,13 +226,6 @@ public class CliFrontend implements ClientFrontend {
     }
 
     @Override
-    public void onEventApplied(List<EventEffect> events, CardId cardId) {
-        outPrinter.onEventApplied(events, cardId);
-        // TODO
-        cliContext.getVirtualGameState().getCardOnBoard().removeCard(cardId);
-    }
-
-    @Override
     public void onNewPlayerConnected(VirtualTotem totem) {
         cliContext.setState(CliState.LOBBY);
         outPrinter.onNewPlayerConnected(totem);
@@ -211,6 +241,7 @@ public class CliFrontend implements ClientFrontend {
     @Override
     public void onNewPlayerState(PlayerState playerState, VirtualTotem totem) {
         cliContext.setState(CliState.LOBBY);
+
         switch (playerState) {
             case READY_TO_PLAY -> outPrinter.onReadyToPlay(totem);
             case DISCONNECTED -> outPrinter.onPlayerDisconnected(totem);
@@ -220,8 +251,7 @@ public class CliFrontend implements ClientFrontend {
 
     @Override
     public void onSocketConnectionError() {
-        ClientApplication clientApplication = new ClientApplication();
-        clientApplication.start();
+        cliContext.setState(CliState.MAIN_MENU);
         outPrinter.onConnectionServerFailed();
     }
 

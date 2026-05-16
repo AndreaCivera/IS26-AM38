@@ -68,6 +68,11 @@ public class CliController {
         handlers.put(JoinCommand.class, cmd -> {
             JoinCommand c = (JoinCommand) cmd;
 
+            if (cliContext.getState() != CliState.LOBBY) {
+                System.err.println("You must select a game before joining");
+                return;
+            }
+
             try {
                 connectionToServer.addPlayer(c.color(), c.playerName());
             } catch (RemoteException e) {
@@ -242,6 +247,7 @@ public class CliController {
             connectionToServer.selectLobbyGame(parsedCommand.gameName());
         } catch (RemoteException e) {
             System.err.println("Cannot select your game: " + e.getMessage());
+            cliContext.setState(CliState.MAIN_MENU);
         }
     }
 
@@ -256,6 +262,7 @@ public class CliController {
     private void handleReady(ReadyCommand parsedCommand) {
         if (cliContext.getState() != CliState.LOBBY) {
             System.err.println("You cannot set ready");
+            return;
         }
         try {
             cliContext.setState(CliState.WAITING_SERVER);
@@ -268,6 +275,7 @@ public class CliController {
     private void handleAddGameConfiguration(AddNewGameParametersControl parsedCommand) {
         if(cliContext.getState() != CliState.MAIN_MENU){
             System.err.println("You cannot add game");
+            return;
         }
 
         try{
@@ -279,19 +287,15 @@ public class CliController {
 
     }
     private void handleColors(ColorsCommand parsedCommand) {
-        if(cliContext.getState() != CliState.LOBBY){
-            System.err.println("You cannot choose a color now");
-        }
-        else{
-            System.out.println("""
-                    Available colors:
-                    YELLOW
-                    ORANGE
-                    CYAN 
-                    WHITE
-                    BLACK
-                    """);
-        }
+        System.out.println("""
+            Available colors:
+            YELLOW
+            ORANGE
+            CYAN 
+            WHITE
+            BLACK
+            """);
+
     }
 
     private void handleReconnection(ReconnectCommand cmd) {
@@ -322,6 +326,8 @@ public class CliController {
                     new Totem(selected.getPlayerName(), selected.getColorType(), selected.getTokenId()) ,
                     selected.getGameId()
             );
+
+            cliContext.setGameName(selected.getGameId());
 
             System.out.println("Reconnecting to game "
                     + selected.getGameId() + " as "
@@ -354,6 +360,8 @@ public class CliController {
                     new Totem(last.getPlayerName(), last.getColorType(), last.getTokenId()),
                     last.getGameId()
             );
+
+            cliContext.setGameName(last.getGameId());
 
             System.out.println("Reconnecting to last session: "
                     + last.getGameId() + " as "

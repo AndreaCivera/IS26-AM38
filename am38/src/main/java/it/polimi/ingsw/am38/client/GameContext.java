@@ -1,6 +1,8 @@
 package it.polimi.ingsw.am38.client;
 
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
+import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
+import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.network.ConnectionToken;
 import it.polimi.ingsw.am38.client.network.IView;
@@ -17,14 +19,16 @@ import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import it.polimi.ingsw.am38.utilities.CardId;
 
 import java.io.IOException;
-import java.util.*;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
 
 public class GameContext implements IView {
 
     private final ClientSessionContext sessionContext;
     private final ClientFrontend frontend;
-    private Integer currentRoundNumber;
 
+    private Integer currentRoundNumber;
     private VirtualGameState virtualGameState;
 
     public GameContext(ClientSessionContext sessionContext, ClientFrontend frontend) {
@@ -38,10 +42,9 @@ public class GameContext implements IView {
         this.sessionContext = sessionContext;
         this.frontend = frontend;
         this.virtualGameState = null;
-
-        this.sessionContext.setVirtualGameState(virtualGameState);
-
         this.currentRoundNumber = 0;
+
+        this.sessionContext.setVirtualGameState(null);
     }
 
     @Override
@@ -63,7 +66,6 @@ public class GameContext implements IView {
         frontend.onStartGame(this.virtualGameState);
     }
 
-
     @Override
     public void onSetPosition(VirtualTotem totem, Integer position) {
         virtualGameState.getBiddingTrail()
@@ -71,11 +73,10 @@ public class GameContext implements IView {
                 .get(position)
                 .setTotem(totem);
 
-        List<VirtualTotem> virtualTotemsOrder = virtualGameState.getTotemsOrder();
+        removeFirstTotemFromOrder();
 
-        virtualTotemsOrder.remove(0);
-
-        frontend.onSetPosition(totem, position);
+        sessionContext.setVirtualGameState(virtualGameState);
+        frontend.onSetPosition(virtualGameState, totem, position);
     }
 
     @Override
@@ -85,12 +86,13 @@ public class GameContext implements IView {
 
         this.sessionContext.setVirtualGameState(gameState);
 
-        frontend.onRoundEnded(roundNumber);
+        frontend.onRoundEnded(gameState, roundNumber);
     }
 
     @Override
     public void onEndGame(ScoringResultsDTO scoringResults) {
         frontend.onEndGame(
+                this.virtualGameState,
                 this.currentRoundNumber,
                 scoringResults
         );
@@ -116,14 +118,37 @@ public class GameContext implements IView {
         board.getVirtualBottomRow().getBuildings().removeAll(cards);
         board.getVirtualBottomRow().getEvents().removeAll(cards);
 
-        virtualGameState.getTotemsOrder().removeFirst();
+        removeFirstTotemFromOrder();
+
         sessionContext.setVirtualGameState(virtualGameState);
-        frontend.onChooseCard(totem, cards);
+        frontend.onChooseCard(virtualGameState, totem, cards);
     }
 
     @Override
     public void onEventApplied(List<EventEffect> events, CardId cardId) {
-        frontend.onEventApplied(events, cardId);
+        for (EventEffect event : events) {
+            virtualGameState.getPlayerHands()
+                    .stream()
+                    .filter(hand ->
+                            hand.getTotem().getPlayerName().equals(event.getTotem().getPlayerName())
+                                    && hand.getTotem().getColorType().equals(event.getTotem().getColorType())
+                    )
+                    .findFirst()
+                    .ifPresent(hand -> {
+                        hand.getScoringTable().setPrestigePoints(
+                                new PrestigePoint(event.getNewPrestigePoint())
+                        );
+
+                        hand.getScoringTable().setFoodPoints(
+                                new FoodPoint(event.getNewFoodPoint())
+                        );
+                    });
+        }
+
+        virtualGameState.getCardOnBoard().removeCard(cardId);
+
+        sessionContext.setVirtualGameState(virtualGameState);
+        frontend.onEventApplied(virtualGameState, events, cardId);
     }
 
     @Override
@@ -186,5 +211,13 @@ public class GameContext implements IView {
 
     public void connectionFailed() {
         frontend.onSocketConnectionError();
+    }
+
+    private void removeFirstTotemFromOrder() {
+        List<VirtualTotem> totemsOrder = virtualGameState.getTotemsOrder();
+
+        if (totemsOrder != null && !totemsOrder.isEmpty()) {
+            totemsOrder.remove(0);
+        }
     }
 }

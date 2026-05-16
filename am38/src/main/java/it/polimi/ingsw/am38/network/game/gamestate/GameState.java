@@ -44,7 +44,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
     private List<Totem> playerOrder;
 
-    // ✅ FIX: gestione corretta extra turn
+    // FIX: gestione corretta extra turn
     private Totem extraCardPlayer;
     private boolean extraTurnActive;
 
@@ -72,7 +72,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
         this.playerOrder = new ArrayList<>();
         this.extraCardPlayer = null;
-        this.extraTurnActive = false; // ✅ init
+        this.extraTurnActive = false; // init
     }
 
     // =========================
@@ -164,7 +164,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
             throw new GameException("Not your turn", ErrorType.NO_CURRENT_PLAYER, totem);
         }
 
-        // ✅ controllo corretto extra turno
+        // controllo corretto extra turno
         boolean isExtraTurn =
                 extraTurnActive &&
                         extraCardPlayer != null &&
@@ -177,7 +177,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
             playerTurnEnabler.applyExtraCardTurn(selectedCharacters, selectedBuildings, totem);
 
-            // ✅ consuma il turno extra
+            // consuma il turno extra
             extraTurnActive = false;
             extraCardPlayer = null;
         } else {

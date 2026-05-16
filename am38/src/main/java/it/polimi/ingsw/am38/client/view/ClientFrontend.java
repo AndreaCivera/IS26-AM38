@@ -16,31 +16,31 @@ import java.util.Map;
 
 public interface ClientFrontend {
 
-    void onStartGame(VirtualGameState virtualGameState);
+    void onStartGame(VirtualGameState gameState);
 
-    void onSetPosition(VirtualTotem totem, Integer position);
+    void onSetPosition(VirtualGameState gameState, VirtualTotem totem, Integer position);
 
-    void onRoundEnded(Integer roundNumber);
+    void onRoundEnded(VirtualGameState gameState, Integer roundNumber);
 
-    void onEndGame(Integer roundNumber, ScoringResultsDTO scoringResultsDTO);
+    void onEndGame(VirtualGameState gameState, Integer roundNumber, ScoringResultsDTO scoringResults);
 
-    void onChooseCard(VirtualTotem totem, List<CardId> cards);
+    void onChooseCard(VirtualGameState gameState, VirtualTotem totem, List<CardId> cards);
+
+    void onEventApplied(VirtualGameState gameState, List<EventEffect> events, CardId cardId);
 
     void onGameException(GameException gameException);
+
+    void onConnectionToLobby(List<GameParameters> gameParameters);
 
     void onNewPlayerConnected(VirtualTotem totem);
 
     void onAcceptedConnection(Totem totem);
 
-    void onNewPlayerState(PlayerState playerState, VirtualTotem virtualTotem);
+    void onNewPlayerState(PlayerState playerState, VirtualTotem totem);
 
     void onSocketConnectionError();
 
-    void onConnectionError(ConnectionErrorType connectionErrorType);
+    void onConnectionError(ConnectionErrorType errorType);
 
-    void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerStateMap);
-
-    void onConnectionToLobby(List<GameParameters> gameParametersList);
-
-    void onEventApplied(List<EventEffect> events, CardId cardId);
+    void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby);
 }
