@@ -9,24 +9,48 @@ import java.util.List;
 
 public class ViewBottomRow {
 
-    public static void print(VirtualCardOnBoard virtualCardOnBoard){
+    public static void print(VirtualCardOnBoard virtualCardOnBoard) {
+
+        if (virtualCardOnBoard == null) {
+            System.out.println("Bottom row not available.");
+            return;
+        }
 
         VirtualBottomRow row = virtualCardOnBoard.getVirtualBottomRow();
 
+        if (row == null) {
+            System.out.println("Bottom row not available.");
+            return;
+        }
+
         List<String[]> data = new ArrayList<>();
 
-        for(CardId card : row.getEvents()){
-            data.add(new String[]{"Id: " + card });
+        int index = 1;
+
+        for (CardId card : row.getEvents()) {
+            data.add(new String[]{
+                    "Position: " + index++,
+                    "Type: Event",
+                    "Id: " + card
+            });
         }
-        for(CardId card : row.getCharacters()){
-            data.add(new String[]{"Id: " + card });
+
+        for (CardId card : row.getCharacters()) {
+            data.add(new String[]{
+                    "Position: " + index++,
+                    "Type: Character",
+                    "Id: " + card
+            });
         }
-        for(CardId card : row.getBuildings()){
-            data.add(new String[]{"Id: " + card });
+
+        for (CardId card : row.getBuildings()) {
+            data.add(new String[]{
+                    "Position: " + index++,
+                    "Type: Building",
+                    "Id: " + card
+            });
         }
 
         BoxUtils.printHorizontalBoxes(data);
-
-
     }
 }
