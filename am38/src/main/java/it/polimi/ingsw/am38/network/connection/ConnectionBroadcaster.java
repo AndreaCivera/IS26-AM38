@@ -137,17 +137,14 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
 
     public void updateNewPlayer(Totem totem){
         for(PlayerSession session : sessionManager.getAllSessions()){
-            // sicurezza contro null veri
             if (session.getTotem() == null) {
                 System.out.println("Skipping NULL session");
                 continue;
             }
 
-            // player appena entrato
             if(session.getTotem().equals(totem)){
                 session.getConnection().updateAcceptedConnection(totem);
             }
-            // altri player
             else {
                 session.getConnection().updateAddNewPlayer(new TotemDTO(totem));
             }

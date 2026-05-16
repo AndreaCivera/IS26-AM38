@@ -1,5 +1,8 @@
-package it.polimi.ingsw.am38.database;
+package it.polimi.ingsw.am38.utils;
 
+import it.polimi.ingsw.am38.database.ConnectionDBHandler;
+import it.polimi.ingsw.am38.database.GameResultDAO;
+import it.polimi.ingsw.am38.database.GameResultEntry;
 import org.junit.jupiter.api.*;
 
 import java.sql.Connection;
@@ -56,7 +59,6 @@ class DatabaseTest {
         assertTrue(results.stream().allMatch(e -> e.getNumPlayers() == 2));
     }
 
-    // ✅ 3. ORDINAMENTO score DESC
     @Test
     void testOrdering() throws Exception {
         dao.save(new GameResultEntry("Test_Low", 10, 4));
@@ -86,7 +88,6 @@ class DatabaseTest {
         assertEquals(1, rank);
     }
 
-    // ✅ 5. RANK con tie-break (played_at)
     @Test
     void testRankTieBreaker() throws Exception {
         GameResultEntry first = new GameResultEntry("Test_First", 100, 2);

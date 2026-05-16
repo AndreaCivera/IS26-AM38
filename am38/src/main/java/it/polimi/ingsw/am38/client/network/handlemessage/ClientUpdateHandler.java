@@ -62,6 +62,8 @@ public class ClientUpdateHandler implements Runnable {
                 Thread.currentThread().interrupt();
                 running = false;
                 System.out.println("HANDLER INTERRUPTED");
+            } catch (Exception e) {
+                e.printStackTrace();
             }
         }
     }

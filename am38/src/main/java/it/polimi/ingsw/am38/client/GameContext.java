@@ -184,6 +184,7 @@ public class GameContext implements IView {
                     new ConnectionToken(totem, sessionContext.getGameName(), tokenSession),
                     fileName
             );
+
         } catch (IOException e) {
             System.err.println("Error loading config file");
         }

@@ -1,5 +1,7 @@
-package it.polimi.ingsw.am38.client.network.reconnection;
+package it.polimi.ingsw.am38.utils;
 
+import it.polimi.ingsw.am38.client.network.reconnection.ConnectionToken;
+import it.polimi.ingsw.am38.client.network.reconnection.TokenLoader;
 import org.junit.jupiter.api.*;
 
 import java.io.File;
@@ -16,7 +18,6 @@ class TokenTest {
 
     @BeforeEach
     void setup() {
-        // ✅ pulisce file e cache prima di ogni test
         File file = new File(TEST_FILE);
         if (file.exists()) {
             file.delete();
@@ -58,7 +59,6 @@ class TokenTest {
         assertEquals("Marco", tokens.get(0).getPlayerName());
     }
 
-    // ✅ 2. NO duplicati
     @Test
     void testNoDuplicateTokens() {
         ConnectionToken token1 = new ConnectionToken(
@@ -140,10 +140,44 @@ class TokenTest {
                 secondLoad.get(0).getPlayerName());
     }
 
-    // ✅ 6. file inesistente
     @Test
     void testLoadEmptyFile() {
         List<ConnectionToken> tokens = TokenLoader.loadTokens("non_existing.json");
         assertTrue(tokens.isEmpty());
+    }
+
+    @Test
+    void testLoadWithUnknownField() throws Exception {
+
+        // ✅ JSON realistico con campo extra "expired"
+        String json = """
+        [
+          {
+            "playerName": "Marco",
+            "gameId": "game1",
+            "tokenId": 1,
+            "colorType": null,
+            "createdAt": "2024-01-01T00:00:00Z",
+            "expiresAt": "2030-01-01T00:00:00Z",
+            "expired": false
+          }
+        ]
+    """;
+
+        File file = new File(TEST_FILE);
+        java.nio.file.Files.writeString(file.toPath(), json);
+
+        // ✅ importantissimo: pulire cache tra test
+        TokenLoader.clearCache();
+
+        List<ConnectionToken> tokens = TokenLoader.loadTokens(TEST_FILE);
+
+        // ✅ verifica che venga caricato
+        assertEquals(1, tokens.size());
+
+        // ✅ verifica contenuto corretto
+        ConnectionToken token = tokens.get(0);
+        assertEquals("Marco", token.getPlayerName());
+        assertEquals("game1", token.getGameId());
     }
 }

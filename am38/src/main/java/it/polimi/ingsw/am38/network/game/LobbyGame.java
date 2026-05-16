@@ -147,7 +147,6 @@ public class LobbyGame implements Runnable {
 
         sessionManager.addPlayer(totem, session);
         socketClientHandler.acceptConnection(totem);
-
         connectionBroadcaster.updateNewPlayer(totem);
     }
 

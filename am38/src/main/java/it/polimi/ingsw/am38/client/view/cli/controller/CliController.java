@@ -304,9 +304,6 @@ public class CliController {
 
     private static final String SESSION_FILE = "sessions.json";
 
-    /**
-     * Metodo centrale per effettuare la riconnessione
-     */
     private void reconnectWithToken(ConnectionToken token)
             throws RemoteException, ConnectionException {
 
@@ -323,7 +320,6 @@ public class CliController {
         cliContext.setState(CliState.WAITING_SERVER);
         cliContext.setGameName(token.getGameId());
 
-        // ✅ il totem NON viene salvato nel contesto
         Totem totem = new Totem(
                 token.getPlayerName(),
                 token.getColorType(),
@@ -338,9 +334,10 @@ public class CliController {
     }
 
     private void handleReconnection(ReconnectCommand cmd) {
-
+        if (cliContext.getState() != CliState.MAIN_MENU) {
+            System.err.println("You cannot reconnect because you are not in main menu.");
+        }
         try {
-            // ✅ pulizia preventiva
             TokenLoader.purgeExpired(SESSION_FILE);
 
             List<ConnectionToken> tokens = TokenLoader.loadTokens(SESSION_FILE);
@@ -376,6 +373,9 @@ public class CliController {
     }
 
     private void handleReconnectLast() {
+        if (cliContext.getState() != CliState.MAIN_MENU) {
+            System.err.println("You cannot reconnect because you are not in main menu.");
+        }
 
         try {
             TokenLoader.purgeExpired(SESSION_FILE);
