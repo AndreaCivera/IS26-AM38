@@ -1,4 +1,3 @@
-
 package it.polimi.ingsw.am38.utilities;
 
 import it.polimi.ingsw.am38.card.Card;
@@ -8,10 +7,8 @@ import java.util.LinkedList;
 import java.util.List;
 
 public class DeckUtils {
-    // =====================================================
-    // =================== ERA 1 ===========================
-    // =====================================================
 
+    // ================= ERA 1 =================
     private static List<Card> createBasicFirstEraDeck() {
         List<Card> deck = new LinkedList<>();
 
@@ -25,19 +22,20 @@ public class DeckUtils {
         deck.add(CardCatalog.get(CardId.SHAMAN_E1_STAR_2));
 
         // Hunters
-        deck.add(CardCatalog.get(CardId.HUNTER_E1_NO_BONUS));
-        deck.add(CardCatalog.get(CardId.HUNTER_E1_WITH_BONUS));
-        deck.add(CardCatalog.get(CardId.HUNTER_E1_WITH_BONUS));
+        deck.add(CardCatalog.get(CardId.HUNTER_E1_NO_BONUS_MAN));
+        deck.add(CardCatalog.get(CardId.HUNTER_E1_WITH_BONUS_MAN));
+        deck.add(CardCatalog.get(CardId.HUNTER_E1_WITH_BONUS_BOY));
 
-        // Artist ×3
-        for (int i = 0; i < 3; i++) {
-            deck.add(CardCatalog.get(CardId.ARTIST_E1));
-        }
+        // Artists
+        deck.add(CardCatalog.get(CardId.ARTIST_E1_WOMAN));
+        deck.add(CardCatalog.get(CardId.ARTIST_E1_MAN));
+        deck.add(CardCatalog.get(CardId.ARTIST_E1_MAN_PLUS3P));
 
-        // Picker ×4
-        for (int i = 0; i < 4; i++) {
-            deck.add(CardCatalog.get(CardId.PICKER_E1));
-        }
+        // Pickers
+        deck.add(CardCatalog.get(CardId.PICKER_E1_WOMAN));
+        deck.add(CardCatalog.get(CardId.PICKER_E1_MAN));
+        deck.add(CardCatalog.get(CardId.PICKER_E1_MAN_5P));
+        deck.add(CardCatalog.get(CardId.PICKER_E1_WOMAN_PLUS3P));
 
         // Inventors
         deck.add(CardCatalog.get(CardId.INVENTOR_E1_NAVIGATION));
@@ -54,49 +52,30 @@ public class DeckUtils {
         return deck;
     }
 
-    public static List<Card> createFirstEraDeck(Integer numOfPlayer) {
+    public static List<Card> createFirstEraDeck(Integer players) {
         List<Card> deck = createBasicFirstEraDeck();
 
-        if (numOfPlayer.equals(2)) return deck;
+        if (players >= 3) {
+            deck.add(CardCatalog.get(CardId.HUNTER_E1_NO_BONUS_BOY));
+            deck.add(CardCatalog.get(CardId.ARTIST_E1_WOMAN_PLUS4P));
+            deck.add(CardCatalog.get(CardId.PICKER_E1_WOMAN));
+        }
 
-        // + Hunters ×2
-        deck.add(CardCatalog.get(CardId.HUNTER_E1_NO_BONUS));
-        deck.add(CardCatalog.get(CardId.HUNTER_E1_NO_BONUS));
+        if (players >= 4) {
+            deck.add(CardCatalog.get(CardId.SHAMAN_E1_STAR_2_5P));
+            deck.add(CardCatalog.get(CardId.INVENTOR_E1_KNOTTING_PLUS4P));
+            deck.add(CardCatalog.get(CardId.INVENTOR_E1_MUSIC_PLUS4P));
+            deck.add(CardCatalog.get(CardId.INVENTOR_E1_POTTERY_PLUS4P));
+        }
 
-        // + Artist
-        deck.add(CardCatalog.get(CardId.ARTIST_E1));
+        if (players >= 5) {
+            deck.add(CardCatalog.get(CardId.BUILDER_E1_FOOD_MINUS_2_PRESTIGE_1));
+        }
 
-        // + Picker
-        deck.add(CardCatalog.get(CardId.PICKER_E1));
-
-        if (numOfPlayer.equals(3)) return deck;
-
-        // + Shaman
-        deck.add(CardCatalog.get(CardId.SHAMAN_E1_STAR_1));
-
-        // + Artist
-        deck.add(CardCatalog.get(CardId.ARTIST_E1));
-
-        // + Inventors
-        deck.add(CardCatalog.get(CardId.INVENTOR_E1_KNOTTING));
-        deck.add(CardCatalog.get(CardId.INVENTOR_E1_MUSIC));
-        deck.add(CardCatalog.get(CardId.INVENTOR_E1_POTTERY));
-
-        if (numOfPlayer.equals(4)) return deck;
-
-        // + Builder
-        deck.add(CardCatalog.get(CardId.BUILDER_E1_FOOD_MINUS_2_PRESTIGE_1));
-
-        // + Shaman
-        deck.add(CardCatalog.get(CardId.SHAMAN_E1_STAR_2));
-
-        if (numOfPlayer.equals(5)) return deck;
-        return null;
+        return deck;
     }
 
-    // =====================================================
-    // =================== ERA 2 ===========================
-    // =====================================================
+    // ================= ERA 2 =================
 
     private static List<Card> createBasicSecondEraDeck() {
         List<Card> deck = new LinkedList<>();
@@ -106,17 +85,22 @@ public class DeckUtils {
         deck.add(CardCatalog.get(CardId.BUILDER_E2_FOOD_MINUS_2_PRESTIGE_1));
         deck.add(CardCatalog.get(CardId.BUILDER_E2_FOOD_MINUS_1_PRESTIGE_4));
 
-        // Shamans ×2
+        // Shamans
         deck.add(CardCatalog.get(CardId.SHAMAN_E2_STAR_2));
         deck.add(CardCatalog.get(CardId.SHAMAN_E2_STAR_2));
 
-        // Artist ×3
-        for (int i = 0; i < 3; i++) {
-            deck.add(CardCatalog.get(CardId.ARTIST_E2));
-        }
+        // Hunters
+        deck.add(CardCatalog.get(CardId.HUNTER_E2_NO_BONUS_BOY));
+        deck.add(CardCatalog.get(CardId.HUNTER_E2_NO_BONUS_MAN));
+        deck.add(CardCatalog.get(CardId.HUNTER_E2_WITH_BONUS_MAN));
 
-        // Picker
-        deck.add(CardCatalog.get(CardId.PICKER_E2));
+        // Artists
+        deck.add(CardCatalog.get(CardId.ARTIST_E2_WOMAN));
+        deck.add(CardCatalog.get(CardId.ARTIST_E2_MAN));
+
+        // Pickers
+        deck.add(CardCatalog.get(CardId.PICKER_E2_WOMAN));
+        deck.add(CardCatalog.get(CardId.PICKER_E2_MAN_PLUS3P));
 
         // Inventors
         deck.add(CardCatalog.get(CardId.INVENTOR_E2_TOYMAKING));
@@ -124,11 +108,6 @@ public class DeckUtils {
         deck.add(CardCatalog.get(CardId.INVENTOR_E2_LEATHERWORKING));
         deck.add(CardCatalog.get(CardId.INVENTOR_E2_MUSIC));
         deck.add(CardCatalog.get(CardId.INVENTOR_E2_KNOTTING));
-
-        // Hunters
-        deck.add(CardCatalog.get(CardId.HUNTER_E2_NO_BONUS));
-        deck.add(CardCatalog.get(CardId.HUNTER_E2_WITH_BONUS));
-        deck.add(CardCatalog.get(CardId.HUNTER_E2_NO_BONUS));
 
         // Events
         deck.add(CardCatalog.get(CardId.EVENT_E2_HUNTING));
@@ -139,57 +118,29 @@ public class DeckUtils {
         return deck;
     }
 
-    public static List<Card> createSecondEraDeck(Integer numOfPlayer) {
+    public static List<Card> createSecondEraDeck(Integer players) {
         List<Card> deck = createBasicSecondEraDeck();
 
-        if (numOfPlayer.equals(2)) return deck;
+        if (players >= 3) {
+            deck.add(CardCatalog.get(CardId.HUNTER_E2_WITH_BONUS_PLUS3P));
+            deck.add(CardCatalog.get(CardId.BUILDER_E2_FOOD_MINUS_1_PRESTIGE_2_PLUS3P));
+            deck.add(CardCatalog.get(CardId.PICKER_E2_WOMAN_PLUS4P));
+        }
 
-        // + Hunter
-        deck.add(CardCatalog.get(CardId.HUNTER_E2_WITH_BONUS));
+        if (players >= 4) {
+            deck.add(CardCatalog.get(CardId.INVENTOR_E2_FISHING_PLUS4P));
+            deck.add(CardCatalog.get(CardId.HUNTER_E2_WITH_BONUS_BOY_PLUS4P));
+        }
 
-        // + Artist
-        deck.add(CardCatalog.get(CardId.ARTIST_E2));
+        if (players >= 5) {
+            deck.add(CardCatalog.get(CardId.HUNTER_E2_WITH_BONUS_MAN_5P));
+        }
 
-        // + Builder
-        deck.add(CardCatalog.get(CardId.BUILDER_E2_FOOD_MINUS_1_PRESTIGE_2));
-
-        // + Picker
-        deck.add(CardCatalog.get(CardId.PICKER_E2));
-
-        if (numOfPlayer.equals(3)) return deck;
-
-        // + Inventor
-        deck.add(CardCatalog.get(CardId.INVENTOR_E2_FISHING));
-
-        // + Hunter
-        deck.add(CardCatalog.get(CardId.HUNTER_E2_WITH_BONUS));
-
-        // + Picker
-        deck.add(CardCatalog.get(CardId.PICKER_E2));
-
-        if (numOfPlayer.equals(4)) return deck;
-
-        // + Builder
-        deck.add(CardCatalog.get(CardId.BUILDER_E2_FOOD_MINUS_2_PRESTIGE_1));
-
-        // + Shamans
-        deck.add(CardCatalog.get(CardId.SHAMAN_E2_STAR_1));
-        deck.add(CardCatalog.get(CardId.SHAMAN_E2_STAR_2));
-
-        // + Hunter
-        deck.add(CardCatalog.get(CardId.HUNTER_E2_NO_BONUS));
-
-        // + Picker
-        deck.add(CardCatalog.get(CardId.PICKER_E2));
-
-        if (numOfPlayer.equals(5)) return deck;
-
-        return null;
+        return deck;
     }
 
-    // =====================================================
-    // =================== ERA 3 ===========================
-    // =====================================================
+    // ================= ERA 3 =================
+
     private static List<Card> createBasicThirdEraDeck() {
         List<Card> deck = new LinkedList<>();
 
@@ -201,26 +152,25 @@ public class DeckUtils {
         // Shamans
         deck.add(CardCatalog.get(CardId.SHAMAN_E3_STAR_2));
         deck.add(CardCatalog.get(CardId.SHAMAN_E3_STAR_3));
-        deck.add(CardCatalog.get(CardId.SHAMAN_E3_STAR_3));
 
         // Hunters
-        deck.add(CardCatalog.get(CardId.HUNTER_E3_NO_BONUS));
-        deck.add(CardCatalog.get(CardId.HUNTER_E3_NO_BONUS));
-        deck.add(CardCatalog.get(CardId.HUNTER_E3_WITH_BONUS));
+        deck.add(CardCatalog.get(CardId.HUNTER_E3_NO_BONUS_MAN));
+        deck.add(CardCatalog.get(CardId.HUNTER_E3_NO_BONUS_BOY));
+        deck.add(CardCatalog.get(CardId.HUNTER_E3_WITH_BONUS_MAN));
 
-        // Artist ×3
-        for (int i = 0; i < 3; i++) {
-            deck.add(CardCatalog.get(CardId.ARTIST_E3));
-        }
+        // Artists
+        deck.add(CardCatalog.get(CardId.ARTIST_E3_MAN));
+        deck.add(CardCatalog.get(CardId.ARTIST_E3_WOMAN));
 
-        // Picker
-        deck.add(CardCatalog.get(CardId.PICKER_E3));
+        // Pickers
+        deck.add(CardCatalog.get(CardId.PICKER_E3_WOMAN));
+        deck.add(CardCatalog.get(CardId.PICKER_E3_MAN_PLUS4P));
 
         // Inventors
         deck.add(CardCatalog.get(CardId.INVENTOR_E3_TOYMAKING));
         deck.add(CardCatalog.get(CardId.INVENTOR_E3_BAKERY));
         deck.add(CardCatalog.get(CardId.INVENTOR_E3_FISHING));
-        deck.add(CardCatalog.get(CardId.INVENTOR_E3_JEWELLERY));
+        deck.add(CardCatalog.get(CardId.INVENTOR_E3_JEWELLERY_PLUS4P));
 
         // Events
         deck.add(CardCatalog.get(CardId.EVENT_E3_HUNTING));
@@ -231,52 +181,30 @@ public class DeckUtils {
         return deck;
     }
 
-    public static List<Card> createThirdEraDeck(Integer numOfPlayer) {
+    public static List<Card> createThirdEraDeck(Integer players) {
         List<Card> deck = createBasicThirdEraDeck();
 
-        if (numOfPlayer.equals(2)) return deck;
+        if (players >= 3) {
+            deck.add(CardCatalog.get(CardId.INVENTOR_E3_NAVIGATION_PLUS3P));
+            deck.add(CardCatalog.get(CardId.SHAMAN_E3_STAR_2_PLUS3P));
+        }
 
-        // + Inventors
-        deck.add(CardCatalog.get(CardId.INVENTOR_E3_NAVIGATION));
-        deck.add(CardCatalog.get(CardId.INVENTOR_E3_WEAPONRY));
+        if (players >= 4) {
+            deck.add(CardCatalog.get(CardId.SHAMAN_E3_STAR_2_PLUS4P));
+            deck.add(CardCatalog.get(CardId.PICKER_E3_WOMAN_5P));
+        }
 
-        // + Shaman
-        deck.add(CardCatalog.get(CardId.SHAMAN_E3_STAR_2));
+        if (players >= 5) {
+            deck.add(CardCatalog.get(CardId.BUILDER_E3_FOOD_MINUS_1_PRESTIGE_4_5P));
+            deck.add(CardCatalog.get(CardId.ARTIST_E3_MAN_5P));
+        }
 
-        if (numOfPlayer.equals(3)) return deck;
-
-        // + Shaman
-        deck.add(CardCatalog.get(CardId.SHAMAN_E3_STAR_2));
-
-        // + Inventor
-        deck.add(CardCatalog.get(CardId.INVENTOR_E3_JEWELLERY));
-
-        // + Picker
-        deck.add(CardCatalog.get(CardId.PICKER_E3));
-
-        if (numOfPlayer.equals(4)) return deck;
-
-        // + Builder
-        deck.add(CardCatalog.get(CardId.BUILDER_E3_FOOD_MINUS_1_PRESTIGE_5));
-
-        // + Hunter
-        deck.add(CardCatalog.get(CardId.HUNTER_E3_WITH_BONUS));
-
-        // + Artist
-        deck.add(CardCatalog.get(CardId.ARTIST_E3));
-
-        // + Picker
-        deck.add(CardCatalog.get(CardId.PICKER_E3));
-
-        if (numOfPlayer.equals(5)) return deck;
-
-        return null;
+        return deck;
     }
-    // =====================================================
-    // ================= BUILDINGS =========================
-    // =====================================================
 
-    public static List<Card> createFirstBuildingEraDeck(Integer numOfPlayer) {
+    // ================= BUILDINGS =================
+
+    public static List<Card> createFirstBuildingEraDeck(Integer players) {
         List<Card> deck = new LinkedList<>();
 
         deck.add(CardCatalog.get(CardId.BUILDING_E1_IMMUNITY_SHAMANIC_ONDRAW));
@@ -286,55 +214,26 @@ public class DeckUtils {
         deck.add(CardCatalog.get(CardId.BUILDING_E1_ARTIST_COUNTER_STARVATION));
         deck.add(CardCatalog.get(CardId.BUILDING_E1_PICKER_COUNTER_STARVATION));
 
-        int numOfCard;
-        switch (numOfPlayer) {
-            case 2: numOfCard = 1; break;
-            case 3: numOfCard = 2; break;
-            case 4: numOfCard = 2; break;
-            case 5: numOfCard = 2; break;
-            default: throw new IllegalArgumentException();
-        }
-
         Collections.shuffle(deck);
-        return deck.subList(0, numOfCard);
+        return deck.subList(0, players == 2 ? 1 : 2);
     }
 
-    public static List<Card> createSecondBuildingEraDeck(Integer numOfPlayer) {
+    public static List<Card> createSecondBuildingEraDeck(Integer players) {
         List<Card> deck = new LinkedList<>();
 
         deck.add(CardCatalog.get(CardId.BUILDING_E2_DOUBLE_BUILDER_ENDGAME));
         deck.add(CardCatalog.get(CardId.BUILDING_E2_SET_CHARACTER_ENDGAME));
-
         deck.add(CardCatalog.get(CardId.BUILDING_E2_DOUBLE_SHAMANIC_ONDRAW));
         deck.add(CardCatalog.get(CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW));
-
         deck.add(CardCatalog.get(CardId.BUILDING_E2_INVENTOR_COUNTER_STARVATION));
         deck.add(CardCatalog.get(CardId.BUILDING_E2_HUNTING_EVENT));
         deck.add(CardCatalog.get(CardId.BUILDING_E2_CAVE_PAINTING_EVENT));
 
-        int numOfCard;
-        switch (numOfPlayer) {
-            case 2:
-                numOfCard = 2;
-                break;
-            case 3:
-                numOfCard = 2;
-                break;
-            case 4:
-                numOfCard = 3;
-                break;
-            case 5:
-                numOfCard = 3;
-                break;
-            default:
-                throw new IllegalArgumentException("Invalid number of players: " + numOfPlayer);
-        }
-
         Collections.shuffle(deck);
-        return deck.subList(0, numOfCard);
+        return deck.subList(0, players >= 4 ? 3 : 2);
     }
 
-    public static List<Card> createThirdBuildingEraDeck(Integer numOfPlayer) {
+    public static List<Card> createThirdBuildingEraDeck(Integer players) {
         List<Card> deck = new LinkedList<>();
 
         deck.add(CardCatalog.get(CardId.BUILDING_E3_PRESTIGE_ENDGAME));
@@ -344,28 +243,14 @@ public class DeckUtils {
         deck.add(CardCatalog.get(CardId.BUILDING_E3_HUNTER_ENDGAME));
         deck.add(CardCatalog.get(CardId.BUILDING_E3_BUILDER_ENDGAME));
         deck.add(CardCatalog.get(CardId.BUILDING_E3_SHAMAN_ENDGAME));
-
         deck.add(CardCatalog.get(CardId.BUILDING_E3_EXTRA_CARD_ONDRAW));
 
-        int numOfCard;
-        switch (numOfPlayer) {
-            case 2:
-                numOfCard = 3;
-                break;
-            case 3:
-                numOfCard = 4;
-                break;
-            case 4:
-                numOfCard = 4;
-                break;
-            case 5:
-                numOfCard = 5;
-                break;
-            default:
-                throw new IllegalArgumentException("Invalid number of players: " + numOfPlayer);
-        }
-
         Collections.shuffle(deck);
-        return deck.subList(0, numOfCard);
+        return deck.subList(0, switch (players) {
+            case 2 -> 3;
+            case 3, 4 -> 4;
+            case 5 -> 5;
+            default -> throw new IllegalArgumentException();
+        });
     }
 }

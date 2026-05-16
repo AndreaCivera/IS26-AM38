@@ -25,10 +25,13 @@ module it.polimi.ingsw.am38 {
     opens it.polimi.ingsw.am38.network.message to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.DTO to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.board.playerHand to com.fasterxml.jackson.databind;
-    opens it.polimi.ingsw.am38.client.network to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.exceptions to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.utilities to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.network.servermessage.messsageutils to com.fasterxml.jackson.databind;
-    opens it.polimi.ingsw.am38.client.utils to com.fasterxml.jackson.databind;
+    opens it.polimi.ingsw.am38.client.network.rmi to com.fasterxml.jackson.databind;
+    opens it.polimi.ingsw.am38.client.network.ping to com.fasterxml.jackson.databind;
+    opens it.polimi.ingsw.am38.client.network.socket to com.fasterxml.jackson.databind;
+    opens it.polimi.ingsw.am38.client.network.handlemessage to com.fasterxml.jackson.databind;
+    opens it.polimi.ingsw.am38.client.network.reconnection to com.fasterxml.jackson.databind;
 
 }

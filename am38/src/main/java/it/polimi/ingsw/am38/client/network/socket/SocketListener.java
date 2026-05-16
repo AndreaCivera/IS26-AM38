@@ -1,9 +1,9 @@
-package it.polimi.ingsw.am38.client.network;
+package it.polimi.ingsw.am38.client.network.socket;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import it.polimi.ingsw.am38.client.network.handlemessage.MessageServerQueue;
 import it.polimi.ingsw.am38.network.servermessage.ServerMessage;
-import it.polimi.ingsw.am38.network.servermessage.StartGameUpdate;
 
 import java.io.BufferedReader;
 

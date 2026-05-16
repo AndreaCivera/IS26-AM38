@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.client.network;
+package it.polimi.ingsw.am38.client.network.handlemessage;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;

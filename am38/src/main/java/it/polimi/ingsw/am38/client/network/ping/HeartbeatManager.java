@@ -1,6 +1,6 @@
-package it.polimi.ingsw.am38.client.network;
+package it.polimi.ingsw.am38.client.network.ping;
 
-import it.polimi.ingsw.am38.client.GameContext;
+import it.polimi.ingsw.am38.client.network.handlemessage.IView;
 import it.polimi.ingsw.am38.network.ConfigLoader;
 
 import java.io.IOException;

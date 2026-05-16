@@ -1,8 +1,8 @@
-package it.polimi.ingsw.am38.client.network.connection.rmi;
+package it.polimi.ingsw.am38.client.network.rmi;
 
 import it.polimi.ingsw.am38.DTO.*;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.client.network.MessageServerQueue;
+import it.polimi.ingsw.am38.client.network.handlemessage.MessageServerQueue;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.api.Callback;
