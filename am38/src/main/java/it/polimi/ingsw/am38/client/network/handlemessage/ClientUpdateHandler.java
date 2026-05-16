@@ -75,7 +75,12 @@ public class ClientUpdateHandler implements Runnable {
 
         if (handler != null) {
             heartbeatManager.notifyServerAlive();
-            handler.handle(msg);
+            try{
+                handler.handle(msg);
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+            }
         } else {
             System.err.println("No handler for " + msg.getClass());
         }

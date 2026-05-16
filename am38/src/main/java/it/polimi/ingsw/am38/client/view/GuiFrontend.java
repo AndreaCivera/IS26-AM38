@@ -28,8 +28,7 @@ public class GuiFrontend implements ClientFrontend {
     public void onSetPosition(
             VirtualGameState virtualGameState,
             VirtualTotem totem,
-            Integer position,
-            boolean placementHasEnded
+            Integer position
     ) {
         Platform.runLater(() -> {
             // TODO: update/render board
@@ -87,7 +86,7 @@ public class GuiFrontend implements ClientFrontend {
     }
 
     @Override
-    public void onShowLobby(List<GameParameters> gameParametersList) {
+    public void onConnectionToLobby(List<GameParameters> gameParametersList) {
         Platform.runLater(() -> {
             // TODO: show available lobbies
         });

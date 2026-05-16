@@ -22,7 +22,6 @@ import java.io.IOException;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 public class GameContext implements IView {
 
@@ -66,6 +65,7 @@ public class GameContext implements IView {
 
         frontend.onStartGame(this.virtualGameState);
     }
+
     @Override
     public void onSetPosition(VirtualTotem totem, Integer position) {
         virtualGameState.getBiddingTrail()
@@ -75,19 +75,8 @@ public class GameContext implements IView {
 
         removeFirstTotemFromOrder();
 
-        boolean placementPhaseEnded = isTotemPlacementPhaseEnded();
-
-        if (placementPhaseEnded) {
-            rebuildTotemsOrderFromBiddingTrail();
-        }
-
         sessionContext.setVirtualGameState(virtualGameState);
-        frontend.onSetPosition(
-                virtualGameState,
-                totem,
-                position,
-                placementPhaseEnded
-        );
+        frontend.onSetPosition(virtualGameState, totem, position);
     }
 
     @Override
@@ -169,7 +158,7 @@ public class GameContext implements IView {
 
     @Override
     public void onConnectionToLobby(List<GameParameters> gameParameters) {
-        frontend.onShowLobby(gameParameters);
+        frontend.onConnectionToLobby(gameParameters);
     }
 
     @Override
@@ -231,20 +220,5 @@ public class GameContext implements IView {
         if (totemsOrder != null && !totemsOrder.isEmpty()) {
             totemsOrder.remove(0);
         }
-    }
-    private boolean isTotemPlacementPhaseEnded() {
-        List<VirtualTotem> totemsOrder = virtualGameState.getTotemsOrder();
-        return totemsOrder == null || totemsOrder.isEmpty();
-    }
-
-    private void rebuildTotemsOrderFromBiddingTrail() {
-        List<VirtualTotem> newOrder = virtualGameState.getBiddingTrail()
-                .getBiddingCells()
-                .stream()
-                .filter(cell -> cell.getTotem() != null)
-                .map(VirtualBiddingCell::getTotem)
-                .collect(Collectors.toCollection(LinkedList::new));
-
-        virtualGameState.setTotemsOrder(newOrder);
     }
 }

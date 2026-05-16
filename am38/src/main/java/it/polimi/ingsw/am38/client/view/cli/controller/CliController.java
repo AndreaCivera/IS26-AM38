@@ -149,22 +149,12 @@ public class CliController {
             System.err.println("Totem is not set yet");
             return;
         }
-
         if (cliContext.getState() != CliState.CHOOSING_POSITION) {
             System.err.println("You cannot place your totem now");
             return;
         }
-
-        int userPosition = parsedCommand.biddingCellPosition();
-        int internalPosition = userPosition - 1;
-
-        if (internalPosition < 0) {
-            System.err.println("Position must be at least 1");
-            return;
-        }
-
         try {
-            connectionToServer.setPosition(internalPosition);
+            connectionToServer.setPosition(parsedCommand.biddingCellPosition());
         } catch (RemoteException e) {
             System.out.println("Cannot place your totem");
         }

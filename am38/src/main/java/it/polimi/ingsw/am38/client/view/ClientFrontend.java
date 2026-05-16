@@ -18,7 +18,7 @@ public interface ClientFrontend {
 
     void onStartGame(VirtualGameState gameState);
 
-    void onSetPosition(VirtualGameState gameState, VirtualTotem totem, Integer position, boolean placementHasEnded);
+    void onSetPosition(VirtualGameState gameState, VirtualTotem totem, Integer position);
 
     void onRoundEnded(VirtualGameState gameState, Integer roundNumber);
 
@@ -30,7 +30,7 @@ public interface ClientFrontend {
 
     void onGameException(GameException gameException);
 
-    void onShowLobby(List<GameParameters> gameParameters);
+    void onConnectionToLobby(List<GameParameters> gameParameters);
 
     void onNewPlayerConnected(VirtualTotem totem);
 
