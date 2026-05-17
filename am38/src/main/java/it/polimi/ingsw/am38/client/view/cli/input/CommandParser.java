@@ -1,8 +1,12 @@
 package it.polimi.ingsw.am38.client.view.cli.input;
 
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.client.view.cli.CardPickInput;
 import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
 import it.polimi.ingsw.am38.network.game.GameParameters;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class CommandParser {
 
@@ -91,32 +95,44 @@ public class CommandParser {
     }
 
     private ParsedCommand parsePick(String[] tokens) {
-        if (tokens.length != 3) {
-            return new InvalidCommand("Usage: pick <upper|lower> <index>");
+
+        if (tokens.length < 3 || tokens.length % 2 == 0) {
+            return new InvalidCommand(
+                    "Usage: pick <row> <index> (<row> <index> ...)\n" +
+                            "Example: pick upper 2 lower 1 upper 3"
+            );
         }
 
-        CardRow row = switch (tokens[1].toLowerCase()) {
-            case "upper", "u" -> CardRow.UPPER;
-            case "bottom", "b", "lower", "l" -> CardRow.LOWER;
-            default -> null;
-        };
+        List<CardPickInput> picks = new ArrayList<>();
 
-        if (row == null) {
-            return new InvalidCommand("Invalid row: use upper or lower");
+        for (int i = 1; i < tokens.length; i += 2) {
+
+            CardRow row;
+
+            if (tokens[i].equalsIgnoreCase("upper")) {
+                row = CardRow.UPPER;
+            } else if (tokens[i].equalsIgnoreCase("lower")) {
+                row = CardRow.LOWER;
+            } else {
+                return new InvalidCommand(
+                        "Invalid row: " + tokens[i]
+                );
+            }
+
+            int index;
+
+            try {
+                index = Integer.parseInt(tokens[i + 1]);
+            } catch (NumberFormatException e) {
+                return new InvalidCommand(
+                        "Invalid index: " + tokens[i + 1]
+                );
+            }
+
+            picks.add(new CardPickInput(row, index));
         }
 
-        int index;
-        try {
-            index = Integer.parseInt(tokens[2]);
-        } catch (NumberFormatException e) {
-            return new InvalidCommand("Invalid card index: " + tokens[2]);
-        }
-
-        if (index <= 0) {
-            return new InvalidCommand("Card index must be greater than 0");
-        }
-
-        return new PickCardCommand(row, index);
+        return new PickCardCommand(picks);
     }
 
     private ParsedCommand parseQuit(String[] tokens) {

@@ -207,6 +207,7 @@ public class CliFrontend implements ClientFrontend {
     public void onNewPlayerConnected(VirtualTotem totem) {
         cliContext.setState(CliState.LOBBY);
         outPrinter.onNewPlayerConnected(totem);
+        cliContext.addPlayerInLobby(totem, PlayerState.READY_TO_PLAY);
     }
 
     @Override
@@ -214,6 +215,12 @@ public class CliFrontend implements ClientFrontend {
         cliContext.setTotem(totem);
         cliContext.setState(CliState.LOBBY);
         outPrinter.onAcceptedInGame(totem);
+        VirtualTotem virtualTotem = new VirtualTotem(
+                totem.getColor(),
+                totem.getPlayerName()
+        );
+
+        cliContext.addPlayerInLobby(virtualTotem,PlayerState.READY_TO_PLAY);
     }
 
     @Override
@@ -251,5 +258,6 @@ public class CliFrontend implements ClientFrontend {
     public void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
         cliContext.setState(CliState.LOBBY);
         outPrinter.onConnectionToLobby(playerInLobby);
+        cliContext.setPlayersInLobby(playerInLobby);
     }
 }

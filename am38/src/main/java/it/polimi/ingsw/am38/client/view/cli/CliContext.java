@@ -4,11 +4,18 @@ import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.ClientStateView;
 import it.polimi.ingsw.am38.client.view.ClientSessionContext;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.network.message.PlayerState;
+
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class CliContext implements ClientStateView {
     private final ClientSessionContext sessionContext;
     private final AtomicReference<CliState> state;
+    private final AtomicReference<Map<VirtualTotem, PlayerState>> playersInLobby =
+            new AtomicReference<>(new HashMap<>());
 
     public CliContext(CliState initialState, ClientSessionContext sessionContext) {
         this.state = new AtomicReference<>(initialState);
@@ -55,6 +62,20 @@ public class CliContext implements ClientStateView {
     @Override
     public void setVirtualGameState(VirtualGameState virtualGameState) {
         sessionContext.setVirtualGameState(virtualGameState);
+    }
+
+    public Map<VirtualTotem, PlayerState> getPlayersInLobby() {
+        return playersInLobby.get();
+    }
+
+    public void setPlayersInLobby(Map<VirtualTotem, PlayerState> players) {
+        this.playersInLobby.set(players);
+    }
+
+    public void addPlayerInLobby(VirtualTotem totem, PlayerState state) {
+        Map<VirtualTotem, PlayerState> current = new HashMap<>(playersInLobby.get());
+        current.put(totem, state);
+        playersInLobby.set(current);
     }
 
 

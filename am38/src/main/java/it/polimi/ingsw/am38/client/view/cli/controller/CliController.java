@@ -1,8 +1,11 @@
 package it.polimi.ingsw.am38.client.view.cli.controller;
 
+import it.polimi.ingsw.am38.DTO.CardDTO;
+import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.network.reconnection.ConnectionToken;
 import it.polimi.ingsw.am38.client.network.reconnection.TokenLoader;
+import it.polimi.ingsw.am38.client.view.cli.CardPickInput;
 import it.polimi.ingsw.am38.client.view.cli.CliContext;
 import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
@@ -16,11 +19,13 @@ import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
 import it.polimi.ingsw.am38.client.view.cli.rendering.BiddingTrailView;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewPlayer;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 
 import java.rmi.RemoteException;
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 public class CliController {
 
@@ -128,19 +133,19 @@ public class CliController {
 
     private void showHelp() {
         System.out.println("""
-                help                                    show this help
-                games                                   show available games
-                create game <gameName> <numOfPlayers>   create a new game
-                select game <gameName>                  select a game to join
-                colors                                  show available colors
-                join <playerName> <color>               join a game
-                ready                                   mark yourself as read
-                players                                 show other players in lobby
-                board                                   show board
-                player <playerName>                     show a player's tribe
-                position <cell>                         choose a BiddingTrail cell, example: position 1
-                pick <upper/lower> <n>                  pick a card, example: pick upper 2
-                quit                                    exit
+                help                                            show this help
+                games                                           show available games
+                create game <gameName> <numOfPlayers>           create a new game
+                select game <gameName>                          select a game to join
+                colors                                          show available colors
+                join <playerName> <color>                       join a game
+                ready                                           mark yourself as read
+                players                                         show other players in lobby
+                board                                           show board
+                player <playerName>                             show a player's tribe
+                position <cell>                                 choose a BiddingTrail cell, example: position 1
+                pick <upper/lower> <n> [<upper/lower> <n> ...]  pick one or more cards, example: pick upper 2 lower 1
+                quit                                            exit
                 """);
     }
 
@@ -171,22 +176,38 @@ public class CliController {
     }
 
     private void handlePickCard(PickCardCommand parsedCommand) {
-        if(cliContext.getState() != CliState.CHOOSING_CARD) {
+        if (cliContext.getState() != CliState.CHOOSING_CARD) {
             System.err.println("You cannot pick a card");
             return;
         }
-        try{
-            CardSelection selection = cardSelectionResolver.resolveCardSelection(
-                    parsedCommand.row(),
-                    parsedCommand.index()
-            );
-            connectionToServer.chooseCard(selection.selectedCharacters(),selection.selectedBuildings());
-        } catch(IllegalArgumentException e){
-            System.err.println("Invalid selection" + e.getMessage());
-        } catch (RemoteException e) {
-            System.out.println("Cannot choose card" + e.getMessage());
-        }
 
+        try {
+            List<CardDTO> selectedCharacters = new ArrayList<>();
+            List<CardDTO> selectedBuildings = new ArrayList<>();
+            Set<CardPickInput> alreadyPicked = new HashSet<>();
+
+            for (CardPickInput pick : parsedCommand.picks()) {
+                if (!alreadyPicked.add(pick)) {
+                    System.err.println("You cannot pick the same card twice");
+                    return;
+                }
+
+                CardSelection selection = cardSelectionResolver.resolveCardSelection(
+                        pick.row(),
+                        pick.index()
+                );
+
+                selectedCharacters.addAll(selection.selectedCharacters());
+                selectedBuildings.addAll(selection.selectedBuildings());
+            }
+
+            connectionToServer.chooseCard(selectedCharacters, selectedBuildings);
+
+        } catch (IllegalArgumentException e) {
+            System.err.println("Invalid selection: " + e.getMessage());
+        } catch (RemoteException e) {
+            System.err.println("Cannot choose card: " + e.getMessage());
+        }
     }
 
     private void handleShowGames() {
@@ -297,15 +318,19 @@ public class CliController {
 
     }
     private void handleColors(ColorsCommand parsedCommand) {
-        System.out.println("""
-            Available colors:
-            YELLOW
-            ORANGE
-            CYAN 
-            WHITE
-            BLACK
-            """);
+        Set<ColorType> usedColors = cliContext.getPlayersInLobby()
+                .keySet()
+                .stream()
+                .map(VirtualTotem::getColorType)
+                .collect(Collectors.toSet());
 
+        System.out.println("Available colors:");
+
+        for (ColorType color : ColorType.values()) {
+            if (!usedColors.contains(color)) {
+                System.out.println(color);
+            }
+        }
     }
 
     // =======================
