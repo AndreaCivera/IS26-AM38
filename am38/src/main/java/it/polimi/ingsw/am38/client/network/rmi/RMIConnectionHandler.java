@@ -28,7 +28,7 @@ public class RMIConnectionHandler implements IConnectionToServer {
         T call() throws RemoteException, ConnectionException;
     }
 
-    private <T> T safeCall(RemoteCall<T> action) throws ConnectionException, RemoteException {
+    private <T> T safeCall(RemoteCall<T> action) throws RemoteException, ConnectionException {
         try {
             return action.call();
         } catch (RemoteException e) {
@@ -37,14 +37,25 @@ public class RMIConnectionHandler implements IConnectionToServer {
         }
     }
 
-    private void safeRun(RemoteCall<Void> action) throws ConnectionException, RemoteException {
+    private void safeRun(RemoteCall<Void> action) throws RemoteException, ConnectionException {
         safeCall(action);
     }
 
     private void handleDisconnection(Exception e) {
         System.err.println("⚠ Connessione RMI persa");
         e.printStackTrace();
+    }
 
+    private void handleException(Exception e) {
+        if (e instanceof RemoteException) {
+            handleDisconnection(e);
+        } else if (e instanceof ConnectionException) {
+            try {
+                clientCallback.onError((ConnectionException) e);
+            } catch (RemoteException ex) {
+                handleDisconnection(ex);
+            }
+        }
     }
 
     // =========================
@@ -52,70 +63,74 @@ public class RMIConnectionHandler implements IConnectionToServer {
     // =========================
 
     @Override
-    public void addPlayer(ColorType color, String playerName)
-            throws ConnectionException, RemoteException {
-
-        safeRun(() -> {
-            server.addPlayer(color, playerName);
-            return null;
-        });
-    }
-
-    @Override
-    public void showGames() throws RemoteException {
-
+    public void addPlayer(ColorType color, String playerName) {
         try {
-            List<GameParameters> games = safeCall(server::getGames);
-            clientCallback.onSendGameParameters(games);
-        } catch (ConnectionException e) {
-            // non dovrebbe succedere qui, ma lo proteggiamo
-            handleDisconnection(e);
+            safeRun(() -> {
+                server.addPlayer(color, playerName);
+                return null;
+            });
+        } catch (Exception e) {
+            handleException(e);
         }
     }
 
     @Override
-    public void selectLobbyGame(String gameName)
-            throws ConnectionException, RemoteException {
-
-        safeRun(() -> {
-            server.selectLobbyGame(gameName, clientCallback);
-            return null;
-        });
+    public void showGames() {
+        try {
+            List<GameParameters> games = safeCall(server::getGames);
+            clientCallback.onSendGameParameters(games);
+        } catch (Exception e) {
+            handleException(e);
+        }
     }
 
     @Override
-    public void readyToPlay()
-            throws ConnectionException, RemoteException {
-
-        safeRun(() -> {
-            server.readyToPlay();
-            return null;
-        });
+    public void selectLobbyGame(String gameName) {
+        try {
+            safeRun(() -> {
+                server.selectLobbyGame(gameName, clientCallback);
+                return null;
+            });
+        } catch (Exception e) {
+            handleException(e);
+        }
     }
 
     @Override
-    public void setPosition(Integer position)
-            throws RemoteException {
+    public void readyToPlay() {
+        try {
+            safeRun(() -> {
+                server.readyToPlay();
+                return null;
+            });
+        } catch (Exception e) {
+            handleException(e);
+        }
+    }
 
+    @Override
+    public void setPosition(Integer position) {
         try {
             safeRun(() -> {
                 server.setPosition(position);
                 return null;
             });
-        } catch (ConnectionException ignored) {}
+        } catch (Exception e) {
+            handleException(e);
+        }
     }
 
     @Override
     public void chooseCard(List<CardDTO> selectedCharacters,
-                           List<CardDTO> selectedBuilding)
-            throws RemoteException {
-
+                           List<CardDTO> selectedBuilding) {
         try {
             safeRun(() -> {
                 server.chooseCard(selectedCharacters, selectedBuilding);
                 return null;
             });
-        } catch (ConnectionException ignored) {}
+        } catch (Exception e) {
+            handleException(e);
+        }
     }
 
     @Override
@@ -129,32 +144,38 @@ public class RMIConnectionHandler implements IConnectionToServer {
     }
 
     @Override
-    public void addNewGameLobby(GameParameters gameParameters)
-            throws ConnectionException, RemoteException {
-
-        safeRun(() -> {
-            server.addNewGameLobby(gameParameters);
-            return null;
-        });
+    public void addNewGameLobby(GameParameters gameParameters) {
+        try {
+            safeRun(() -> {
+                server.addNewGameLobby(gameParameters);
+                return null;
+            });
+        } catch (Exception e) {
+            handleException(e);
+        }
     }
 
     @Override
-    public void reconnect(Totem totem, String gameId)
-            throws ConnectionException, RemoteException {
-
-        safeRun(() -> {
-            server.reconnect(totem, gameId);
-            return null;
-        });
+    public void reconnect(Totem totem, String gameId) {
+        try {
+            safeRun(() -> {
+                server.reconnect(totem, gameId);
+                return null;
+            });
+        } catch (Exception e) {
+            handleException(e);
+        }
     }
 
     @Override
-    public void showPlayersInLobby()
-            throws ConnectionException, RemoteException {
-
-        safeRun(() -> {
-            server.showPlayerInLobby();
-            return null;
-        });
+    public void showPlayersInLobby() {
+        try {
+            safeRun(() -> {
+                server.showPlayerInLobby();
+                return null;
+            });
+        } catch (Exception e) {
+            handleException(e);
+        }
     }
 }

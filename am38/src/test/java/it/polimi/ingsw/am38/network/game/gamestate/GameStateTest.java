@@ -32,7 +32,7 @@ public class GameStateTest {
         @Override public void updateSetPosition(TotemDTO t, Integer p) {}
         @Override public void updateRoundEnded(GameStateDTO dto, Integer r) {}
         @Override public void updateEndGame(ScoringResultsDTO dto) {}
-        @Override public void updateChooseCard(TotemDTO t, List<CardDTO> c) {}
+        @Override public void updateChooseCard(TotemDTO t, List<CardDTO> c, Integer newFoodPoint, Integer newPrestigePoint) {}
         @Override public void updateGameException(GameException e) {}
         @Override public void updatePlayerDisconnected(TotemDTO t) {}
         @Override public void updatePlayerReconnected(TotemDTO t) {}

@@ -83,6 +83,8 @@ public class LobbyGame implements Runnable {
                 break;
             } catch (ConnectionException | SocketException e) {
                 e.printStackTrace();
+            } catch (Exception e) {
+                e.printStackTrace();
             }
         }
     }

@@ -81,10 +81,10 @@ public class RMIConnection implements IConnection {
     }
 
     @Override
-    public void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList) {
+    public void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList, Integer newFoofPoints, Integer newPrestigePoints) {
         safeCall(() -> {
             try {
-                callback.onChooseCard(totemDTO, cardDTOList);
+                callback.onChooseCard(totemDTO, cardDTOList,  newFoofPoints, newPrestigePoints);
             } catch (RemoteException e) {
                 throw new RuntimeException(e);
             }

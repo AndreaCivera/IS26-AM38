@@ -18,7 +18,6 @@ import it.polimi.ingsw.am38.client.view.cli.rendering.BiddingTrailView;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewPlayer;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 
-import java.rmi.RemoteException;
 import java.util.*;
 import java.util.function.Consumer;
 
@@ -73,11 +72,7 @@ public class CliController {
                 return;
             }
 
-            try {
-                connectionToServer.addPlayer(c.color(), c.playerName());
-            } catch (RemoteException e) {
-                System.err.println("Errore RMI " + e.getMessage());
-            }
+            connectionToServer.addPlayer(c.color(), c.playerName());
         });
 
         handlers.put(ShowBoardCommand.class, cmd -> handleShowBoard());
@@ -99,11 +94,7 @@ public class CliController {
         });
 
         handlers.put(ShowPlayersInLobbyCommand.class, cmd -> {
-            try {
-                handleShowPlayersInLobby((ShowPlayersInLobbyCommand) cmd);
-            } catch (RemoteException e) {
-                throw new RuntimeException(e);
-            }
+            handleShowPlayersInLobby((ShowPlayersInLobbyCommand) cmd);
         });
 
         handlers.put(ReadyCommand.class, cmd -> {
@@ -138,7 +129,7 @@ public class CliController {
                 players                                 show other players in lobby
                 board                                   show board
                 player <playerName>                     show a player's tribe
-                position <cell>                         choose a BiddingTrail cell, example: position 1
+                position <cell>                         choose a BiddingTrail cell, example: position A
                 pick <upper/lower> <n>                  pick a card, example: pick upper 2
                 quit                                    exit
                 """);
@@ -153,11 +144,8 @@ public class CliController {
             System.err.println("You cannot place your totem now");
             return;
         }
-        try {
-            connectionToServer.setPosition(parsedCommand.biddingCellPosition());
-        } catch (RemoteException e) {
-            System.out.println("Cannot place your totem");
-        }
+
+        connectionToServer.setPosition(parsedCommand.biddingCellPosition());
     }
 
     private void handlePickCard(PickCardCommand parsedCommand) {
@@ -173,21 +161,13 @@ public class CliController {
             connectionToServer.chooseCard(selection.selectedCharacters(),selection.selectedBuildings());
         } catch(IllegalArgumentException e){
             System.err.println("Invalid selection" + e.getMessage());
-        } catch (RemoteException e) {
-            System.out.println("Cannot choose card" + e.getMessage());
         }
 
     }
 
     private void handleShowGames() {
         cliContext.setState(CliState.WAITING_SERVER);
-        try{
-            connectionToServer.showGames();
-        }
-        catch (RemoteException e) {
-            System.out.println("Cannot show Games");
-            cliContext.setState(CliState.MAIN_MENU);
-        }
+        connectionToServer.showGames();
     }
 
     private void handleShowBoard() {
@@ -227,6 +207,7 @@ public class CliController {
             System.err.println("Tribe not available yet");
             return;
         }
+
         VirtualPlayerHand playerHand = state.getPlayerHands()
                 .stream()
                 .filter(p -> p.getTotem().getPlayerName().equalsIgnoreCase(parsedCommand.playerName()))
@@ -242,16 +223,11 @@ public class CliController {
     }
 
     private void handleSelectGame(SelectGameCommand parsedCommand) {
-        try {
-            cliContext.setGameName(parsedCommand.gameName());
-            connectionToServer.selectLobbyGame(parsedCommand.gameName());
-        } catch (RemoteException e) {
-            System.err.println("Cannot select your game: " + e.getMessage());
-            cliContext.setState(CliState.MAIN_MENU);
-        }
+        cliContext.setGameName(parsedCommand.gameName());
+        connectionToServer.selectLobbyGame(parsedCommand.gameName());
     }
 
-    private void handleShowPlayersInLobby(ShowPlayersInLobbyCommand parsedCommand) throws RemoteException {
+    private void handleShowPlayersInLobby(ShowPlayersInLobbyCommand parsedCommand) {
         if (cliContext.getState() != CliState.LOBBY) {
             System.err.println("You cannot see the other players connected");
             return;
@@ -264,12 +240,8 @@ public class CliController {
             System.err.println("You cannot set ready");
             return;
         }
-        try {
-            cliContext.setState(CliState.WAITING_SERVER);
-            connectionToServer.readyToPlay();
-        } catch (RemoteException e) {
-            System.err.println("Cannot read your ready to play" + e.getMessage());
-        }
+        cliContext.setState(CliState.WAITING_SERVER);
+        connectionToServer.readyToPlay();
     }
 
     private void handleAddGameConfiguration(AddNewGameParametersControl parsedCommand) {
@@ -278,12 +250,7 @@ public class CliController {
             return;
         }
 
-        try{
-            connectionToServer.addNewGameLobby(parsedCommand.gameParameters());
-        }
-        catch (RemoteException e){
-            System.err.println("Cannot add game: " + e.getMessage());
-        }
+        connectionToServer.addNewGameLobby(parsedCommand.gameParameters());
 
     }
     private void handleColors(ColorsCommand parsedCommand) {
@@ -298,14 +265,9 @@ public class CliController {
 
     }
 
-    // =======================
-// RECONNECTION METHODS
-// =======================
-
     private static final String SESSION_FILE = "sessions.json";
 
-    private void reconnectWithToken(ConnectionToken token)
-            throws RemoteException, ConnectionException {
+    private void reconnectWithToken(ConnectionToken token) {
 
         if (token == null) {
             System.err.println("Invalid token.");
@@ -366,9 +328,6 @@ public class CliController {
             System.err.println("Reconnection failed: " + e.getMessage());
             cliContext.setState(CliState.MAIN_MENU);
 
-        } catch (RemoteException e) {
-            System.err.println("Network error during reconnection: " + e.getMessage());
-            cliContext.setState(CliState.MAIN_MENU);
         }
     }
 
@@ -403,9 +362,6 @@ public class CliController {
             System.err.println("Reconnection failed: " + e.getMessage());
             cliContext.setState(CliState.MAIN_MENU);
 
-        } catch (RemoteException e) {
-            System.err.println("Network error during reconnection: " + e.getMessage());
-            cliContext.setState(CliState.MAIN_MENU);
         }
     }
 }

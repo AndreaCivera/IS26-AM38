@@ -54,8 +54,8 @@ public class CallBackHandler extends UnicastRemoteObject implements Callback {
     }
 
     @Override
-    public void onChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList) {
-        ChooseCardUpdate msg = new ChooseCardUpdate(cardDTOList, totemDTO);
+    public void onChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList, Integer newPrestigePoint, Integer newFoodPoint) throws RemoteException {
+        ChooseCardUpdate msg = new ChooseCardUpdate(cardDTOList, totemDTO,  newPrestigePoint, newFoodPoint);
         queue.enqueue(msg);
     }
 

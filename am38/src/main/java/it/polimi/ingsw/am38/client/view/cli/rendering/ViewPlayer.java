@@ -23,9 +23,6 @@ public class ViewPlayer {
         }
 
         BoxUtils.printHorizontalBoxes(data);
-
-
-
     }
 
 }

@@ -247,12 +247,15 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         for (Card card : c) dto.add(DTOMapper.getDTO(card));
         for (Card card : b) dto.add(DTOMapper.getDTO(card));
 
-        view.updateChooseCard(new TotemDTO(t), dto);
-    }
+        PlayerHand playerHand = players.stream().filter(x -> x.getTotem().equals(t)).findFirst().orElse(null);
 
-    // =========================
-    // ROUND / EVENTS
-    // =========================
+        assert playerHand != null;
+
+        Integer newFoodPoints = playerHand.getScoringTable().getFoodPoints().getValue();
+        Integer newPrestigePoints = playerHand.getScoringTable().getPrestigePoints().getValue();
+
+        view.updateChooseCard(new TotemDTO(t), dto,newFoodPoints, newPrestigePoints);
+    }
 
     @Override
     public void notifyEventApplication() {

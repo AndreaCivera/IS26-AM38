@@ -103,7 +103,7 @@ public class ClientUpdateHandler implements Runnable {
             cardIds.add(card.Id());
         }
 
-        view.onChooseCard(totem, cardIds);
+        view.onChooseCard(totem, cardIds, update.getNewFoodPoints(), update.getNewPrestigePoints());
     }
 
     private void handle(AcceptedConnectionUpdate update) {

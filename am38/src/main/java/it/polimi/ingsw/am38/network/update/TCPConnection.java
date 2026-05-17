@@ -64,8 +64,8 @@ public class TCPConnection implements IConnection {
     }
 
     @Override
-    public void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList) {
-        ChooseCardUpdate chooseCardUpdate = new ChooseCardUpdate(cardDTOList, totemDTO);
+    public void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList, Integer newFoodPoints, Integer newPrestigePoints ) {
+        ChooseCardUpdate chooseCardUpdate = new ChooseCardUpdate(cardDTOList, totemDTO,  newFoodPoints, newPrestigePoints);
         String json = ServerUpdateMapper.convertServerMessage(chooseCardUpdate);
         out.println(json);
         out.flush();

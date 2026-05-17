@@ -90,8 +90,8 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
     }
 
     @Override
-    public void updateChooseCard(TotemDTO dto, List<CardDTO> cards) {
-        broadcast(conn -> conn.updateChooseCard(dto, cards));
+    public void updateChooseCard(TotemDTO dto, List<CardDTO> cards, Integer newFoodPoints, Integer newPrestigePoints) {
+        broadcast(conn -> conn.updateChooseCard(dto, cards,  newFoodPoints, newPrestigePoints));
     }
 
     @Override

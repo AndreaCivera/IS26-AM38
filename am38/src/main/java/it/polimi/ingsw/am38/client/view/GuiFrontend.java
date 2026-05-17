@@ -26,7 +26,6 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onSetPosition(
-            VirtualGameState virtualGameState,
             VirtualTotem totem,
             Integer position
     ) {
@@ -37,7 +36,6 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onRoundEnded(
-            VirtualGameState virtualGameState,
             Integer roundNumber
     ) {
         Platform.runLater(() -> {
@@ -47,7 +45,6 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onEndGame(
-            VirtualGameState virtualGameState,
             Integer roundNumber,
             ScoringResultsDTO scoringResultsDTO
     ) {
@@ -58,7 +55,6 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onChooseCard(
-            VirtualGameState virtualGameState,
             VirtualTotem totem,
             List<CardId> cards
     ) {
@@ -69,7 +65,6 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onEventApplied(
-            VirtualGameState virtualGameState,
             List<EventEffect> events,
             CardId cardId
     ) {

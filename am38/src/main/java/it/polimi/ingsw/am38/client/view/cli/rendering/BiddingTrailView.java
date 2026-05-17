@@ -19,13 +19,15 @@ public class BiddingTrailView {
                 data.add(new String[]{
                         "Totem: Empty",
                         "Up: " + biddingCell.getNumOfCardsFromUpperRow(),
-                        "Down: " + biddingCell.getNumOfCardFromBottomRow()
+                        "Down: " + biddingCell.getNumOfCardFromBottomRow(),
+                        "Cell: " + (char) ('A' + biddingCell.getPosition())
                 });
             } else {
                 data.add(new String[]{
                         "Totem: " + biddingCell.getTotem().getPlayerName(),
                         "Up: " + biddingCell.getNumOfCardsFromUpperRow(),
-                        "Down: " + biddingCell.getNumOfCardFromBottomRow()
+                        "Down: " + biddingCell.getNumOfCardFromBottomRow(),
+                        "Cell: " + (char) ('A' + biddingCell.getPosition())
                 });
             }
         }

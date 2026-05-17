@@ -18,7 +18,7 @@ public interface IConnection {
     void updateSetPosition(TotemDTO totemDTO, Integer position);
     void updateRoundEnded(GameStateDTO gameStateDTO, Integer roundNumber);
     void updateEndGame(ScoringResultsDTO scoringResultsDTO);
-    void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList);
+    void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList, Integer newFoodPoints, Integer newPrestigePoints);
 
     void updatePong();
     void updateAcceptedConnection(Totem totem);

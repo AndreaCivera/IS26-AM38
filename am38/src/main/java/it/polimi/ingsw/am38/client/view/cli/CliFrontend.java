@@ -79,12 +79,11 @@ public class CliFrontend implements ClientFrontend {
 
     @Override
     public void onSetPosition(
-            VirtualGameState gameState,
             VirtualTotem totem,
             Integer position
     ) {
-        cliContext.setVirtualGameState(gameState);
         outPrinter.onSetPosition(totem, position);
+        VirtualGameState gameState = cliContext.getVirtualGameState();
 
         System.out.println("> Il totem " + totem.getPlayerName() + " ha effettuato la sua mossa");
 
@@ -139,20 +138,17 @@ public class CliFrontend implements ClientFrontend {
     }
 
     @Override
-    public void onRoundEnded(VirtualGameState gameState, Integer roundNumber) {
-        cliContext.setVirtualGameState(gameState);
+    public void onRoundEnded(Integer roundNumber) {
         cliContext.setState(CliState.WAITING_TURN);
 
-        outPrinter.onRoundEnded(gameState, roundNumber);
+        outPrinter.onRoundEnded(cliContext.getVirtualGameState(), roundNumber);
     }
 
     @Override
     public void onEndGame(
-            VirtualGameState gameState,
             Integer roundNumber,
             ScoringResultsDTO scoringResults
     ) {
-        cliContext.setVirtualGameState(gameState);
         cliContext.setState(CliState.GAME_OVER);
 
         outPrinter.onEndGame(scoringResults);
@@ -160,11 +156,10 @@ public class CliFrontend implements ClientFrontend {
 
     @Override
     public void onChooseCard(
-            VirtualGameState gameState,
             VirtualTotem totem,
             List<CardId> cards
     ) {
-        cliContext.setVirtualGameState(gameState);
+        VirtualGameState gameState = cliContext.getVirtualGameState();
         outPrinter.onChooseCard(totem, cards);
 
         List<VirtualTotem> order = gameState.getTotemsOrder();
@@ -189,11 +184,9 @@ public class CliFrontend implements ClientFrontend {
 
     @Override
     public void onEventApplied(
-            VirtualGameState gameState,
             List<EventEffect> events,
             CardId cardId
     ) {
-        cliContext.setVirtualGameState(gameState);
         outPrinter.onEventApplied(events, cardId);
     }
 

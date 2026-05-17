@@ -54,7 +54,6 @@ public class SocketClientHandler implements Runnable {
                 try {
                     ClientMessage clientMessage = mapper.readValue(msg, ClientMessage.class);
                     dispatch(clientMessage);
-
                 } catch (ConnectionException e) {
                     handleConnectionError(e);
                 }

@@ -75,18 +75,33 @@ public class CommandParser {
             return new InvalidCommand("Usage: position <cell>");
         }
 
-        int cell;
-        try {
-            cell = Integer.parseInt(tokens[1]);
-        } catch (NumberFormatException e) {
-            return new InvalidCommand("Invalid position: " + tokens[1]);
-        }
+        char cell = tokens[1].toLowerCase().charAt(0);
 
-        if (cell < 1 || cell > 7) {
+        if (cell < 'a' || cell > 'g') {
             return new InvalidCommand("Invalid offer cell: " + tokens[1]);
         }
+        return new PlaceTotemCommand(cellPosition(cell));
+    }
 
-        return new PlaceTotemCommand(cell);
+    private int cellPosition(char cell) {
+        switch (cell) {
+            case 'a':
+                return 0;
+            case 'b':
+                return 1;
+            case 'c':
+                return 2;
+            case 'd':
+                return 3;
+            case 'e':
+                return 4;
+            case 'f':
+                return 5;
+            case 'g':
+                return 6;
+            default:
+                throw new IllegalArgumentException("Invalid cell: " + cell);
+        }
     }
 
     private ParsedCommand parsePick(String[] tokens) {

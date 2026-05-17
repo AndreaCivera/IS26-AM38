@@ -3,8 +3,11 @@ package it.polimi.ingsw.am38.client.virtualmodel;
 
 import it.polimi.ingsw.am38.board.playerHand.*;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
+import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.utilities.Invention;
 import java.util.Map;
+
+import static it.polimi.ingsw.am38.utilities.CardId.isCharacter;
 
 public class VirtualScoringTable  {
 
@@ -21,15 +24,10 @@ public class VirtualScoringTable  {
         this.modifiers = modifiers;
         this.foodPoints = foodPoints;
         this.prestigePoints = prestigePoints;
-        this.numOfCharacters = Map.copyOf(numOfCharacters);
-        this.numOfInventions = Map.copyOf(numOfInventions);
+        this.numOfCharacters = numOfCharacters;
+        this.numOfInventions = numOfInventions;
         this.buildingDiscountPoints = buildingDiscountPoints;
     }
-
-
-    /*public <T> T get(ModifierKey<T> key) {
-        return modifiers.get(key);
-    }*/
 
     public VirtualModifierTable getModifiers() {
         return modifiers;
@@ -69,8 +67,31 @@ public class VirtualScoringTable  {
     public void setPrestigePoints(PrestigePoint prestigePoints) {
         this.prestigePoints = prestigePoints;
     }
+
     public void setFoodPoints(FoodPoint foodPoints) {
         this.foodPoints = foodPoints;
     }
+
+    public void addInvention(Invention invention) {
+        numOfInventions.put(
+                invention,
+                numOfInventions.getOrDefault(invention, 0) + 1
+        );
+    }
+
+    public void addCharacters(Map<CharacterType, Integer> toAdd) {
+        for (Map.Entry<CharacterType, Integer> entry : toAdd.entrySet()) {
+            CharacterType type = entry.getKey();
+            Integer value = entry.getValue();
+
+            numOfCharacters.put(type,
+                    numOfCharacters.getOrDefault(type, 0) + value);
+        }
+    }
+
+    public void addCharacter(CharacterType type) {
+        numOfCharacters.put(type, numOfCharacters.getOrDefault(type, 0) + 1);
+    }
+
 
 }

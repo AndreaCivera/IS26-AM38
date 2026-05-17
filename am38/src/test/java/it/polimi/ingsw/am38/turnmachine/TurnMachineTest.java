@@ -42,7 +42,7 @@ public class TurnMachineTest {
 
         @Override public void updateEndGame(ScoringResultsDTO dto) {}
 
-        @Override public void updateChooseCard(TotemDTO t, List<CardDTO> c) {}
+        @Override public void updateChooseCard(TotemDTO t, List<CardDTO> c, Integer newFoodPoint, Integer newPrestigePoint) {}
 
         @Override
         public void updateGameException(GameException e) {

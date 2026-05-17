@@ -1,12 +1,9 @@
 package it.polimi.ingsw.am38.client.virtualmodel;
 
-import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
-import it.polimi.ingsw.am38.board.playerHand.ModifierTable;
-
 public class VirtualModifierTable {
-    private final Boolean extraCard;
-    private final Integer builderDiscount;
-    private final Integer shamanStars;
+    private Boolean extraCard;
+    private Integer builderDiscount;
+    private Integer shamanStars;
 
     public VirtualModifierTable(
             Boolean extraCard,
@@ -16,15 +13,6 @@ public class VirtualModifierTable {
         this.extraCard = extraCard;
         this.builderDiscount = builderDiscount;
         this.shamanStars = shamanStars;
-    }
-
-    public static VirtualModifierTable fromModifierTable(ModifierTable table) {
-
-        return new VirtualModifierTable(
-                table.get(ModifierKey.EXTRACARD),
-                table.get(ModifierKey.BUILDERDISCOUNT),
-                table.get(ModifierKey.SHAMANSTARS)
-        );
     }
 
     public Boolean getExtraCard() {
@@ -39,4 +27,15 @@ public class VirtualModifierTable {
         return shamanStars;
     }
 
+    public void setShamanStars(Integer shamanStars) {
+        this.shamanStars = shamanStars;
+    }
+
+    public void setBuilderDiscount(Integer builderDiscount) {
+        this.builderDiscount = builderDiscount;
+    }
+
+    public void setExtraCard(Boolean extraCard) {
+        this.extraCard = extraCard;
+    }
 }
