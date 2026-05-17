@@ -28,8 +28,12 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
         this.playerReconnected = new LinkedList<>();
     }
 
-    public void setState(TurnMachineState state) {
-        this.state = state;
+    public void setState(TurnMachineState newState) {
+        this.state = newState;
+
+        while (state.isAutomatic()) {
+            state.transitionToNextState(this);
+        }
     }
 
     public GameState getGameState() {
