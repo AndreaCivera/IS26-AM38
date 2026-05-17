@@ -1,7 +1,6 @@
 package it.polimi.ingsw.am38.client.view.cli.controller;
 
 import it.polimi.ingsw.am38.DTO.CardDTO;
-import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.network.reconnection.ConnectionToken;
 import it.polimi.ingsw.am38.client.network.reconnection.TokenLoader;
@@ -19,7 +18,6 @@ import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
 import it.polimi.ingsw.am38.client.view.cli.rendering.BiddingTrailView;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewPlayer;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 
 import java.rmi.RemoteException;
@@ -318,20 +316,15 @@ public class CliController {
 
     }
     private void handleColors(ColorsCommand parsedCommand) {
-        Set<ColorType> usedColors = cliContext.getPlayersInLobby()
-                .keySet()
-                .stream()
-                .map(VirtualTotem::getColorType)
-                .collect(Collectors.toSet());
-
-        System.out.println("Available colors:");
-
-        for (ColorType color : ColorType.values()) {
-            if (!usedColors.contains(color)) {
-                System.out.println(color);
-            }
+        System.out.println("""
+                Available colors:
+                YELLOW
+                ORANGE 
+                CYAN 
+                BLACK 
+                WHITE
+                """);
         }
-    }
 
     // =======================
 // RECONNECTION METHODS
