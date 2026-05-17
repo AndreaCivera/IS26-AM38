@@ -29,13 +29,13 @@ public class DeckUtils {
         // Artists
         deck.add(CardCatalog.get(CardId.ARTIST_E1_WOMAN));
         deck.add(CardCatalog.get(CardId.ARTIST_E1_MAN));
-        deck.add(CardCatalog.get(CardId.ARTIST_E1_MAN_PLUS3P));
+        deck.add(CardCatalog.get(CardId.ARTIST_E1_MAN_3P));
 
         // Pickers
         deck.add(CardCatalog.get(CardId.PICKER_E1_WOMAN));
         deck.add(CardCatalog.get(CardId.PICKER_E1_MAN));
         deck.add(CardCatalog.get(CardId.PICKER_E1_MAN_5P));
-        deck.add(CardCatalog.get(CardId.PICKER_E1_WOMAN_PLUS3P));
+        deck.add(CardCatalog.get(CardId.PICKER_E1_WOMAN_3P));
 
         // Inventors
         deck.add(CardCatalog.get(CardId.INVENTOR_E1_NAVIGATION));
@@ -57,15 +57,15 @@ public class DeckUtils {
 
         if (players >= 3) {
             deck.add(CardCatalog.get(CardId.HUNTER_E1_NO_BONUS_BOY));
-            deck.add(CardCatalog.get(CardId.ARTIST_E1_WOMAN_PLUS4P));
+            deck.add(CardCatalog.get(CardId.ARTIST_E1_WOMAN_4P));
             deck.add(CardCatalog.get(CardId.PICKER_E1_WOMAN));
         }
 
         if (players >= 4) {
             deck.add(CardCatalog.get(CardId.SHAMAN_E1_STAR_2_5P));
-            deck.add(CardCatalog.get(CardId.INVENTOR_E1_KNOTTING_PLUS4P));
-            deck.add(CardCatalog.get(CardId.INVENTOR_E1_MUSIC_PLUS4P));
-            deck.add(CardCatalog.get(CardId.INVENTOR_E1_POTTERY_PLUS4P));
+            deck.add(CardCatalog.get(CardId.INVENTOR_E1_KNOTTING_4P));
+            deck.add(CardCatalog.get(CardId.INVENTOR_E1_MUSIC_4P));
+            deck.add(CardCatalog.get(CardId.INVENTOR_E1_POTTERY_4P));
         }
 
         if (players >= 5) {
@@ -100,7 +100,7 @@ public class DeckUtils {
 
         // Pickers
         deck.add(CardCatalog.get(CardId.PICKER_E2_WOMAN));
-        deck.add(CardCatalog.get(CardId.PICKER_E2_MAN_PLUS3P));
+        deck.add(CardCatalog.get(CardId.PICKER_E2_MAN_3P));
 
         // Inventors
         deck.add(CardCatalog.get(CardId.INVENTOR_E2_TOYMAKING));
@@ -122,14 +122,14 @@ public class DeckUtils {
         List<Card> deck = createBasicSecondEraDeck();
 
         if (players >= 3) {
-            deck.add(CardCatalog.get(CardId.HUNTER_E2_WITH_BONUS_PLUS3P));
-            deck.add(CardCatalog.get(CardId.BUILDER_E2_FOOD_MINUS_1_PRESTIGE_2_PLUS3P));
-            deck.add(CardCatalog.get(CardId.PICKER_E2_WOMAN_PLUS4P));
+            deck.add(CardCatalog.get(CardId.HUNTER_E2_WITH_BONUS_3P));
+            deck.add(CardCatalog.get(CardId.BUILDER_E2_FOOD_MINUS_1_PRESTIGE_2_3P));
+            deck.add(CardCatalog.get(CardId.PICKER_E2_WOMAN_4P));
         }
 
         if (players >= 4) {
-            deck.add(CardCatalog.get(CardId.INVENTOR_E2_FISHING_PLUS4P));
-            deck.add(CardCatalog.get(CardId.HUNTER_E2_WITH_BONUS_BOY_PLUS4P));
+            deck.add(CardCatalog.get(CardId.INVENTOR_E2_FISHING_4P));
+            deck.add(CardCatalog.get(CardId.HUNTER_E2_WITH_BONUS_BOY_4P));
         }
 
         if (players >= 5) {
@@ -164,13 +164,13 @@ public class DeckUtils {
 
         // Pickers
         deck.add(CardCatalog.get(CardId.PICKER_E3_WOMAN));
-        deck.add(CardCatalog.get(CardId.PICKER_E3_MAN_PLUS4P));
+        deck.add(CardCatalog.get(CardId.PICKER_E3_MAN_4P));
 
         // Inventors
         deck.add(CardCatalog.get(CardId.INVENTOR_E3_TOYMAKING));
         deck.add(CardCatalog.get(CardId.INVENTOR_E3_BAKERY));
         deck.add(CardCatalog.get(CardId.INVENTOR_E3_FISHING));
-        deck.add(CardCatalog.get(CardId.INVENTOR_E3_JEWELLERY_PLUS4P));
+        deck.add(CardCatalog.get(CardId.INVENTOR_E3_JEWELLERY_4P));
 
         // Events
         deck.add(CardCatalog.get(CardId.EVENT_E3_HUNTING));
@@ -185,12 +185,12 @@ public class DeckUtils {
         List<Card> deck = createBasicThirdEraDeck();
 
         if (players >= 3) {
-            deck.add(CardCatalog.get(CardId.INVENTOR_E3_NAVIGATION_PLUS3P));
-            deck.add(CardCatalog.get(CardId.SHAMAN_E3_STAR_2_PLUS3P));
+            deck.add(CardCatalog.get(CardId.INVENTOR_E3_NAVIGATION_3P));
+            deck.add(CardCatalog.get(CardId.SHAMAN_E3_STAR_2_3P));
         }
 
         if (players >= 4) {
-            deck.add(CardCatalog.get(CardId.SHAMAN_E3_STAR_2_PLUS4P));
+            deck.add(CardCatalog.get(CardId.SHAMAN_E3_STAR_2_4P));
             deck.add(CardCatalog.get(CardId.PICKER_E3_WOMAN_5P));
         }
 

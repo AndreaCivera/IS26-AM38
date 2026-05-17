@@ -62,6 +62,8 @@ public class ClientUpdateHandler implements Runnable {
                 Thread.currentThread().interrupt();
                 running = false;
                 System.out.println("HANDLER INTERRUPTED");
+            } catch (Exception e) {
+                e.printStackTrace();
             }
         }
     }
@@ -73,7 +75,12 @@ public class ClientUpdateHandler implements Runnable {
 
         if (handler != null) {
             heartbeatManager.notifyServerAlive();
-            handler.handle(msg);
+            try{
+                handler.handle(msg);
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+            }
         } else {
             System.err.println("No handler for " + msg.getClass());
         }
@@ -96,7 +103,7 @@ public class ClientUpdateHandler implements Runnable {
             cardIds.add(card.Id());
         }
 
-        view.onChooseCard(totem, cardIds);
+        view.onChooseCard(totem, cardIds, update.getNewFoodPoints(), update.getNewPrestigePoints());
     }
 
     private void handle(AcceptedConnectionUpdate update) {

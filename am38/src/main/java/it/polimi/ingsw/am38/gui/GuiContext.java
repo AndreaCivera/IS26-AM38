@@ -16,7 +16,7 @@ import javafx.application.Platform;
 import java.util.List;
 import java.util.Map;
 
-public class GuiContext implements IView {
+public class GuiContext{
 
     private GuiRouter router;
     private VirtualGameState startGameVirtualGameState;
@@ -29,7 +29,7 @@ public class GuiContext implements IView {
     public void setRouter(GuiRouter router) {
         this.router = router;
     }
-
+/*
     @Override
     public void onStartGame(VirtualGameState startGameVirtualGameState) {
 
@@ -102,7 +102,7 @@ public class GuiContext implements IView {
     public void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
 
     }
-/*
+
     @Override
     public void onSelectedGameLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
 

@@ -15,7 +15,7 @@ public interface IVirtualView {
     void updateSetPosition(TotemDTO totemDTO, Integer position);
     void updateRoundEnded(GameStateDTO gameStateDTO, Integer roundNumber);
     void updateEndGame(ScoringResultsDTO scoringResultsDTO);
-    void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList);
+    void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList, Integer newFoodPoints, Integer newPrestigePoints);
     void updateGameException(GameException gameException);
     void updatePlayerDisconnected(TotemDTO totemDTO);
     void updatePlayerReconnected(TotemDTO totemDTO);

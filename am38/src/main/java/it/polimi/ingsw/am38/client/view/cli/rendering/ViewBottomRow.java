@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.client.view.cli.rendering;
 
+import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualBottomRow;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualCardOnBoard;
 import it.polimi.ingsw.am38.utilities.CardId;
@@ -9,48 +10,39 @@ import java.util.List;
 
 public class ViewBottomRow {
 
-    public static void print(VirtualCardOnBoard virtualCardOnBoard) {
-
-        if (virtualCardOnBoard == null) {
-            System.out.println("Bottom row not available.");
-            return;
-        }
+    public static void print(VirtualCardOnBoard virtualCardOnBoard){
 
         VirtualBottomRow row = virtualCardOnBoard.getVirtualBottomRow();
 
-        if (row == null) {
-            System.out.println("Bottom row not available.");
-            return;
-        }
-
-        List<String[]> data = new ArrayList<>();
-
-        int index = 1;
+        List<String> texts = new ArrayList<>();
 
         for (CardId card : row.getEvents()) {
-            data.add(new String[]{
-                    "Position: " + index++,
-                    "Type: Event",
-                    "Id: " + card
-            });
+            texts.add(CardDescriptionCatalog.getDescription(card));
         }
-
         for (CardId card : row.getCharacters()) {
-            data.add(new String[]{
-                    "Position: " + index++,
-                    "Type: Character",
-                    "Id: " + card
-            });
+            texts.add(CardDescriptionCatalog.getDescription(card));
+        }
+        for (CardId card : row.getBuildings()) {
+            texts.add(CardDescriptionCatalog.getDescription(card));
         }
 
-        for (CardId card : row.getBuildings()) {
-            data.add(new String[]{
-                    "Position: " + index++,
-                    "Type: Building",
-                    "Id: " + card
-            });
+        // Calcola lunghezza massima
+        int maxLen = texts.stream()
+                .mapToInt(String::length)
+                .max()
+                .orElse(0);
+
+        // Costruisci struttura allineata
+        List<String[]> data = new ArrayList<>();
+
+        for (String text : texts) {
+            data.add(new String[]{padRight(text, maxLen)});
         }
 
         BoxUtils.printHorizontalBoxes(data);
+    }
+
+    private static String padRight(String text, int length) {
+        return String.format("%-" + length + "s", text);
     }
 }

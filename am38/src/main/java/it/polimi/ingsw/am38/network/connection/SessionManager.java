@@ -45,17 +45,6 @@ public class SessionManager {
 
     public void addPlayer(Totem totemId, PlayerSession session) {
         sessions.put(totemId, session);
-        List<PlayerSession> snapshot = new ArrayList<>(sessions.values());
-
-        for (PlayerSession s : snapshot) {
-            try {
-                if (!s.isDisconnected()) {
-                    s.getConnection().updateAddNewPlayer(new TotemDTO(totemId));
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
     }
 
     public void removePlayer(Totem totemId) {
@@ -126,9 +115,9 @@ public class SessionManager {
         return list;
     }
 
-    public boolean containsTotem(Totem totem) {
-        return sessions.containsKey(totem);
+    public void makePlayerDisconnected(Totem totemId) {
+        PlayerSession s = sessions.get(totemId);
+        s.closeSession();
     }
-
 
 }

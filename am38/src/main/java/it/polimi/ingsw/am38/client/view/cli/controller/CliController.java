@@ -1,10 +1,8 @@
 package it.polimi.ingsw.am38.client.view.cli.controller;
 
-import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.network.reconnection.ConnectionToken;
 import it.polimi.ingsw.am38.client.network.reconnection.TokenLoader;
-import it.polimi.ingsw.am38.client.view.cli.CardPickInput;
 import it.polimi.ingsw.am38.client.view.cli.CliContext;
 import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
@@ -20,10 +18,8 @@ import it.polimi.ingsw.am38.client.view.cli.rendering.BiddingTrailView;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewPlayer;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 
-import java.rmi.RemoteException;
 import java.util.*;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 public class CliController {
 
@@ -76,11 +72,7 @@ public class CliController {
                 return;
             }
 
-            try {
-                connectionToServer.addPlayer(c.color(), c.playerName());
-            } catch (RemoteException e) {
-                System.err.println("Errore RMI " + e.getMessage());
-            }
+            connectionToServer.addPlayer(c.color(), c.playerName());
         });
 
         handlers.put(ShowBoardCommand.class, cmd -> handleShowBoard());
@@ -102,11 +94,7 @@ public class CliController {
         });
 
         handlers.put(ShowPlayersInLobbyCommand.class, cmd -> {
-            try {
-                handleShowPlayersInLobby((ShowPlayersInLobbyCommand) cmd);
-            } catch (RemoteException e) {
-                throw new RuntimeException(e);
-            }
+            handleShowPlayersInLobby((ShowPlayersInLobbyCommand) cmd);
         });
 
         handlers.put(ReadyCommand.class, cmd -> {
@@ -131,19 +119,19 @@ public class CliController {
 
     private void showHelp() {
         System.out.println("""
-                help                                            show this help
-                games                                           show available games
-                create game <gameName> <numOfPlayers>           create a new game
-                select game <gameName>                          select a game to join
-                colors                                          show available colors
-                join <playerName> <color>                       join a game
-                ready                                           mark yourself as read
-                players                                         show other players in lobby
-                board                                           show board
-                player <playerName>                             show a player's tribe
-                position <cell>                                 choose a BiddingTrail cell, example: position 1
-                pick <upper/lower> <n> [<upper/lower> <n> ...]  pick one or more cards, example: pick upper 2 lower 1
-                quit                                            exit
+                help                                    show this help
+                games                                   show available games
+                create game <gameName> <numOfPlayers>   create a new game
+                select game <gameName>                  select a game to join
+                colors                                  show available colors
+                join <playerName> <color>               join a game
+                ready                                   mark yourself as read
+                players                                 show other players in lobby
+                board                                   show board
+                player <playerName>                     show a player's tribe
+                position <cell>                         choose a BiddingTrail cell, example: position A
+                pick <upper/lower> <n>                  pick a card, example: pick upper 2
+                quit                                    exit
                 """);
     }
 
@@ -152,71 +140,34 @@ public class CliController {
             System.err.println("Totem is not set yet");
             return;
         }
-
         if (cliContext.getState() != CliState.CHOOSING_POSITION) {
             System.err.println("You cannot place your totem now");
             return;
         }
 
-        int userPosition = parsedCommand.biddingCellPosition();
-        int internalPosition = userPosition - 1;
-
-        if (internalPosition < 0) {
-            System.err.println("Position must be at least 1");
-            return;
-        }
-
-        try {
-            connectionToServer.setPosition(internalPosition);
-        } catch (RemoteException e) {
-            System.out.println("Cannot place your totem");
-        }
+        connectionToServer.setPosition(parsedCommand.biddingCellPosition());
     }
 
     private void handlePickCard(PickCardCommand parsedCommand) {
-        if (cliContext.getState() != CliState.CHOOSING_CARD) {
+        if(cliContext.getState() != CliState.CHOOSING_CARD) {
             System.err.println("You cannot pick a card");
             return;
         }
-
-        try {
-            List<CardDTO> selectedCharacters = new ArrayList<>();
-            List<CardDTO> selectedBuildings = new ArrayList<>();
-            Set<CardPickInput> alreadyPicked = new HashSet<>();
-
-            for (CardPickInput pick : parsedCommand.picks()) {
-                if (!alreadyPicked.add(pick)) {
-                    System.err.println("You cannot pick the same card twice");
-                    return;
-                }
-
-                CardSelection selection = cardSelectionResolver.resolveCardSelection(
-                        pick.row(),
-                        pick.index()
-                );
-
-                selectedCharacters.addAll(selection.selectedCharacters());
-                selectedBuildings.addAll(selection.selectedBuildings());
-            }
-
-            connectionToServer.chooseCard(selectedCharacters, selectedBuildings);
-
-        } catch (IllegalArgumentException e) {
-            System.err.println("Invalid selection: " + e.getMessage());
-        } catch (RemoteException e) {
-            System.err.println("Cannot choose card: " + e.getMessage());
+        try{
+            CardSelection selection = cardSelectionResolver.resolveCardSelection(
+                    parsedCommand.row(),
+                    parsedCommand.index()
+            );
+            connectionToServer.chooseCard(selection.selectedCharacters(),selection.selectedBuildings());
+        } catch(IllegalArgumentException e){
+            System.err.println("Invalid selection" + e.getMessage());
         }
+
     }
 
     private void handleShowGames() {
         cliContext.setState(CliState.WAITING_SERVER);
-        try{
-            connectionToServer.showGames();
-        }
-        catch (RemoteException e) {
-            System.out.println("Cannot show Games");
-            cliContext.setState(CliState.MAIN_MENU);
-        }
+        connectionToServer.showGames();
     }
 
     private void handleShowBoard() {
@@ -256,6 +207,7 @@ public class CliController {
             System.err.println("Tribe not available yet");
             return;
         }
+
         VirtualPlayerHand playerHand = state.getPlayerHands()
                 .stream()
                 .filter(p -> p.getTotem().getPlayerName().equalsIgnoreCase(parsedCommand.playerName()))
@@ -271,16 +223,11 @@ public class CliController {
     }
 
     private void handleSelectGame(SelectGameCommand parsedCommand) {
-        try {
-            cliContext.setGameName(parsedCommand.gameName());
-            connectionToServer.selectLobbyGame(parsedCommand.gameName());
-        } catch (RemoteException e) {
-            System.err.println("Cannot select your game: " + e.getMessage());
-            cliContext.setState(CliState.MAIN_MENU);
-        }
+        cliContext.setGameName(parsedCommand.gameName());
+        connectionToServer.selectLobbyGame(parsedCommand.gameName());
     }
 
-    private void handleShowPlayersInLobby(ShowPlayersInLobbyCommand parsedCommand) throws RemoteException {
+    private void handleShowPlayersInLobby(ShowPlayersInLobbyCommand parsedCommand) {
         if (cliContext.getState() != CliState.LOBBY) {
             System.err.println("You cannot see the other players connected");
             return;
@@ -293,12 +240,8 @@ public class CliController {
             System.err.println("You cannot set ready");
             return;
         }
-        try {
-            cliContext.setState(CliState.WAITING_SERVER);
-            connectionToServer.readyToPlay();
-        } catch (RemoteException e) {
-            System.err.println("Cannot read your ready to play" + e.getMessage());
-        }
+        cliContext.setState(CliState.WAITING_SERVER);
+        connectionToServer.readyToPlay();
     }
 
     private void handleAddGameConfiguration(AddNewGameParametersControl parsedCommand) {
@@ -307,36 +250,24 @@ public class CliController {
             return;
         }
 
-        try{
-            connectionToServer.addNewGameLobby(parsedCommand.gameParameters());
-        }
-        catch (RemoteException e){
-            System.err.println("Cannot add game: " + e.getMessage());
-        }
+        connectionToServer.addNewGameLobby(parsedCommand.gameParameters());
 
     }
     private void handleColors(ColorsCommand parsedCommand) {
         System.out.println("""
-                Available colors:
-                YELLOW
-                ORANGE 
-                CYAN 
-                BLACK 
-                WHITE
-                """);
-        }
+            Available colors:
+            YELLOW
+            ORANGE
+            CYAN 
+            WHITE
+            BLACK
+            """);
 
-    // =======================
-// RECONNECTION METHODS
-// =======================
+    }
 
     private static final String SESSION_FILE = "sessions.json";
 
-    /**
-     * Metodo centrale per effettuare la riconnessione
-     */
-    private void reconnectWithToken(ConnectionToken token)
-            throws RemoteException, ConnectionException {
+    private void reconnectWithToken(ConnectionToken token) {
 
         if (token == null) {
             System.err.println("Invalid token.");
@@ -351,7 +282,6 @@ public class CliController {
         cliContext.setState(CliState.WAITING_SERVER);
         cliContext.setGameName(token.getGameId());
 
-        // ✅ il totem NON viene salvato nel contesto
         Totem totem = new Totem(
                 token.getPlayerName(),
                 token.getColorType(),
@@ -366,9 +296,10 @@ public class CliController {
     }
 
     private void handleReconnection(ReconnectCommand cmd) {
-
+        if (cliContext.getState() != CliState.MAIN_MENU) {
+            System.err.println("You cannot reconnect because you are not in main menu.");
+        }
         try {
-            // ✅ pulizia preventiva
             TokenLoader.purgeExpired(SESSION_FILE);
 
             List<ConnectionToken> tokens = TokenLoader.loadTokens(SESSION_FILE);
@@ -397,13 +328,13 @@ public class CliController {
             System.err.println("Reconnection failed: " + e.getMessage());
             cliContext.setState(CliState.MAIN_MENU);
 
-        } catch (RemoteException e) {
-            System.err.println("Network error during reconnection: " + e.getMessage());
-            cliContext.setState(CliState.MAIN_MENU);
         }
     }
 
     private void handleReconnectLast() {
+        if (cliContext.getState() != CliState.MAIN_MENU) {
+            System.err.println("You cannot reconnect because you are not in main menu.");
+        }
 
         try {
             TokenLoader.purgeExpired(SESSION_FILE);
@@ -431,9 +362,6 @@ public class CliController {
             System.err.println("Reconnection failed: " + e.getMessage());
             cliContext.setState(CliState.MAIN_MENU);
 
-        } catch (RemoteException e) {
-            System.err.println("Network error during reconnection: " + e.getMessage());
-            cliContext.setState(CliState.MAIN_MENU);
         }
     }
 }

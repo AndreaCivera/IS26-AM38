@@ -51,8 +51,6 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
                 session.markServerCallSuccess();
             } catch (Exception e) {
                 System.out.println("[Broadcast ERROR] " + e.getMessage());
-
-                // opzionale: segna disconnesso
                 session.setDisconnected(true);
             }
         }
@@ -92,8 +90,8 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
     }
 
     @Override
-    public void updateChooseCard(TotemDTO dto, List<CardDTO> cards) {
-        broadcast(conn -> conn.updateChooseCard(dto, cards));
+    public void updateChooseCard(TotemDTO dto, List<CardDTO> cards, Integer newFoodPoints, Integer newPrestigePoints) {
+        broadcast(conn -> conn.updateChooseCard(dto, cards,  newFoodPoints, newPrestigePoints));
     }
 
     @Override
@@ -137,17 +135,14 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
 
     public void updateNewPlayer(Totem totem){
         for(PlayerSession session : sessionManager.getAllSessions()){
-            // sicurezza contro null veri
             if (session.getTotem() == null) {
                 System.out.println("Skipping NULL session");
                 continue;
             }
 
-            // player appena entrato
             if(session.getTotem().equals(totem)){
                 session.getConnection().updateAcceptedConnection(totem);
             }
-            // altri player
             else {
                 session.getConnection().updateAddNewPlayer(new TotemDTO(totem));
             }

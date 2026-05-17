@@ -32,7 +32,7 @@ public class GameStateTest {
         @Override public void updateSetPosition(TotemDTO t, Integer p) {}
         @Override public void updateRoundEnded(GameStateDTO dto, Integer r) {}
         @Override public void updateEndGame(ScoringResultsDTO dto) {}
-        @Override public void updateChooseCard(TotemDTO t, List<CardDTO> c) {}
+        @Override public void updateChooseCard(TotemDTO t, List<CardDTO> c, Integer newFoodPoint, Integer newPrestigePoint) {}
         @Override public void updateGameException(GameException e) {}
         @Override public void updatePlayerDisconnected(TotemDTO t) {}
         @Override public void updatePlayerReconnected(TotemDTO t) {}
@@ -100,6 +100,20 @@ public class GameStateTest {
         return gameState;
     }
 
+    private GameState initGameState() {
+        GameState gameState = new GameState(new FakeVirtualView());
+
+        List<Totem> totems = new ArrayList<>();
+        totems.add(new Totem("P1", ColorType.BLACK));
+        totems.add(new Totem("P2", ColorType.WHITE));
+
+        GameConfiguration config =
+                new GameConfiguration(2, BigInteger.ONE, "game", totems);
+
+        gameState.notifyStartGame(config);
+        return gameState;
+    }
+
     //INJECT OBSERVER
     private void injectObserver(GameState gameState, PlayerTurnObserver observer) throws Exception {
         Field f = GameState.class.getDeclaredField("playerTurnEnabler");
@@ -107,6 +121,20 @@ public class GameStateTest {
         f.set(gameState, observer);
     }
 
+    private GameState initBasicGame() {
+        GameState gameState = new GameState(new FakeVirtualView());
+
+        List<Totem> totems = new ArrayList<>();
+        totems.add(new Totem("P1", ColorType.BLACK));
+        totems.add(new Totem("P2", ColorType.WHITE));
+
+        GameConfiguration config =
+                new GameConfiguration(2, BigInteger.ONE, "game", totems);
+
+        gameState.notifyStartGame(config);
+
+        return gameState;
+    }
     //TURNO CORRETTO
     @Test
     void chooseCard_validTurn_callsPlayerTurn() throws Exception {
@@ -392,5 +420,257 @@ public class GameStateTest {
 
         assertDoesNotThrow(gameState::notifyEndRound
         );
+    }
+
+
+    @Test
+    void setPosition_shouldRemovePlayerAfterAction() {
+        GameState gameState = initBasicGame();
+
+        Totem first = gameState.getPlayers().get(0).getTotem();
+
+        gameState.notifySetPosition(first, 1);
+
+        // lo stesso player non può giocare subito dopo
+        assertThrows(GameException.class, () ->
+                gameState.notifySetPosition(first, 2)
+        );
+    }
+
+    @Test
+    void setPosition_allPlayers_shouldFinishPhase() {
+        GameState gameState = initBasicGame();
+
+        Totem t1 = gameState.getPlayers().get(0).getTotem();
+        Totem t2 = gameState.getPlayers().get(1).getTotem();
+
+        gameState.notifySetPosition(t1, 1);
+        gameState.notifySetPosition(t2, 2);
+
+        assertFalse(gameState.validRemainingPlayer());
+    }
+
+    @Test
+    void setPosition_calledAfterPhaseFinished_shouldThrow() {
+        GameState gameState = initBasicGame();
+
+        Totem t1 = gameState.getPlayers().get(0).getTotem();
+        Totem t2 = gameState.getPlayers().get(1).getTotem();
+
+        gameState.notifySetPosition(t1, 1);
+        gameState.notifySetPosition(t2, 2);
+
+        // fase finita → non puoi più piazzare
+        assertThrows(GameException.class, () ->
+                gameState.notifySetPosition(t1, 3)
+        );
+    }
+
+    @Test
+    void setPosition_samePlayerTwice_shouldFail() {
+        GameState gameState = initBasicGame();
+
+        Totem t1 = gameState.getPlayers().get(0).getTotem();
+        Totem t2 = gameState.getPlayers().get(1).getTotem();
+
+        gameState.notifySetPosition(t1, 1);
+        gameState.notifySetPosition(t2, 2);
+
+        assertThrows(GameException.class, () ->
+                gameState.notifySetPosition(t1, 4)
+        );
+    }
+
+    @Test
+    void chooseCard_noPlayersAvailable_shouldThrow() {
+        GameState gameState = initGameState();
+
+        Totem t1 = gameState.getPlayers().get(0).getTotem();
+        Totem t2 = gameState.getPlayers().get(1).getTotem();
+
+        // svuota turno iniziale
+        gameState.notifySetPosition(t1, 1);
+        gameState.notifySetPosition(t2, 2);
+
+        // forza situazione senza order valida
+        gameState.getBiddingTrail().getTotemsOrder().clear();
+
+        assertThrows(GameException.class, () ->
+                gameState.notifyChooseCard(new ArrayList<>(), new ArrayList<>(), t1)
+        );
+    }
+
+    @Test
+    void setPosition_emptyPlayerOrder_shouldThrow() {
+        GameState gameState = initGameState();
+
+        Totem t1 = gameState.getPlayers().get(0).getTotem();
+        Totem t2 = gameState.getPlayers().get(1).getTotem();
+
+        gameState.notifySetPosition(t1, 1);
+        gameState.notifySetPosition(t2, 2);
+
+        assertThrows(GameException.class, () ->
+                gameState.notifySetPosition(t1, 3)
+        );
+    }
+    @Test
+    void setPosition_wrongTurn_shouldThrowGameException() {
+        GameState gameState = initGameState();
+
+        Totem wrong = gameState.getPlayers().get(1).getTotem();
+
+        assertThrows(GameException.class, () ->
+                gameState.notifySetPosition(wrong, 1)
+        );
+    }
+
+    @Test
+    void endRound_shouldAdvanceRoundWithoutErrors() {
+        GameState gameState = initGameState();
+
+        assertDoesNotThrow(gameState::notifyEndRound);
+    }
+
+    @Test
+    void getCurrentRound_shouldReturnNonNull() {
+        GameState gameState = initGameState();
+
+        Integer round = gameState.getCurrentRound();
+
+        assertNotNull(round);
+    }
+
+    @Test
+    void getCurrentRound_afterEndRound_shouldChangeOrRemainValid() {
+        GameState gameState = initGameState();
+
+        Integer before = gameState.getCurrentRound();
+
+        gameState.notifyEndRound();
+
+        Integer after = gameState.getCurrentRound();
+
+        assertNotNull(after);
+    }
+
+    @Test
+    void eventApplication_shouldNotThrow() {
+        GameState gameState = initGameState();
+
+        assertDoesNotThrow(gameState::notifyEventApplication);
+    }
+
+    @Test
+    void endGame_shouldNotThrow() {
+        GameState gameState = initGameState();
+
+        assertDoesNotThrow(gameState::notifyEndGame);
+    }
+
+    @Test
+    void disconnect_shouldRemovePlayerFromTurnOrder() throws Exception {
+        GameState gameState = initGameState();
+
+        Totem t1 = gameState.getPlayers().get(0).getTotem();
+        Totem t2 = gameState.getPlayers().get(1).getTotem();
+
+        // ✅ devi COMPLETARE la fase di positioning
+        gameState.notifySetPosition(t1, 1);
+        gameState.notifySetPosition(t2, 2);
+
+        // ora biddingTrail è valido
+        List<Totem> order = new ArrayList<>(gameState.getBiddingTrail().getTotemsOrder());
+
+        Totem first = order.get(0);
+
+        gameState.notifyDisconnectedPlayer(first);
+
+        assertThrows(GameException.class, () ->
+                gameState.notifyChooseCard(new ArrayList<>(), new ArrayList<>(), first)
+        );
+    }
+
+    @Test
+    void reconnection_shouldAllowPlayAgain() throws Exception {
+        GameState gameState = initGameState();
+
+        FakePlayerTurnObserver fake = new FakePlayerTurnObserver();
+        injectObserver(gameState, fake);
+
+        List<Totem> order = new ArrayList<>(gameState.getBiddingTrail().getTotemsOrder());
+
+        Totem first = order.get(0);
+        Totem second = order.get(1);
+
+        gameState.notifyDisconnectedPlayer(first);
+        gameState.notifyReconnection(first);
+
+        // prima gioca second
+        gameState.notifyChooseCard(new ArrayList<>(), new ArrayList<>(), second);
+
+        // poi first
+        assertDoesNotThrow(() ->
+                gameState.notifyChooseCard(new ArrayList<>(), new ArrayList<>(), first)
+        );
+    }
+
+    @Test
+    void reconnection_shouldNotDuplicatePlayer() {
+        GameState gameState = initGameState();
+
+        Totem t1 = gameState.getPlayers().get(0).getTotem();
+
+        gameState.notifyDisconnectedPlayer(t1);
+        gameState.notifyReconnection(t1);
+        gameState.notifyReconnection(t1);
+
+        long count = gameState.getBiddingTrail()
+                .getTotemsOrder()
+                .stream()
+                .filter(t -> t.equals(t1))
+                .count();
+
+        assertTrue(count <= 1);
+    }
+
+    @Test
+    void event_then_endRound_then_chooseCard_shouldNotBreakFlow() {
+        GameState gameState = initGameState();
+
+        Totem t1 = gameState.getPlayers().get(0).getTotem();
+        Totem t2 = gameState.getPlayers().get(1).getTotem();
+
+        gameState.notifySetPosition(t1, 1);
+        gameState.notifySetPosition(t2, 2);
+
+        assertDoesNotThrow(() -> {
+            gameState.notifyEventApplication();
+            gameState.notifyEndRound();
+
+            gameState.notifyChooseCard(new ArrayList<>(), new ArrayList<>(), t1);
+        });
+    }
+
+    @Test
+    void fullGameFlow_shouldNotCrash() {
+        GameState gameState = initGameState();
+
+        Totem t1 = gameState.getPlayers().get(0).getTotem();
+        Totem t2 = gameState.getPlayers().get(1).getTotem();
+
+        // setup
+        gameState.notifySetPosition(t1, 1);
+        gameState.notifySetPosition(t2, 2);
+
+        assertDoesNotThrow(() -> {
+            gameState.notifyChooseCard(new ArrayList<>(), new ArrayList<>(), t1);
+            gameState.notifyChooseCard(new ArrayList<>(), new ArrayList<>(), t2);
+
+            gameState.notifyEventApplication();
+            gameState.notifyEndRound();
+
+            gameState.notifyEndGame();
+        });
     }
 }

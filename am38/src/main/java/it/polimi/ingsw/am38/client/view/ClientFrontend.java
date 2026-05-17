@@ -18,19 +18,19 @@ public interface ClientFrontend {
 
     void onStartGame(VirtualGameState gameState);
 
-    void onSetPosition(VirtualGameState gameState, VirtualTotem totem, Integer position, boolean placementHasEnded);
+    void onSetPosition(VirtualTotem totem, Integer position);
 
-    void onRoundEnded(VirtualGameState gameState, Integer roundNumber);
+    void onRoundEnded(Integer roundNumber);
 
-    void onEndGame(VirtualGameState gameState, Integer roundNumber, ScoringResultsDTO scoringResults);
+    void onEndGame(Integer roundNumber, ScoringResultsDTO scoringResults);
 
-    void onChooseCard(VirtualGameState gameState, VirtualTotem totem, List<CardId> cards);
+    void onChooseCard(VirtualTotem totem, List<CardId> cards);
 
-    void onEventApplied(VirtualGameState gameState, List<EventEffect> events, CardId cardId);
+    void onEventApplied(List<EventEffect> events, CardId cardId);
 
     void onGameException(GameException gameException);
 
-    void onShowLobby(List<GameParameters> gameParameters);
+    void onConnectionToLobby(List<GameParameters> gameParameters);
 
     void onNewPlayerConnected(VirtualTotem totem);
 

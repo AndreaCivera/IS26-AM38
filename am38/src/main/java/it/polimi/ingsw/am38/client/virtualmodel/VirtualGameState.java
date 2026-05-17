@@ -41,6 +41,18 @@ public class VirtualGameState{
         return playerHands;
     }
 
+    public void setGameName(String gameName) {
+        this.gameName = gameName;
+    }
+
+    public void setBiddingTrail(VirtualBiddingTrail biddingTrail) {
+        this.biddingTrail = biddingTrail;
+    }
+
+    public void setCardOnBoard(VirtualCardOnBoard cardOnBoard) {
+        this.cardOnBoard = cardOnBoard;
+    }
+
     public void add(StartGameVirtualGameState startGameVirtualGameState) {
         this.biddingTrail = startGameVirtualGameState.getBiddingTrail();
         this.cardOnBoard = startGameVirtualGameState.getCardOnBoard();

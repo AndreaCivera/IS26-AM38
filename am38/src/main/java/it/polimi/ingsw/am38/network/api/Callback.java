@@ -19,7 +19,7 @@ public interface Callback extends Remote {
     void onSetPosition(TotemDTO totemDTO, Integer position) throws RemoteException;
     void onRoundEnded(GameStateDTO gameStateDTO, Integer roundNumber) throws RemoteException;
     void onEndGame(ScoringResultsDTO scoringResultsDTO) throws RemoteException;
-    void onChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList) throws RemoteException;
+    void onChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList, Integer newFoodPoint, Integer newPrestigePoint) throws RemoteException;
     void onAddNewPlayer(TotemDTO totemDTO) throws RemoteException;
     void onNewStatePlayer(TotemDTO totemDTO, PlayerState playerState)throws RemoteException;
     void onPong() throws RemoteException;

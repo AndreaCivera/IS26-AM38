@@ -31,91 +31,82 @@ import java.util.LinkedList;
 import java.util.List;
 
 public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisitor {
+
     private List<PlayerHand> players;
     private BiddingTrail biddingTrail;
     private CardOnBoard cardOnBoard;
     private String gameName;
 
-    // Observers
     private final EventObserver eventEnabler;
     private final EndGameObserver endGameEnabler;
-    private final PlayerTurnObserver playerTurnEnabler;
+    private PlayerTurnObserver playerTurnEnabler;
     private final NextRoundObserver nextRoundEnabler;
 
     private List<Totem> playerOrder;
 
-    // FIX: gestione corretta extra turn
     private Totem extraCardPlayer;
     private boolean extraTurnActive;
 
-    private IVirtualView iVirtualView;
+    private final IVirtualView view;
 
-    public GameState(IVirtualView iVirtualView) {
+    public GameState(IVirtualView view) {
         this.players = new LinkedList<>();
         this.biddingTrail = new BiddingTrail();
         this.cardOnBoard = new CardOnBoard();
 
-        this.eventEnabler = new EventObserver(iVirtualView);
+        this.view = view;
+
+        this.eventEnabler = new EventObserver(view);
+        this.endGameEnabler = new EndGameObserver();
+        this.nextRoundEnabler = new NextRoundObserver();
+        this.playerTurnEnabler = new PlayerTurnObserver(this);
+
+        this.playerOrder = new ArrayList<>();
+
+        this.extraCardPlayer = null;
+        this.extraTurnActive = false;
+
+        connectObservers();
+    }
+
+    private void connectObservers() {
         eventEnabler.addCardOnBoardAsListener(cardOnBoard);
 
-        this.endGameEnabler = new EndGameObserver();
-
-        this.nextRoundEnabler = new NextRoundObserver();
         nextRoundEnabler.addCardOnBoardAsListener(cardOnBoard);
         nextRoundEnabler.addBiddingTrailAsListener(biddingTrail);
 
-        this.playerTurnEnabler = new PlayerTurnObserver(this);
         playerTurnEnabler.addCardOnBoardAsListener(cardOnBoard);
         playerTurnEnabler.addBiddingTrailAsListener(biddingTrail);
-
-        this.iVirtualView = iVirtualView;
-
-        this.playerOrder = new ArrayList<>();
-        this.extraCardPlayer = null;
-        this.extraTurnActive = false; // init
     }
 
     // =========================
-    // BUILDING VISITOR
+    // START GAME
     // =========================
 
     @Override
-    public void addBuildingAsListener(BuildingOnDrawEffect buildingOnDrawEffect) {
-        playerTurnEnabler.addBuildingAsListener(buildingOnDrawEffect);
-    }
+    public void notifyStartGame(GameConfiguration config) {
+        biddingTrail.init(config);
+        cardOnBoard.init(config);
 
-    @Override
-    public void addBuildingAsListener(BuildingOnEndGameEffect buildingOnEndGameEffect) {
-        endGameEnabler.addBuildingAsListener(buildingOnEndGameEffect);
-    }
+        players.clear();
+        playerOrder.clear();
 
-    @Override
-    public void addBuildingAsListener(BuildingOnEventEffect buildingOnEventEffect) {
-        buildingOnEventEffect.addAsEffectListener(eventEnabler);
-    }
+        for (Totem t : config.getTotems()) {
+            playerOrder.add(t);
 
-    // =========================
-    // GAME START
-    // =========================
-
-    @Override
-    public void notifyStartGame(GameConfiguration gameConfiguration) {
-        biddingTrail.init(gameConfiguration);
-        cardOnBoard.init(gameConfiguration);
-
-        registerBiddingTrailToObservers(biddingTrail);
-        registerCardOnBoardToObservers(cardOnBoard);
-
-        for (Totem totem : gameConfiguration.getTotems()) {
-            playerOrder.add(totem);
-
-            PlayerHand playerHand = new PlayerHand(totem);
-            registerPlayerhandToObservers(playerHand);
-            players.add(playerHand);
+            PlayerHand hand = new PlayerHand(t);
+            registerPlayer(hand);
+            players.add(hand);
         }
 
-        this.gameName = gameConfiguration.getGameName();
-        iVirtualView.updateStartGame(DTOMapper.getDTO(this));
+        gameName = config.getGameName();
+        view.updateStartGame(DTOMapper.getDTO(this));
+    }
+
+    private void registerPlayer(PlayerHand p) {
+        eventEnabler.addPlayerAsListener(p);
+        endGameEnabler.addPlayerListener(p);
+        playerTurnEnabler.addPlayerAsListener(p);
     }
 
     // =========================
@@ -124,14 +115,27 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
     @Override
     public void notifySetPosition(Totem totem, Integer position) {
-        if (totem.equals(playerOrder.getFirst())) {
-            biddingTrail.placeTotem(totem, position);
-            playerOrder.remove(0);
-            iVirtualView.updateSetPosition(new TotemDTO(totem), position);
-            System.out.println(totem.getPlayerName());
-        } else {
-            throw new GameException("Puzzone non è il tuo turno", ErrorType.NO_CURRENT_PLAYER, totem);
+
+        if (playerOrder.isEmpty()) {
+            throw new GameException(
+                    "No players left for positioning",
+                    ErrorType.NO_ACTION_ALLOWED,
+                    totem
+            );
         }
+
+        if (!totem.equals(playerOrder.get(0))) {
+            throw new GameException(
+                    "Not your turn",
+                    ErrorType.NO_CURRENT_PLAYER,
+                    totem
+            );
+        }
+
+        biddingTrail.placeTotem(totem, position);
+        playerOrder.remove(0);
+
+        view.updateSetPosition(new TotemDTO(totem), position);
     }
 
     @Override
@@ -140,68 +144,118 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     }
 
     // =========================
-    // CORE LOGIC
+    // CHOOSE CARD
     // =========================
 
     @Override
-    public void notifyChooseCard(List<Characters> selectedCharacters,
-                                 List<Building> selectedBuildings,
+    public void notifyChooseCard(List<Characters> characters,
+                                 List<Building> buildings,
                                  Totem totem) {
 
-        if (playerOrder.isEmpty()) {
-            playerOrder = new ArrayList<>(biddingTrail.getTotemsOrder());
+        prepareNextTurnIfNeeded();
 
-            for (PlayerHand player : players) {
-                if (player.getModifierTable().get(ModifierKey.EXTRACARD)) {
-                    extraCardPlayer = player.getTotem();
-                    extraTurnActive = true;
-                    break;
-                }
-            }
-        }
+        validateTurn(totem);
 
-        if (!totem.equals(playerOrder.getFirst())) {
-            throw new GameException("Not your turn", ErrorType.NO_CURRENT_PLAYER, totem);
-        }
+        List<Characters> safeChars = (characters == null) ? new ArrayList<>() : characters;
+        List<Building> safeBuild = (buildings == null) ? new ArrayList<>() : buildings;
 
-        // controllo corretto extra turno
-        boolean isExtraTurn =
-                extraTurnActive &&
-                        extraCardPlayer != null &&
-                        extraCardPlayer.equals(totem);
-
-        if (isExtraTurn) {
-            if (!validateExtraCardChoice(selectedCharacters, selectedBuildings)) {
-                throw new GameException("not valid extra carddraw", ErrorType.NO_ACTION_ALLOWED, totem);
+        if (isExtraTurn(totem)) {
+            if (!isValidExtraChoice(safeChars, safeBuild)) {
+                throw new GameException(
+                        "Invalid extra card choice",
+                        ErrorType.NO_ACTION_ALLOWED,
+                        totem
+                );
             }
 
-            playerTurnEnabler.applyExtraCardTurn(selectedCharacters, selectedBuildings, totem);
+            playerTurnEnabler.applyExtraCardTurn(safeChars, safeBuild, totem);
 
-            // consuma il turno extra
             extraTurnActive = false;
             extraCardPlayer = null;
         } else {
-            playerTurnEnabler.applyPlayerTurn(selectedCharacters, selectedBuildings, totem);
+            playerTurnEnabler.applyPlayerTurn(safeChars, safeBuild, totem);
         }
 
-        // update DTO
-        List<Card> drawnCard = new ArrayList<>();
-        drawnCard.addAll(selectedBuildings);
-        drawnCard.addAll(selectedCharacters);
-
-        List<CardDTO> cardDTOS = new ArrayList<>();
-        for (Card card : drawnCard) {
-            cardDTOS.add(DTOMapper.getDTO(card));
-        }
-
-        iVirtualView.updateChooseCard(new TotemDTO(totem), cardDTOS);
+        sendDTOUpdate(totem, safeChars, safeBuild);
 
         playerOrder.remove(0);
     }
 
-    // =========================
-    // OTHER METHODS
-    // =========================
+    private void prepareNextTurnIfNeeded() {
+
+        if (!playerOrder.isEmpty()) return;
+
+        playerOrder = new ArrayList<>(biddingTrail.getTotemsOrder());
+
+        if (playerOrder.isEmpty()) {
+            throw new GameException(
+                    "No players in bidding trail",
+                    ErrorType.NO_ACTION_ALLOWED,
+                    null
+            );
+        }
+
+        for (PlayerHand p : players) {
+            if (Boolean.TRUE.equals(
+                    p.getModifierTable().get(ModifierKey.EXTRACARD))) {
+
+                extraCardPlayer = p.getTotem();
+                extraTurnActive = true;
+                return;
+            }
+        }
+
+        extraTurnActive = false;
+        extraCardPlayer = null;
+    }
+
+    private void validateTurn(Totem totem) {
+
+        if (playerOrder.isEmpty()) {
+            throw new GameException(
+                    "No players available",
+                    ErrorType.NO_ACTION_ALLOWED,
+                    totem
+            );
+        }
+
+        if (!totem.equals(playerOrder.get(0))) {
+            throw new GameException(
+                    "Not your turn",
+                    ErrorType.NO_CURRENT_PLAYER,
+                    totem
+            );
+        }
+    }
+
+    private boolean isExtraTurn(Totem totem) {
+        return extraTurnActive &&
+                extraCardPlayer != null &&
+                extraCardPlayer.equals(totem);
+    }
+
+    private boolean isValidExtraChoice(List<Characters> c, List<Building> b) {
+        return c.size() + b.size() == 1;
+    }
+
+    private void sendDTOUpdate(Totem t,
+                               List<Characters> c,
+                               List<Building> b) {
+
+        List<CardDTO> dto = new ArrayList<>();
+
+        for (Card card : c) dto.add(DTOMapper.getDTO(card));
+        for (Card card : b) dto.add(DTOMapper.getDTO(card));
+
+        PlayerHand playerHand = players.stream().filter(x -> x.getTotem().equals(t)).findFirst().orElse(null);
+
+        assert playerHand != null;
+
+        Integer newFoodPoints = playerHand.getScoringTable().getFoodPoints().getValue();
+        Integer newPrestigePoints = playerHand.getScoringTable().getPrestigePoints().getValue();
+
+        view.updateChooseCard(new TotemDTO(t), dto,newFoodPoints, newPrestigePoints);
+    }
 
     @Override
     public void notifyEventApplication() {
@@ -216,66 +270,67 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     @Override
     public void notifyEndRound() {
         nextRoundEnabler.applySetForNextRound();
-        iVirtualView.updateRoundEnded(DTOMapper.getDTO(this), nextRoundEnabler.getCurrentRound());
+        view.updateRoundEnded(DTOMapper.getDTO(this),
+                nextRoundEnabler.getCurrentRound());
     }
+
+    // =========================
+    // CONNECTION
+    // =========================
 
     @Override
     public void notifyDisconnectedPlayer(Totem totem) {
         playerOrder.remove(totem);
         biddingTrail.playerDisconnected(totem);
-        iVirtualView.updatePlayerDisconnected(new TotemDTO(totem));
+        view.updatePlayerDisconnected(new TotemDTO(totem));
     }
 
     @Override
     public void notifyReconnection(Totem totem) {
-        playerOrder.add(totem);
+        if (!playerOrder.contains(totem)) {
+            playerOrder.add(totem);
+        }
     }
+
+    // =========================
+    // END GAME
+    // =========================
 
     @Override
     public void notifyEndGame() {
-        ScoringResults scoringResults = endGameEnabler.applyEndGameScoring();
-        iVirtualView.updateEndGame(DTOMapper.getDTO(scoringResults));
+        ScoringResults results = endGameEnabler.applyEndGameScoring();
+        view.updateEndGame(DTOMapper.getDTO(results));
     }
 
-    private boolean validateExtraCardChoice(List<Characters> selectedCharacters,
-                                            List<Building> selectedBuildings) {
-        return selectedCharacters.size() + selectedBuildings.size() == 1;
+    // =========================
+    // VISITOR
+    // =========================
+
+    @Override
+    public void addBuildingAsListener(BuildingOnDrawEffect e) {
+        playerTurnEnabler.addBuildingAsListener(e);
     }
 
-    public List<PlayerHand> getPlayers() {
-        return players;
+    @Override
+    public void addBuildingAsListener(BuildingOnEndGameEffect e) {
+        endGameEnabler.addBuildingAsListener(e);
     }
 
-    public CardOnBoard getCardOnBoard() {
-        return cardOnBoard;
+    @Override
+    public void addBuildingAsListener(BuildingOnEventEffect e) {
+        e.addAsEffectListener(eventEnabler);
     }
 
-    public BiddingTrail getBiddingTrail() {
-        return biddingTrail;
-    }
+    // =========================
+    // GETTERS
+    // =========================
 
-    public String getGameName() {
-        return gameName;
-    }
+    public List<PlayerHand> getPlayers() { return players; }
+    public CardOnBoard getCardOnBoard() { return cardOnBoard; }
+    public BiddingTrail getBiddingTrail() { return biddingTrail; }
+    public String getGameName() { return gameName; }
 
-    private void registerPlayerhandToObservers(PlayerHand playerHand) {
-        eventEnabler.addPlayerAsListener(playerHand);
-        endGameEnabler.addPlayerListener(playerHand);
-        playerTurnEnabler.addPlayerAsListener(playerHand);
-    }
-
-    private void registerCardOnBoardToObservers(CardOnBoard cardOnBoard) {
-        eventEnabler.addCardOnBoardAsListener(cardOnBoard);
-        nextRoundEnabler.addCardOnBoardAsListener(cardOnBoard);
-        playerTurnEnabler.addCardOnBoardAsListener(cardOnBoard);
-    }
-
-    private void registerBiddingTrailToObservers(BiddingTrail biddingTrail) {
-        nextRoundEnabler.addBiddingTrailAsListener(biddingTrail);
-        playerTurnEnabler.addBiddingTrailAsListener(biddingTrail);
-    }
-
-    public void setCardOnBoard(CardOnBoard cardOnBoard) {
-        this.cardOnBoard = cardOnBoard;
+    public void setCardOnBoard(CardOnBoard board) {
+        this.cardOnBoard = board;
     }
 }

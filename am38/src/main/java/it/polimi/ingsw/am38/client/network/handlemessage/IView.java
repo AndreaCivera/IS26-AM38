@@ -23,7 +23,7 @@ public interface IView {
 
     void onEndGame(ScoringResultsDTO scoringResults);
 
-    void onChooseCard(VirtualTotem totem, List<CardId> cards);
+    void onChooseCard(VirtualTotem totem, List<CardId> cards, Integer newFoodPoints, Integer newPrestigePoints) ;
 
     void onEventApplied(List<EventEffect> events, CardId cardId);
 

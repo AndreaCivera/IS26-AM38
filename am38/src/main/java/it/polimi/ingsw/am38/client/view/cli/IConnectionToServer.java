@@ -12,23 +12,23 @@ import java.rmi.RemoteException;
 import java.util.List;
 
 public interface IConnectionToServer extends PingAction {
-    void showGames() throws RemoteException;
+    void showGames();
 
-    void selectLobbyGame(String gameName) throws ConnectionException, RemoteException;
+    void selectLobbyGame(String gameName);
 
-    void addPlayer(ColorType color, String name) throws ConnectionException, RemoteException;
+    void addPlayer(ColorType color, String name);
 
-    void readyToPlay() throws ConnectionException, RemoteException;
+    void readyToPlay();
 
-    void setPosition(Integer position) throws RemoteException;
+    void setPosition(Integer position);
 
-    void chooseCard(List<CardDTO> selectedCharacters, List<CardDTO> selectedBuilding) throws RemoteException;
+    void chooseCard(List<CardDTO> selectedCharacters, List<CardDTO> selectedBuilding);
 
-    void ping() throws PingException;
+    void ping();
 
-    void addNewGameLobby(GameParameters gameParameters) throws ConnectionException, RemoteException;
+    void addNewGameLobby(GameParameters gameParameters);
 
-    void reconnect(Totem totem, String gameId) throws ConnectionException, RemoteException;
+    void reconnect(Totem totem, String gameId);
 
-    void showPlayersInLobby() throws ConnectionException, RemoteException;
+    void showPlayersInLobby();
 }

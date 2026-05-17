@@ -59,7 +59,7 @@ public class SocketConnectionHandler implements IConnectionToServer {
     }
 
     @Override
-    public void addPlayer(ColorType color, String name) throws ConnectionException {
+    public void addPlayer(ColorType color, String name) {
         send(new AddPlayerMessage(color, name));
     }
 
@@ -69,17 +69,17 @@ public class SocketConnectionHandler implements IConnectionToServer {
     }
 
     @Override
-    public void setPosition(Integer position) throws RemoteException {
+    public void setPosition(Integer position) {
         send(new SetPositionMessage(position));
     }
 
     @Override
-    public void chooseCard(List<CardDTO> selectedCharacters, List<CardDTO> selectedBuilding) throws RemoteException {
+    public void chooseCard(List<CardDTO> selectedCharacters, List<CardDTO> selectedBuilding) {
         send(new ChooseCardMessage(selectedCharacters, selectedBuilding));
     }
 
     @Override
-    public void ping() throws PingException {
+    public void ping() {
         try{
             send(new Ping());
         } catch (RuntimeException e) {
@@ -88,20 +88,19 @@ public class SocketConnectionHandler implements IConnectionToServer {
     }
 
     @Override
-    public void addNewGameLobby(GameParameters gameParameters) throws ConnectionException {
+    public void addNewGameLobby(GameParameters gameParameters) {
         send(new AddNewGameLobbyMessage(gameParameters));
     }
 
     @Override
-    public void reconnect(Totem totem, String gameId) throws ConnectionException, RemoteException {
+    public void reconnect(Totem totem, String gameId) {
         send(new ReconnectMessage(gameId, totem));
     }
 
     @Override
-    public void showPlayersInLobby() throws ConnectionException, RemoteException {
+    public void showPlayersInLobby() {
         send(new ShowPlayerInLobbyMessage());
     }
-
 
 }
 

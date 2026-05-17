@@ -1,14 +1,13 @@
 package it.polimi.ingsw.am38.client.network.reconnection;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.*;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 
 import java.math.BigInteger;
 import java.time.Instant;
 
+@JsonIgnoreProperties(ignoreUnknown = true) // ✅ ignora campi tipo "expired"
 public class ConnectionToken {
 
     private final BigInteger tokenId;
@@ -22,6 +21,7 @@ public class ConnectionToken {
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private final Instant expiresAt;
 
+    // ✅ costruttore runtime (da Totem)
     public ConnectionToken(Totem totem, String gameId, Integer secondsInterval) {
         this.tokenId = totem.getId();
         this.colorType = totem.getColor();
@@ -31,6 +31,7 @@ public class ConnectionToken {
         this.expiresAt = Instant.now().plusSeconds(secondsInterval);
     }
 
+    // ✅ costruttore per Jackson
     @JsonCreator
     public ConnectionToken(
             @JsonProperty("playerName") String playerName,
@@ -47,7 +48,7 @@ public class ConnectionToken {
         this.createdAt = (createdAt != null) ? createdAt : Instant.now();
         this.expiresAt = (expiresAt != null)
                 ? expiresAt
-                : this.createdAt.plusSeconds(600); // default 1h
+                : this.createdAt.plusSeconds(600);
     }
 
     public BigInteger getTokenId() {
@@ -66,6 +67,15 @@ public class ConnectionToken {
         return playerName;
     }
 
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getExpiresAt() {
+        return expiresAt;
+    }
+
+    @JsonIgnore
     public boolean isExpired() {
         return Instant.now().isAfter(expiresAt);
     }

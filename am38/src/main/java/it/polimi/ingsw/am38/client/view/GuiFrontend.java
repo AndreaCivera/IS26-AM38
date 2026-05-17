@@ -26,10 +26,8 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onSetPosition(
-            VirtualGameState virtualGameState,
             VirtualTotem totem,
-            Integer position,
-            boolean placementHasEnded
+            Integer position
     ) {
         Platform.runLater(() -> {
             // TODO: update/render board
@@ -38,7 +36,6 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onRoundEnded(
-            VirtualGameState virtualGameState,
             Integer roundNumber
     ) {
         Platform.runLater(() -> {
@@ -48,7 +45,6 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onEndGame(
-            VirtualGameState virtualGameState,
             Integer roundNumber,
             ScoringResultsDTO scoringResultsDTO
     ) {
@@ -59,7 +55,6 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onChooseCard(
-            VirtualGameState virtualGameState,
             VirtualTotem totem,
             List<CardId> cards
     ) {
@@ -70,7 +65,6 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onEventApplied(
-            VirtualGameState virtualGameState,
             List<EventEffect> events,
             CardId cardId
     ) {
@@ -87,7 +81,7 @@ public class GuiFrontend implements ClientFrontend {
     }
 
     @Override
-    public void onShowLobby(List<GameParameters> gameParametersList) {
+    public void onConnectionToLobby(List<GameParameters> gameParametersList) {
         Platform.runLater(() -> {
             // TODO: show available lobbies
         });

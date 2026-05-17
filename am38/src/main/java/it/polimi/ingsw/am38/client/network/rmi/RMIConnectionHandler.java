@@ -14,71 +14,168 @@ import java.rmi.RemoteException;
 import java.util.List;
 
 public class RMIConnectionHandler implements IConnectionToServer {
+
     private final ClientToServer server;
     private final Callback clientCallback;
 
-    public RMIConnectionHandler(ClientToServer server, Callback clientCallback) throws RemoteException {
+    public RMIConnectionHandler(ClientToServer server, Callback clientCallback) {
         this.server = server;
         this.clientCallback = clientCallback;
     }
 
-    @Override
-    public void addPlayer(ColorType color, String playerName) throws ConnectionException, RemoteException {
-        server.addPlayer(color, playerName);
+    @FunctionalInterface
+    private interface RemoteCall<T> {
+        T call() throws RemoteException, ConnectionException;
     }
 
-    private void handleError(Exception e) {
-        System.err.println("Errore RMI");
+    private <T> T safeCall(RemoteCall<T> action) throws RemoteException, ConnectionException {
+        try {
+            return action.call();
+        } catch (RemoteException e) {
+            handleDisconnection(e);
+            throw e;
+        }
+    }
+
+    private void safeRun(RemoteCall<Void> action) throws RemoteException, ConnectionException {
+        safeCall(action);
+    }
+
+    private void handleDisconnection(Exception e) {
+        System.err.println("⚠ Connessione RMI persa");
         e.printStackTrace();
     }
 
+    private void handleException(Exception e) {
+        if (e instanceof RemoteException) {
+            handleDisconnection(e);
+        } else if (e instanceof ConnectionException) {
+            try {
+                clientCallback.onError((ConnectionException) e);
+            } catch (RemoteException ex) {
+                handleDisconnection(ex);
+            }
+        }
+    }
+
+    // =========================
+    // IMPLEMENTATION
+    // =========================
 
     @Override
-    public void showGames() throws RemoteException {
-        clientCallback.onSendGameParameters(server.getGames());
+    public void addPlayer(ColorType color, String playerName) {
+        try {
+            safeRun(() -> {
+                server.addPlayer(color, playerName);
+                return null;
+            });
+        } catch (Exception e) {
+            handleException(e);
+        }
     }
 
     @Override
-    public void selectLobbyGame(String gameName) throws ConnectionException, RemoteException {
-        server.selectLobbyGame(gameName, clientCallback);
+    public void showGames() {
+        try {
+            List<GameParameters> games = safeCall(server::getGames);
+            clientCallback.onSendGameParameters(games);
+        } catch (Exception e) {
+            handleException(e);
+        }
     }
 
     @Override
-    public void readyToPlay() throws ConnectionException, RemoteException {
-        server.readyToPlay();
+    public void selectLobbyGame(String gameName) {
+        try {
+            safeRun(() -> {
+                server.selectLobbyGame(gameName, clientCallback);
+                return null;
+            });
+        } catch (Exception e) {
+            handleException(e);
+        }
     }
 
     @Override
-    public void setPosition(Integer position) throws RemoteException {
-        server.setPosition(position);
+    public void readyToPlay() {
+        try {
+            safeRun(() -> {
+                server.readyToPlay();
+                return null;
+            });
+        } catch (Exception e) {
+            handleException(e);
+        }
     }
 
     @Override
-    public void chooseCard(List<CardDTO> selectedCharacters, List<CardDTO> selectedBuilding) throws RemoteException {
-        server.chooseCard(selectedCharacters, selectedBuilding);
+    public void setPosition(Integer position) {
+        try {
+            safeRun(() -> {
+                server.setPosition(position);
+                return null;
+            });
+        } catch (Exception e) {
+            handleException(e);
+        }
+    }
+
+    @Override
+    public void chooseCard(List<CardDTO> selectedCharacters,
+                           List<CardDTO> selectedBuilding) {
+        try {
+            safeRun(() -> {
+                server.chooseCard(selectedCharacters, selectedBuilding);
+                return null;
+            });
+        } catch (Exception e) {
+            handleException(e);
+        }
     }
 
     @Override
     public void ping() throws PingException {
         try {
             server.ping();
-        } catch (Exception e) {
-            throw new PingException("Connessione RMI: ping error");
+        } catch (RemoteException e) {
+            handleDisconnection(e);
+            throw new PingException("Connessione persa");
         }
     }
 
     @Override
-    public void addNewGameLobby(GameParameters gameParameters) throws ConnectionException, RemoteException {
-        server.addNewGameLobby(gameParameters);
+    public void addNewGameLobby(GameParameters gameParameters) {
+        try {
+            safeRun(() -> {
+                server.addNewGameLobby(gameParameters);
+                return null;
+            });
+        } catch (Exception e) {
+            handleException(e);
+        }
     }
 
     @Override
-    public void reconnect(Totem totem, String gameId) throws ConnectionException, RemoteException {
-        server.reconnect(totem, gameId);
+    public void reconnect(Totem totem, String gameId) {
+        try {
+            safeRun(() -> {
+                server.reconnect(totem, gameId);
+                return null;
+            });
+        } catch (Exception e) {
+            handleException(e);
+        }
     }
 
     @Override
-    public void showPlayersInLobby() throws ConnectionException, RemoteException {
-        server.showPlayerInLobby();
+    public void showPlayersInLobby() {
+        try {
+            safeRun(() -> {
+                server.showPlayerInLobby();
+                return null;
+            });
+        } catch (Exception e) {
+            handleException(e);
+        }
     }
 }

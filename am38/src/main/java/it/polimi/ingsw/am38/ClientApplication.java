@@ -1,6 +1,10 @@
-package it.polimi.ingsw.am38.client.view;
+package it.polimi.ingsw.am38;
 
 import it.polimi.ingsw.am38.client.ClientLaunchOptions;
+import it.polimi.ingsw.am38.client.view.CliBootstrap;
+import it.polimi.ingsw.am38.client.view.GuiBootstrap;
+import it.polimi.ingsw.am38.client.view.StartupTui;
+import it.polimi.ingsw.am38.client.view.ViewType;
 import it.polimi.ingsw.am38.client.view.cli.input.InputReader;
 import it.polimi.ingsw.am38.network.ConfigLoader;
 

@@ -1,5 +1,7 @@
 package it.polimi.ingsw.am38.utilities;
 
+import it.polimi.ingsw.am38.card.characters.CharacterType;
+
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
@@ -15,31 +17,31 @@ public enum CardId {
     SHAMAN_E1_STAR_1,
     SHAMAN_E1_STAR_2,
     SHAMAN_E1_STAR_2_5P,
-    SHAMAN_E1_STAR_1_PLUS4P,
+    SHAMAN_E1_STAR_1_4P,
 
-    HUNTER_E1_NO_BONUS_MAN_PLUS3P,
+    HUNTER_E1_NO_BONUS_MAN_3P,
     HUNTER_E1_NO_BONUS_BOY,
     HUNTER_E1_NO_BONUS_MAN,
     HUNTER_E1_WITH_BONUS_BOY,
     HUNTER_E1_WITH_BONUS_MAN,
 
     ARTIST_E1_WOMAN,
-    ARTIST_E1_MAN_PLUS3P,
-    ARTIST_E1_WOMAN_PLUS4P,
+    ARTIST_E1_MAN_3P,
+    ARTIST_E1_WOMAN_4P,
     ARTIST_E1_MAN,
 
     PICKER_E1_WOMAN,
     PICKER_E1_MAN,
     PICKER_E1_MAN_5P,
-    PICKER_E1_WOMAN_PLUS3P,
+    PICKER_E1_WOMAN_3P,
 
     INVENTOR_E1_NAVIGATION,
     INVENTOR_E1_BAKERY,
     INVENTOR_E1_LEATHERWORKING,
     INVENTOR_E1_WEAPONRY,
-    INVENTOR_E1_KNOTTING_PLUS4P,
-    INVENTOR_E1_MUSIC_PLUS4P,
-    INVENTOR_E1_POTTERY_PLUS4P,
+    INVENTOR_E1_KNOTTING_4P,
+    INVENTOR_E1_MUSIC_4P,
+    INVENTOR_E1_POTTERY_4P,
 
     EVENT_E1_HUNTING,
     EVENT_E1_SHAMANIC_RITUAL,
@@ -49,7 +51,7 @@ public enum CardId {
     // === ERA 2 ===
     BUILDER_E2_FOOD_MINUS_1_PRESTIGE_4,
     BUILDER_E2_FOOD_MINUS_2_PRESTIGE_1,
-    BUILDER_E2_FOOD_MINUS_1_PRESTIGE_2_PLUS3P,
+    BUILDER_E2_FOOD_MINUS_1_PRESTIGE_2_3P,
     BUILDER_E2_FOOD_MINUS_2_PRESTIGE_3,
 
     SHAMAN_E2_STAR_1_5P,
@@ -58,9 +60,9 @@ public enum CardId {
 
     HUNTER_E2_NO_BONUS_BOY,
     HUNTER_E2_NO_BONUS_MAN,
-    HUNTER_E2_WITH_BONUS_PLUS3P,
+    HUNTER_E2_WITH_BONUS_3P,
     HUNTER_E2_WITH_BONUS_MAN,
-    HUNTER_E2_WITH_BONUS_BOY_PLUS4P,
+    HUNTER_E2_WITH_BONUS_BOY_4P,
     HUNTER_E2_WITH_BONUS_MAN_5P,
 
     ARTIST_E2_WOMAN,
@@ -68,8 +70,8 @@ public enum CardId {
 
 
     PICKER_E2_WOMAN,
-    PICKER_E2_MAN_PLUS3P,
-    PICKER_E2_WOMAN_PLUS4P,
+    PICKER_E2_MAN_3P,
+    PICKER_E2_WOMAN_4P,
     PICKER_E2_MAN_5P,
 
     INVENTOR_E2_TOYMAKING,
@@ -77,7 +79,7 @@ public enum CardId {
     INVENTOR_E2_LEATHERWORKING,
     INVENTOR_E2_MUSIC,
     INVENTOR_E2_KNOTTING,
-    INVENTOR_E2_FISHING_PLUS4P,
+    INVENTOR_E2_FISHING_4P,
 
     EVENT_E2_HUNTING,
     EVENT_E2_SHAMANIC_RITUAL,
@@ -92,8 +94,8 @@ public enum CardId {
 
     SHAMAN_E3_STAR_2,
     SHAMAN_E3_STAR_3,
-    SHAMAN_E3_STAR_2_PLUS3P,
-    SHAMAN_E3_STAR_2_PLUS4P,
+    SHAMAN_E3_STAR_2_3P,
+    SHAMAN_E3_STAR_2_4P,
 
     HUNTER_E3_WITH_BONUS_BOY,
     HUNTER_E3_NO_BONUS_MAN,
@@ -105,15 +107,15 @@ public enum CardId {
     ARTIST_E3_MAN,
 
     PICKER_E3_WOMAN_5P,
-    PICKER_E3_MAN_PLUS4P,
+    PICKER_E3_MAN_4P,
     PICKER_E3_WOMAN,
 
     INVENTOR_E3_TOYMAKING,
     INVENTOR_E3_BAKERY,
     INVENTOR_E3_FISHING,
-    INVENTOR_E3_JEWELLERY_PLUS4P,
-    INVENTOR_E3_NAVIGATION_PLUS3P,
-    INVENTOR_E3_WEAPONRY_PLUS3P,
+    INVENTOR_E3_JEWELLERY_4P,
+    INVENTOR_E3_NAVIGATION_3P,
+    INVENTOR_E3_WEAPONRY_3P,
 
     EVENT_E3_HUNTING,
     EVENT_E3_SHAMANIC_RITUAL,
@@ -208,5 +210,119 @@ public enum CardId {
 
     public static boolean isBuilding(CardId cardId) {
         return BUILDING_CARDS.contains(cardId);
+    }
+
+    public static CharacterType getCharacterType(CardId cardId) {
+        if (!isCharacter(cardId)) {
+            return null; // oppure lancia eccezione se preferisci
+        }
+
+        String name = cardId.name();
+
+        if (name.startsWith("BUILDER")) return CharacterType.BUILDER;
+        if (name.startsWith("SHAMAN")) return CharacterType.SHAMAN;
+        if (name.startsWith("HUNTER")) return CharacterType.HUNTER;
+        if (name.startsWith("ARTIST")) return CharacterType.ARTIST;
+        if (name.startsWith("PICKER")) return CharacterType.PICKER;
+        if (name.startsWith("INVENTOR")) return CharacterType.INVENTOR;
+
+        throw new IllegalArgumentException("Tipo personaggio non riconosciuto per: " + cardId);
+    }
+
+
+    public static Invention getInvention(CardId cardId) {
+        if (!isCharacter(cardId) || getCharacterType(cardId) != CharacterType.INVENTOR) {
+            return null;
+        }
+
+        String name = cardId.name();
+
+        String[] parts = name.split("_");
+
+        try {
+            return Invention.valueOf(parts[2]);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Errore mapping CardId → Invention: " + cardId, e);
+        }
+    }
+
+    public static Integer getBuildingDiscountPoint(CardId cardId) {
+        if (!isCharacter(cardId) || getCharacterType(cardId) != CharacterType.BUILDER) {
+            return null;
+        }
+
+        String name = cardId.name();
+
+        String[] parts = name.split("_");
+
+
+        for (int i = 0; i < parts.length; i++) {
+            if (parts[i].equals("MINUS") && i + 1 < parts.length) {
+                try {
+                    return Integer.parseInt(parts[i + 1]);
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException(
+                            "Errore parsing FOOD_MINUS per: " + cardId, e
+                    );
+                }
+            }
+        }
+        return 0;
+    }
+
+    public static Integer getBuilderPrestigePoint(CardId cardId) {
+        if (!isCharacter(cardId) || getCharacterType(cardId) != CharacterType.BUILDER) {
+            return null;
+        }
+
+        String name = cardId.name();
+
+        String[] parts = name.split("_");
+
+
+        for (int i = 0; i < parts.length; i++) {
+            if (parts[i].equals("PRESTIGE") && i + 1 < parts.length) {
+                try {
+                    return Integer.parseInt(parts[i + 1]);
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException(
+                            "Errore parsing PRESTIGE per: " + cardId, e
+                    );
+                }
+            }
+        }
+        return 0;
+    }
+
+    public static Integer getShamannStars(CardId cardId) {
+        if (!isCharacter(cardId) || getCharacterType(cardId) != CharacterType.SHAMAN) {
+            return null;
+        }
+
+        String name = cardId.name();
+
+        String[] parts = name.split("_");
+
+
+        for (int i = 0; i < parts.length; i++) {
+            if (parts[i].equals("STAR") && i + 1 < parts.length) {
+                try {
+                    return Integer.parseInt(parts[i + 1]);
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException(
+                            "Errore parsing STAR per: " + cardId, e
+                    );
+                }
+            }
+        }
+        return 0;
+    }
+
+    public static Boolean getHunterBonus(CardId cardId) {
+        if (!isCharacter(cardId) || getCharacterType(cardId) != CharacterType.HUNTER) {
+            return null;
+        }
+
+        return cardId.name().contains("WITH");
     }
 }

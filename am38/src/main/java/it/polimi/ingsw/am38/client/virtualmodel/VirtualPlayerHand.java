@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.client.virtualmodel;
 
+import it.polimi.ingsw.am38.card.characters.CharacterType;
 import it.polimi.ingsw.am38.utilities.CardId;
 
 import java.util.ArrayList;
@@ -16,7 +17,7 @@ public class VirtualPlayerHand {
         this.scoringTable = scoringTable;
     }
 
-    public VirtualTotem getTotem(){
+    public VirtualTotem getTotem() {
         return totem;
     }
 
@@ -28,15 +29,50 @@ public class VirtualPlayerHand {
         return scoringTable.getModifiers();
     }
 
-    public void addCard(CardId cardId){
+    public void addCard(CardId cardId) {
+        applyCard(cardId);
         playerCard.add(cardId);
     }
 
-    public void addAllCard(List<CardId> cardIds){
+    private void applyCard(CardId cardId) {
+        if (CardId.isCharacter(cardId)) {
+            CharacterType type = CardId.getCharacterType(cardId);
+
+            scoringTable.addCharacter(type);
+
+            if (type == CharacterType.INVENTOR) {
+                scoringTable.addInvention(CardId.getInvention(cardId));
+            }
+        }
+    }
+
+    public void addAllCards(List<CardId> cardIds) {
+        if (cardIds == null || cardIds.isEmpty()) return;
+
+        for (CardId cardId : cardIds) {
+            applyCard(cardId);
+        }
+
         playerCard.addAll(cardIds);
     }
 
     public void setScoringTable(VirtualScoringTable scoringTable) {
         this.scoringTable = scoringTable;
     }
+
+    public VirtualScoringTable getVirtualScoringTable() {
+        return scoringTable;
+    }
+
+    public int getBuildingDiscount() {
+        int total = 0;
+
+        for (CardId card : playerCard) {
+            total += CardId.getBuilderPrestigePoint(card);
+        }
+
+        return total;
+    }
+
+
 }
