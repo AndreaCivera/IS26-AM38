@@ -1,6 +1,6 @@
-DROP DATABASE IF EXISTS tiv_db;
-CREATE DATABASE tiv_db;
-USE tiv_db;
+DROP DATABASE IF EXISTS mesos_db;
+CREATE DATABASE mesos_db;
+USE mesos_db;
 
 CREATE TABLE game_results (
     id INT AUTO_INCREMENT PRIMARY KEY,

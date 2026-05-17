@@ -1,7 +1,8 @@
-package it.polimi.ingsw.am38.client.network;
+package it.polimi.ingsw.am38.client.network.handlemessage;
 
 import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
+import it.polimi.ingsw.am38.client.network.ping.HeartbeatManager;
 import it.polimi.ingsw.am38.client.virtualmodel.DTOVirtualMapper;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;

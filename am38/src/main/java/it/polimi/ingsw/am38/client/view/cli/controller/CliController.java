@@ -1,8 +1,8 @@
 package it.polimi.ingsw.am38.client.view.cli.controller;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.client.network.ConnectionToken;
-import it.polimi.ingsw.am38.client.utils.TokenLoader;
+import it.polimi.ingsw.am38.client.network.reconnection.ConnectionToken;
+import it.polimi.ingsw.am38.client.network.reconnection.TokenLoader;
 import it.polimi.ingsw.am38.client.view.cli.CliContext;
 import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
@@ -308,19 +308,63 @@ public class CliController {
 
     }
 
+    // =======================
+// RECONNECTION METHODS
+// =======================
+
+    private static final String SESSION_FILE = "sessions.json";
+
+    /**
+     * Metodo centrale per effettuare la riconnessione
+     */
+    private void reconnectWithToken(ConnectionToken token)
+            throws RemoteException, ConnectionException {
+
+        if (token == null) {
+            System.err.println("Invalid token.");
+            return;
+        }
+
+        if (token.isExpired()) {
+            System.err.println("Session expired. Please login again.");
+            return;
+        }
+
+        cliContext.setState(CliState.WAITING_SERVER);
+        cliContext.setGameName(token.getGameId());
+
+        // ✅ il totem NON viene salvato nel contesto
+        Totem totem = new Totem(
+                token.getPlayerName(),
+                token.getColorType(),
+                token.getTokenId()
+        );
+
+        connectionToServer.reconnect(totem, token.getGameId());
+
+        System.out.println("Reconnecting to game "
+                + token.getGameId() + " as "
+                + token.getPlayerName());
+    }
+
     private void handleReconnection(ReconnectCommand cmd) {
+
         try {
-            List<ConnectionToken> tokens = TokenLoader.loadTokens("sessions.json");
+            // ✅ pulizia preventiva
+            TokenLoader.purgeExpired(SESSION_FILE);
+
+            List<ConnectionToken> tokens = TokenLoader.loadTokens(SESSION_FILE);
 
             if (tokens.isEmpty()) {
                 System.err.println("No saved sessions found.");
                 return;
             }
 
-            // cerca il token giusto
             ConnectionToken selected = tokens.stream()
-                    .filter(t -> t.getGameId().equalsIgnoreCase(cmd.gameName()) &&
-                            t.getPlayerName().equalsIgnoreCase(cmd.playerName()))
+                    .filter(t ->
+                            t.getGameId().equalsIgnoreCase(cmd.gameName()) &&
+                                    t.getPlayerName().equalsIgnoreCase(cmd.playerName())
+                    )
                     .findFirst()
                     .orElse(null);
 
@@ -329,19 +373,7 @@ public class CliController {
                 return;
             }
 
-            cliContext.setState(CliState.WAITING_SERVER);
-
-            // usa direttamente il totem salvato
-            connectionToServer.reconnect(
-                    new Totem(selected.getPlayerName(), selected.getColorType(), selected.getTokenId()) ,
-                    selected.getGameId()
-            );
-
-            cliContext.setGameName(selected.getGameId());
-
-            System.out.println("Reconnecting to game "
-                    + selected.getGameId() + " as "
-                    + selected.getPlayerName());
+            reconnectWithToken(selected);
 
         } catch (ConnectionException e) {
             System.err.println("Reconnection failed: " + e.getMessage());
@@ -354,28 +386,28 @@ public class CliController {
     }
 
     private void handleReconnectLast() {
+
         try {
-            List<ConnectionToken> tokens = TokenLoader.loadTokens("sessions.json");
+            TokenLoader.purgeExpired(SESSION_FILE);
+
+            List<ConnectionToken> tokens = TokenLoader.loadTokens(SESSION_FILE);
 
             if (tokens.isEmpty()) {
                 System.err.println("No saved sessions found.");
                 return;
             }
 
-            ConnectionToken last = tokens.get(tokens.size() - 1);
+            ConnectionToken lastValid = tokens.stream()
+                    .filter(t -> !t.isExpired())
+                    .reduce((first, second) -> second)
+                    .orElse(null);
 
-            cliContext.setState(CliState.WAITING_SERVER);
+            if (lastValid == null) {
+                System.err.println("No valid (non-expired) sessions found.");
+                return;
+            }
 
-            connectionToServer.reconnect(
-                    new Totem(last.getPlayerName(), last.getColorType(), last.getTokenId()),
-                    last.getGameId()
-            );
-
-            cliContext.setGameName(last.getGameId());
-
-            System.out.println("Reconnecting to last session: "
-                    + last.getGameId() + " as "
-                    + last.getPlayerName());
+            reconnectWithToken(lastValid);
 
         } catch (ConnectionException e) {
             System.err.println("Reconnection failed: " + e.getMessage());

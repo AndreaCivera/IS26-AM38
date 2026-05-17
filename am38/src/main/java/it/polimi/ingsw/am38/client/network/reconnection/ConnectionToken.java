@@ -1,11 +1,10 @@
-package it.polimi.ingsw.am38.client.network;
+package it.polimi.ingsw.am38.client.network.reconnection;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.network.game.GameParameters;
 
 import java.math.BigInteger;
 import java.time.Instant;
@@ -45,9 +44,6 @@ public class ConnectionToken {
         this.gameId = gameId;
         this.tokenId = tokenId;
         this.colorType = colorType;
-
-        // Se viene deserializzato → usa i valori
-        // Se creato manualmente → genera automaticamente
         this.createdAt = (createdAt != null) ? createdAt : Instant.now();
         this.expiresAt = (expiresAt != null)
                 ? expiresAt
@@ -68,14 +64,6 @@ public class ConnectionToken {
 
     public String getPlayerName() {
         return playerName;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
-
-    public Instant getExpiresAt() {
-        return expiresAt;
     }
 
     public boolean isExpired() {

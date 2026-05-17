@@ -68,11 +68,11 @@ public class GameResultDAO {
 
     public int getRank(GameResultEntry entry) throws SQLException {
         String query = """
-            SELECT COUNT(*) + 1 AS rank
-            FROM game_results
-            WHERE num_players = ?
-            AND (score > ? OR (score = ? AND played_at < ?))
-        """;
+        SELECT COUNT(*) + 1 AS player_rank
+        FROM game_results
+        WHERE num_players = ?
+        AND (score > ? OR (score = ? AND played_at < ?))
+    """;
 
         try (PreparedStatement stmt = connection.prepareStatement(query)) {
             stmt.setInt(1, entry.getNumPlayers());
@@ -82,7 +82,7 @@ public class GameResultDAO {
 
             try (ResultSet rs = stmt.executeQuery()) {
                 rs.next();
-                return rs.getInt("rank");
+                return rs.getInt("player_rank");
             }
         }
     }
