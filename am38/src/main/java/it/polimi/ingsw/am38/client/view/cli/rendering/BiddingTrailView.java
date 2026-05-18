@@ -33,5 +33,7 @@ public class BiddingTrailView {
         }
 
         BoxUtils.printHorizontalBoxes(data);
+
+        System.out.println();
     }
 }

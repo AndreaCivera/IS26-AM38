@@ -4,7 +4,6 @@ import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.client.view.cli.CliContext;
-import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
@@ -28,6 +27,7 @@ public class CliPrinter implements UIUpdater {
         if (outputStream == null) {
             throw new IllegalArgumentException("outputStream cannot be null");
         }
+
         if (cliContext == null) {
             throw new IllegalArgumentException("cliContext cannot be null");
         }
@@ -38,26 +38,34 @@ public class CliPrinter implements UIUpdater {
 
     @Override
     public void onStartGame(VirtualGameState gameState) {
-        printStream.println("Game started: " + safeGameName(gameState));
+        printStream.println("\nGame started: " + safeGameName(gameState));
     }
 
     @Override
     public void onConnectionException(ConnectionErrorType errorType) {
-        printStream.println("Connection error: " + errorType);
+
+        printStream.println("\nConnection error: " + errorType);
 
         switch (errorType) {
+
             case PLAYER_ALREADY_CONNECTED ->
                     printStream.println("Player already connected.");
+
             case LOBBY_FULL ->
                     printStream.println("Lobby is full.");
+
             case PLAYER_PARAMETERS_ALREADY_CHOSEN ->
                     printStream.println("Player parameters already chosen.");
+
             case PLAYER_REQUEST_FAILED_SERVER_SIDE ->
                     printStream.println("Request failed server side.");
+
             case PLAYER_NOT_IN_GAME ->
                     printStream.println("Player is not in game.");
+
             case GAME_LOBBY_NOT_FOUND ->
                     printStream.println("Game lobby not found.");
+
             default ->
                     printStream.println("Unknown connection error.");
         }
@@ -65,8 +73,9 @@ public class CliPrinter implements UIUpdater {
 
     @Override
     public void onAcceptedInGame(Totem totem) {
+
         printStream.println(
-                "Accepted in game as: "
+                "\nAccepted in game as: "
                         + totem.getPlayerName()
                         + " "
                         + totem.getColor()
@@ -75,15 +84,19 @@ public class CliPrinter implements UIUpdater {
 
     @Override
     public void onSetPosition(VirtualTotem totem, Integer position) {
+
         if (totem.compare(cliContext.getTotem())) {
+
             printStream.println(
-                    "Your totem is set in position "
+                    "\nYour totem is set in position "
                             + position
                             + " of the Bidding Trail."
             );
+
         } else {
+
             printStream.println(
-                    totem.getPlayerName()
+                    "\n" + totem.getPlayerName()
                             + "'s totem is set in position "
                             + position
                             + " of the Bidding Trail."
@@ -93,64 +106,119 @@ public class CliPrinter implements UIUpdater {
 
     @Override
     public void onRoundEnded(VirtualGameState gameState, Integer roundNumber) {
+
         printStream.println(
                 "\n╔════════════════════════════════════╗"
         );
+
         printStream.println(
-                "║         ROUND " + roundNumber + " TERMINATO          ║"
+                "║          ROUND " + roundNumber + " ENDED             ║"
         );
+
         printStream.println(
                 "╚════════════════════════════════════╝"
         );
 
-        printStream.println("Partita: " + safeGameName(gameState));
+        printStream.println(
+                "\nGame: " + safeGameName(gameState)
+        );
 
-        printStream.println("\nNuovo ordine dei Totem:");
-        printStream.println("-----------------------");
+        printStream.println(
+                "\nNew Totem order:"
+        );
+
+        printStream.println(
+                "-----------------------"
+        );
 
         List<VirtualTotem> totems = gameState.getTotemsOrder();
 
         if (totems == null || totems.isEmpty()) {
-            printStream.println("Ordine non disponibile.");
+
+            printStream.println("Order not available.");
             return;
         }
 
         for (int i = 0; i < totems.size(); i++) {
+
             VirtualTotem totem = totems.get(i);
 
-            String marker = totem.compare(cliContext.getTotem()) ? "  ← TU" : "";
+            String marker =
+                    totem.compare(cliContext.getTotem())
+                            ? "  ← YOU"
+                            : "";
 
-            printStream.println(String.format(
-                    "%d. %-15s [%s]%s",
-                    i + 1,
-                    totem.getPlayerName(),
-                    totem.getColorType(),
-                    marker
-            ));
+            printStream.println(
+                    String.format(
+                            "%d. %-15s [%s]%s",
+                            i + 1,
+                            totem.getPlayerName(),
+                            totem.getColorType(),
+                            marker
+                    )
+            );
         }
 
-        if (cliContext.getVirtualGameState().getTotemsOrder().getFirst().compare(cliContext.getTotem())) {
-            System.out.println("It's your turn to choose!");
-        }
-        else{
-            System.out.println("Wait for other players' turn");
+        if (
+                cliContext
+                        .getVirtualGameState()
+                        .getTotemsOrder()
+                        .getFirst()
+                        .compare(cliContext.getTotem())
+        ) {
+
+            printStream.println(
+                    "\nIt's your turn to choose!"
+            );
+
+        } else {
+
+            printStream.println(
+                    "\nWait for the other players' turn."
+            );
         }
     }
+
     @Override
     public void onEndGame(ScoringResultsDTO scoringResults) {
-        printStream.println("Game ended. Well played!");
-        printStream.println("Winner(s):");
-        printStream.println(scoringResults.winners());
-        printStream.println("Final ranking:");
-        printStream.println(scoringResults.order());
+
+        printStream.println(
+                "\nGame ended. Well played!"
+        );
+
+        printStream.println(
+                "\nWinner(s):"
+        );
+
+        printStream.println(
+                scoringResults.winners()
+        );
+
+        printStream.println(
+                "\nFinal ranking:"
+        );
+
+        printStream.println(
+                scoringResults.order()
+        );
     }
 
     @Override
     public void onChooseCard(VirtualTotem totem, List<CardId> cardIds) {
+
         if (totem.compare(cliContext.getTotem())) {
-            printStream.println("You chose these cards:");
+
+            printStream.println(
+                    "\nYou chose these cards:"
+            );
+
         } else {
-            printStream.println("Player " + totem.getPlayerName() + " chose these cards:");
+
+            printStream.println(
+                    "\nPlayer "
+                            + totem.getPlayerName()
+                            + " chose these cards:"
+            );
         }
 
         printCards(cardIds);
@@ -158,92 +226,182 @@ public class CliPrinter implements UIUpdater {
 
     @Override
     public void onGameException(GameException gameException) {
-        printStream.println("Game exception: " + gameException.getErrorType());
-        printStream.println(gameException.getMessage());
+
+        printStream.println(
+                "\nGame exception: "
+                        + gameException.getErrorType()
+        );
+
+        printStream.println(
+                gameException.getMessage()
+        );
     }
 
     @Override
-    public void onConnectionToLobby(Map<VirtualTotem, PlayerState> totems) {
-        printStream.println("\n=== Giocatori nella lobby ===\n");
+    public void onConnectionToLobby(
+            Map<VirtualTotem, PlayerState> totems
+    ) {
+
+        printStream.println(
+                "\n=== Players in the Lobby ===\n"
+        );
 
         if (totems == null || totems.isEmpty()) {
-            printStream.println("Nessun giocatore presente.");
+
+            printStream.println(
+                    "No players connected."
+            );
+
         } else {
-            for (Map.Entry<VirtualTotem, PlayerState> entry : totems.entrySet()) {
+
+            for (
+                    Map.Entry<VirtualTotem, PlayerState> entry
+                    : totems.entrySet()
+            ) {
+
                 VirtualTotem totem = entry.getKey();
                 PlayerState state = entry.getValue();
 
-                printStream.println(String.format(
-                        "• %s | Pedina: %s | Stato: %s",
-                        totem.getPlayerName(),
-                        totem.getColorType(),
-                        state
-                ));
+                printStream.println(
+                        String.format(
+                                "• %s | Totem: %s | Status: %s",
+                                totem.getPlayerName(),
+                                totem.getColorType(),
+                                state
+                        )
+                );
             }
         }
 
-        printStream.println("\n=============================\n");
+        printStream.println(
+                "\n============================\n"
+        );
     }
 
     @Override
     public void onNewPlayerConnected(VirtualTotem totem) {
+
         if (totem.compare(cliContext.getTotem())) {
-            printStream.println("You are now connected to the game.");
+
+            printStream.println(
+                    "\nYou are now connected to the game."
+            );
+
         } else {
-            printStream.println("New player joined:");
-            printStream.println("Name: " + totem.getPlayerName());
-            printStream.println("Color: " + totem.getColorType());
+
+            printStream.println(
+                    "\nNew player joined:"
+            );
+
+            printStream.println(
+                    "Name: " + totem.getPlayerName()
+            );
+
+            printStream.println(
+                    "Color: " + totem.getColorType()
+            );
         }
     }
 
     @Override
     public void onReadyToPlay(VirtualTotem totem) {
+
         if (totem.compare(cliContext.getTotem())) {
-            printStream.println("You are ready.");
+
+            printStream.println(
+                    "\nYou are ready."
+            );
+
         } else {
-            printStream.println(totem.getPlayerName() + " is now ready to play.");
+
+            printStream.println(
+                    "\n"
+                            + totem.getPlayerName()
+                            + " is now ready to play."
+            );
         }
     }
 
     @Override
     public void onPlayerDisconnected(VirtualTotem totem) {
+
         if (totem.compare(cliContext.getTotem())) {
-            printStream.println("You disconnected from the game.");
+
+            printStream.println(
+                    "\nYou disconnected from the game."
+            );
+
         } else {
-            printStream.println("Player " + totem.getPlayerName() + " disconnected from the game.");
+
+            printStream.println(
+                    "\nPlayer "
+                            + totem.getPlayerName()
+                            + " disconnected from the game."
+            );
         }
     }
 
     @Override
-    public void onShowLobby(List<GameParameters> gameParametersList) {
-        printStream.println("\n=== LOBBY DISPONIBILI ===");
+    public void onShowLobby(
+            List<GameParameters> gameParametersList
+    ) {
 
-        if (gameParametersList == null || gameParametersList.isEmpty()) {
-            printStream.println("Nessuna lobby disponibile.");
+        printStream.println(
+                "\n=== AVAILABLE LOBBIES ==="
+        );
+
+        if (
+                gameParametersList == null
+                        || gameParametersList.isEmpty()
+        ) {
+
+            printStream.println(
+                    "\nNo available lobbies."
+            );
+
             return;
         }
 
         for (GameParameters gp : gameParametersList) {
+
             printStream.println(
-                    "\nNome partita : " + gp.gameName()
-                            + "\nGiocatori    : " + gp.numberOfPlayers()
+                    "\nGame name : "
+                            + gp.gameName()
+                            + "\nPlayers   : "
+                            + gp.numberOfPlayers()
                             + "\n--------------------------"
             );
         }
     }
 
     @Override
-    public void onEventApplied(List<EventEffect> eventEffects, CardId cardId) {
-        printStream.println("Event card resolved: " + cardId);
+    public void onEventApplied(
+            List<EventEffect> eventEffects,
+            CardId cardId
+    ) {
 
-        if (eventEffects == null || eventEffects.isEmpty()) {
-            printStream.println("No player effects applied.");
+        printStream.println(
+                "\nEvent card resolved: " + cardId
+        );
+
+        if (
+                eventEffects == null
+                        || eventEffects.isEmpty()
+        ) {
+
+            printStream.println(
+                    "No player effects applied."
+            );
+
             return;
         }
 
-        printStream.println("Updated player scores:");
+        printStream.println(
+                "\nUpdated player scores:"
+        );
 
         for (EventEffect effect : eventEffects) {
+
             printStream.println(
                     "- "
                             + effect.getTotem().getPlayerName()
@@ -257,22 +415,45 @@ public class CliPrinter implements UIUpdater {
 
     @Override
     public void onConnectionServerFailed() {
-        printStream.println("Connection failed.");
+
+        printStream.println(
+                "\nConnection failed."
+        );
     }
 
     private void printCards(List<CardId> cardIds) {
-        if (cardIds == null || cardIds.isEmpty()) {
-            printStream.println("- No cards.");
+
+        if (
+                cardIds == null
+                        || cardIds.isEmpty()
+        ) {
+
+            printStream.println(
+                    "- No cards."
+            );
+
             return;
         }
 
         for (CardId cardId : cardIds) {
-            printStream.println("- " + CardDescriptionCatalog.getDescription(cardId));
+
+            printStream.println(
+                    "- "
+                            + CardDescriptionCatalog
+                            .getDescription(cardId)
+            );
         }
     }
 
-    private String safeGameName(VirtualGameState gameState) {
-        if (gameState == null || gameState.getGameName() == null) {
+    private String safeGameName(
+            VirtualGameState gameState
+    ) {
+
+        if (
+                gameState == null
+                        || gameState.getGameName() == null
+        ) {
+
             return "<unknown>";
         }
 

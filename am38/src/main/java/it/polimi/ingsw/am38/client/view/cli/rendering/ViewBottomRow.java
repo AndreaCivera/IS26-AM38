@@ -5,44 +5,43 @@ import it.polimi.ingsw.am38.client.virtualmodel.VirtualBottomRow;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualCardOnBoard;
 import it.polimi.ingsw.am38.utilities.CardId;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class ViewBottomRow {
 
-    public static void print(VirtualCardOnBoard virtualCardOnBoard){
+    public static void print(VirtualCardOnBoard virtualCardOnBoard) {
 
         VirtualBottomRow row = virtualCardOnBoard.getVirtualBottomRow();
 
-        List<String> texts = new ArrayList<>();
+        int position = 1;
 
-        for (CardId card : row.getEvents()) {
-            texts.add(CardDescriptionCatalog.getDescription(card));
-        }
-        for (CardId card : row.getCharacters()) {
-            texts.add(CardDescriptionCatalog.getDescription(card));
-        }
-        for (CardId card : row.getBuildings()) {
-            texts.add(CardDescriptionCatalog.getDescription(card));
-        }
+        position = printCards(position, "Events", row.getEvents());
+        System.out.println();
 
-        // Calcola lunghezza massima
-        int maxLen = texts.stream()
-                .mapToInt(String::length)
-                .max()
-                .orElse(0);
+        position = printCards(position, "Characters", row.getCharacters());
+        System.out.println();
 
-        // Costruisci struttura allineata
-        List<String[]> data = new ArrayList<>();
-
-        for (String text : texts) {
-            data.add(new String[]{padRight(text, maxLen)});
-        }
-
-        BoxUtils.printHorizontalBoxes(data);
+        printCards(position, "Buildings", row.getBuildings());
+        System.out.println();
     }
 
-    private static String padRight(String text, int length) {
-        return String.format("%-" + length + "s", text);
+    private static int printCards(int startPosition, String title, List<CardId> cards) {
+
+        if (cards == null || cards.isEmpty()) {
+            return startPosition;
+        }
+
+        System.out.println(title + ":");
+
+        int position = startPosition;
+
+        for (CardId card : cards) {
+            System.out.printf("  %-3s %s%n",
+                    "[" + position + "]",
+                    CardDescriptionCatalog.getDescription(card));
+            position++;
+        }
+
+        return position;
     }
 }

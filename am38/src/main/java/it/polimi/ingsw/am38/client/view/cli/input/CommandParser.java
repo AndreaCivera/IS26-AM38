@@ -125,7 +125,7 @@ public class CommandParser {
 
             if (tokens[i].equalsIgnoreCase("upper")) {
                 row = CardRow.UPPER;
-            } else if (tokens[i].equalsIgnoreCase("lower")) {
+            } else if (tokens[i].equalsIgnoreCase("lower") || tokens[i].equalsIgnoreCase("bottom")) {
                 row = CardRow.LOWER;
             } else {
                 return new InvalidCommand(

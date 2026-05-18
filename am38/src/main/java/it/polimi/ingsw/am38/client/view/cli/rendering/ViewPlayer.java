@@ -5,6 +5,7 @@ import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualScoringTable;
 import it.polimi.ingsw.am38.utilities.CardId;
+import it.polimi.ingsw.am38.utilities.Invention;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,36 +17,79 @@ public class ViewPlayer {
 
         System.out.println("\n=== PLAYER HAND ===\n");
 
-        System.out.println("Carte possedute:");
+        System.out.println("Owned cards:");
         playerHand.getPlayerCard().forEach(cardId ->
                 System.out.println("- " + CardDescriptionCatalog.getDescription(cardId))
         );
 
-        System.out.println("\n=== RIEPILOGO PERSONAGGI ===");
-
         VirtualScoringTable scoringTable = playerHand.getScoringTable();
-        Map<CharacterType, Integer> numOfCharacters = scoringTable.getNumOfCharactersMap();
+
+        printScoringTableSummary(scoringTable);
+        printCharactersSummary(scoringTable);
+        printCardAttributes(playerHand);
+    }
+
+    private static void printScoringTableSummary(VirtualScoringTable scoringTable) {
+
+        System.out.println("\n=== RESOURCES AND SCORE ===");
+
+        System.out.println("- Food: " + scoringTable.getFoodPoints().getValue());
+        System.out.println("- Prestige: " + scoringTable.getPrestigePoints().getValue());
+        System.out.println("- Total characters: " + scoringTable.getTotalCharacters());
+
+        printInventions(scoringTable);
+    }
+
+    private static void printInventions(VirtualScoringTable scoringTable) {
+
+        Map<Invention, Integer> inventions = scoringTable.getNumOfInventionsMap();
+
+        int totalInventions = inventions.values()
+                .stream()
+                .mapToInt(Integer::intValue)
+                .sum();
+
+        if (totalInventions == 0) {
+            return;
+        }
+
+        System.out.println("- Number of inventions: " + totalInventions);
+        System.out.println("- Invention types:");
+
+        for (Map.Entry<Invention, Integer> entry : inventions.entrySet()) {
+            if (entry.getValue() != null && entry.getValue() > 0) {
+                System.out.println("  - " + entry.getKey() + ": " + entry.getValue());
+            }
+        }
+    }
+
+    private static void printCharactersSummary(VirtualScoringTable scoringTable) {
+
+        System.out.println("\n=== CHARACTERS ===");
 
         List<String[]> characterData = new ArrayList<>();
 
-        for (Map.Entry<CharacterType, Integer> entry : numOfCharacters.entrySet()) {
-            characterData.add(new String[]{
-                    formatCharacterType(entry.getKey()),
-                    String.valueOf(entry.getValue())
-            });
+        for (Map.Entry<CharacterType, Integer> entry : scoringTable.getNumOfCharactersMap().entrySet()) {
+            if (entry.getValue() != null && entry.getValue() > 0) {
+                characterData.add(new String[]{
+                        formatCharacterType(entry.getKey()),
+                        String.valueOf(entry.getValue())
+                });
+            }
+        }
+
+        if (characterData.isEmpty()) {
+            System.out.println("No characters in your tribe.");
+            return;
         }
 
         BoxUtils.printHorizontalBoxes(characterData);
+    }
 
-        System.out.println("\n=== ATTRIBUTI CARTE ===");
-
-        List<String[]> attributesData = new ArrayList<>();
+    private static void printCardAttributes(VirtualPlayerHand playerHand) {
 
         int totalShamanStars = 0;
         int totalBuilderDiscount = 0;
-        int totalBuilderPrestige = 0;
-        int huntersWithBonus = 0;
-        int huntersWithoutBonus = 0;
 
         for (CardId cardId : playerHand.getPlayerCard()) {
 
@@ -65,50 +109,40 @@ public class ViewPlayer {
 
                 case BUILDER -> {
                     Integer discount = CardId.getBuildingDiscountPoint(cardId);
-                    Integer prestige = CardId.getBuilderPrestigePoint(cardId);
-
                     if (discount != null) {
                         totalBuilderDiscount += discount;
-                    }
-
-                    if (prestige != null) {
-                        totalBuilderPrestige += prestige;
-                    }
-                }
-
-                case HUNTER -> {
-                    Boolean hasBonus = CardId.getHunterBonus(cardId);
-
-                    if (Boolean.TRUE.equals(hasBonus)) {
-                        huntersWithBonus++;
-                    } else {
-                        huntersWithoutBonus++;
                     }
                 }
 
                 default -> {
-                    // Gli altri tipi vengono già riassunti nella scoring table.
+                    // Other attributes are not displayed.
                 }
             }
         }
 
-        attributesData.add(new String[]{"Numero di stelle Sciamano", String.valueOf(totalShamanStars)});
-        attributesData.add(new String[]{"Sconto totale Costruttori", String.valueOf(totalBuilderDiscount)});
-        attributesData.add(new String[]{"Prestigio totale Costruttori", String.valueOf(totalBuilderPrestige)});
-        attributesData.add(new String[]{"Cacciatori con bonus", String.valueOf(huntersWithBonus)});
-        attributesData.add(new String[]{"Cacciatori senza bonus", String.valueOf(huntersWithoutBonus)});
+        if (totalShamanStars == 0 && totalBuilderDiscount == 0) {
+            return;
+        }
 
-        BoxUtils.printHorizontalBoxes(attributesData);
+        System.out.println("\n=== CARD ATTRIBUTES ===");
+
+        if (totalShamanStars > 0) {
+            System.out.println("- Shaman stars: " + totalShamanStars);
+        }
+
+        if (totalBuilderDiscount > 0) {
+            System.out.println("- Total builder discount: " + totalBuilderDiscount);
+        }
     }
 
     private static String formatCharacterType(CharacterType type) {
         return switch (type) {
-            case SHAMAN -> "Sciamani";
-            case BUILDER -> "Costruttori";
-            case HUNTER -> "Cacciatori";
-            case ARTIST -> "Artisti";
-            case PICKER -> "Raccoglitori";
-            case INVENTOR -> "Inventori";
+            case SHAMAN -> "Shamans";
+            case BUILDER -> "Builders";
+            case HUNTER -> "Hunters";
+            case ARTIST -> "Artists";
+            case PICKER -> "Gatherers";
+            case INVENTOR -> "Inventors";
         };
     }
 }
