@@ -6,6 +6,7 @@ import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.client.view.cli.CliContext;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.game.GameParameters;
@@ -459,4 +460,33 @@ public class CliPrinter implements UIUpdater {
 
         return gameState.getGameName();
     }
+
+    @Override
+    public void onDatabaseScoring(List<GameResultEntry> scoringResults) {
+
+        printStream.println("\n=== LEADERBOARD ===\n");
+
+        if (scoringResults == null || scoringResults.isEmpty()) {
+            printStream.println("No results available.");
+            printStream.println("\n===================\n");
+            return;
+        }
+
+        int rank = 1;
+
+        for (GameResultEntry entry : scoringResults) {
+            printStream.println(String.format(
+                    "%d) %-15s | Score: %-4d | Players: %d | Date: %s",
+                    rank,
+                    entry.getNickname(),
+                    entry.getScore(),
+                    entry.getNumPlayers(),
+                    entry.getPlayedAt()
+            ));
+            rank++;
+        }
+
+        printStream.println("\n===================\n");
+    }
+
 }

@@ -12,7 +12,6 @@ import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
 import it.polimi.ingsw.am38.card.buildings.onendgame.BuildingOnEndGameEffect;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
 import it.polimi.ingsw.am38.card.characters.Characters;
-import it.polimi.ingsw.am38.client.virtualmodel.DTOVirtualMapper;
 import it.polimi.ingsw.am38.network.update.IVirtualView;
 import it.polimi.ingsw.am38.observers.endgame.EndGameObserver;
 import it.polimi.ingsw.am38.observers.endgame.scoringresults.ScoringResults;
