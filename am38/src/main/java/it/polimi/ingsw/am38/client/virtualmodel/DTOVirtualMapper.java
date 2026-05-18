@@ -165,4 +165,8 @@ public class DTOVirtualMapper {
                 scoringTableDTO.buildingDiscountPoints()
         );
     }
+
+    public static VirtualGameStateEndRound convertTo(GameStateEndRoundDTO gameStateEndRoundDTO) {
+        return new VirtualGameStateEndRound(gameStateEndRoundDTO.newUpperRow(),gameStateEndRoundDTO.newBottomRow(),gameStateEndRoundDTO.playerPointDTOS());
+    }
 }

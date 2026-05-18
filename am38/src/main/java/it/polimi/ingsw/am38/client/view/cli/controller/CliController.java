@@ -19,6 +19,7 @@ import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
 import it.polimi.ingsw.am38.client.view.cli.rendering.BiddingTrailView;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewPlayer;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
+import it.polimi.ingsw.am38.utilities.CardId;
 
 import java.rmi.RemoteException;
 import java.util.*;

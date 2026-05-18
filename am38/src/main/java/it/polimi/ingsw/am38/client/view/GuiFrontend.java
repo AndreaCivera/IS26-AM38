@@ -4,6 +4,7 @@ import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.game.GameParameters;
@@ -132,5 +133,10 @@ public class GuiFrontend implements ClientFrontend {
         Platform.runLater(() -> {
             // TODO: render lobby players
         });
+    }
+
+    @Override
+    public void onDatabaseScoring(List<GameResultEntry> scoringResults) {
+
     }
 }

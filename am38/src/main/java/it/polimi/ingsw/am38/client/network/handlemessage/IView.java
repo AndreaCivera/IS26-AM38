@@ -2,7 +2,9 @@ package it.polimi.ingsw.am38.client.network.handlemessage;
 
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameStateEndRound;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.game.GameParameters;
@@ -19,7 +21,7 @@ public interface IView {
 
     void onSetPosition(VirtualTotem totem, Integer position);
 
-    void onRoundEnded(VirtualGameState gameState, Integer roundNumber);
+    void onRoundEnded(VirtualGameStateEndRound gameState, Integer roundNumber);
 
     void onEndGame(ScoringResultsDTO scoringResults);
 
@@ -42,4 +44,6 @@ public interface IView {
     void onConnectionError(ConnectionErrorType errorType);
 
     void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby);
+
+    void onDatabaseScoring(List<GameResultEntry> leaderBoard);
 }

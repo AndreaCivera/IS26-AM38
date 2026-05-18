@@ -1,16 +1,13 @@
 package it.polimi.ingsw.am38.network.update;
 
+import it.polimi.ingsw.am38.DTO.*;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.card.events.EventType;
+import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.*;
 import it.polimi.ingsw.am38.network.servermessage.ServerUpdateMapper;
-import it.polimi.ingsw.am38.DTO.CardDTO;
-import it.polimi.ingsw.am38.DTO.GameStateDTO;
-import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
-import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 
 import java.io.IOException;
@@ -46,7 +43,7 @@ public class TCPConnection implements IConnection {
     }
 
     @Override
-    public void updateRoundEnded(GameStateDTO gameStateDTO, Integer roundNumber) {
+    public void updateRoundEnded(GameStateEndRoundDTO gameStateDTO, Integer roundNumber) {
         RoundEndedUpdate roundEndedUpdate = new RoundEndedUpdate(gameStateDTO, roundNumber);
 
         String json = ServerUpdateMapper.convertServerMessage(roundEndedUpdate);
@@ -92,6 +89,15 @@ public class TCPConnection implements IConnection {
     public void updateEventApplied(List<EventEffect> eventEffects, CardDTO event) {
         EventEffectUpdate eventEffectUpdate = new EventEffectUpdate(event, eventEffects);
         String json = ServerUpdateMapper.convertServerMessage(eventEffectUpdate);
+
+        out.println(json);
+        out.flush();
+    }
+
+    @Override
+    public void updateScoringDatabase(List<GameResultEntry> leaderBoard) {
+        DatabaseScoringUpdate databaseScoringUpdate = new DatabaseScoringUpdate(leaderBoard);
+        String json = ServerUpdateMapper.convertServerMessage(databaseScoringUpdate);
 
         out.println(json);
         out.flush();

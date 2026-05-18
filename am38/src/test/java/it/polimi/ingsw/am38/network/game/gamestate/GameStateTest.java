@@ -7,6 +7,7 @@ import it.polimi.ingsw.am38.board.playerHand.*;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.card.characters.Inventor;
+import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import it.polimi.ingsw.am38.network.update.IVirtualView;
@@ -30,13 +31,18 @@ public class GameStateTest {
     private static class FakeVirtualView implements IVirtualView {
         @Override public void updateStartGame(GameStateDTO dto) {}
         @Override public void updateSetPosition(TotemDTO t, Integer p) {}
-        @Override public void updateRoundEnded(GameStateDTO dto, Integer r) {}
+        @Override public void updateRoundEnded(GameStateEndRoundDTO dto, Integer r) {}
         @Override public void updateEndGame(ScoringResultsDTO dto) {}
         @Override public void updateChooseCard(TotemDTO t, List<CardDTO> c, Integer newFoodPoint, Integer newPrestigePoint) {}
         @Override public void updateGameException(GameException e) {}
         @Override public void updatePlayerDisconnected(TotemDTO t) {}
         @Override public void updatePlayerReconnected(TotemDTO t) {}
-        @Override public void updateEventApllied(List<EventEffect> e, CardDTO c) {}
+        @Override public void updateEventApplied(List<EventEffect> e, CardDTO c) {}
+
+        @Override
+        public void updateDatabaseScoring(List<GameResultEntry> scoringResults) {
+
+        }
     }
 
     //FAKE BOARD

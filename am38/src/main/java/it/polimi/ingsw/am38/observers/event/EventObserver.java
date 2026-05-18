@@ -102,7 +102,7 @@ public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventPar
                 );
             }
 
-            virtualView.updateEventApllied(eventEffects, new CardDTO(e.getCardId()));
+            virtualView.updateEventApplied(eventEffects, new CardDTO(e.getCardId()));
         }
     }
 

@@ -122,18 +122,13 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
 
 
     @Override
-    public void setForNextRound() { //pagina 6 regole Mesos algoritmo
+    public void setForNextRound() {
 
-        // 1. observer risolve eventi
-
-        // 2. scarto carte personaggio ed evento dalla fila inferiore
         cardFromBottomRow.getCharacters().clear();
         cardFromBottomRow.getEvents().clear();
 
-        // 3. sposto carte personaggio ed evento fila superiore in fila inferiore
         moveUpperToBottomRow();
 
-        // 4. ripristina fila superiore
         refillUpperRow();
 
     }

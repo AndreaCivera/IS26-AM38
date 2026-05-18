@@ -48,9 +48,12 @@ public class GameResultDAO {
                     String nickname = rs.getString("nickname");
                     int score = rs.getInt("score");
                     int players = rs.getInt("num_players");
-                    LocalDateTime playedAt = rs.getTimestamp("played_at").toLocalDateTime();
 
-                    // ⚠️ Richiede costruttore con playedAt
+                    Timestamp ts = rs.getTimestamp("played_at");
+                    LocalDateTime playedAt = (ts != null)
+                            ? ts.toLocalDateTime()
+                            : LocalDateTime.now();
+
                     GameResultEntry entry = new GameResultEntry(
                             nickname,
                             score,
@@ -68,11 +71,11 @@ public class GameResultDAO {
 
     public int getRank(GameResultEntry entry) throws SQLException {
         String query = """
-        SELECT COUNT(*) + 1 AS player_rank
-        FROM game_results
-        WHERE num_players = ?
-        AND (score > ? OR (score = ? AND played_at < ?))
-    """;
+            SELECT COUNT(*) + 1 AS player_rank
+            FROM game_results
+            WHERE num_players = ?
+            AND (score > ? OR (score = ? AND played_at < ?))
+        """;
 
         try (PreparedStatement stmt = connection.prepareStatement(query)) {
             stmt.setInt(1, entry.getNumPlayers());
@@ -81,8 +84,12 @@ public class GameResultDAO {
             stmt.setTimestamp(4, Timestamp.valueOf(entry.getPlayedAt()));
 
             try (ResultSet rs = stmt.executeQuery()) {
-                rs.next();
-                return rs.getInt("player_rank");
+
+                if (rs.next()) {
+                    return rs.getInt("player_rank");
+                } else {
+                    throw new SQLException("Impossibile calcolare il rank");
+                }
             }
         }
     }

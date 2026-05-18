@@ -11,6 +11,7 @@ import it.polimi.ingsw.am38.client.network.reconnection.TokenLoader;
 import it.polimi.ingsw.am38.client.view.ClientFrontend;
 import it.polimi.ingsw.am38.client.view.ClientSessionContext;
 import it.polimi.ingsw.am38.client.virtualmodel.*;
+import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.ConfigLoader;
@@ -23,6 +24,7 @@ import java.io.IOException;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 
 public class GameContext implements IView {
 
@@ -79,7 +81,7 @@ public class GameContext implements IView {
     }
 
     @Override
-    public void onRoundEnded(VirtualGameState gameState, Integer roundNumber) {
+    public void onRoundEnded(VirtualGameStateEndRound gameState, Integer roundNumber) {
         List<VirtualTotem> virtualTotems = new LinkedList<>();
         List<VirtualBiddingCell> biddingCells = virtualGameState.getBiddingTrail().getBiddingCells();
 
@@ -93,6 +95,24 @@ public class GameContext implements IView {
         virtualGameState.setTotemsOrder(virtualTotems);
 
         virtualGameState.getBiddingTrail().clearBiddingCells();
+
+        virtualGameState.getCardOnBoard().setVirtualBottomRow(new VirtualBottomRow(gameState.getBottomBuildings(), gameState.getBottomEvents(),gameState.getBottomCharacters()));
+        virtualGameState.getCardOnBoard().setVirtualUpperRow(new VirtualUpperRow(gameState.getUpperBuildings(), gameState.getUpperEvents(),gameState.getUpperCharacters()));
+
+        for(VirtualPlayerHand virtualPlayerHand : virtualGameState.getPlayerHands()) {
+            virtualPlayerHand.getVirtualScoringTable().setPrestigePoints(
+                    new PrestigePoint(gameState.getNewPrestigePoints().get(virtualPlayerHand.getTotem()))
+            );
+            virtualPlayerHand.getVirtualScoringTable().setFoodPoints(
+                    new FoodPoint(gameState.getNewFoodPoints().get(virtualPlayerHand.getTotem()))
+            );
+        }
+
+        OptionalInt newEra = gameState.getCurrentEra();
+        if(newEra.isPresent()){
+            virtualGameState.getCardOnBoard().setEra(newEra.getAsInt());
+        }
+
         frontend.onRoundEnded(roundNumber);
     }
 
@@ -237,5 +257,10 @@ public class GameContext implements IView {
         if (totemsOrder != null && !totemsOrder.isEmpty()) {
             totemsOrder.remove(0);
         }
+    }
+
+    @Override
+    public void onDatabaseScoring(List<GameResultEntry> leaderBoard) {
+        frontend.onDatabaseScoring(leaderBoard);
     }
 }

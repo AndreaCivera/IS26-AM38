@@ -6,7 +6,10 @@ import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
 import it.polimi.ingsw.am38.board.cardOnBoard.UpperRow;
 import it.polimi.ingsw.am38.board.playerHand.*;
 import it.polimi.ingsw.am38.card.Card;
+import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
+import it.polimi.ingsw.am38.card.characters.Characters;
+import it.polimi.ingsw.am38.card.events.Event;
 import it.polimi.ingsw.am38.network.game.gamestate.GameState;
 import it.polimi.ingsw.am38.observers.endgame.scoringresults.ScoringResults;
 import it.polimi.ingsw.am38.utilities.Invention;
@@ -38,28 +41,10 @@ public class DTOMapper {
 
     public static CardOnBoardDTO getDTO(CardOnBoard cardOnBoard) {
         BottomRow bottomRow = cardOnBoard.getBottomRow();
-        List<Card> cards1 = new ArrayList<>();
-        cards1.addAll(bottomRow.getCharacters());
-        cards1.addAll(bottomRow.getEvents());
-        cards1.addAll(bottomRow.getBuildings());
-
-        List<CardDTO> bottomRowIDs =
-                cards1.stream()
-                        .map(card ->
-                                new CardDTO(card.getCardId()))
-                        .toList();
+        List<CardDTO> bottomRowIDs = getRowDTO(bottomRow.getCharacters(), bottomRow.getEvents(), bottomRow.getBuildings());
 
         UpperRow upperRow = cardOnBoard.getUpperRow();
-        List<Card> cards2 = new ArrayList<>();
-        cards2.addAll(upperRow.getCharacters());
-        cards2.addAll(upperRow.getEvents());
-        cards2.addAll(upperRow.getBuildings());
-
-        List<CardDTO> upperRowIDs =
-                cards2.stream()
-                        .map(card ->
-                                new CardDTO(card.getCardId()))
-                        .toList();
+        List<CardDTO> upperRowIDs = getRowDTO(upperRow.getCharacters(), upperRow.getEvents(), upperRow.getBuildings());
 
         return new CardOnBoardDTO(
                 new BottomRowDTO(bottomRowIDs),
@@ -131,5 +116,44 @@ public class DTOMapper {
                 cardOnBoardDTO,
                 biddingTrailDTO
         );
+    }
+
+    private static List<PlayerPointDTO> getPointDTO(GameState gameState){
+        List<PlayerPointDTO> playerPointDTOS = new ArrayList<>();
+        for (PlayerHand player : gameState.getPlayers()) {
+            playerPointDTOS.add(
+                    new PlayerPointDTO(
+                        new TotemDTO(player.getTotem()),
+                        player.getScoringTable().getPrestigePoints().getValue(),
+                        player.getScoringTable().getFoodPoints().getValue()
+                    )
+            );
+        }
+        return playerPointDTOS;
+    }
+
+    public static GameStateEndRoundDTO getEndRoundDTO(GameState gameState){
+        List<PlayerPointDTO> playerPointDTOS = getPointDTO(gameState);
+        BottomRow bottomRow = gameState.getCardOnBoard().getBottomRow();
+        List<CardDTO> bottomRowIDs = getRowDTO(bottomRow.getCharacters(), bottomRow.getEvents(), bottomRow.getBuildings());
+        UpperRow upperRow = gameState.getCardOnBoard().getUpperRow();
+        List<CardDTO> upperRowIDs = getRowDTO(upperRow.getCharacters(), upperRow.getEvents(), upperRow.getBuildings());
+
+        return new GameStateEndRoundDTO(
+                upperRowIDs,
+                bottomRowIDs,
+                playerPointDTOS
+        );
+    }
+
+    private static List<CardDTO> getRowDTO(List<Characters> characters, List<Event> events, List<Building> buildings) {
+        List<Card> cards = new ArrayList<>();
+        cards.addAll(characters);
+        cards.addAll(events);
+        cards.addAll(buildings);
+
+        return cards.stream()
+                .map(card -> new CardDTO(card.getCardId()))
+                .toList();
     }
 }

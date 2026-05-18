@@ -4,6 +4,7 @@ import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
@@ -45,4 +46,6 @@ public interface UIUpdater {
     void onShowLobby(List<GameParameters> gameParametersList);
 
     void onEventApplied(List<EventEffect> eventEffects, CardId cardId);
+
+    void onDatabaseScoring(List<GameResultEntry> scoringResults);
 }

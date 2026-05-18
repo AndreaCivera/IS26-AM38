@@ -5,6 +5,7 @@ import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
 import it.polimi.ingsw.am38.client.network.ping.HeartbeatManager;
 import it.polimi.ingsw.am38.client.virtualmodel.DTOVirtualMapper;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameStateEndRound;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.*;
@@ -46,6 +47,7 @@ public class ClientUpdateHandler implements Runnable {
         register(PlayerInLobbyUpdate.class, this::handle);
         register(Pong.class, this::handle);
         register(EventEffectUpdate.class, this::handle);
+        register(DatabaseScoringUpdate.class,this::handle);
     }
 
     private <T extends ServerMessage> void register(Class<T> clazz, HandleUpdateMessageMethod<T> handler) {
@@ -123,7 +125,7 @@ public class ClientUpdateHandler implements Runnable {
     }
 
     private void handle(RoundEndedUpdate update) {
-        VirtualGameState gameState =
+        VirtualGameStateEndRound gameState =
                 DTOVirtualMapper.convertTo(update.getGameStateDTO());
 
         view.onRoundEnded(gameState, update.getRoundNumber());
@@ -168,6 +170,10 @@ public class ClientUpdateHandler implements Runnable {
 
     private void handle(Pong pong) {
         heartbeatManager.notifyPong();
+    }
+
+    private void handle(DatabaseScoringUpdate update) {
+        view.onDatabaseScoring(update.getScoringResults());
     }
 
     public void stop() {

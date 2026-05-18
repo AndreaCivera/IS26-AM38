@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.utilities;
 
+import it.polimi.ingsw.am38.card.Card;
 import it.polimi.ingsw.am38.card.characters.CharacterType;
 
 import java.util.Collections;
@@ -322,5 +323,57 @@ public enum CardId {
             return null;
         }
         return cardId.name().contains("WITH");
+    }
+
+    public static int getEra(CardId cardId) {
+        String[] parts = cardId.name().split("_");
+
+        for (String part : parts) {
+            // deve essere tipo "E1", "E2", "E3"
+            if (part.length() >= 2 && part.charAt(0) == 'E' && Character.isDigit(part.charAt(1))) {
+                return Integer.parseInt(part.substring(1));
+            }
+        }
+
+        throw new IllegalArgumentException("ERA non trovata per: " + cardId);
+    }
+
+
+    public static int getBuildingFoodCost(CardId cardId) {
+        if (!isBuilding(cardId)) {
+            throw new IllegalArgumentException("Non è un building: " + cardId);
+        }
+
+        switch (cardId) {
+
+            // ===== ERA 1 =====
+            case BUILDING_E1_IMMUNITY_SHAMANIC_ONDRAW -> { return 2; }
+            case BUILDING_E1_EXTRA_FOOD_ONDRAW -> { return 3; }
+            case BUILDING_E1_CHARACTER_SET_ONDRAW -> { return 4; }
+            case BUILDING_E1_COUPLE_INVENTORS_ONDRAW -> { return 3; }
+            case BUILDING_E1_ARTIST_COUNTER_STARVATION -> { return 5; }
+            case BUILDING_E1_PICKER_COUNTER_STARVATION -> { return 4; }
+
+            // ===== ERA 2 =====
+            case BUILDING_E2_DOUBLE_BUILDER_ENDGAME -> { return 6; }
+            case BUILDING_E2_SET_CHARACTER_ENDGAME -> { return 5; }
+            case BUILDING_E2_DOUBLE_SHAMANIC_ONDRAW -> { return 7; }
+            case BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW -> { return 6; }
+            case BUILDING_E2_INVENTOR_COUNTER_STARVATION -> { return 7; }
+            case BUILDING_E2_HUNTING_EVENT -> { return 7; }
+            case BUILDING_E2_CAVE_PAINTING_EVENT -> { return 5; }
+
+            // ===== ERA 3 =====
+            case BUILDING_E3_PRESTIGE_ENDGAME -> { return 10; }
+            case BUILDING_E3_INVENTOR_ENDGAME -> { return 6; }
+            case BUILDING_E3_ARTIST_ENDGAME -> { return 7; }
+            case BUILDING_E3_PICKER_ENDGAME -> { return 6; }
+            case BUILDING_E3_HUNTER_ENDGAME -> { return 8; }
+            case BUILDING_E3_BUILDER_ENDGAME -> { return 3; }
+            case BUILDING_E3_SHAMAN_ENDGAME -> { return 7; }
+            case BUILDING_E3_EXTRA_CARD_ONDRAW -> { return 9; }
+
+            default -> throw new IllegalArgumentException("Costo non definito per: " + cardId);
+        }
     }
 }

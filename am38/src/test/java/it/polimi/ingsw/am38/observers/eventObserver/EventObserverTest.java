@@ -47,7 +47,7 @@ class EventObserverTest {
         assertEquals(1, event.playerHands.size());
         assertSame(playerHand, event.playerHands.get(0));
 
-        verify(virtualView).updateEventApllied(anyList(), any(CardDTO.class));
+        verify(virtualView).updateEventApplied(anyList(), any(CardDTO.class));
     }
 
     // =============================
@@ -104,7 +104,7 @@ class EventObserverTest {
         assertTrue(secondEvent.applyCalled);
 
         verify(virtualView, times(2))
-                .updateEventApllied(anyList(), any(CardDTO.class));
+                .updateEventApplied(anyList(), any(CardDTO.class));
     }
 
     // =============================

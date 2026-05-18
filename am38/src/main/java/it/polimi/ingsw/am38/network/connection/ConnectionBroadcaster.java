@@ -2,8 +2,10 @@ package it.polimi.ingsw.am38.network.connection;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import it.polimi.ingsw.am38.DTO.*;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.card.events.EventType;
+import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
@@ -14,10 +16,6 @@ import it.polimi.ingsw.am38.network.servermessage.ErrorConnectionMessage;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import it.polimi.ingsw.am38.network.update.IConnection;
 import it.polimi.ingsw.am38.network.update.IVirtualView;
-import it.polimi.ingsw.am38.DTO.CardDTO;
-import it.polimi.ingsw.am38.DTO.GameStateDTO;
-import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
-import it.polimi.ingsw.am38.DTO.TotemDTO;
 
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -80,7 +78,7 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
     }
 
     @Override
-    public void updateRoundEnded(GameStateDTO dto, Integer round) {
+    public void updateRoundEnded(GameStateEndRoundDTO dto, Integer round) {
         broadcast(conn -> conn.updateRoundEnded(dto, round));
     }
 
@@ -171,10 +169,16 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
     }
 
     @Override
-    public void updateEventApllied(List<EventEffect> eventEffects, CardDTO event) {
+    public void updateEventApplied(List<EventEffect> eventEffects, CardDTO event) {
         broadcast(connection ->
                 connection.updateEventApplied(eventEffects, event));
     }
 
+    @Override
+    public void updateDatabaseScoring(List<GameResultEntry> scoringResults) {
+        broadcast(conn -> {
+            conn.updateScoringDatabase(scoringResults);
+        });
+    }
 }
 

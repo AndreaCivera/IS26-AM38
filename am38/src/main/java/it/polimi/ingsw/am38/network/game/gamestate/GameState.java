@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.network.game.gamestate;
 
+import it.polimi.ingsw.am38.DTO.*;
 import it.polimi.ingsw.am38.board.biddingTrail.BiddingTrail;
 import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
 import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
@@ -11,6 +12,7 @@ import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
 import it.polimi.ingsw.am38.card.buildings.onendgame.BuildingOnEndGameEffect;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
 import it.polimi.ingsw.am38.card.characters.Characters;
+import it.polimi.ingsw.am38.client.virtualmodel.DTOVirtualMapper;
 import it.polimi.ingsw.am38.network.update.IVirtualView;
 import it.polimi.ingsw.am38.observers.endgame.EndGameObserver;
 import it.polimi.ingsw.am38.observers.endgame.scoringresults.ScoringResults;
@@ -21,9 +23,6 @@ import it.polimi.ingsw.am38.observers.playerturn.PlayerTurnObserver;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.exceptions.*;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.ErrorType;
-import it.polimi.ingsw.am38.DTO.CardDTO;
-import it.polimi.ingsw.am38.DTO.TotemDTO;
-import it.polimi.ingsw.am38.DTO.DTOMapper;
 
 
 import java.util.ArrayList;
@@ -57,7 +56,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         this.view = view;
 
         this.eventEnabler = new EventObserver(view);
-        this.endGameEnabler = new EndGameObserver();
+        this.endGameEnabler = new EndGameObserver(view);
         this.nextRoundEnabler = new NextRoundObserver();
         this.playerTurnEnabler = new PlayerTurnObserver(this);
 
@@ -269,14 +268,12 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
     @Override
     public void notifyEndRound() {
+        playerOrder = biddingTrail.getTotemsOrder();
         nextRoundEnabler.applySetForNextRound();
-        view.updateRoundEnded(DTOMapper.getDTO(this),
+        GameStateEndRoundDTO gameStateEndRoundDTO = DTOMapper.getEndRoundDTO(this);
+        view.updateRoundEnded(gameStateEndRoundDTO,
                 nextRoundEnabler.getCurrentRound());
     }
-
-    // =========================
-    // CONNECTION
-    // =========================
 
     @Override
     public void notifyDisconnectedPlayer(Totem totem) {

@@ -5,6 +5,7 @@ import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.characters.Characters;
+import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import it.polimi.ingsw.am38.network.update.IVirtualView;
@@ -18,9 +19,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class TurnMachineTest {
 
-    // =========================
-    // ✅ FAKE VIEW
-    // =========================
     private static class FakeVirtualView implements IVirtualView {
 
         boolean exceptionCalled = false;
@@ -36,7 +34,7 @@ public class TurnMachineTest {
         @Override public void updateSetPosition(TotemDTO t, Integer p) {}
 
         @Override
-        public void updateRoundEnded(GameStateDTO dto, Integer r) {
+        public void updateRoundEnded(GameStateEndRoundDTO dto, Integer r) {
             roundEndedCalled = true;
         }
 
@@ -56,7 +54,12 @@ public class TurnMachineTest {
             reconnectionCalled = true;
         }
 
-        @Override public void updateEventApllied(List<EventEffect> e, CardDTO c) {}
+        @Override public void updateEventApplied(List<EventEffect> e, CardDTO c) {}
+
+        @Override
+        public void updateDatabaseScoring(List<GameResultEntry> scoringResults) {
+
+        }
     }
 
     private TurnMachine initTM(FakeVirtualView view) {
@@ -64,7 +67,7 @@ public class TurnMachineTest {
 
         List<Totem> totems = List.of(
                 new Totem("P1", ColorType.BLACK),
-                new Totem("P2", ColorType.WHITE)   // ✅ AGGIUNTO
+                new Totem("P2", ColorType.WHITE)
         );
 
         GameConfiguration config =
@@ -75,9 +78,6 @@ public class TurnMachineTest {
         return tm;
     }
 
-    // =========================
-    // ✅ START GAME
-    // =========================
     @Test
     void startGame_shouldInitializeGameState_andNotifyView() {
         FakeVirtualView view = new FakeVirtualView();
@@ -85,11 +85,11 @@ public class TurnMachineTest {
 
         List<Totem> totems = List.of(
                 new Totem("P1", ColorType.BLACK),
-                new Totem("P2", ColorType.WHITE) // ✅ aggiunto
+                new Totem("P2", ColorType.WHITE)
         );
 
         GameConfiguration config =
-                new GameConfiguration(2, BigInteger.ONE, "game", totems); // ✅ 2
+                new GameConfiguration(2, BigInteger.ONE, "game", totems);
 
         tm.startGame(config);
 
@@ -97,9 +97,6 @@ public class TurnMachineTest {
         assertTrue(view.startGameCalled);
     }
 
-    // =========================
-    // ✅ SET POSITION REAL FLOW
-    // =========================
     @Test
     void setPosition_validFlow_shouldAdvanceState() {
         FakeVirtualView view = new FakeVirtualView();
@@ -118,9 +115,6 @@ public class TurnMachineTest {
         );
     }
 
-    // =========================
-    // ❌ CHOOSE CARD IN STATO SBAGLIATO
-    // =========================
     @Test
     void chooseCard_invalidState_shouldTriggerExceptionView() {
         FakeVirtualView view = new FakeVirtualView();
@@ -133,9 +127,6 @@ public class TurnMachineTest {
         assertTrue(view.exceptionCalled);
     }
 
-    // =========================
-    // ✅ DISCONNECT
-    // =========================
     @Test
     void playerDisconnected_shouldNotThrow() {
         FakeVirtualView view = new FakeVirtualView();
@@ -148,9 +139,6 @@ public class TurnMachineTest {
         );
     }
 
-    // =========================
-    // ✅ RECONNECT
-    // =========================
     @Test
     void playerReconnected_shouldNotifyView() {
         FakeVirtualView view = new FakeVirtualView();
@@ -163,9 +151,6 @@ public class TurnMachineTest {
         assertTrue(view.reconnectionCalled);
     }
 
-    // =========================
-    // ✅ MULTI RECONNECT
-    // =========================
     @Test
     void multipleReconnections_shouldNotCrash() {
         FakeVirtualView view = new FakeVirtualView();
@@ -180,9 +165,7 @@ public class TurnMachineTest {
         });
     }
 
-    // =========================
-    // ✅ NEXT ROUND TRANSITION
-    // =========================
+
     @Test
     void nextRound_transition_shouldCallEndRound() {
         FakeVirtualView view = new FakeVirtualView();

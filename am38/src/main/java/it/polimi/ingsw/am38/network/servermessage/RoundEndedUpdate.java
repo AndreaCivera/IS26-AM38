@@ -3,14 +3,15 @@ package it.polimi.ingsw.am38.network.servermessage;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import it.polimi.ingsw.am38.DTO.GameStateDTO;
+import it.polimi.ingsw.am38.DTO.GameStateEndRoundDTO;
 
 public class RoundEndedUpdate extends ServerMessage {
     private final Integer roundNumber;
-    private final GameStateDTO gameStateDTO;
+    private final GameStateEndRoundDTO gameStateDTO;
 
     @JsonCreator
     public RoundEndedUpdate(
-            @JsonProperty("gameStateDTO") GameStateDTO gameStateDTO,
+            @JsonProperty("gameStateDTO") GameStateEndRoundDTO gameStateDTO,
             @JsonProperty("roundNumber") Integer roundNumber
     ) {
         this.roundNumber = roundNumber;
@@ -21,7 +22,7 @@ public class RoundEndedUpdate extends ServerMessage {
         return roundNumber;
     }
 
-    public GameStateDTO getGameStateDTO() {
+    public GameStateEndRoundDTO getGameStateDTO() {
         return gameStateDTO;
     }
 }
