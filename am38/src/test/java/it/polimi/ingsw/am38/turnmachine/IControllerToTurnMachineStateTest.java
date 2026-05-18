@@ -24,6 +24,10 @@ public class IControllerToTurnMachineStateTest {
         public void transitionToNextState(ITurnMachineNextStateSetter ctx) {
             // non serve fare nulla
         }
+        @Override
+        public boolean isAutomatic() {
+            return false;
+        }
     }
 
     // =========================

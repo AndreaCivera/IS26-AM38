@@ -19,13 +19,17 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
         public void transitionToNextState(ITurnMachineNextStateSetter ctx) {
             ctx.setState(TurnMachineState.CHOOSE_ACTION);
         }
+
+        @Override
+        public boolean isAutomatic(){
+            return false;
+        }
     },
 
     CHOOSE_ACTION {
         @Override
         public void setPosition(ITurnMachineNextStateSetter ctx, Totem totem, Integer position) {
             ctx.getGameState().notifySetPosition(totem, position);
-
             if (!ctx.getGameState().validRemainingPlayer()) {
                 transitionToNextState(ctx);
             }
@@ -34,6 +38,12 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
         @Override
         public void transitionToNextState(ITurnMachineNextStateSetter ctx) {
             ctx.setState(PLAYER_TURN);
+        }
+
+
+        @Override
+        public boolean isAutomatic(){
+            return false;
         }
     },
 
@@ -55,6 +65,11 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
         public void transitionToNextState(ITurnMachineNextStateSetter ctx) {
             ctx.setState(EVENT_APPLICATION);
         }
+
+        @Override
+        public boolean isAutomatic(){
+            return false;
+        }
     },
 
     EVENT_APPLICATION {
@@ -62,6 +77,11 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
         public void transitionToNextState(ITurnMachineNextStateSetter ctx) {
             ctx.getGameState().notifyEventApplication();
             ctx.setState(NEXT_ROUND);
+        }
+
+        @Override
+        public boolean isAutomatic(){
+            return true;
         }
     },
 
@@ -84,6 +104,11 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
             }
             totems.clear();
         }
+
+        @Override
+        public boolean isAutomatic(){
+            return true;
+        }
     },
 
 
@@ -94,12 +119,22 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
             ctx.getGameState().notifyEndGame();
             ctx.setState(IDLE);
         }
+
+        @Override
+        public boolean isAutomatic(){
+            return false;
+        }
     },
 
     IDLE {
         @Override
         public void transitionToNextState(ITurnMachineNextStateSetter ctx) {
             ctx.setState(IDLE);
+        }
+
+        @Override
+        public boolean isAutomatic(){
+            return false;
         }
     };
 }
