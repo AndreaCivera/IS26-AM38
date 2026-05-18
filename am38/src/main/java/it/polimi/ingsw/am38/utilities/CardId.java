@@ -298,7 +298,6 @@ public enum CardId {
         if (!isCharacter(cardId) || getCharacterType(cardId) != CharacterType.SHAMAN) {
             return null;
         }
-
         String name = cardId.name();
 
         String[] parts = name.split("_");
@@ -322,7 +321,6 @@ public enum CardId {
         if (!isCharacter(cardId) || getCharacterType(cardId) != CharacterType.HUNTER) {
             return null;
         }
-
         return cardId.name().contains("WITH");
     }
 }

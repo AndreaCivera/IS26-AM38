@@ -115,9 +115,6 @@ public class CliFrontend implements ClientFrontend {
             }
         }
 
-        gameState.setTotemsOrder(newOrder);
-        cliContext.setVirtualGameState(gameState);
-
         if (!newOrder.isEmpty()) {
             VirtualTotem first = newOrder.get(0);
 
@@ -139,7 +136,10 @@ public class CliFrontend implements ClientFrontend {
 
     @Override
     public void onRoundEnded(Integer roundNumber) {
-        cliContext.setState(CliState.WAITING_TURN);
+        if (cliContext.getVirtualGameState().getTotemsOrder().getFirst().compare(cliContext.getTotem())) {
+            cliContext.setState(CliState.CHOOSING_POSITION);
+        }
+        else cliContext.setState(CliState.WAITING_TURN);
 
         outPrinter.onRoundEnded(cliContext.getVirtualGameState(), roundNumber);
     }
@@ -163,6 +163,8 @@ public class CliFrontend implements ClientFrontend {
         outPrinter.onChooseCard(totem, cards);
 
         List<VirtualTotem> order = gameState.getTotemsOrder();
+
+        order.forEach(totemsOrder -> {System.out.println(totemsOrder.getPlayerName());});
 
         if (order != null && !order.isEmpty()) {
             VirtualTotem current = order.get(0);

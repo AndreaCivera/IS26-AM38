@@ -10,7 +10,6 @@ module it.polimi.ingsw.am38 {
     requires jdk.compiler;
     requires com.fasterxml.jackson.datatype.jsr310;
 
-
     opens it.polimi.ingsw.am38 to javafx.fxml;
     exports it.polimi.ingsw.am38;
     exports it.polimi.ingsw.am38.card.characters;

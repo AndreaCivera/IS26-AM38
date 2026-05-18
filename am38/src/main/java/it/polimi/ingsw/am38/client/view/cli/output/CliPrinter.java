@@ -4,6 +4,7 @@ import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.client.view.cli.CliContext;
+import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
@@ -93,14 +94,48 @@ public class CliPrinter implements UIUpdater {
     @Override
     public void onRoundEnded(VirtualGameState gameState, Integer roundNumber) {
         printStream.println(
-                "Round "
-                        + roundNumber
-                        + " of game "
-                        + safeGameName(gameState)
-                        + " ended."
+                "\n╔════════════════════════════════════╗"
         );
-    }
+        printStream.println(
+                "║         ROUND " + roundNumber + " TERMINATO          ║"
+        );
+        printStream.println(
+                "╚════════════════════════════════════╝"
+        );
 
+        printStream.println("Partita: " + safeGameName(gameState));
+
+        printStream.println("\nNuovo ordine dei Totem:");
+        printStream.println("-----------------------");
+
+        List<VirtualTotem> totems = gameState.getTotemsOrder();
+
+        if (totems == null || totems.isEmpty()) {
+            printStream.println("Ordine non disponibile.");
+            return;
+        }
+
+        for (int i = 0; i < totems.size(); i++) {
+            VirtualTotem totem = totems.get(i);
+
+            String marker = totem.compare(cliContext.getTotem()) ? "  ← TU" : "";
+
+            printStream.println(String.format(
+                    "%d. %-15s [%s]%s",
+                    i + 1,
+                    totem.getPlayerName(),
+                    totem.getColorType(),
+                    marker
+            ));
+        }
+
+        if (cliContext.getVirtualGameState().getTotemsOrder().getFirst().compare(cliContext.getTotem())) {
+            System.out.println("It's your turn to choose!");
+        }
+        else{
+            System.out.println("Wait for other players' turn");
+        }
+    }
     @Override
     public void onEndGame(ScoringResultsDTO scoringResults) {
         printStream.println("Game ended. Well played!");

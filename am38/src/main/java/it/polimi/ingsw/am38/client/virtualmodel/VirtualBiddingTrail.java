@@ -14,4 +14,10 @@ public class VirtualBiddingTrail {
     public List<VirtualBiddingCell> getBiddingCells() {
         return biddingCells;
     }
+
+    public void clearBiddingCells() {
+        for (VirtualBiddingCell biddingCell : biddingCells) {
+            biddingCell.setTotem(null);
+        }
+    }
 }

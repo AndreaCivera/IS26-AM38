@@ -181,7 +181,7 @@ public class CliController {
 
         } catch (IllegalArgumentException e) {
             System.err.println("Invalid selection: " + e.getMessage());
-        } 
+        }
     }
 
     private void handleShowGames() {

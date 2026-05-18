@@ -74,5 +74,7 @@ public class VirtualPlayerHand {
         return total;
     }
 
-
+    public List<CardId> getPlayerCard() {
+        return playerCard;
+    }
 }

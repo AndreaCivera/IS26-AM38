@@ -83,7 +83,11 @@ public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventPar
     }
 
     public void applyEvent(){
-        for(Event e: cardOnBoard.getEvents()){
+        List<Event> events = cardOnBoard.getEvents();
+        if(events.isEmpty()){
+            return;
+        }
+        for(Event e: events){
             this.applyEvent(e);
 
             List<EventEffect> eventEffects = new LinkedList<>();
