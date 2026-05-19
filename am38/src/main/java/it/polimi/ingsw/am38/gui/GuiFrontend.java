@@ -20,12 +20,99 @@ import java.util.Map;
 
 public class GuiFrontend implements ClientFrontend {
 
-    private final GuiContext context;
 
-    public GuiFrontend(GuiContext context) {
-        this.context = context;
+
+
+    public GuiFrontend() { }
+
+    public GuiRouter getRouter() {
+        return router;
     }
 
+    public void setRouter(GuiRouter router) {
+        this.router = router;
+    }
+
+
+
+    @Override
+    public void onStartGame(VirtualGameState gameState) {
+
+    }
+
+    @Override
+    public void onSetPosition(VirtualTotem totem, Integer position) {
+
+    }
+
+    @Override
+    public void onRoundEnded(Integer roundNumber) {
+
+    }
+
+    @Override
+    public void onEndGame(Integer roundNumber, ScoringResultsDTO scoringResults) {
+
+    }
+
+    @Override
+    public void onChooseCard(VirtualTotem totem, List<CardId> cards) {
+
+    }
+
+    @Override
+    public void onEventApplied(List<EventEffect> events, CardId cardId) {
+
+    }
+
+    @Override
+    public void onGameException(GameException gameException) {
+
+    }
+
+    @Override
+    public void onConnectionToLobby(List<GameParameters> gameParameters) {
+
+    }
+
+    @Override
+    public void onNewPlayerConnected(VirtualTotem totem) {
+
+    }
+
+    @Override
+    public void onAcceptedConnection(Totem totem) {
+
+    }
+
+    @Override
+    public void onNewPlayerState(PlayerState playerState, VirtualTotem totem) {
+
+    }
+
+    @Override
+    public void onSocketConnectionError() {
+
+    }
+
+    @Override
+    public void onConnectionError(ConnectionErrorType errorType) {
+
+    }
+
+    @Override
+    public void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
+
+    }
+
+    @Override
+    public void onDatabaseScoring(List<GameResultEntry> scoringResults) {
+
+    }
+
+
+
+    /*
     // ✅ START GAME
     @Override
     public void onStartGame(VirtualGameState virtualGameState) {
@@ -51,7 +138,6 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
-    // ✅ END GAME
     @Override
     public void onEndGame(Integer roundNumber, ScoringResultsDTO scoringResultsDTO) {
         Platform.runLater(() -> {
@@ -60,7 +146,6 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
-    // ✅ CARD CHOICE
     @Override
     public void onChooseCard(VirtualTotem totem, List<CardId> cards) {
         Platform.runLater(() -> {
@@ -68,7 +153,6 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
-    // ✅ EVENT EFFECTS
     @Override
     public void onEventApplied(List<EventEffect> events, CardId cardId) {
         Platform.runLater(() -> {
@@ -76,7 +160,6 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
-    // ✅ GAME ERROR
     @Override
     public void onGameException(GameException gameException) {
         Platform.runLater(() -> {
@@ -85,7 +168,6 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
-    // ✅ LOBBY LIST
     @Override
     public void onConnectionToLobby(List<GameParameters> gameParametersList) {
         Platform.runLater(() -> {
@@ -94,7 +176,6 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
-    // ✅ NEW PLAYER
     @Override
     public void onNewPlayerConnected(VirtualTotem totem) {
         Platform.runLater(() -> {
@@ -102,7 +183,6 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
-    // ✅ ACCEPTED CONNECTION
     @Override
     public void onAcceptedConnection(Totem totem) {
         Platform.runLater(() -> {
@@ -110,7 +190,6 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
-    // ✅ PLAYER STATE UPDATE
     @Override
     public void onNewPlayerState(PlayerState playerState, VirtualTotem virtualTotem) {
         Platform.runLater(() -> {
@@ -118,7 +197,6 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
-    // ✅ CONNECTION LOST
     @Override
     public void onSocketConnectionError() {
         Platform.runLater(() -> {
@@ -150,4 +228,6 @@ public class GuiFrontend implements ClientFrontend {
             context.getRouter().navigateTo(Screen.SCOREBOARD);
         });
     }
+
+     */
 }

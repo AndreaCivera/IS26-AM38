@@ -13,7 +13,7 @@ import java.util.Collections;
 import java.util.List;
 
 public class GuiContext extends ClientSessionContext {
-
+/*
     private GuiRouter router;
 
     private VirtualGameState virtualGameState;
@@ -126,4 +126,7 @@ public class GuiContext extends ClientSessionContext {
     public void setSelectedPlayer(String selectedPlayer) {
         this.selectedPlayer = selectedPlayer;
     }
+
+
+ */
 }

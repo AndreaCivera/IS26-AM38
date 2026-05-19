@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.gui.boardGame;
 import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.gui.GuiContext;
+import it.polimi.ingsw.am38.gui.GuiFrontend;
 import it.polimi.ingsw.am38.gui.GuiRouter;
 import it.polimi.ingsw.am38.gui.Screen;
 
@@ -11,20 +12,21 @@ import java.util.List;
 public class BoardGameController {
 
     private final GuiRouter router;
-    private final GuiContext context;
+    private final GuiFrontend guiFrontend;
     private final IConnectionToServer server;
 
-    public BoardGameController(GuiRouter router, GuiContext context) {
+    public BoardGameController(GuiRouter router, GuiFrontend guiFrontend) {
         this.router = router;
-        this.context = context;
+        this.guiFrontend = guiFrontend;
         this.server = router.getConnectionToServer();
     }
 
+    /*
     public void handlePickCard(List<CardDTO> characters, List<CardDTO> buildings) {
         server.chooseCard(characters, buildings);
     }
 
-    // ✅ PLACE TOTEM (deriva da handlePlaceTotem)
+
     public void handlePlaceTotem(String position) {
         server.setPosition(position);
     }
@@ -54,4 +56,6 @@ public class BoardGameController {
     public void handleShowPlayers() {
         server.showPlayersInLobby();
     }
+
+ */
 }

@@ -12,6 +12,7 @@ public enum Screen {
     CREDITS,
     LOADING,
     BOARD_GAME,
-    SCOREBOARD, // TODO
+    END_GAME,
+    SCOREBOARD
 
 }

@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.gui.joinLobby;
 
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.gui.GuiContext;
+import it.polimi.ingsw.am38.gui.GuiFrontend;
 import it.polimi.ingsw.am38.gui.GuiRouter;
 import it.polimi.ingsw.am38.gui.Screen;
 import it.polimi.ingsw.am38.network.game.GameParameters;
@@ -11,11 +12,11 @@ public class JoinLobbyController {
 
     private final GuiRouter router;
     private final IConnectionToServer server;
-    private final GuiContext context;
+    private final GuiFrontend guiFrontend;
 
-    public JoinLobbyController(GuiRouter router, GuiContext context) {
+    public JoinLobbyController(GuiRouter router, GuiFrontend guiFrontend) {
         this.router = router;
-        this.context = context;
+        this.guiFrontend = guiFrontend;
         this.server = router.getConnectionToServer();
     }
 

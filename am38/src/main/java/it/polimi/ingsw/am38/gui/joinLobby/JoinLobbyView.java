@@ -8,17 +8,19 @@ import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
 
 public class JoinLobbyView implements GameView {
 
-    private final BorderPane root;
+    private final StackPane root;
 
-    public JoinLobbyView(JoinLobbyController controller,
-                         List<GameParameters> games) {
+    public JoinLobbyView(JoinLobbyController controller) {
 
+        root = new StackPane();
+        /*
         root = new BorderPane();
         root.setPadding(new Insets(20));
 
@@ -57,6 +59,8 @@ public class JoinLobbyView implements GameView {
         root.setTop(title);
         root.setCenter(listBox);
         root.setBottom(bottom);
+
+         */
     }
 
     @Override

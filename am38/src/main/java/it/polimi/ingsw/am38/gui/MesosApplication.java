@@ -22,9 +22,11 @@ public class MesosApplication extends Application {
         ClientLaunchOptions options = GuiBootstrap.getOptions();
         ConfigLoader loader = GuiBootstrap.getLoader();
 
-        GuiContext guiContext = new GuiContext();
+        //GuiContext guiContext = new GuiContext();
+        GuiFrontend guiFrontend = new GuiFrontend();
 
-        GuiRouter router = new GuiRouter(stage, guiContext);
+
+        GuiRouter router = new GuiRouter(stage, guiFrontend);
         guiContext.setRouter(router);
 
         ClientFrontend frontend = new GuiFrontend(guiContext);
