@@ -203,7 +203,7 @@ public class CliController {
         }
 
         System.out.println("BIDDING TRAIL:");
-        new BiddingTrailView().print(state.getBiddingTrail());
+        BiddingTrailView.print(state.getBiddingTrail());
 
         System.out.println("UPPER ROW:");
         ViewUpperRow.print(state.getCardOnBoard());
@@ -239,7 +239,7 @@ public class CliController {
             return;
         }
 
-        new ViewPlayer().print(playerHand);
+        ViewPlayer.print(playerHand);
     }
 
     private void handleSelectGame(SelectGameCommand parsedCommand) {
@@ -278,7 +278,7 @@ public class CliController {
             Available colors:
             YELLOW
             ORANGE
-            CYAN 
+            CYAN
             WHITE
             BLACK
             """);

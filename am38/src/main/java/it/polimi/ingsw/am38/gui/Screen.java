@@ -11,6 +11,7 @@ public enum Screen {
     SHAMAN_DELIRIUM,
     CREDITS,
     LOADING,
-    BOARD_GAME
+    BOARD_GAME,
+    SCOREBOARD, // TODO
 
 }

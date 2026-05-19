@@ -20,7 +20,7 @@ public class MainMenuView implements GameView {
         Button playButton = new Button("Play");
         playButton.getStyleClass().add("button");
         playButton.setId("play-button");
-        playButton.setOnAction(e-> controller.handlePlay());
+        playButton.setOnAction(e -> controller.handlePlay());
 
         Button settingsButton = new Button("Settings");
         settingsButton.getStyleClass().add("button");
@@ -45,7 +45,7 @@ public class MainMenuView implements GameView {
         );
 
         buttons.setAlignment(Pos.CENTER);
-        buttons.setSpacing(40);
+        buttons.setSpacing(20);
 
         StackPane buttonBox = new StackPane(buttons);
 
@@ -54,7 +54,6 @@ public class MainMenuView implements GameView {
         buttonBox.setMaxSize(500, 500);
 
         buttonBox.getStyleClass().add("buttonBox");
-
 
         Image img = new Image(
                 getClass().getResourceAsStream(
@@ -65,17 +64,11 @@ public class MainMenuView implements GameView {
         ImageView background = new ImageView(img);
         background.setPreserveRatio(true);
 
-        // immagine adattata alla finestra
         background.fitWidthProperty().bind(root.widthProperty());
         background.fitHeightProperty().bind(root.heightProperty());
 
         StackPane imageContainer = new StackPane();
-
-        imageContainer.getChildren().addAll(
-                background,
-                buttonBox
-        );
-
+        imageContainer.getChildren().addAll(background, buttonBox);
 
         root.getChildren().add(imageContainer);
 

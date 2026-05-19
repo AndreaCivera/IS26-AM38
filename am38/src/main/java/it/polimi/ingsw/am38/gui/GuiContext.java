@@ -2,111 +2,128 @@ package it.polimi.ingsw.am38.gui;
 
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.client.network.handlemessage.IView;
+import it.polimi.ingsw.am38.client.view.ClientSessionContext;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
-import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
-import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.network.game.GameParameters;
-import it.polimi.ingsw.am38.network.message.PlayerState;
-import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
-import it.polimi.ingsw.am38.utilities.CardId;
-import javafx.application.Platform;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
-public class GuiContext{
+public class GuiContext extends ClientSessionContext {
 
     private GuiRouter router;
-    private VirtualGameState startGameVirtualGameState;
-    private VirtualTotem totem;
-    private ScoringResultsDTO scoringResults;
-    private List<VirtualTotem> playerInLobby;
 
-    public GuiContext() { }
+    private VirtualGameState virtualGameState;
+    private Totem totem;
+
+    private List<GameParameters> availableGames = new ArrayList<>();
+    private List<VirtualTotem> playersInLobby = new ArrayList<>();
+
+    private ScoringResultsDTO scoringResults;
+    private List<GameResultEntry> databaseResults = new ArrayList<>();
+
+    private String selectedPlayer;
+
+    // ✅ ROUTER
+
+    public GuiRouter getRouter() {
+        return router;
+    }
 
     public void setRouter(GuiRouter router) {
         this.router = router;
     }
-/*
+
+    // ✅ GAME STATE
+
     @Override
-    public void onStartGame(VirtualGameState startGameVirtualGameState) {
-
-        this.startGameVirtualGameState = startGameVirtualGameState;
-        Platform.runLater(() -> router.navigateTo(Screen.BOARD_GAME));
-
+    public VirtualGameState getVirtualGameState() {
+        return virtualGameState;
     }
 
     @Override
-    public void onSetPosition(VirtualTotem totem, Integer position) {
-
+    public void setVirtualGameState(VirtualGameState virtualGameState) {
+        this.virtualGameState = virtualGameState;
     }
 
-    @Override
-    public void onRoundEnded(VirtualGameState gameState, Integer roundNumber) {
+    // ✅ PLAYER (Totem)
 
+    public Totem getTotem() {
+        return totem;
     }
 
-    @Override
-    public void onEndGame(ScoringResultsDTO scoringResults) {
-
+    public void setTotem(Totem totem) {
+        this.totem = totem;
     }
 
-    @Override
-    public void onChooseCard(VirtualTotem totem, List<CardId> cards) {
+    // ✅ GAME LIST (Lobby selection)
 
+    public List<GameParameters> getAvailableGames() {
+        return availableGames != null ? availableGames : Collections.emptyList();
     }
 
-    @Override
-    public void onEventApplied(List<EventEffect> events, CardId cardId) {
-
+    public void setAvailableGames(List<GameParameters> availableGames) {
+        this.availableGames = availableGames != null
+                ? new ArrayList<>(availableGames)
+                : new ArrayList<>();
     }
 
-    @Override
-    public void onGameException(GameException gameException) {
+    // ✅ PLAYERS IN LOBBY
 
+    public List<VirtualTotem> getPlayersInLobby() {
+        return playersInLobby != null ? playersInLobby : Collections.emptyList();
     }
 
-    @Override
-    public void onConnectionToLobby(List<GameParameters> gameParameters) {
-
+    public void setPlayersInLobby(List<VirtualTotem> playersInLobby) {
+        this.playersInLobby = playersInLobby != null
+                ? new ArrayList<>(playersInLobby)
+                : new ArrayList<>();
     }
 
-    @Override
-    public void onNewPlayerConnected(VirtualTotem totem) {
-
+    public void addPlayerInLobby(VirtualTotem totem) {
+        if (playersInLobby != null) {
+            playersInLobby.add(totem);
+        }
     }
 
-    @Override
-    public void onAcceptedConnection(Totem totem) {
-
+    public void removePlayerFromLobby(VirtualTotem totem) {
+        if (playersInLobby != null) {
+            playersInLobby.remove(totem);
+        }
     }
 
-    @Override
-    public void onNewPlayerState(PlayerState playerState, VirtualTotem totem) {
+    // ✅ SCORING (fine partita)
 
+    public ScoringResultsDTO getScoringResults() {
+        return scoringResults;
     }
 
-    @Override
-    public void onSocketConnectionError() {
-
+    public void setScoringResults(ScoringResultsDTO scoringResults) {
+        this.scoringResults = scoringResults;
     }
 
-    @Override
-    public void onConnectionError(ConnectionErrorType connectionErrorType) {
+    // ✅ DATABASE SCOREBOARD
 
+    public List<GameResultEntry> getDatabaseResults() {
+        return databaseResults != null ? databaseResults : Collections.emptyList();
     }
 
-    @Override
-    public void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
-
+    public void setDatabaseResults(List<GameResultEntry> databaseResults) {
+        this.databaseResults = databaseResults != null
+                ? new ArrayList<>(databaseResults)
+                : new ArrayList<>();
     }
 
-    @Override
-    public void onSelectedGameLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
+    // ✅ SELECTED PLAYER (GUI interazioni)
 
+    public String getSelectedPlayer() {
+        return selectedPlayer;
     }
- */
 
+    public void setSelectedPlayer(String selectedPlayer) {
+        this.selectedPlayer = selectedPlayer;
+    }
 }

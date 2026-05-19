@@ -82,4 +82,7 @@ public class GuiRouter {
         this.connectionToServer = connectionToServer;
     }
 
+    public IConnectionToServer getConnectionToServer() {
+        return connectionToServer;
+    }
 }

@@ -4,7 +4,6 @@ import it.polimi.ingsw.am38.card.characters.CharacterType;
 import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualScoringTable;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.utilities.Invention;
 
@@ -14,9 +13,8 @@ import java.util.Map;
 
 public class ViewPlayer {
 
-    VirtualTotem totem;
 
-    public void print(VirtualPlayerHand playerHand) {
+    public static void print(VirtualPlayerHand playerHand) {
 
         System.out.println("\n=== PLAYER HAND ===\n");
 
@@ -28,10 +26,9 @@ public class ViewPlayer {
         VirtualScoringTable scoringTable = playerHand.getScoringTable();
 
         printScoringTableSummary(scoringTable);
-        printCharactersSummary(scoringTable);
+        printCharactersSummary(scoringTable, playerHand);
         printCardAttributes(playerHand);
 
-        totem =  playerHand.getTotem();
     }
 
     private static void printScoringTableSummary(VirtualScoringTable scoringTable) {
@@ -68,7 +65,7 @@ public class ViewPlayer {
         }
     }
 
-    private void printCharactersSummary(VirtualScoringTable scoringTable) {
+    private static void printCharactersSummary(VirtualScoringTable scoringTable, VirtualPlayerHand playerHand) {
 
         System.out.println("\n=== CHARACTERS ===");
 
@@ -84,7 +81,7 @@ public class ViewPlayer {
         }
 
         if (characterData.isEmpty()) {
-            System.out.println("No characters in " + totem.getPlayerName() + " tribe.");
+            System.out.println("No characters in " + playerHand.getTotem().getPlayerName() + " tribe.");
             return;
         }
 

@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
-public class CliContext implements ClientStateView {
+public class CliContext extends ClientSessionContext {
     private final ClientSessionContext sessionContext;
     private final AtomicReference<CliState> state;
     private final AtomicReference<List<GameParameters>> gameParameters;
