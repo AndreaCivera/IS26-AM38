@@ -67,6 +67,7 @@ public class CliPrinter implements UIUpdater {
             case GAME_LOBBY_NOT_FOUND ->
                     printStream.println("Game lobby not found.");
 
+
             default ->
                     printStream.println("Unknown connection error.");
         }

@@ -33,15 +33,12 @@ public abstract class Building extends Card {
     }
 
     public void onDraw(PlayerHand player, IBuildingOnPlayVisitor buildingVisitor) throws NotEnoughFoodException {
-        if(player.getScoringTable().getFoodPoints().getValue() >= this.requiredFood.getValue()){
-            player.getScoringTable().addFoodPoints(requiredFood);
-            setOwner(player);
-            PrestigePoint point = player.getModifierTable().get(ModifierKey.BONUSBUILDINGENDGAME);
-            point.add(prestigePointBonus);
-            player.getModifierTable().put(ModifierKey.BONUSBUILDINGENDGAME, point);
-            addBuildingOnPlay(buildingVisitor);
-        }
-        else throw new NotEnoughFoodException("Scemo non c'è abbastanza pecunia");
+        player.getScoringTable().addFoodPoints(requiredFood);
+        setOwner(player);
+        PrestigePoint point = player.getModifierTable().get(ModifierKey.BONUSBUILDINGENDGAME);
+        point.add(prestigePointBonus);
+        player.getModifierTable().put(ModifierKey.BONUSBUILDINGENDGAME, point);
+        addBuildingOnPlay(buildingVisitor);
     }
 
     private void setOwner(PlayerHand owner) {
@@ -68,5 +65,9 @@ public abstract class Building extends Card {
         attributes.put("RequiredFood", requiredFood.getValue());
         attributes.put("EffectName", effectName);
         return attributes;
+    }
+
+    public FoodPoint getRequiredFood() {
+        return requiredFood;
     }
 }

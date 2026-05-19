@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.network.game.gamestate;
 import it.polimi.ingsw.am38.DTO.*;
 import it.polimi.ingsw.am38.board.biddingTrail.BiddingTrail;
 import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
+import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
 import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
 import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
@@ -97,10 +98,28 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
             players.add(hand);
         }
 
+        assignInitialFood();
         gameName = config.getGameName();
         view.updateStartGame(DTOMapper.getDTO(this));
     }
 
+    private void assignInitialFood() {
+        for (int i = 0; i < players.size(); i++) {
+            PlayerHand player = players.get(i);
+
+            int foodToGive;
+
+            if (i == 0) {
+                foodToGive = 2;
+            } else if (i == 1 || i == 2) {
+                foodToGive = 3;
+            } else {
+                foodToGive = 4;
+            }
+
+            player.getScoringTable().addFoodPoints(new FoodPoint(foodToGive));
+        }
+    }
     private void registerPlayer(PlayerHand p) {
         eventEnabler.addPlayerAsListener(p);
         endGameEnabler.addPlayerListener(p);
@@ -149,8 +168,14 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     public void notifyChooseCard(List<Characters> characters,
                                  List<Building> buildings,
                                  Totem totem) {
+        PlayerHand playerHand = players.stream().filter(p -> p.getTotem().equals(totem)).findFirst().get();
+
+        if(!validateFoodBuildingRequirement(buildings, playerHand)){
+           throw new GameException("Not enough pecunia", ErrorType.NOT_ENOUGH_FOOD_FOR_BUILDING, totem);
+        }
 
         prepareNextTurnIfNeeded();
+
 
         validateTurn(totem);
 
@@ -175,8 +200,8 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         }
 
         sendDTOUpdate(totem, safeChars, safeBuild);
-
         playerOrder.remove(0);
+
     }
 
     private void prepareNextTurnIfNeeded() {
@@ -234,6 +259,19 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
     private boolean isValidExtraChoice(List<Characters> c, List<Building> b) {
         return c.size() + b.size() == 1;
+    }
+
+    private boolean validateFoodBuildingRequirement(List<Building> selectedBuildings, PlayerHand player){
+        if(selectedBuildings.isEmpty()){
+            return true;
+        }
+
+        for(Building building : selectedBuildings){
+            if(building.getRequiredFood().getValue() > player.getScoringTable().getFoodPoints().getValue()){
+                return false;
+            }
+        }
+        return true;
     }
 
     private void sendDTOUpdate(Totem t,
