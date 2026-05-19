@@ -35,9 +35,9 @@ public final class CardCatalog {
                 new Builder(1, new FoodPoint(-1), new PrestigePoint(2),
                         CardId.BUILDER_E1_FOOD_MINUS_1_PRESTIGE_2));
 
-        CARDS.put(CardId.BUILDER_E1_FOOD_MINUS_2_PRESTIGE_1,
+        CARDS.put(CardId.BUILDER_E1_FOOD_MINUS_2_PRESTIGE_1_5P,
                 new Builder(1, new FoodPoint(-2), new PrestigePoint(1),
-                        CardId.BUILDER_E1_FOOD_MINUS_2_PRESTIGE_1));
+                        CardId.BUILDER_E1_FOOD_MINUS_2_PRESTIGE_1_5P));
 
 
         // ================= SHAMANS =================
@@ -47,12 +47,16 @@ public final class CardCatalog {
         CARDS.put(CardId.SHAMAN_E1_STAR_2,
                 new Shaman(1, 2, CardId.SHAMAN_E1_STAR_2));
 
+        CARDS.put(CardId.SHAMAN_E1_STAR_1_4P,
+                new Shaman(1, 1,CardId.SHAMAN_E1_STAR_1_4P));
+
+        CARDS.put(CardId.SHAMAN_E1_STAR_2_5P,
+                new Shaman(1, 2, CardId.SHAMAN_E1_STAR_2_5P));
+
 
         // ================= HUNTERS =================
         CARDS.put(CardId.HUNTER_E1_NO_BONUS_MAN,
                 new Hunter(1, false, CardId.HUNTER_E1_NO_BONUS_MAN));
-        CARDS.put(CardId.HUNTER_E1_NO_BONUS_BOY,
-                new Hunter(1, false, CardId.HUNTER_E1_NO_BONUS_BOY));
 
         CARDS.put(CardId.HUNTER_E1_WITH_BONUS_MAN,
                 new Hunter(1, true, CardId.HUNTER_E1_WITH_BONUS_MAN));
@@ -60,11 +64,15 @@ public final class CardCatalog {
                 new Hunter(1, true, CardId.HUNTER_E1_WITH_BONUS_BOY));
         CARDS.put(CardId.HUNTER_E1_NO_BONUS_MAN_3P,
                 new Hunter(1, true, CardId.HUNTER_E1_NO_BONUS_MAN_3P));
+        CARDS.put(CardId.HUNTER_E1_NO_BONUS_BOY_3P,
+                new Hunter(1, false, CardId.HUNTER_E1_NO_BONUS_BOY_3P));
 
 
         // ================= ARTIST =================
-        CARDS.put(CardId.ARTIST_E1_WOMAN,
-                new Artist(1, CardId.ARTIST_E1_WOMAN));
+        CARDS.put(CardId.ARTIST_E1_WOMAN_A,
+                new Artist(1, CardId.ARTIST_E1_WOMAN_A));
+        CARDS.put(CardId.ARTIST_E1_WOMAN_B,
+                new Artist(1, CardId.ARTIST_E1_WOMAN_B));
         CARDS.put(CardId.ARTIST_E1_MAN,
                 new Artist(1, CardId.ARTIST_E1_MAN));
         CARDS.put(CardId.ARTIST_E1_MAN_3P,
@@ -183,44 +191,53 @@ public final class CardCatalog {
                         CardId.BUILDER_E2_FOOD_MINUS_1_PRESTIGE_2_3P));
 
 
-// -------- SHAMANS --------
+        // -------- SHAMANS --------
         CARDS.put(CardId.SHAMAN_E2_STAR_1_5P,
                 new Shaman(2, 1, CardId.SHAMAN_E2_STAR_1_5P));
 
-        CARDS.put(CardId.SHAMAN_E2_STAR_2,
-                new Shaman(2, 2, CardId.SHAMAN_E2_STAR_2));
+        CARDS.put(CardId.SHAMAN_E2_STAR_2_A,
+                new Shaman(2, 2, CardId.SHAMAN_E2_STAR_2_A));
+
+        CARDS.put(CardId.SHAMAN_E2_STAR_2_B,
+                new Shaman(2, 2, CardId.SHAMAN_E2_STAR_2_B));
 
         CARDS.put(CardId.SHAMAN_E2_STAR_2_5P,
                 new Shaman(2, 2, CardId.SHAMAN_E2_STAR_2_5P));
 
-// -------- HUNTERS --------
+        // -------- HUNTERS --------
         CARDS.put(CardId.HUNTER_E2_NO_BONUS_BOY,
                 new Hunter(2, false, CardId.HUNTER_E2_NO_BONUS_BOY));
 
         CARDS.put(CardId.HUNTER_E2_NO_BONUS_MAN,
-                new Hunter(2, true, CardId.HUNTER_E2_NO_BONUS_MAN));
+                new Hunter(2, false, CardId.HUNTER_E2_NO_BONUS_MAN));
 
-        CARDS.put(CardId.HUNTER_E2_WITH_BONUS_3P,
-                new Hunter(2, false, CardId.HUNTER_E2_WITH_BONUS_3P));
+        CARDS.put(CardId.HUNTER_E2_WITH_BONUS_BOY_3P,
+                new Hunter(2, true, CardId.HUNTER_E2_WITH_BONUS_BOY_3P));
 
         CARDS.put(CardId.HUNTER_E2_WITH_BONUS_MAN,
                 new Hunter(2, true, CardId.HUNTER_E2_WITH_BONUS_MAN));
 
         CARDS.put(CardId.HUNTER_E2_WITH_BONUS_BOY_4P,
-                new Hunter(2, false, CardId.HUNTER_E2_WITH_BONUS_BOY_4P));
+                new Hunter(2, true, CardId.HUNTER_E2_WITH_BONUS_BOY_4P));
 
-        CARDS.put(CardId.HUNTER_E2_WITH_BONUS_MAN_5P,
-                new Hunter(2, true, CardId.HUNTER_E2_WITH_BONUS_MAN_5P));
+        CARDS.put(CardId.HUNTER_E2_NO_BONUS_MAN_5P,
+                new Hunter(2, false, CardId.HUNTER_E2_NO_BONUS_MAN_5P));
 
 
         // -------- ARTIST --------
         CARDS.put(CardId.ARTIST_E2_WOMAN,
                 new Artist(2, CardId.ARTIST_E2_WOMAN));
 
-        CARDS.put(CardId.ARTIST_E2_MAN,
-                new Artist(2, CardId.ARTIST_E2_MAN));
+        CARDS.put(CardId.ARTIST_E2_MAN_A,
+                new Artist(2, CardId.ARTIST_E2_MAN_A));
 
-    // -------- PICKER --------
+        CARDS.put(CardId.ARTIST_E2_MAN_B,
+                new Artist(2, CardId.ARTIST_E2_MAN_B));
+
+        CARDS.put(CardId.ARTIST_E2_WOMAN_3P,
+                new Artist(2, CardId.ARTIST_E2_WOMAN_3P));
+
+        // -------- PICKER --------
         CARDS.put(CardId.PICKER_E2_WOMAN,
                 new Picker(2, CardId.PICKER_E2_WOMAN));
 
@@ -233,7 +250,7 @@ public final class CardCatalog {
         CARDS.put(CardId.PICKER_E2_MAN_5P,
                 new Picker(2, CardId.PICKER_E2_MAN_5P));
 
-// -------- INVENTORS --------
+        // -------- INVENTORS --------
         CARDS.put(CardId.INVENTOR_E2_TOYMAKING,
                 new Inventor(2, Invention.TOYMAKING, CardId.INVENTOR_E2_TOYMAKING));
 
@@ -253,7 +270,7 @@ public final class CardCatalog {
                 new Inventor(2, Invention.FISHING, CardId.INVENTOR_E2_FISHING_4P));
 
 
-// -------- EVENTS --------
+        // -------- EVENTS --------
         CARDS.put(CardId.EVENT_E2_HUNTING,
                 new Hunting(2, 2, 1, CardId.EVENT_E2_HUNTING));
 
@@ -267,7 +284,7 @@ public final class CardCatalog {
                 new Starvation(2, -2, CardId.EVENT_E2_STARVATION));
 
 
-// -------- BUILDINGS ERA 2 --------
+        // -------- BUILDINGS ERA 2 --------
         CARDS.put(CardId.BUILDING_E2_DOUBLE_BUILDER_ENDGAME,
                 new BuildingOnEndGameEffect(2,
                         new PrestigePoint(4),
@@ -335,22 +352,30 @@ public final class CardCatalog {
                         CardId.BUILDER_E3_FOOD_MINUS_2_PRESTIGE_2));
 
         CARDS.put(CardId.BUILDER_E3_FOOD_MINUS_1_PRESTIGE_4_5P,
-                new Builder(3, new FoodPoint(-2), new PrestigePoint(2),
+                new Builder(3, new FoodPoint(-1), new PrestigePoint(4),
                         CardId.BUILDER_E3_FOOD_MINUS_1_PRESTIGE_4_5P));
 
-// -------- SHAMANS --------
+        // -------- SHAMANS --------
         CARDS.put(CardId.SHAMAN_E3_STAR_2_3P,
                 new Shaman(3, 2, CardId.SHAMAN_E3_STAR_2_3P));
 
-        CARDS.put(CardId.SHAMAN_E3_STAR_3,
-                new Shaman(3, 3, CardId.SHAMAN_E3_STAR_3));
+        CARDS.put(CardId.SHAMAN_E3_STAR_3_A,
+                new Shaman(3, 3, CardId.SHAMAN_E3_STAR_3_A));
+
+        CARDS.put(CardId.SHAMAN_E3_STAR_3_B,
+                new Shaman(3, 3, CardId.SHAMAN_E3_STAR_3_B));
 
         CARDS.put(CardId.SHAMAN_E3_STAR_2,
                 new Shaman(3, 2, CardId.SHAMAN_E3_STAR_2));
 
-// -------- HUNTERS --------
-        CARDS.put(CardId.HUNTER_E3_WITH_BONUS_BOY,
-                new Hunter(3, false, CardId.HUNTER_E3_WITH_BONUS_BOY));
+        CARDS.put(CardId.SHAMAN_E3_STAR_2_4P,
+                new Shaman(3, 2, CardId.SHAMAN_E3_STAR_2_4P));
+
+
+
+        // -------- HUNTERS --------
+        CARDS.put(CardId.HUNTER_E3_WITH_BONUS_BOY_5P,
+                new Hunter(3, true, CardId.HUNTER_E3_WITH_BONUS_BOY_5P));
 
         CARDS.put(CardId.HUNTER_E3_NO_BONUS_MAN,
                 new Hunter(3, true, CardId.HUNTER_E3_NO_BONUS_MAN));
@@ -361,17 +386,20 @@ public final class CardCatalog {
         CARDS.put(CardId.HUNTER_E3_WITH_BONUS_MAN,
                 new Hunter(3, true, CardId.HUNTER_E3_WITH_BONUS_MAN));
 
-// -------- ARTIST --------
+        // -------- ARTIST --------
         CARDS.put(CardId.ARTIST_E3_MAN_5P,
                 new Artist(3, CardId.ARTIST_E3_MAN_5P));
 
-        CARDS.put(CardId.ARTIST_E3_WOMAN,
-                new Artist(3, CardId.ARTIST_E3_WOMAN));
+        CARDS.put(CardId.ARTIST_E3_WOMAN_A,
+                new Artist(3, CardId.ARTIST_E3_WOMAN_A));
+
+        CARDS.put(CardId.ARTIST_E3_WOMAN_B,
+                new Artist(3, CardId.ARTIST_E3_WOMAN_B));
 
         CARDS.put(CardId.ARTIST_E3_MAN,
                 new Artist(3, CardId.ARTIST_E3_MAN));
 
-// -------- PICKER --------
+        // -------- PICKER --------
         CARDS.put(CardId.PICKER_E3_WOMAN_5P,
                 new Picker(3, CardId.PICKER_E3_WOMAN_5P));
 
@@ -381,7 +409,7 @@ public final class CardCatalog {
         CARDS.put(CardId.PICKER_E3_WOMAN,
                 new Picker(3, CardId.PICKER_E3_WOMAN));
 
-// -------- INVENTORS --------
+        // -------- INVENTORS --------
         CARDS.put(CardId.INVENTOR_E3_TOYMAKING,
                 new Inventor(3, Invention.TOYMAKING, CardId.INVENTOR_E3_TOYMAKING));
 
@@ -390,6 +418,9 @@ public final class CardCatalog {
 
         CARDS.put(CardId.INVENTOR_E3_FISHING,
                 new Inventor(3, Invention.FISHING, CardId.INVENTOR_E3_FISHING));
+
+        CARDS.put(CardId.INVENTOR_E3_JEWELLERY,
+                new Inventor(3, Invention.JEWELLERY, CardId.INVENTOR_E3_JEWELLERY));
 
         CARDS.put(CardId.INVENTOR_E3_JEWELLERY_4P,
                 new Inventor(3, Invention.JEWELLERY, CardId.INVENTOR_E3_JEWELLERY_4P));
@@ -405,14 +436,14 @@ public final class CardCatalog {
         CARDS.put(CardId.EVENT_E3_HUNTING,
                 new Hunting(3, 3, 1, CardId.EVENT_E3_HUNTING));
 
-        CARDS.put(CardId.EVENT_E3_SHAMANIC_RITUAL,
-                new ShamanicRitual(3, 15, -7, CardId.EVENT_E3_SHAMANIC_RITUAL));
+        CARDS.put(CardId.EVENT_E3_SHAMANIC_RITUAL_FINAL,
+                new ShamanicRitual(3, 15, -7, CardId.EVENT_E3_SHAMANIC_RITUAL_FINAL));
 
         CARDS.put(CardId.EVENT_E3_CAVE_PAINTING,
                 new CavePainting(3, 3, -2, 2, 3, CardId.EVENT_E3_CAVE_PAINTING));
 
-        CARDS.put(CardId.EVENT_E3_STARVATION,
-                new Starvation(3, -3, CardId.EVENT_E3_STARVATION));
+        CARDS.put(CardId.EVENT_E3_STARVATION_FINAL,
+                new Starvation(3, -3, CardId.EVENT_E3_STARVATION_FINAL));
 
 
         // -------- BUILDINGS ERA 3 --------

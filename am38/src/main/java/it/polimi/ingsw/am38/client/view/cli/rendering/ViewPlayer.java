@@ -17,6 +17,7 @@ public class ViewPlayer {
     VirtualTotem totem;
 
     public void print(VirtualPlayerHand playerHand) {
+        totem =  playerHand.getTotem();
 
         System.out.println("\n=== PLAYER HAND ===\n");
 
@@ -30,8 +31,6 @@ public class ViewPlayer {
         printScoringTableSummary(scoringTable);
         printCharactersSummary(scoringTable);
         printCardAttributes(playerHand);
-
-        totem =  playerHand.getTotem();
     }
 
     private static void printScoringTableSummary(VirtualScoringTable scoringTable) {
