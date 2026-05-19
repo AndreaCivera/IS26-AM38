@@ -43,7 +43,7 @@ public class CliBootstrap {
 
             CommandParser commandParser = new CommandParser();
 
-            CardSelectionResolver resolver = new CardSelectionResolver(cliContext);
+            CardSelectionResolver resolver = new CardSelectionResolver(context);
 
             CliController controller = new CliController(
                     cliContext,

@@ -356,4 +356,70 @@ public class PlayerTurnObserverTest {
 
         assertEquals(initialCharacters + 1, newCharacters);
     }
+    @Test
+    void applyPlayerTurn_lastReturningPlayerShouldPayOneFoodIfPossible() {
+        Totem firstTotem = new Totem("Player1", ColorType.BLACK);
+        Totem lastTotem = new Totem("Player2", ColorType.WHITE);
+
+        PlayerHand firstPlayer = new PlayerHand(firstTotem);
+        PlayerHand lastPlayer = new PlayerHand(lastTotem);
+
+        lastPlayer.getScoringTable().addFoodPoints(new FoodPoint(1));
+
+        PlayerTurnObserver observer = new PlayerTurnObserver(new TestBuildingVisitor());
+        observer.addPlayerAsListener(firstPlayer);
+        observer.addPlayerAsListener(lastPlayer);
+
+        BiddingTrail biddingTrail = new BiddingTrail();
+        biddingTrail.init(new GameConfiguration(2, BigInteger.ONE, "game1", null));
+
+        biddingTrail.placeTotem(firstTotem, 1);
+        biddingTrail.placeTotem(lastTotem, 2);
+
+        observer.addBiddingTrailAsListener(biddingTrail);
+        observer.addCardOnBoardAsListener(new FakeCardOnBoard());
+
+        observer.applyPlayerTurn(new ArrayList<>(), new ArrayList<>(), firstTotem);
+
+        int foodBeforeLastTurn = lastPlayer.getScoringTable().getFoodPoints().getValue();
+
+        observer.applyPlayerTurn(new ArrayList<>(), new ArrayList<>(), lastTotem);
+
+        assertEquals(
+                foodBeforeLastTurn - 1,
+                lastPlayer.getScoringTable().getFoodPoints().getValue()
+        );
+    }
+    @Test
+    void applyPlayerTurn_lastReturningPlayerShouldLosePrestigeIfHasNoFood() {
+        Totem firstTotem = new Totem("Player1", ColorType.BLACK);
+        Totem lastTotem = new Totem("Player2", ColorType.WHITE);
+
+        PlayerHand firstPlayer = new PlayerHand(firstTotem);
+        PlayerHand lastPlayer = new PlayerHand(lastTotem);
+
+        PlayerTurnObserver observer = new PlayerTurnObserver(new TestBuildingVisitor());
+        observer.addPlayerAsListener(firstPlayer);
+        observer.addPlayerAsListener(lastPlayer);
+
+        BiddingTrail biddingTrail = new BiddingTrail();
+        biddingTrail.init(new GameConfiguration(2, BigInteger.ONE, "game1", null));
+
+        biddingTrail.placeTotem(firstTotem, 1);
+        biddingTrail.placeTotem(lastTotem, 2);
+
+        observer.addBiddingTrailAsListener(biddingTrail);
+        observer.addCardOnBoardAsListener(new FakeCardOnBoard());
+
+        observer.applyPlayerTurn(new ArrayList<>(), new ArrayList<>(), firstTotem);
+
+        int prestigeBeforeLastTurn = lastPlayer.getScoringTable().getPrestigePoints().getValue();
+
+        observer.applyPlayerTurn(new ArrayList<>(), new ArrayList<>(), lastTotem);
+
+        assertEquals(
+                prestigeBeforeLastTurn - 2,
+                lastPlayer.getScoringTable().getPrestigePoints().getValue()
+        );
+    }
 }
