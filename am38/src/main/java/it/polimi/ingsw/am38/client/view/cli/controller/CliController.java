@@ -12,6 +12,7 @@ import it.polimi.ingsw.am38.client.view.cli.input.ParsedCommand;
 import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewBottomRow;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewUpperRow;
+import it.polimi.ingsw.am38.client.view.cli.resolver.CardPickPermissionResolver;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardSelection;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardSelectionResolver;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
@@ -19,6 +20,7 @@ import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
 import it.polimi.ingsw.am38.client.view.cli.rendering.BiddingTrailView;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewPlayer;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
+import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.utilities.CardId;
 
 import java.rmi.RemoteException;
@@ -30,15 +32,18 @@ public class CliController {
     private final CliContext cliContext;
     private final IConnectionToServer connectionToServer;
     private final CardSelectionResolver cardSelectionResolver;
+    private final CardPickPermissionResolver cardPickPermissionResolver;
 
     private final Map<Class<? extends ParsedCommand>, Consumer<ParsedCommand>> handlers = new HashMap<>();
 
     public CliController(CliContext cliContext,
                          IConnectionToServer connectionToServer,
-                         CardSelectionResolver cardSelectionResolver) {
+                         CardSelectionResolver cardSelectionResolver,
+                         CardPickPermissionResolver cardPickPermissionResolver) {
         this.connectionToServer = connectionToServer;
         this.cliContext = cliContext;
         this.cardSelectionResolver = cardSelectionResolver;
+        this.cardPickPermissionResolver = cardPickPermissionResolver;
         initHandlers();
     }
 
@@ -136,6 +141,7 @@ public class CliController {
                 position <cell>                         choose a BiddingTrail cell, example: position A
                 pick <upper/lower> <n>                  pick a card, example: pick upper 2
                 quit                                    exit
+                reconnect                               reconnect to game
                 """);
     }
 
@@ -148,8 +154,11 @@ public class CliController {
             System.err.println("You cannot place your totem now");
             return;
         }
-
-        connectionToServer.setPosition(parsedCommand.biddingCellPosition());
+        try {
+            connectionToServer.setPosition(parsedCommand.biddingCellPosition());
+        } catch (GameException e) {
+            System.err.println("Game exception: " + e.getErrorType());
+        }
     }
 
     private void handlePickCard(PickCardCommand parsedCommand) {
@@ -159,6 +168,8 @@ public class CliController {
         }
 
         try {
+            cardPickPermissionResolver.validatePicks(parsedCommand.picks());
+
             List<CardDTO> selectedCharacters = new ArrayList<>();
             List<CardDTO> selectedBuildings = new ArrayList<>();
             Set<CardPickInput> alreadyPicked = new HashSet<>();
@@ -180,7 +191,7 @@ public class CliController {
 
             connectionToServer.chooseCard(selectedCharacters, selectedBuildings);
 
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             System.err.println("Invalid selection: " + e.getMessage());
         }
     }
