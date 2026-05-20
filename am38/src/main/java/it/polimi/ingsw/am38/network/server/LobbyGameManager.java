@@ -27,7 +27,6 @@ public class LobbyGameManager {
         initFromConfig();
     }
 
-    // ✅ Inizializzazione
     private void initFromConfig() {
         try {
             ConfigLoader config = new ConfigLoader("config.properties");
@@ -44,7 +43,7 @@ public class LobbyGameManager {
                 }
 
                 GameParameters params = new GameParameters(maxPlayers, name);
-                LobbyGame lobby = new LobbyGame(params);
+                LobbyGame lobby = new LobbyGame(params, this);
 
                 gameConfigurations.put(params, lobby);
                 gameIdMap.put(name, lobby);
@@ -58,14 +57,8 @@ public class LobbyGameManager {
         }
     }
 
-    // ✅ API
-
     public List<GameParameters> getAllGamesAsList() {
         return new ArrayList<>(gameConfigurations.keySet());
-    }
-
-    public List<LobbyGame> getLobbies() {
-        return new ArrayList<>(gameConfigurations.values());
     }
 
     public LobbyGame getGameById(String id) throws ConnectionException {
@@ -82,12 +75,21 @@ public class LobbyGameManager {
     }
 
     public void addNewGameLobby(GameParameters gameParameters) {
-        LobbyGame lobbyGame = new LobbyGame(gameParameters);
+        LobbyGame lobbyGame = new LobbyGame(gameParameters, this);
 
         gameConfigurations.put(gameParameters, lobbyGame);
         gameIdMap.put(gameParameters.gameName(), lobbyGame);
 
         gameExecutor.submit(lobbyGame);
+    }
+
+    public void removeLobby(GameParameters params) {
+        LobbyGame lobby = gameConfigurations.remove(params);
+
+        if (lobby != null) {
+            gameIdMap.remove(params.gameName());
+            System.out.println("[MANAGER] Lobby removed: " + params.gameName());
+        }
     }
 
     public void shutdown() {

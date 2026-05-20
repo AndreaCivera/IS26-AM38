@@ -17,6 +17,7 @@ import it.polimi.ingsw.am38.network.game.gamevent.event.*;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.request.EventQueue;
 import it.polimi.ingsw.am38.network.request.IGameEventReceiver;
+import it.polimi.ingsw.am38.network.server.LobbyGameManager;
 import it.polimi.ingsw.am38.network.server.RmiClientHandler;
 import it.polimi.ingsw.am38.network.server.SocketClientHandler;
 import it.polimi.ingsw.am38.network.update.RMIConnection;
@@ -33,15 +34,19 @@ public class LobbyGame implements Runnable {
 
     private SessionManager sessionManager;
     private EventQueue eventQueue;
-    private final GameParameters gameParameters;
-    private final IGameEventReceiver messageReceiver;
-    private final ConnectionBroadcaster connectionBroadcaster;
+    private GameParameters gameParameters;
+    private IGameEventReceiver messageReceiver;
+    private ConnectionBroadcaster connectionBroadcaster;
     private boolean gameStarted = false;
     private TimeoutManager timeoutManager;
 
-    private final Map<Class<? extends GameEvent>, IEventHandlerMethod<? extends GameEvent>> gameEventReceivers;
+    private final LobbyGameManager lobbyGameManager;
 
-    public LobbyGame(GameParameters gameParameters) {
+
+    private Map<Class<? extends GameEvent>, IEventHandlerMethod<? extends GameEvent>> gameEventReceivers;
+
+    public LobbyGame(GameParameters gameParameters, LobbyGameManager lobbyGameManager) {
+        this.lobbyGameManager = lobbyGameManager;
         this.sessionManager = new SessionManager();
         this.gameEventReceivers = new HashMap<>();
         initGameEventReceiver();
@@ -287,14 +292,33 @@ public class LobbyGame implements Runnable {
     }
 
     public void onPlayerDisconnected(Totem totem){
-        if(gameStarted) {
-            addGameEvent(new PlayerDisconnected(totem));
+
+        if (gameStarted) {
             sessionManager.makePlayerDisconnected(totem);
-        }
-        else {
+            addGameEvent(new PlayerDisconnected(totem));
+        } else {
             sessionManager.removePlayer(totem);
             connectionBroadcaster.updatePlayerDisconnected(new TotemDTO(totem));
         }
+
+        if (!sessionManager.isLobbyAlive()) {
+            destroyLobby();
+        }
+    }
+
+
+    private void destroyLobby() {
+        System.out.println("[LOBBY] Destroying lobby: " + gameParameters.gameName());
+
+        // interrompi il thread
+        Thread.currentThread().interrupt();
+
+        if (timeoutManager != null) {
+            timeoutManager.stop();
+        }
+
+        // rimuovi dal manager
+        lobbyGameManager.removeLobby(gameParameters);
     }
 
     public void onPlayerReconnected(Totem totem) throws ConnectionException {
