@@ -7,6 +7,7 @@ module it.polimi.ingsw.am38 {
     requires java.sql;
     requires java.rmi;
     exports it.polimi.ingsw.am38.network.api;
+    exports it.polimi.ingsw.am38.gui;
     requires jdk.compiler;
     requires com.fasterxml.jackson.datatype.jsr310;
 
@@ -32,5 +33,6 @@ module it.polimi.ingsw.am38 {
     opens it.polimi.ingsw.am38.client.network.socket to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.client.network.handlemessage to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.client.network.reconnection to com.fasterxml.jackson.databind;
+    opens it.polimi.ingsw.am38.gui to javafx.graphics;
 
 }
