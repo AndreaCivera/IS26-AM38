@@ -39,4 +39,6 @@ build/
 .DS_Store
 
 ### Games file ###
-totem.token
+session.json
+
+###//Tom.Puzza.json

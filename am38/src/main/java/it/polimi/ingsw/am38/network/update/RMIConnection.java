@@ -198,4 +198,29 @@ public class RMIConnection implements IConnection {
         });
     }
 
+    @Override
+    public void updatePlayerReconnected(TotemDTO totemDTO) {
+        safeCall(() -> {
+            try{
+                callback.updatePlayerReconnected(totemDTO);
+            }
+            catch (RemoteException e) {
+                throw new RuntimeException(e);
+            }
+        });
+    }
+
+    @Override
+    public void updatePlayerDisconnected(TotemDTO totemDTO) {
+        safeCall(() -> {
+            try {
+                callback.updatePlayerDisconnected(totemDTO
+                );
+            }
+            catch (RemoteException e) {
+                throw new RuntimeException(e);
+            }
+        });
+    }
+
 }

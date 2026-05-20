@@ -120,4 +120,12 @@ public class SessionManager {
         s.closeSession();
     }
 
+    public Boolean isLobbyAlive() {
+        for (PlayerSession s : sessions.values()) {
+            if (!s.isDisconnected()) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

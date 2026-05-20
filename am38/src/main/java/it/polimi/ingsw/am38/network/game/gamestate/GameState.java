@@ -324,6 +324,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         if (!playerOrder.contains(totem)) {
             playerOrder.add(totem);
         }
+        view.updatePlayerReconnected(new TotemDTO(totem));
     }
 
     // =========================

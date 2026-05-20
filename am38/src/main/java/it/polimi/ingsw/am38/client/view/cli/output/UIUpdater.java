@@ -43,6 +43,8 @@ public interface UIUpdater {
 
     void onPlayerDisconnected(VirtualTotem totem);
 
+    void onPlayerReconnected(VirtualTotem totem);
+
     void onShowLobby(List<GameParameters> gameParametersList);
 
     void onEventApplied(List<EventEffect> eventEffects, CardId cardId);

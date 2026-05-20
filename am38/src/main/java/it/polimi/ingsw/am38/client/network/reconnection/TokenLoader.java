@@ -18,6 +18,8 @@ public class TokenLoader {
 
     public static synchronized void writeToken(ConnectionToken token, String fileName) {
         File file = new File(fileName);
+        System.out.println("[DEBUG] Scrittura file: " + file.getAbsolutePath());
+
 
         try {
             File parent = file.getParentFile();
