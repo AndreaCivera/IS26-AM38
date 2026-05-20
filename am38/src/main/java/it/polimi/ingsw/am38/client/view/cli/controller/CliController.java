@@ -19,10 +19,8 @@ import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
 import it.polimi.ingsw.am38.client.view.cli.rendering.BiddingTrailView;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewPlayer;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
-import it.polimi.ingsw.am38.network.ConfigLoader;
 import it.polimi.ingsw.am38.utilities.CardId;
 
-import java.io.IOException;
 import java.rmi.RemoteException;
 import java.util.*;
 import java.util.function.Consumer;
@@ -287,6 +285,8 @@ public class CliController {
 
     }
 
+    private static final String SESSION_FILE = "sessions.json";
+
     private void reconnectWithToken(ConnectionToken token) {
 
         if (token == null) {
@@ -319,15 +319,10 @@ public class CliController {
         if (cliContext.getState() != CliState.MAIN_MENU) {
             System.err.println("You cannot reconnect because you are not in main menu.");
         }
-
         try {
-            String fileName =
-                    new ConfigLoader("config.properties")
-                            .getString("network.client.sessionfile");
+            TokenLoader.purgeExpired(SESSION_FILE);
 
-            TokenLoader.purgeExpired(fileName);
-
-            List<ConnectionToken> tokens = TokenLoader.loadTokens(fileName);
+            List<ConnectionToken> tokens = TokenLoader.loadTokens(SESSION_FILE);
 
             if (tokens.isEmpty()) {
                 System.err.println("No saved sessions found.");
@@ -353,8 +348,6 @@ public class CliController {
             System.err.println("Reconnection failed: " + e.getMessage());
             cliContext.setState(CliState.MAIN_MENU);
 
-        } catch (IOException e) {
-            System.err.println("Network connection failed: " + e.getMessage());
         }
     }
 
@@ -364,14 +357,9 @@ public class CliController {
         }
 
         try {
-            String fileName =
-                    new ConfigLoader("config.properties")
-                            .getString("network.client.sessionfile");
+            TokenLoader.purgeExpired(SESSION_FILE);
 
-
-            TokenLoader.purgeExpired(fileName);
-
-            List<ConnectionToken> tokens = TokenLoader.loadTokens(fileName);
+            List<ConnectionToken> tokens = TokenLoader.loadTokens(SESSION_FILE);
 
             if (tokens.isEmpty()) {
                 System.err.println("No saved sessions found.");
@@ -394,8 +382,6 @@ public class CliController {
             System.err.println("Reconnection failed: " + e.getMessage());
             cliContext.setState(CliState.MAIN_MENU);
 
-        } catch (IOException e) {
-            System.err.println("Network connection failed: " + e.getMessage());
         }
     }
 }

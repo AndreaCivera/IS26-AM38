@@ -145,7 +145,7 @@ public class ViewPlayer {
             case BUILDER -> "Builders";
             case HUNTER -> "Hunters";
             case ARTIST -> "Artists";
-            case PICKER -> "Gatherers";
+            case PICKER -> "Pickers";
             case INVENTOR -> "Inventors";
         };
     }
