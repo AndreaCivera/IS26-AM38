@@ -72,10 +72,8 @@ public class BiddingTrail implements IBiddingTrail{
     public void placeTotem(Totem totem, int position){
         BiddingCell selectedCell = getCell(position);
 
-        if(selectedCell==null){ throw new IllegalArgumentException("Cell is null"); }
-
-        if(!selectedCell.isFree()){
-            throw new GameException("CollegaAurora smells not good",ErrorType.NO_VALID_POSITION, totem);
+        if(selectedCell == null || !selectedCell.isFree()){
+            throw new GameException("The position you've chosen is not valid :D",ErrorType.NO_VALID_POSITION, totem);
         }
         selectedCell.placeTotem(totem);
     }

@@ -94,7 +94,7 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
 
     @Override
     public void updateGameException(GameException ex) {
-        broadcast(conn -> {conn.updateError(ex);});
+        sessionManager.getConnection(ex.getTotem()).updateError(ex);
     }
 
     @Override

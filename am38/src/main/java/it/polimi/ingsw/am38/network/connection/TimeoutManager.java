@@ -41,6 +41,7 @@ public class TimeoutManager{
     }
 
     private void handleDisconnect(PlayerSession session) {
+        if(session.isDisconnected()) return;
         lobby.onPlayerDisconnected(session.getTotem());
     }
 

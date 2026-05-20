@@ -20,11 +20,13 @@ import it.polimi.ingsw.am38.network.request.IGameEventReceiver;
 import it.polimi.ingsw.am38.network.server.LobbyGameManager;
 import it.polimi.ingsw.am38.network.server.RmiClientHandler;
 import it.polimi.ingsw.am38.network.server.SocketClientHandler;
+import it.polimi.ingsw.am38.network.servermessage.ErrorConnectionMessage;
 import it.polimi.ingsw.am38.network.update.RMIConnection;
 import it.polimi.ingsw.am38.network.update.TCPConnection;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.math.BigInteger;
 import java.net.Socket;
 import java.rmi.RemoteException;
@@ -87,8 +89,15 @@ public class LobbyGame implements Runnable {
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 break;
-            } catch (ConnectionException | SocketException e) {
-                e.printStackTrace();
+            } catch (SocketException e) {
+                Socket socket = e.getSocket();
+                try{
+                    PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+                    out.println(new ErrorConnectionMessage(new ConnectionException(e.getMessage(), e.getErrorType())));
+                    out.flush();
+                } catch (IOException ex) {
+                    System.err.println("Error sending request to socket: " + ex.getMessage());
+                }
             } catch (Exception e) {
                 e.printStackTrace();
             }

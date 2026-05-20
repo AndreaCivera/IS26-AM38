@@ -296,7 +296,6 @@ public class CliFrontend implements ClientFrontend {
             }
 
             case NO_VALID_POSITION -> {
-
                 outPrinter.onGameException(gameException);
 
                 cliContext.setState(CliState.CHOOSING_POSITION);
