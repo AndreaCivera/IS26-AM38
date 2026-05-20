@@ -13,7 +13,6 @@ import java.util.Collections;
 import java.util.List;
 
 public class GuiContext extends ClientSessionContext {
-/*
     private GuiRouter router;
 
     private VirtualGameState virtualGameState;
@@ -71,8 +70,6 @@ public class GuiContext extends ClientSessionContext {
                 : new ArrayList<>();
     }
 
-    // ✅ PLAYERS IN LOBBY
-
     public List<VirtualTotem> getPlayersInLobby() {
         return playersInLobby != null ? playersInLobby : Collections.emptyList();
     }
@@ -94,8 +91,6 @@ public class GuiContext extends ClientSessionContext {
             playersInLobby.remove(totem);
         }
     }
-
-    // ✅ SCORING (fine partita)
 
     public ScoringResultsDTO getScoringResults() {
         return scoringResults;
@@ -128,5 +123,4 @@ public class GuiContext extends ClientSessionContext {
     }
 
 
- */
 }

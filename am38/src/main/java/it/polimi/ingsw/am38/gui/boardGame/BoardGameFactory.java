@@ -8,9 +8,9 @@ import javafx.scene.Parent;
 
 public class BoardGameFactory implements ViewFactory {
 
-    private final GuiFrontend guiFrontend;
+    private final GuiContext guiFrontend;
 
-    public BoardGameFactory(GuiFrontend guiFrontend) {
+    public BoardGameFactory(GuiContext guiFrontend) {
         this.guiFrontend = guiFrontend;
     }
 

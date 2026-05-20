@@ -54,10 +54,6 @@ public class CreateLobbyView implements GameView {
 
         grid.add(hbButtons, 1, 4);
 
-        // =========================
-        // ✅ AZIONI
-        // =========================
-
         btnConfirm.setOnAction(e -> {
 
             String numeroText = tfNumero.getText();

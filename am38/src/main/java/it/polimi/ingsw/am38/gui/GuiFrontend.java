@@ -1,8 +1,10 @@
 package it.polimi.ingsw.am38.gui;
 
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
+import it.polimi.ingsw.am38.board.biddingTrail.BiddingCell;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.view.ClientFrontend;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualBiddingCell;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.database.GameResultEntry;
@@ -19,11 +21,16 @@ import java.util.List;
 import java.util.Map;
 
 public class GuiFrontend implements ClientFrontend {
+    private final GuiRouter guiRouter;
+    private Totem totem;
+    private final GuiContext guiContext;
 
 
+    public GuiFrontend(GuiContext guiContext) {
+        this.guiRouter = guiRouter;
+        this.guiContext = guiContext;
 
-
-    public GuiFrontend() { }
+    }
 
     public GuiRouter getRouter() {
         return router;
@@ -31,17 +38,21 @@ public class GuiFrontend implements ClientFrontend {
 
     public void setRouter(GuiRouter router) {
         this.router = router;
+
     }
 
 
 
     @Override
     public void onStartGame(VirtualGameState gameState) {
-
+        guiContext.setVirtualGameState(gameState);
     }
 
     @Override
     public void onSetPosition(VirtualTotem totem, Integer position) {
+        VirtualBiddingCell biddingCell = guiContext.getVirtualGameState().getBiddingTrail().getBiddingCells().get(position);
+
+        bi
 
     }
 

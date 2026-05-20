@@ -20,25 +20,25 @@ public class GuiRouter {
 
     private final Stage stage;
     private Scene scene;
-    private final GuiFrontend guiFrontend;
+    private final GuiContext guiContext;
     private IConnectionToServer connectionToServer;
 
     // every View is built by a ViewFactory
     private final Map<Screen, ViewFactory> factories = new EnumMap<>(Screen.class);
 
-    public GuiRouter(Stage stage, GuiFrontend guiFrontend) {
+    public GuiRouter(Stage stage, GuiContext guiContext) {
 
         this.stage = stage;
-        this.guiFrontend = guiFrontend;
+        this.guiContext = guiContext;
 
         this.stage.setTitle("Mesos");
         this.stage.setMaximized(true);
 
-        registerRoutes(guiFrontend);
+        registerRoutes(guiContext);
 
     }
 
-    private void registerRoutes(GuiFrontend guiFrontend) {
+    private void registerRoutes(GuiContext guiContext) {
 
         // ogni view con la sua factory per crearla
         factories.put(Screen.MAIN_MENU, new MainMenuFactory());
