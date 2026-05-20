@@ -55,7 +55,7 @@ public final class CardDescriptionCatalog {
 
         // ==== EVENT ====
         if (CardId.isEvent(id)) {
-            attrs.append(" | ").append(extractEventType(id.name()));
+            attrs.append(" | ").append(CardId.buildEventDescription(id));
         }
 
         return base + attrs;

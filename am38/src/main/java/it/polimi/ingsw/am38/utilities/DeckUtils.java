@@ -42,10 +42,10 @@ public class DeckUtils {
         deck.add(CardCatalog.get(CardId.INVENTOR_E1_WEAPONRY));
 
         // Events
-        deck.add(CardCatalog.get(CardId.EVENT_E1_HUNTING));
-        deck.add(CardCatalog.get(CardId.EVENT_E1_SHAMANIC_RITUAL));
-        deck.add(CardCatalog.get(CardId.EVENT_E1_CAVE_PAINTING));
-        deck.add(CardCatalog.get(CardId.EVENT_E1_STARVATION));
+        deck.add(CardCatalog.get(CardId.EVENT_E1_HUNTING_FOOD_1_PRESTIGE_1));
+        deck.add(CardCatalog.get(CardId.EVENT_E1_SHAMANIC_RITUAL_BONUS_5_MALUS_3));
+        deck.add(CardCatalog.get(CardId.EVENT_E1_CAVE_PAINTING_ARTIST_0_MALUS_2_BONUS_1));
+        deck.add(CardCatalog.get(CardId.EVENT_E1_STARVATION_FOOD1_PRESTIGE_1));
 
         return deck;
     }
@@ -111,10 +111,10 @@ public class DeckUtils {
         deck.add(CardCatalog.get(CardId.INVENTOR_E2_KNOTTING));
 
         // Events
-        deck.add(CardCatalog.get(CardId.EVENT_E2_HUNTING));
-        deck.add(CardCatalog.get(CardId.EVENT_E2_SHAMANIC_RITUAL));
-        deck.add(CardCatalog.get(CardId.EVENT_E2_CAVE_PAINTING));
-        deck.add(CardCatalog.get(CardId.EVENT_E2_STARVATION));
+        deck.add(CardCatalog.get(CardId.EVENT_E2_HUNTING_FOOD_1_PRESTIGE_2));
+        deck.add(CardCatalog.get(CardId.EVENT_E2_SHAMANIC_RITUAL_BONUS_10_MALUS_5));
+        deck.add(CardCatalog.get(CardId.EVENT_E2_CAVE_PAINTING_ARTIST_1_MALUS_2_BONUS_2));
+        deck.add(CardCatalog.get(CardId.EVENT_E2_STARVATION_FOOD_1_PRESTIGE_2));
 
         return deck;
     }
@@ -180,10 +180,10 @@ public class DeckUtils {
         deck.add(CardCatalog.get(CardId.INVENTOR_E3_JEWELLERY));
 
         // Events
-        deck.add(CardCatalog.get(CardId.EVENT_E3_HUNTING));
-        deck.add(CardCatalog.get(CardId.EVENT_E3_SHAMANIC_RITUAL_FINAL));
-        deck.add(CardCatalog.get(CardId.EVENT_E3_CAVE_PAINTING));
-        deck.add(CardCatalog.get(CardId.EVENT_E3_STARVATION_FINAL));
+        deck.add(CardCatalog.get(CardId.EVENT_E3_HUNTING_FOOD_1_PRESTIGE_3));
+        deck.add(CardCatalog.get(CardId.EVENT_E3_SHAMANIC_RITUAL_FINAL_BONUS_15_MALUS_7));
+        deck.add(CardCatalog.get(CardId.EVENT_E3_CAVE_PAINTING_ARTIST_2_MALUS_2_BONUS_3));
+        deck.add(CardCatalog.get(CardId.EVENT_E3_STARVATION_FINAL_FOOD_1_PRESTIGE_3));
 
         return deck;
     }

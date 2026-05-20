@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.board.deck;
 
 import it.polimi.ingsw.am38.card.*;
+import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.exceptions.NoValidEraException;
 
 import java.util.Collections;
@@ -24,6 +25,9 @@ public class Deck {
     }
 
     public Card drawCard() throws NoValidEraException {
+        if (cardList.isEmpty()){
+            throw new NoValidEraException("No valid era found");
+        }
         return cardList.removeFirst();
     }
 
