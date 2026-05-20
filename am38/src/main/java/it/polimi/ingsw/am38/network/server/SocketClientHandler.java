@@ -67,9 +67,6 @@ public class SocketClientHandler implements Runnable {
         }
         catch (Exception e) {
             e.printStackTrace();
-            if (lobbyGame != null && totem != null) {
-                lobbyGame.onPlayerDisconnected(totem);
-            }
         }
         finally {
             System.out.println("CLEANUP CALLED");
