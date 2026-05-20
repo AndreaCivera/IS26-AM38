@@ -2,6 +2,8 @@
 package it.polimi.ingsw.am38.client.virtualmodel;
 
 import it.polimi.ingsw.am38.utilities.CardId;
+
+import java.util.ArrayList;
 import java.util.List;
 
 public class VirtualBottomRow {
@@ -14,9 +16,9 @@ public class VirtualBottomRow {
     public VirtualBottomRow(List<CardId> buildings,
                             List<CardId> events,
                             List<CardId> characters) {
-        this.buildings = buildings;
-        this.events = events;
-        this.characters = characters;
+        this.buildings = new ArrayList<>(buildings);
+        this.events = new ArrayList<>(events);
+        this.characters = new ArrayList<>(characters);
     }
 
     // Getter

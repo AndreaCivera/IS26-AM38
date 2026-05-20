@@ -1,24 +1,19 @@
 package it.polimi.ingsw.am38.board.cardOnBoard;
 
 import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
-import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.buildings.BuildingEffectName;
 import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnCavePainting;
-import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
 import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.card.characters.Hunter;
 import it.polimi.ingsw.am38.card.characters.Inventor;
-import it.polimi.ingsw.am38.card.characters.Shaman;
 import it.polimi.ingsw.am38.card.events.Event;
 import it.polimi.ingsw.am38.card.events.Hunting;
 import it.polimi.ingsw.am38.card.events.ShamanicRitual;
-import it.polimi.ingsw.am38.observers.event.IBuildingEventParserVisitor;
 import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.utilities.Invention;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -89,8 +84,8 @@ class BottomRowTest {
     @Test
     void addBuildingCard(){
 
-        Building building1 = new BuildingOnDrawEffect(2,new PrestigePoint(4), BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW,new FoodPoint(6),CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW);
-        Building building2 = new BuildingOnCavePainting(2,new PrestigePoint(6),BuildingEffectName.CAVE_PAINTING_EVENT,new FoodPoint(5), CardId.BUILDING_E2_CAVE_PAINTING_EVENT);
+        Building building1 = new BuildingOnDrawEffect(2,new PrestigePoint(4), BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW,new FoodPoint(6),CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW_COST_6_PRESTIGE_4);
+        Building building2 = new BuildingOnCavePainting(2,new PrestigePoint(6),BuildingEffectName.CAVE_PAINTING_EVENT,new FoodPoint(5), CardId.BUILDING_E2_CAVE_PAINTING_EVENT_COST_5_PRESTIGE_6);
 
         List<Building> buildings = List.of(building1, building2);
 

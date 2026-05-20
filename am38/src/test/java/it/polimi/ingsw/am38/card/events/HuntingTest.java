@@ -99,7 +99,7 @@ public class HuntingTest extends BaseEventTest{
                 new PrestigePoint(0),
                 BuildingEffectName.HUNTING_EVENT,
                 new FoodPoint(0),
-                CardId.BUILDING_E2_HUNTING_EVENT
+                CardId.BUILDING_E2_HUNTING_EVENT_COST_7_PRESTIGE_2
         );
 
         building.onDraw(playerHand,noOpBuildingVisitor);

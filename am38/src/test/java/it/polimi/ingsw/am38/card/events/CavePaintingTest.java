@@ -57,7 +57,7 @@ public class CavePaintingTest extends BaseEventTest{
                 new PrestigePoint(0),
                 BuildingEffectName.CAVE_PAINTING_EVENT,
                 new FoodPoint(0),
-                CardId.BUILDING_E2_CAVE_PAINTING_EVENT
+                CardId.BUILDING_E2_CAVE_PAINTING_EVENT_COST_5_PRESTIGE_6
         );
         building.onDraw(playerHand, noOpBuildingVisitor);
 

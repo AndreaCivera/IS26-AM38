@@ -49,7 +49,7 @@ public class PlayerTurnObserverTest {
                 new PrestigePoint(0),
                 BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW,
                 new FoodPoint(0),
-                CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW
+                CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW_COST_6_PRESTIGE_4
         );
         int initialStars = playerHand.getModifierTable().get(ModifierKey.SHAMANSTARS);
 
@@ -111,7 +111,7 @@ public class PlayerTurnObserverTest {
                 new PrestigePoint(0),
                 BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW,
                 new FoodPoint(0),
-                CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW
+                CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW_COST_6_PRESTIGE_4
         );
 
         List<Characters> characters = new ArrayList<>();
@@ -177,7 +177,7 @@ public class PlayerTurnObserverTest {
                 new PrestigePoint(0),
                 BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW,
                 new FoodPoint(0),
-                CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW
+                CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW_COST_6_PRESTIGE_4
         );
 
         int initialStars = playerHand.getModifierTable().get(ModifierKey.SHAMANSTARS);
@@ -223,7 +223,7 @@ public class PlayerTurnObserverTest {
                 new PrestigePoint(0),
                 BuildingEffectName.COUPLE_OF_INVENTORS_BONUS_ONDRAW,
                 new FoodPoint(0),
-                CardId.BUILDING_E1_COUPLE_INVENTORS_ONDRAW
+                CardId.BUILDING_E1_COUPLE_INVENTORS_ONDRAW_COST_3_PRESTIGE_4
         );
 
 
@@ -321,7 +321,7 @@ public class PlayerTurnObserverTest {
                 new PrestigePoint(0),
                 BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW,
                 new FoodPoint(0),
-                CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW
+                CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW_COST_6_PRESTIGE_4
         );
 
         Characters character = new Inventor(

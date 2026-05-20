@@ -128,47 +128,47 @@ public final class CardCatalog {
 
 
         // ================= BUILDINGS =================
-        CARDS.put(CardId.BUILDING_E1_IMMUNITY_SHAMANIC_ONDRAW,
+        CARDS.put(CardId.BUILDING_E1_IMMUNITY_SHAMANIC_ONDRAW_COST_5_PRESTIGE_2,
                 new BuildingOnDrawEffect(1,
                         new PrestigePoint(2),
                         BuildingEffectName.IMMUNITY_SHAMANIC_EVENT_ONDRAW,
                         new FoodPoint(2),
-                        CardId.BUILDING_E1_IMMUNITY_SHAMANIC_ONDRAW));
+                        CardId.BUILDING_E1_IMMUNITY_SHAMANIC_ONDRAW_COST_5_PRESTIGE_2));
 
-        CARDS.put(CardId.BUILDING_E1_EXTRA_FOOD_ONDRAW,
+        CARDS.put(CardId.BUILDING_E1_EXTRA_FOOD_ONDRAW_COST_3_PRESTIGE_3,
                 new BuildingOnDrawEffect(1,
                         new PrestigePoint(3),
                         BuildingEffectName.EXTRA_FOOD_BONUS_ONDRAW,
                         new FoodPoint(3),
-                        CardId.BUILDING_E1_EXTRA_FOOD_ONDRAW));
+                        CardId.BUILDING_E1_EXTRA_FOOD_ONDRAW_COST_3_PRESTIGE_3));
 
-        CARDS.put(CardId.BUILDING_E1_CHARACTER_SET_ONDRAW,
+        CARDS.put(CardId.BUILDING_E1_CHARACTER_SET_ONDRAW_COST_4_PRESTIGE_3,
                 new BuildingOnDrawEffect(1,
                         new PrestigePoint(3),
                         BuildingEffectName.CHARACTER_SET_BONUS_ONDRAW,
                         new FoodPoint(4),
-                        CardId.BUILDING_E1_CHARACTER_SET_ONDRAW));
+                        CardId.BUILDING_E1_CHARACTER_SET_ONDRAW_COST_4_PRESTIGE_3));
 
-        CARDS.put(CardId.BUILDING_E1_COUPLE_INVENTORS_ONDRAW,
+        CARDS.put(CardId.BUILDING_E1_COUPLE_INVENTORS_ONDRAW_COST_3_PRESTIGE_4,
                 new BuildingOnDrawEffect(1,
                         new PrestigePoint(4),
                         BuildingEffectName.COUPLE_OF_INVENTORS_BONUS_ONDRAW,
                         new FoodPoint(3),
-                        CardId.BUILDING_E1_COUPLE_INVENTORS_ONDRAW));
+                        CardId.BUILDING_E1_COUPLE_INVENTORS_ONDRAW_COST_3_PRESTIGE_4));
 
-        CARDS.put(CardId.BUILDING_E1_ARTIST_COUNTER_STARVATION,
+        CARDS.put(CardId.BUILDING_E1_ARTIST_COUNTER_STARVATION_COST_5_PRESTIGE_3,
                 new BuildingOnStarvation(1,
                         new PrestigePoint(3),
                         BuildingEffectName.ARTIST_COUNTER_STARVATION_EVENT,
                         new FoodPoint(5),
-                        CardId.BUILDING_E1_ARTIST_COUNTER_STARVATION));
+                        CardId.BUILDING_E1_ARTIST_COUNTER_STARVATION_COST_5_PRESTIGE_3));
 
-        CARDS.put(CardId.BUILDING_E1_PICKER_COUNTER_STARVATION,
+        CARDS.put(CardId.BUILDING_E1_PICKER_COUNTER_STARVATION_COST_4_PRESTIGE_4,
                 new BuildingOnStarvation(1,
                         new PrestigePoint(4),
                         BuildingEffectName.PICKER_COUNTER_STARVATION_EVENT,
                         new FoodPoint(4),
-                        CardId.BUILDING_E1_PICKER_COUNTER_STARVATION));
+                        CardId.BUILDING_E1_PICKER_COUNTER_STARVATION_COST_4_PRESTIGE_4));
         // =======================================================
         // ======================= ERA 2 =========================
         // =======================================================
@@ -285,54 +285,54 @@ public final class CardCatalog {
 
 
         // -------- BUILDINGS ERA 2 --------
-        CARDS.put(CardId.BUILDING_E2_DOUBLE_BUILDER_ENDGAME,
+        CARDS.put(CardId.BUILDING_E2_DOUBLE_BUILDER_ENDGAME_COST_6_PRESTIGE_4,
                 new BuildingOnEndGameEffect(2,
                         new PrestigePoint(4),
                         BuildingEffectName.DOUBLE_BUILDER_POINT_ENDGAME,
                         new FoodPoint(6),
-                        CardId.BUILDING_E2_DOUBLE_BUILDER_ENDGAME));
+                        CardId.BUILDING_E2_DOUBLE_BUILDER_ENDGAME_COST_6_PRESTIGE_4));
 
-        CARDS.put(CardId.BUILDING_E2_SET_CHARACTER_ENDGAME,
+        CARDS.put(CardId.BUILDING_E2_SET_CHARACTER_ENDGAME_COST_5_PRESTIGE_6,
                 new BuildingOnEndGameEffect(2,
                         new PrestigePoint(6),
                         BuildingEffectName.SET_CHARACTER_POINT_ENDGAME,
                         new FoodPoint(5),
-                        CardId.BUILDING_E2_SET_CHARACTER_ENDGAME));
+                        CardId.BUILDING_E2_SET_CHARACTER_ENDGAME_COST_5_PRESTIGE_6));
 
-        CARDS.put(CardId.BUILDING_E2_DOUBLE_SHAMANIC_ONDRAW,
+        CARDS.put(CardId.BUILDING_E2_DOUBLE_SHAMANIC_ONDRAW_COST_7,
                 new BuildingOnDrawEffect(2,
                         new PrestigePoint(0),
                         BuildingEffectName.DOUBLE_BONUS_SHAMANIC_EVENT_ONDRAW,
                         new FoodPoint(7),
-                        CardId.BUILDING_E2_DOUBLE_SHAMANIC_ONDRAW));
+                        CardId.BUILDING_E2_DOUBLE_SHAMANIC_ONDRAW_COST_7));
 
-        CARDS.put(CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW,
+        CARDS.put(CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW_COST_6_PRESTIGE_4,
                 new BuildingOnDrawEffect(2,
                         new PrestigePoint(4),
                         BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW,
                         new FoodPoint(6),
-                        CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW));
+                        CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW_COST_6_PRESTIGE_4));
 
-        CARDS.put(CardId.BUILDING_E2_INVENTOR_COUNTER_STARVATION,
+        CARDS.put(CardId.BUILDING_E2_INVENTOR_COUNTER_STARVATION_COST_7_PRESTIGE_4,
                 new BuildingOnStarvation(2,
                         new PrestigePoint(4),
                         BuildingEffectName.INVENTOR_COUNTER_STARVATION_EVENT,
                         new FoodPoint(7),
-                        CardId.BUILDING_E2_INVENTOR_COUNTER_STARVATION));
+                        CardId.BUILDING_E2_INVENTOR_COUNTER_STARVATION_COST_7_PRESTIGE_4));
 
-        CARDS.put(CardId.BUILDING_E2_HUNTING_EVENT,
+        CARDS.put(CardId.BUILDING_E2_HUNTING_EVENT_COST_7_PRESTIGE_2,
                 new BuildingOnHunting(2,
                         new PrestigePoint(2),
                         BuildingEffectName.HUNTING_EVENT,
                         new FoodPoint(7),
-                        CardId.BUILDING_E2_HUNTING_EVENT));
+                        CardId.BUILDING_E2_HUNTING_EVENT_COST_7_PRESTIGE_2));
 
-        CARDS.put(CardId.BUILDING_E2_CAVE_PAINTING_EVENT,
+        CARDS.put(CardId.BUILDING_E2_CAVE_PAINTING_EVENT_COST_5_PRESTIGE_6,
                 new BuildingOnCavePainting(2,
                         new PrestigePoint(6),
                         BuildingEffectName.CAVE_PAINTING_EVENT,
                         new FoodPoint(5),
-                        CardId.BUILDING_E2_CAVE_PAINTING_EVENT));
+                        CardId.BUILDING_E2_CAVE_PAINTING_EVENT_COST_5_PRESTIGE_6));
 
     // =======================================================
     // ======================= ERA 3 =========================
@@ -447,61 +447,61 @@ public final class CardCatalog {
 
 
         // -------- BUILDINGS ERA 3 --------
-        CARDS.put(CardId.BUILDING_E3_PRESTIGE_ENDGAME,
+        CARDS.put(CardId.BUILDING_E3_PRESTIGE_ENDGAME_COST_10,
                 new BuildingOnEndGameEffect(3,
                         new PrestigePoint(0),
                         BuildingEffectName.PRESTIGE_POINT_ENDGAME,
                         new FoodPoint(10),
-                        CardId.BUILDING_E3_PRESTIGE_ENDGAME));
+                        CardId.BUILDING_E3_PRESTIGE_ENDGAME_COST_10));
 
-        CARDS.put(CardId.BUILDING_E3_INVENTOR_ENDGAME,
+        CARDS.put(CardId.BUILDING_E3_INVENTOR_ENDGAME_COST_6_PRESTIGE_6,
                 new BuildingOnEndGameEffect(3,
                         new PrestigePoint(6),
                         BuildingEffectName.INVENTOR_POINT_ENDGAME,
                         new FoodPoint(6),
-                        CardId.BUILDING_E3_INVENTOR_ENDGAME));
+                        CardId.BUILDING_E3_INVENTOR_ENDGAME_COST_6_PRESTIGE_6));
 
-        CARDS.put(CardId.BUILDING_E3_ARTIST_ENDGAME,
+        CARDS.put(CardId.BUILDING_E3_ARTIST_ENDGAME_COST_7_PRESTIGE_4,
                 new BuildingOnEndGameEffect(3,
                         new PrestigePoint(4),
                         BuildingEffectName.ARTIST_POINT_ENDGAME,
                         new FoodPoint(7),
-                        CardId.BUILDING_E3_ARTIST_ENDGAME));
+                        CardId.BUILDING_E3_ARTIST_ENDGAME_COST_7_PRESTIGE_4));
 
-        CARDS.put(CardId.BUILDING_E3_PICKER_ENDGAME,
+        CARDS.put(CardId.BUILDING_E3_PICKER_ENDGAME_COST_7_PRESTIGE_6,
                 new BuildingOnEndGameEffect(3,
                         new PrestigePoint(6),
                         BuildingEffectName.PICKER_POINT_ENDGAME,
                         new FoodPoint(6),
-                        CardId.BUILDING_E3_PICKER_ENDGAME));
+                        CardId.BUILDING_E3_PICKER_ENDGAME_COST_7_PRESTIGE_6));
 
-        CARDS.put(CardId.BUILDING_E3_HUNTER_ENDGAME,
+        CARDS.put(CardId.BUILDING_E3_HUNTER_ENDGAME_COST_8_PRESTIGE_8,
                 new BuildingOnEndGameEffect(3,
                         new PrestigePoint(8),
                         BuildingEffectName.HUNTER_POINT_ENDGAME,
                         new FoodPoint(8),
-                        CardId.BUILDING_E3_HUNTER_ENDGAME));
+                        CardId.BUILDING_E3_HUNTER_ENDGAME_COST_8_PRESTIGE_8));
 
-        CARDS.put(CardId.BUILDING_E3_BUILDER_ENDGAME,
+        CARDS.put(CardId.BUILDING_E3_BUILDER_ENDGAME_COST_6_PRESTIGE_3,
                 new BuildingOnEndGameEffect(3,
                         new PrestigePoint(3),
                         BuildingEffectName.BUILDER_POINT_ENDGAME,
                         new FoodPoint(3),
-                        CardId.BUILDING_E3_BUILDER_ENDGAME));
+                        CardId.BUILDING_E3_BUILDER_ENDGAME_COST_6_PRESTIGE_3));
 
-        CARDS.put(CardId.BUILDING_E3_SHAMAN_ENDGAME,
+        CARDS.put(CardId.BUILDING_E3_SHAMAN_ENDGAME_COST_7_PRESTIGE_4,
                 new BuildingOnEndGameEffect(3,
                         new PrestigePoint(4),
                         BuildingEffectName.SHAMAN_POINT_ENDGAME,
                         new FoodPoint(7),
-                        CardId.BUILDING_E3_SHAMAN_ENDGAME));
+                        CardId.BUILDING_E3_SHAMAN_ENDGAME_COST_7_PRESTIGE_4));
 
-        CARDS.put(CardId.BUILDING_E3_EXTRA_CARD_ONDRAW,
+        CARDS.put(CardId.BUILDING_E3_EXTRA_CARD_ONDRAW_COST_9_PRESTIGE_3,
                 new BuildingOnDrawEffect(3,
                         new PrestigePoint(3),
                         BuildingEffectName.EXTRA_CARD_BONUS_ONDRAW,
                         new FoodPoint(9),
-                        CardId.BUILDING_E3_EXTRA_CARD_ONDRAW));
+                        CardId.BUILDING_E3_EXTRA_CARD_ONDRAW_COST_9_PRESTIGE_3));
     }
 
     private CardCatalog() {}
