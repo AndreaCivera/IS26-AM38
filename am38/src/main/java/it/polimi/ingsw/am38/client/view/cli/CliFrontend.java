@@ -347,7 +347,6 @@ public class CliFrontend implements ClientFrontend {
 
             case DISCONNECTED ->
                     outPrinter.onPlayerDisconnected(totem);
-
             default ->
                     throw new IllegalStateException(
                             "Unexpected value: " + playerState
@@ -400,6 +399,16 @@ public class CliFrontend implements ClientFrontend {
     public void onDatabaseScoring(List<GameResultEntry> scoringResults) {
         cliContext.setState(CliState.MAIN_MENU);
         outPrinter.onDatabaseScoring(scoringResults);
+    }
+
+    @Override
+    public void onPlayerDisconnected(VirtualTotem totem) {
+        outPrinter.onPlayerDisconnected(totem);
+    }
+
+    @Override
+    public void onPlayerReconnected(VirtualTotem totem) {
+        outPrinter.onPlayerReconnected(totem);
     }
 
 }

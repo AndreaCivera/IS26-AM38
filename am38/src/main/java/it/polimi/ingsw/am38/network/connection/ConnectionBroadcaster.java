@@ -97,10 +97,6 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
         broadcast(conn -> {conn.updateError(ex);});
     }
 
-    public void notifyPlayerState(Totem totem, PlayerState state) {
-        broadcast(conn -> conn.updatePlayerState(new TotemDTO(totem), state));
-    }
-
     @Override
     public void updateError(Totem playerTotem, GameException gameException) {
         IConnection connection = sessionManager.getConnection(playerTotem);
@@ -157,14 +153,14 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
     @Override
     public void updatePlayerDisconnected(TotemDTO totemDTO){
         broadcast(conn -> {
-            updatePlayerDisconnected(totemDTO);
+            conn.updatePlayerDisconnected(totemDTO);
         });
     }
 
     @Override
     public void updatePlayerReconnected(TotemDTO totemDTO) {
         broadcast(conn -> {
-            updatePlayerReconnected(totemDTO);
+            conn.updatePlayerReconnected(totemDTO);
         });
     }
 

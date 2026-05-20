@@ -344,6 +344,25 @@ public class CliPrinter implements UIUpdater {
     }
 
     @Override
+    public void onPlayerReconnected(VirtualTotem totem) {
+
+        if (totem.compare(cliContext.getTotem())) {
+
+            printStream.println(
+                    "\nYou are now reconnected to the game."
+            );
+
+        } else {
+
+            printStream.println(
+                    "\nPlayer "
+                            + totem.getPlayerName()
+                            + " reconnected to the game."
+            );
+        }
+    }
+
+    @Override
     public void onShowLobby(
             List<GameParameters> gameParametersList
     ) {

@@ -139,4 +139,14 @@ public class GuiFrontend implements ClientFrontend {
     public void onDatabaseScoring(List<GameResultEntry> scoringResults) {
 
     }
+
+    @Override
+    public void onPlayerDisconnected(VirtualTotem totem) {
+
+    }
+
+    @Override
+    public void onPlayerReconnected(VirtualTotem totem) {
+
+    }
 }

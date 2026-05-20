@@ -1,7 +1,6 @@
 package it.polimi.ingsw.am38.client;
 
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
-import it.polimi.ingsw.am38.board.biddingTrail.BiddingCell;
 import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
 import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
@@ -31,6 +30,7 @@ public class GameContext implements IView {
     private final ClientSessionContext sessionContext;
     private final ClientFrontend frontend;
 
+    private List<VirtualTotem> playerReconnected;
     private Integer currentRoundNumber;
     private VirtualGameState virtualGameState;
 
@@ -48,6 +48,8 @@ public class GameContext implements IView {
         this.currentRoundNumber = 0;
 
         this.sessionContext.setVirtualGameState(null);
+
+        this.playerReconnected = new LinkedList<>();
     }
 
     @Override
@@ -90,6 +92,9 @@ public class GameContext implements IView {
                 virtualTotems.add(biddingCell.getTotem());
             }
         }
+
+        virtualTotems.addAll(playerReconnected);
+
         this.currentRoundNumber = roundNumber;
 
         virtualGameState.setTotemsOrder(virtualTotems);
@@ -262,5 +267,16 @@ public class GameContext implements IView {
     @Override
     public void onDatabaseScoring(List<GameResultEntry> leaderBoard) {
         frontend.onDatabaseScoring(leaderBoard);
+    }
+
+    @Override
+    public void onPlayerReconnected(VirtualTotem totem) {
+        playerReconnected.add(totem);
+    }
+
+    @Override
+    public void onPlayerDisconnected(VirtualTotem totem) {
+        sessionContext.getVirtualGameState().getTotemsOrder().remove(totem);
+        frontend.onPlayerDisconnected(totem);
     }
 }

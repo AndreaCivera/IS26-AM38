@@ -1,4 +1,3 @@
-
 package it.polimi.ingsw.am38.network.server;
 
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
@@ -8,19 +7,28 @@ import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.game.LobbyGame;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.*;
 
 public class LobbyGameManager {
-    private static final Map<GameParameters, LobbyGame> gameConfigurations;
-    private static final Map<String, LobbyGame> gameIdMap;
 
-    static {
-        Map<GameParameters, LobbyGame> map1 = new ConcurrentHashMap<>();
-        Map<String, LobbyGame> map2 = new ConcurrentHashMap<>();
+    private final Map<GameParameters, LobbyGame> gameConfigurations;
+    private final Map<String, LobbyGame> gameIdMap;
 
+    private final ExecutorService gameExecutor;
+
+    public LobbyGameManager() {
+
+        this.gameConfigurations = new ConcurrentHashMap<>();
+        this.gameIdMap = new ConcurrentHashMap<>();
+        this.gameExecutor = Executors.newCachedThreadPool();
+
+        initFromConfig();
+    }
+
+    // ✅ Inizializzazione
+    private void initFromConfig() {
         try {
             ConfigLoader config = new ConfigLoader("config.properties");
 
@@ -31,50 +39,58 @@ public class LobbyGameManager {
                 int maxPlayers = config.getInt("game." + i + ".max.players");
                 String name = config.getString("game." + i + ".name");
 
-                if(maxPlayers < 2 || maxPlayers > 5) {
+                if (maxPlayers < 2 || maxPlayers > 5) {
                     throw new IllegalArgumentException("Max players must be between 2 and 5");
                 }
 
-
                 GameParameters params = new GameParameters(maxPlayers, name);
-
                 LobbyGame lobby = new LobbyGame(params);
 
-                map1.put(params, lobby);
-                map2.put(name, lobby);
+                gameConfigurations.put(params, lobby);
+                gameIdMap.put(name, lobby);
+
+                // ✅ SUBMIT subito all’executor
+                gameExecutor.submit(lobby);
             }
 
         } catch (Exception e) {
-            throw new RuntimeException("Errore inizializzazione MultipleGameManager", e);
+            throw new RuntimeException("Errore inizializzazione LobbyGameManager", e);
         }
-
-        gameConfigurations = Map.copyOf(map1);
-        gameIdMap = Map.copyOf(map2);
     }
 
-    private LobbyGameManager() {}
+    // ✅ API
 
-    public static List<GameParameters> getAllGamesAsList() {
+    public List<GameParameters> getAllGamesAsList() {
         return new ArrayList<>(gameConfigurations.keySet());
     }
 
-    public static List<LobbyGame> getLobbies() {
+    public List<LobbyGame> getLobbies() {
         return new ArrayList<>(gameConfigurations.values());
     }
 
-    public static LobbyGame getGameById(String id) throws ConnectionException {
+    public LobbyGame getGameById(String id) throws ConnectionException {
         LobbyGame lobby = gameIdMap.get(id);
 
         if (lobby == null) {
-            throw new ConnectionException("Lobby game does not exists", ConnectionErrorType.GAME_LOBBY_NOT_FOUND);
+            throw new ConnectionException(
+                    "Lobby game does not exists",
+                    ConnectionErrorType.GAME_LOBBY_NOT_FOUND
+            );
         }
+
         return lobby;
     }
 
-    public static void addNewGameLobby(GameParameters gameParameters){
+    public void addNewGameLobby(GameParameters gameParameters) {
         LobbyGame lobbyGame = new LobbyGame(gameParameters);
+
         gameConfigurations.put(gameParameters, lobbyGame);
         gameIdMap.put(gameParameters.gameName(), lobbyGame);
 
+        gameExecutor.submit(lobbyGame);
+    }
+
+    public void shutdown() {
+        gameExecutor.shutdown();
     }
 }

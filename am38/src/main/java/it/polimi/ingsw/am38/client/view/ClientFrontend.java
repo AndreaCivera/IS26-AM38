@@ -46,4 +46,8 @@ public interface ClientFrontend {
     void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby);
 
     void onDatabaseScoring(List<GameResultEntry> scoringResults);
+
+    void onPlayerDisconnected(VirtualTotem totem);
+
+    void onPlayerReconnected(VirtualTotem totem);
 }

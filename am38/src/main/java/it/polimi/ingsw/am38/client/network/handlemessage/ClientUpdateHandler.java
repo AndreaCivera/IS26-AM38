@@ -48,6 +48,8 @@ public class ClientUpdateHandler implements Runnable {
         register(Pong.class, this::handle);
         register(EventEffectUpdate.class, this::handle);
         register(DatabaseScoringUpdate.class,this::handle);
+        register(PlayerReconnectedUpdate.class, this::handle);
+        register(PlayerDisconnectedUpdate.class, this::handle);
     }
 
     private <T extends ServerMessage> void register(Class<T> clazz, HandleUpdateMessageMethod<T> handler) {
@@ -174,6 +176,16 @@ public class ClientUpdateHandler implements Runnable {
 
     private void handle(DatabaseScoringUpdate update) {
         view.onDatabaseScoring(update.getScoringResults());
+    }
+
+    private void handle(PlayerReconnectedUpdate update) {
+        VirtualTotem totem = DTOVirtualMapper.convertTo(update.getTotem());
+        view.onPlayerReconnected(totem);
+    }
+
+    private void handle(PlayerDisconnectedUpdate update) {
+        VirtualTotem totem = DTOVirtualMapper.convertTo(update.getTotem());
+        view.onPlayerDisconnected(totem);
     }
 
     public void stop() {

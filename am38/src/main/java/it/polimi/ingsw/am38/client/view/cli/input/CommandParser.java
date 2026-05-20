@@ -32,7 +32,6 @@ public class CommandParser {
             case "position", "pos" -> parsePosition(tokens);
             case "pick" -> parsePick(tokens);
             case "quit", "exit", "q" -> parseQuit(tokens);
-
             case "reconnect", "rec" -> parseReconnect(tokens);
 
             default -> new InvalidCommand("Unknown command: " + tokens[0]);

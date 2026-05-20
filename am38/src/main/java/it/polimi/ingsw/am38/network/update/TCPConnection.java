@@ -5,6 +5,7 @@ import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.network.game.gamevent.event.PlayerReconnected;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.*;
 import it.polimi.ingsw.am38.network.servermessage.ServerUpdateMapper;
@@ -115,6 +116,22 @@ public class TCPConnection implements IConnection {
     public void updateError(ConnectionException error) {
         ErrorConnectionMessage errorConnectionMessage = new ErrorConnectionMessage(error);
         String json = ServerUpdateMapper.convertServerMessage(errorConnectionMessage);
+        out.println(json);
+        out.flush();
+    }
+
+    @Override
+    public void updatePlayerReconnected(TotemDTO totemDTO) {
+        PlayerReconnectedUpdate playerReconnectedUpdate = new PlayerReconnectedUpdate(totemDTO);
+        String json = ServerUpdateMapper.convertServerMessage(playerReconnectedUpdate);
+        out.println(json);
+        out.flush();
+    }
+
+    @Override
+    public void updatePlayerDisconnected(TotemDTO totemDTO) {
+        PlayerDisconnectedUpdate playerDisconnectedUpdate = new PlayerDisconnectedUpdate(totemDTO);
+        String json = ServerUpdateMapper.convertServerMessage(playerDisconnectedUpdate);
         out.println(json);
         out.flush();
     }

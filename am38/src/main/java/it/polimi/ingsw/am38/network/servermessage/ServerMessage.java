@@ -24,7 +24,9 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = Pong.class, name = "PONG"),
         @JsonSubTypes.Type(value = StartGameUpdate.class, name = "START_GAME"),
         @JsonSubTypes.Type(value = ErrorConnectionMessage.class, name = "CONNECTION_ERROR"),
-        @JsonSubTypes.Type(value = EventEffectUpdate.class, name = "APPLY_EVENT")
+        @JsonSubTypes.Type(value = EventEffectUpdate.class, name = "APPLY_EVENT"),
+        @JsonSubTypes.Type(value = PlayerReconnectedUpdate.class, name= "PLAYER_RECONNECTED"),
+        @JsonSubTypes.Type(value = PlayerDisconnectedUpdate.class, name = "PLAYER_DISCONNECTED")
 })
 
 public abstract class ServerMessage {

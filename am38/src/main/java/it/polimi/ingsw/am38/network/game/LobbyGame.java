@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.network.game;
 
 import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
+import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.*;
@@ -286,14 +287,13 @@ public class LobbyGame implements Runnable {
     }
 
     public void onPlayerDisconnected(Totem totem){
-        connectionBroadcaster.notifyPlayerState(totem,  PlayerState.DISCONNECTED);
-
         if(gameStarted) {
             addGameEvent(new PlayerDisconnected(totem));
             sessionManager.makePlayerDisconnected(totem);
         }
         else {
             sessionManager.removePlayer(totem);
+            connectionBroadcaster.updatePlayerDisconnected(new TotemDTO(totem));
         }
     }
 
@@ -325,8 +325,6 @@ public class LobbyGame implements Runnable {
                 session.setPlayerState(PlayerState.WAITING_FOR_PLAY);
             }
         }
-
-        connectionBroadcaster.notifyPlayerState(totem, PlayerState.RECONNECTING);
 
         System.out.println("[RECONNECT] Player reconnected: " + totem.getPlayerName());
     }
