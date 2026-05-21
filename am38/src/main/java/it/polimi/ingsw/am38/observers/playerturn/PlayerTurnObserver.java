@@ -173,7 +173,9 @@ public class PlayerTurnObserver {
             if(player.getModifierTable().get(ModifierKey.EXTRAFOODONBIDDINGTRAIL)){
                 player.getScoringTable().addFoodPoints(new FoodPoint(1));
             }
-        } else if(orderPath.isLastIndex(assignedIndex)){
+        }
+
+        if(orderPath.isLastIndex(assignedIndex)){
             int currentFood = player.getScoringTable().getFoodPoints().getValue();
 
             if(currentFood>0){
@@ -205,5 +207,4 @@ public class PlayerTurnObserver {
         drawCharacter(selectedCharacters, player);
         buildingsOnDrawEffect.clear();
     }
-
 }

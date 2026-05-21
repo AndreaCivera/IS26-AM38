@@ -4,6 +4,7 @@ import it.polimi.ingsw.am38.card.characters.CharacterType;
 import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualScoringTable;
+import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.utilities.CardId;
 import it.polimi.ingsw.am38.utilities.Invention;
 
@@ -13,8 +14,10 @@ import java.util.Map;
 
 public class ViewPlayer {
 
+    VirtualTotem totem;
 
-    public static void print(VirtualPlayerHand playerHand) {
+    public void print(VirtualPlayerHand playerHand) {
+        totem =  playerHand.getTotem();
 
         System.out.println("\n=== PLAYER HAND ===\n");
 
@@ -26,9 +29,8 @@ public class ViewPlayer {
         VirtualScoringTable scoringTable = playerHand.getScoringTable();
 
         printScoringTableSummary(scoringTable);
-        printCharactersSummary(scoringTable, playerHand);
+        printCharactersSummary(scoringTable);
         printCardAttributes(playerHand);
-
     }
 
     private static void printScoringTableSummary(VirtualScoringTable scoringTable) {
@@ -65,7 +67,7 @@ public class ViewPlayer {
         }
     }
 
-    private static void printCharactersSummary(VirtualScoringTable scoringTable, VirtualPlayerHand playerHand) {
+    private void printCharactersSummary(VirtualScoringTable scoringTable) {
 
         System.out.println("\n=== CHARACTERS ===");
 
@@ -81,7 +83,7 @@ public class ViewPlayer {
         }
 
         if (characterData.isEmpty()) {
-            System.out.println("No characters in " + playerHand.getTotem().getPlayerName() + " tribe.");
+            System.out.println("No characters in " + totem.getPlayerName() + " tribe.");
             return;
         }
 
@@ -143,7 +145,7 @@ public class ViewPlayer {
             case BUILDER -> "Builders";
             case HUNTER -> "Hunters";
             case ARTIST -> "Artists";
-            case PICKER -> "Gatherers";
+            case PICKER -> "Pickers";
             case INVENTOR -> "Inventors";
         };
     }

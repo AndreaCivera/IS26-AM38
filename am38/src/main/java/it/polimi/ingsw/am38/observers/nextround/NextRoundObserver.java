@@ -2,9 +2,6 @@ package it.polimi.ingsw.am38.observers.nextround;
 
 import it.polimi.ingsw.am38.board.biddingTrail.BiddingTrail;
 import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
-import it.polimi.ingsw.am38.board.playerHand.PlayerHand;
-
-import java.util.List;
 
 public class NextRoundObserver {
     INextRoundListener biddingTrail;

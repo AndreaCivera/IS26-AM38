@@ -79,6 +79,5 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
     @Override
     public void playerReconnetected(Totem totem) {
         playerReconnected.add(totem);
-        virtualView.updatePlayerReconnected(new TotemDTO(totem));
     }
 }

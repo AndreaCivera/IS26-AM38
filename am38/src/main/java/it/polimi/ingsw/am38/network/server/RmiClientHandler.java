@@ -10,7 +10,6 @@ import it.polimi.ingsw.am38.network.api.ClientToServer;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.game.LobbyGame;
 import it.polimi.ingsw.am38.network.game.gamevent.event.*;
-
 import it.polimi.ingsw.am38.DTO.CardDTO;
 
 import java.rmi.RemoteException;
@@ -18,13 +17,16 @@ import java.util.List;
 
 public class RmiClientHandler implements ClientToServer {
 
+    private final LobbyGameManager lobbyGameManager;
+
     private LobbyGame lobbyGame;
     private Totem totem;
     private Callback callback;
 
     private final Object lock = new Object();
 
-    protected RmiClientHandler() {
+    protected RmiClientHandler(LobbyGameManager lobbyGameManager) {
+        this.lobbyGameManager = lobbyGameManager;
         this.lobbyGame = null;
         this.totem = null;
         this.callback = null;
@@ -63,7 +65,7 @@ public class RmiClientHandler implements ClientToServer {
 
     @Override
     public List<GameParameters> getGames() {
-        return LobbyGameManager.getAllGamesAsList();
+        return lobbyGameManager.getAllGamesAsList();
     }
 
     @Override
@@ -81,10 +83,10 @@ public class RmiClientHandler implements ClientToServer {
         }
 
         try {
-            LobbyGame lobby = LobbyGameManager.getGameById(gameName);
+            LobbyGame lobby = lobbyGameManager.getGameById(gameName);
             lobby.addGameEvent(new ConnectRmiPlayer(this));
-        } catch (ConnectionException e) {
 
+        } catch (ConnectionException e) {
             safeCallback(() ->
                     callback.onError(new ConnectionException(
                             "Game not found",
@@ -108,9 +110,6 @@ public class RmiClientHandler implements ClientToServer {
 
     @Override
     public void readyToPlay() throws ConnectionException {
-        Totem t;
-        LobbyGame g;
-
         synchronized (lock) {
             if (!isPlayerReady()) {
                 throw new ConnectionException(
@@ -118,11 +117,9 @@ public class RmiClientHandler implements ClientToServer {
                         ConnectionErrorType.PLAYER_NOT_IN_GAME
                 );
             }
-            t = totem;
-            g = lobbyGame;
         }
 
-        g.addGameEvent(new ReadyToPlay(t));
+        lobbyGame.addGameEvent(new ReadyToPlay(totem));
     }
 
     @Override
@@ -152,7 +149,7 @@ public class RmiClientHandler implements ClientToServer {
 
     @Override
     public void addNewGameLobby(GameParameters game) {
-        LobbyGameManager.addNewGameLobby(game);
+        lobbyGameManager.addNewGameLobby(game);
     }
 
     @Override
@@ -170,7 +167,7 @@ public class RmiClientHandler implements ClientToServer {
     public void reconnect(Totem totem, String gameId)
             throws ConnectionException {
 
-        LobbyGame lobby = LobbyGameManager.getGameById(gameId);
+        LobbyGame lobby = lobbyGameManager.getGameById(gameId);
 
         synchronized (lock) {
             this.totem = totem;

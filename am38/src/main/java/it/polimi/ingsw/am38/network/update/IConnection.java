@@ -28,6 +28,9 @@ public interface IConnection {
     void updateError(GameException error);
     void updateError(ConnectionException error);
 
+    void updatePlayerReconnected(TotemDTO totemDTO);
+    void updatePlayerDisconnected(TotemDTO totemDTO);
+
     Boolean isClosed();
     void close();
 }

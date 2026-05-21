@@ -85,6 +85,19 @@ public class CallBackHandler extends UnicastRemoteObject implements Callback {
     }
 
     @Override
+    public void updatePlayerReconnected(TotemDTO totemDTO) throws RemoteException {
+        PlayerReconnectedUpdate msg = new PlayerReconnectedUpdate(totemDTO);
+        queue.enqueue(msg);
+    }
+
+    @Override
+    public void updatePlayerDisconnected(TotemDTO totemDTO) throws RemoteException {
+
+        PlayerDisconnectedUpdate msg = new PlayerDisconnectedUpdate(totemDTO);
+        queue.enqueue(msg);
+    }
+
+    @Override
     public void onSendGameParameters(List<GameParameters> gameParameters) {
         queue.enqueue(new GameLobbyListUpdate(gameParameters));
     }

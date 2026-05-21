@@ -46,4 +46,8 @@ public interface IView {
     void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby);
 
     void onDatabaseScoring(List<GameResultEntry> leaderBoard);
+
+    void onPlayerReconnected(VirtualTotem totem);
+
+    void onPlayerDisconnected(VirtualTotem totem);
 }

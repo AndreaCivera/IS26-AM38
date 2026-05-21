@@ -5,8 +5,8 @@ import it.polimi.ingsw.am38.gui.GuiFrontend;
 import it.polimi.ingsw.am38.gui.GuiRouter;
 import it.polimi.ingsw.am38.gui.ViewFactory;
 import javafx.scene.Parent;
-
-public class BoardGameFactory implements ViewFactory {
+/*
+public /class BoardGameFactory implements ViewFactory {
 
     private final GuiContext guiFrontend;
 
@@ -24,3 +24,4 @@ public class BoardGameFactory implements ViewFactory {
     }
 
 }
+*/

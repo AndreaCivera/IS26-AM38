@@ -18,7 +18,7 @@ import javafx.scene.control.Alert;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-
+/*
 public class GuiUpdater implements UIUpdater {
 
     private final GuiContext context;
@@ -143,4 +143,4 @@ public class GuiUpdater implements UIUpdater {
             alert.show();
         });
     }
-}
+}*/

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.client;
 
+import it.polimi.ingsw.am38.card.characters.CharacterType;
 import it.polimi.ingsw.am38.utilities.CardId;
 
 import java.util.EnumMap;
@@ -9,70 +10,52 @@ public final class CardDescriptionCatalog {
 
     private static final Map<CardId, String> DESCRIPTIONS = new EnumMap<>(CardId.class);
 
-    static {
-        for (CardId id : CardId.values()) {
-            DESCRIPTIONS.put(id, buildDescription(id.name()));
-        }
-    }
-
     private CardDescriptionCatalog() {}
 
     public static String getDescription(CardId id) {
-        return DESCRIPTIONS.getOrDefault(id, "???");
+        return DESCRIPTIONS.computeIfAbsent(id, CardDescriptionCatalog::buildDescription);
     }
 
     // ================= CORE =================
 
-    private static String buildDescription(String name) {
+    private static String buildDescription(CardId id) {
 
-        if (name.equals("TEST_UNIT")) return "Test";
+        if (id == CardId.TEST_UNIT) return "Test";
 
-        String era = extractEra(name);
+        String era = "E" + CardId.getEra(id);
 
-        // BUILDING → gestione separata (più ricca)
-        if (name.startsWith("BUILDING")) {
-            return buildBuilding(name, era);
+        if (CardId.isBuilding(id)) {
+            return buildBuilding(id, era);
         }
 
-        String base = extractTypeIcon(name) + " " + extractType(name) + " " + era;
+        String base = getIcon(id) + " " + getTypeName(id) + " " + era;
         StringBuilder attrs = new StringBuilder();
 
-        // FOOD
-        if (name.contains("FOOD_MINUS_")) {
-            int v = extractNumberAfter(name, "FOOD_MINUS_");
-            attrs.append(" | 🍖 ").append(-v);
+        // ==== CHARACTER ATTRIBUTES ====
+
+        CharacterType type = CardId.getCharacterType(id);
+
+        if (type == CharacterType.BUILDER) {
+            attrs.append(" | 🍖 -").append(CardId.getBuildingDiscountPoint(id));
+            attrs.append(" → ⭐ ").append(CardId.getBuilderPrestigePoint(id));
         }
 
-        // PRESTIGE
-        if (name.contains("PRESTIGE_")) {
-            int v = extractNumberAfter(name, "PRESTIGE_");
-            attrs.append(" → ⭐ ").append(v);
+        if (type == CharacterType.SHAMAN) {
+            attrs.append(" | ✨ ").append(CardId.getShamannStars(id));
         }
 
-        // STAR
-        if (name.contains("STAR_")) {
-            int v = extractNumberAfter(name, "STAR_");
-            attrs.append(" | ✨ ").append(v);
+        if (type == CharacterType.HUNTER) {
+            boolean bonus = Boolean.TRUE.equals(CardId.getHunterBonus(id));
+            attrs.append(bonus ? " | bonus" : " | no-bonus");
         }
 
-        // BONUS
-        if (name.contains("WITH_BONUS")) attrs.append(" | bonus");
-        if (name.contains("NO_BONUS")) attrs.append(" | no-bonus");
-
-        // EXTRA P
-        if (name.matches(".*_[0-9]+P.*")) {
-            int v = extractPoints(name);
-            attrs.append(" | +").append(v).append("⭐");
+        if (type == CharacterType.INVENTOR) {
+            attrs.append(" | tech: ").append(CardId.getInvention(id));
         }
 
-        // INVENTOR
-        if (name.startsWith("INVENTOR")) {
-            attrs.append(" | tech: ").append(extractInvention(name));
-        }
-
-        // EVENT
-        if (name.startsWith("EVENT")) {
-            attrs.append(" | ").append(extractEventType(name));
+        // ==== EVENT ====
+        if (CardId.isEvent(id)) {
+            attrs.append(" | ").append(CardId.buildEventDescription(id));
         }
 
         return base + attrs;
@@ -80,124 +63,63 @@ public final class CardDescriptionCatalog {
 
     // ================= BUILDINGS =================
 
-    private static String buildBuilding(String name, String era) {
+    private static final Map<CardId, String> BUILDING_EFFECTS = Map.ofEntries(
+        Map.entry(CardId.BUILDING_E1_IMMUNITY_SHAMANIC_ONDRAW_COST_5_PRESTIGE_2, "ritual ⚡ → immune"),
+        Map.entry(CardId.BUILDING_E1_EXTRA_FOOD_ONDRAW_COST_3_PRESTIGE_3, "end turn → +1🍖"),
+        Map.entry(CardId.BUILDING_E1_CHARACTER_SET_ONDRAW_COST_4_PRESTIGE_3, "draw → set character = +5🍖"),
+        Map.entry(CardId.BUILDING_E1_COUPLE_INVENTORS_ONDRAW_COST_3_PRESTIGE_4, "draw → couple of ️⚙️ = +3🍖"),
+        Map.entry(CardId.BUILDING_E1_ARTIST_COUNTER_STARVATION_COST_5_PRESTIGE_3, "starvation ⚡ → -1🍖 times 🎨"),
+        Map.entry(CardId.BUILDING_E1_PICKER_COUNTER_STARVATION_COST_4_PRESTIGE_4, "starvation ⚡ → -1🍖 times 🧺"),
 
-        String nome;
-        String effetto;
+        Map.entry(CardId.BUILDING_E2_DOUBLE_BUILDER_ENDGAME_COST_6_PRESTIGE_4, "endgame → 👷 double ⭐"),
+        Map.entry(CardId.BUILDING_E2_SET_CHARACTER_ENDGAME_COST_5_PRESTIGE_6, "endgame → +6⭐ times set characters"),
+        Map.entry(CardId.BUILDING_E2_DOUBLE_SHAMANIC_ONDRAW_COST_7, "ritual ⚡ → double bonus"),
+        Map.entry(CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW_COST_6_PRESTIGE_4, "ritual ⚡ → +3✨"),
+        Map.entry(CardId.BUILDING_E2_INVENTOR_COUNTER_STARVATION_COST_7_PRESTIGE_4, "starvation ⚡ → -1🍖 times ⚙️"),
+        Map.entry(CardId.BUILDING_E2_HUNTING_EVENT_COST_7_PRESTIGE_2, "hunting ⚡ → +1🍖 +1⭐ times 🏹"),
+        Map.entry(CardId.BUILDING_E2_CAVE_PAINTING_EVENT_COST_5_PRESTIGE_6, "painting ⚡ → +1🍖 times 🎨"),
 
-        if (name.contains("IMMUNITY_SHAMANIC")) {
-            nome = "Totem Protettivo";
-            effetto = "rituale → immune";
-        }
-        else if (name.contains("EXTRA_FOOD_ONDRAW")) {
-            nome = "Deposito Cibo";
-            effetto = "presa → +🍖";
-        }
-        else if (name.contains("CHARACTER_SET_ONDRAW")) {
-            nome = "Villaggio";
-            effetto = "presa → bonus set";
-        }
-        else if (name.contains("COUPLE_INVENTORS_ONDRAW")) {
-            nome = "Officina";
-            effetto = "presa → bonus inventori";
-        }
-        else if (name.contains("ARTIST_COUNTER_STARVATION")) {
-            nome = "Rifugio Artisti";
-            effetto = "sost. → -🍖 artisti";
-        }
-        else if (name.contains("PICKER_COUNTER_STARVATION")) {
-            nome = "Dispensa";
-            effetto = "sost. → -🍖 raccogl.";
-        }
-        else if (name.contains("INVENTOR_COUNTER_STARVATION")) {
-            nome = "Laboratorio";
-            effetto = "sost. → -🍖 inventori";
-        }
-        else if (name.contains("HUNTING_EVENT")) {
-            nome = "Terreni Caccia";
-            effetto = "caccia → +🍖 +⭐";
-        }
-        else if (name.contains("CAVE_PAINTING_EVENT")) {
-            nome = "Grotte Sacre";
-            effetto = "pitture → bonus";
-        }
-        else if (name.contains("DOUBLE_SHAMANIC")) {
-            nome = "Santuario";
-            effetto = "rituale → bonus doppio";
-        }
-        else if (name.contains("EXTRA_SHAMAN_STAR")) {
-            nome = "Altare";
-            effetto = "rituale → +✨";
-        }
-        else if (name.contains("DOUBLE_BUILDER_ENDGAME")) {
-            nome = "Grande Cantiere";
-            effetto = "fine → bonus costruttori";
-        }
-        else if (name.contains("SET_CHARACTER_ENDGAME")) {
-            nome = "Tribù Completa";
-            effetto = "fine → bonus set";
-        }
-        else if (name.contains("PRESTIGE_ENDGAME")) {
-            nome = "Monumento";
-            effetto = "fine → +⭐";
-        }
-        else if (name.contains("INVENTOR_ENDGAME")) {
-            nome = "Accademia";
-            effetto = "fine → bonus inventori";
-        }
-        else if (name.contains("ARTIST_ENDGAME")) {
-            nome = "Museo";
-            effetto = "fine → bonus artisti";
-        }
-        else if (name.contains("PICKER_ENDGAME")) {
-            nome = "Deposito";
-            effetto = "fine → bonus raccogl.";
-        }
-        else if (name.contains("HUNTER_ENDGAME")) {
-            nome = "Campo Caccia";
-            effetto = "fine → bonus cacciatori";
-        }
-        else if (name.contains("BUILDER_ENDGAME")) {
-            nome = "Città";
-            effetto = "fine → bonus costruttori";
-        }
-        else if (name.contains("SHAMAN_ENDGAME")) {
-            nome = "Tempio";
-            effetto = "fine → bonus sciamani";
-        }
-        else if (name.contains("EXTRA_CARD_ONDRAW")) {
-            nome = "Centro Strategico";
-            effetto = "presa → +carta";
-        }
-        else {
-            nome = "Edificio";
-            effetto = "effetto";
-        }
+        Map.entry(CardId.BUILDING_E3_PRESTIGE_ENDGAME_COST_10, "endgame → +25⭐"),
+        Map.entry(CardId.BUILDING_E3_INVENTOR_ENDGAME_COST_6_PRESTIGE_6, "endgame → +2⭐ times ⚙️"),
+        Map.entry(CardId.BUILDING_E3_ARTIST_ENDGAME_COST_7_PRESTIGE_4, "endgame → +4⭐ times 🎨"),
+        Map.entry(CardId.BUILDING_E3_PICKER_ENDGAME_COST_7_PRESTIGE_6, "endgame → +4⭐ times 🧺"),
+        Map.entry(CardId.BUILDING_E3_HUNTER_ENDGAME_COST_8_PRESTIGE_8, "endgame → +3⭐ times 🏹"),
+        Map.entry(CardId.BUILDING_E3_BUILDER_ENDGAME_COST_6_PRESTIGE_3, "endgame → +4⭐ times 👷"),
+        Map.entry(CardId.BUILDING_E3_SHAMAN_ENDGAME_COST_7_PRESTIGE_4, "endgame → +4⭐ times 🧙"),
+        Map.entry(CardId.BUILDING_E3_EXTRA_CARD_ONDRAW_COST_9_PRESTIGE_3, "draw → +1 upper card")
+    );
 
-        return "🏠 " + nome + " " + era + " | " + effetto;
+    private static String buildBuilding(CardId id, String era) {
+        String effect = BUILDING_EFFECTS.getOrDefault(id, "effect");
+        int prestige = CardId.getBuildingPrestige(id);
+
+        int cost = CardId.getBuildingFoodCost(id);
+
+        return "🏠 Building " + era +
+                " | -" + cost + "🍖" +
+                " | +" + prestige + "⭐" +
+                " | " + effect;
     }
 
     // ================= HELPERS =================
 
-    private static String extractEra(String name) {
-        if (name.contains("_E1_")) return "E1";
-        if (name.contains("_E2_")) return "E2";
-        if (name.contains("_E3_")) return "E3";
-        return "";
-    }
+    private static String getTypeName(CardId id) {
+        String name = id.name();
 
-    private static String extractType(String name) {
         if (name.startsWith("BUILDER")) return "Builder";
         if (name.startsWith("SHAMAN")) return "Shaman";
         if (name.startsWith("HUNTER")) return "Hunter";
         if (name.startsWith("ARTIST")) return "Artist";
         if (name.startsWith("PICKER")) return "Picker";
         if (name.startsWith("INVENTOR")) return "Inventor";
-        if (name.startsWith("EVENT")) return "Evento";
+        if (name.startsWith("EVENT")) return "Event";
+
         return "";
     }
 
-    private static String extractTypeIcon(String name) {
+    private static String getIcon(CardId id) {
+        String name = id.name();
+
         if (name.startsWith("BUILDER")) return "👷";
         if (name.startsWith("SHAMAN")) return "🧙";
         if (name.startsWith("HUNTER")) return "🏹";
@@ -208,45 +130,11 @@ public final class CardDescriptionCatalog {
         return "";
     }
 
-    private static int extractNumberAfter(String name, String key) {
-        int i = name.indexOf(key);
-        if (i == -1) return 0;
-
-        i += key.length();
-        StringBuilder num = new StringBuilder();
-
-        while (i < name.length() && Character.isDigit(name.charAt(i))) {
-            num.append(name.charAt(i++));
-        }
-
-        return num.length() == 0 ? 0 : Integer.parseInt(num.toString());
-    }
-
-    private static int extractPoints(String name) {
-        String[] parts = name.split("_");
-        for (String p : parts) {
-            if (p.endsWith("P")) {
-                return Integer.parseInt(p.replace("P", ""));
-            }
-        }
-        return 0;
-    }
-
-    private static String extractInvention(String name) {
-        String[] parts = name.split("_");
-        for (int i = 0; i < parts.length; i++) {
-            if (parts[i].equals("INVENTOR") && i + 2 < parts.length) {
-                return parts[i + 2];
-            }
-        }
-        return "";
-    }
-
     private static String extractEventType(String name) {
-        if (name.contains("HUNTING")) return "caccia";
-        if (name.contains("SHAMANIC_RITUAL")) return "rituale";
-        if (name.contains("CAVE_PAINTING")) return "pitture";
-        if (name.contains("STARVATION")) return "sostentamento";
-        return "evento";
+        if (name.contains("HUNTING")) return "hunt";
+        if (name.contains("SHAMANIC_RITUAL")) return "ritual";
+        if (name.contains("CAVE_PAINTING")) return "painting";
+        if (name.contains("STARVATION")) return "starvation";
+        return "event";
     }
 }

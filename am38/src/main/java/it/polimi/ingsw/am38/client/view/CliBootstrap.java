@@ -10,6 +10,7 @@ import it.polimi.ingsw.am38.client.view.cli.input.CommandParser;
 import it.polimi.ingsw.am38.client.view.cli.input.InputReader;
 import it.polimi.ingsw.am38.client.view.cli.input.ParsedCommand;
 import it.polimi.ingsw.am38.client.view.cli.output.CliPrinter;
+import it.polimi.ingsw.am38.client.view.cli.resolver.CardPickPermissionResolver;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardSelectionResolver;
 import it.polimi.ingsw.am38.network.ConfigLoader;
 
@@ -45,10 +46,13 @@ public class CliBootstrap {
 
             CardSelectionResolver resolver = new CardSelectionResolver(context);
 
+            CardPickPermissionResolver permissionResolver = new CardPickPermissionResolver(context);
+
             CliController controller = new CliController(
                     cliContext,
                     runtime.getConnectionToServer(),
-                    resolver
+                    resolver,
+                    permissionResolver
             );
 
             System.out.println("CLI started. Type help to show commands");

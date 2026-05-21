@@ -2,7 +2,6 @@ package it.polimi.ingsw.am38.card.events;
 
 import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
 import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
-import it.polimi.ingsw.am38.card.buildings.Building;
 import it.polimi.ingsw.am38.card.buildings.BuildingEffectName;
 import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnStarvation;
 import it.polimi.ingsw.am38.card.characters.Artist;
@@ -115,7 +114,7 @@ public class StarvationTest extends BaseEventTest{
                 new PrestigePoint(0),
                 BuildingEffectName.ARTIST_COUNTER_STARVATION_EVENT,
                 new FoodPoint(0),
-                CardId.BUILDING_E1_ARTIST_COUNTER_STARVATION
+                CardId.BUILDING_E1_ARTIST_COUNTER_STARVATION_COST_5_PRESTIGE_3
         );
         building.onDraw(playerHand, noOpBuildingVisitor);
         buildings.add(building);
@@ -145,7 +144,7 @@ public class StarvationTest extends BaseEventTest{
                 new PrestigePoint(0),
                 BuildingEffectName.INVENTOR_COUNTER_STARVATION_EVENT,
                 new FoodPoint(0),
-                CardId.BUILDING_E2_INVENTOR_COUNTER_STARVATION
+                CardId.BUILDING_E2_INVENTOR_COUNTER_STARVATION_COST_7_PRESTIGE_4
         );
 
         building.onDraw(playerHand, noOpBuildingVisitor);

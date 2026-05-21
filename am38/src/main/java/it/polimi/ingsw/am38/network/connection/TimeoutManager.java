@@ -41,11 +41,13 @@ public class TimeoutManager{
     }
 
     private void handleDisconnect(PlayerSession session) {
-        sessionManager.removePlayer(session.getTotem());
+        if(session.isDisconnected()) return;
         lobby.onPlayerDisconnected(session.getTotem());
     }
 
-    private void stop() {
+    public void stop() {
         scheduler.shutdown();
     }
+
+
 }
