@@ -20,10 +20,10 @@ public class CreateLobbyView implements GameView {
 
         root = new StackPane();
 
-        // 🌅 BACKGROUND
+
         Pane background = createMesosBackground();
 
-        // 📜 CARD
+
         VBox card = new VBox(15);
         card.setAlignment(Pos.CENTER);
         card.setPadding(new Insets(30));
@@ -52,7 +52,7 @@ public class CreateLobbyView implements GameView {
         Label errorLabel = new Label();
         errorLabel.setStyle("-fx-text-fill: red;");
 
-        // ✅ BOTTONI
+        
         Button btnConfirm = createMesosButton("Conferma");
         Button btnBack = createMesosButton("Back");
 

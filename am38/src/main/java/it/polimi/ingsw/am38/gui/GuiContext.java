@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.gui;
 import it.polimi.ingsw.am38.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.view.ClientSessionContext;
 import it.polimi.ingsw.am38.client.virtualmodel.*;
+import it.polimi.ingsw.am38.network.game.GameParameters;
 import javafx.application.Platform;
 import javafx.beans.property.*;
 import javafx.beans.value.ObservableValue;
@@ -108,6 +109,20 @@ public class GuiContext extends ClientSessionContext {
         });
     }
 
+
+
+
+
+
+    private final ObjectProperty<List<GameParameters>> availableGamesProperty = new SimpleObjectProperty<>(List.of());
+
+    public ObjectProperty<List<GameParameters>> availableGamesProperty() {
+        return availableGamesProperty;
+    }
+
+    public void setAvailableGames(List<GameParameters> games) {
+        Platform.runLater(() -> this.availableGamesProperty.set(games != null ? games : List.of()));
+    }
 
 
 }

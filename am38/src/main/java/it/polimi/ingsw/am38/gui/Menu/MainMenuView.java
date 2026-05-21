@@ -72,7 +72,7 @@ public class MainMenuView implements GameView {
         shaman.setOnAction(e -> controller.handleShamanDelirium());
         credits.setOnAction(e -> controller.handleCredits());
 
-        menu.getChildren().addAll(play, settings, shaman, credits);
+        menu.getChildren().addAll(play, settings, credits);
 
         root.getChildren().addAll(background, light, particles, menu);
 

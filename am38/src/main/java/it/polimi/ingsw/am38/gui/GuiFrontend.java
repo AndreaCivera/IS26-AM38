@@ -45,7 +45,7 @@ public class GuiFrontend implements ClientFrontend {
     public void onConnectionToLobby(List<GameParameters> gameParameters) {
         // Puoi salvare i parametri nel GuiContext se ti servono
 
-
+        guiContext.setAvailableGames(gameParameters);
         Platform.runLater(() -> guiRouter.navigateTo(Screen.JOIN_LOBBY));
     }
 
@@ -181,4 +181,20 @@ public class GuiFrontend implements ClientFrontend {
             alert.show(); // show() invece di showAndWait() per non bloccare l'interazione
         });
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }

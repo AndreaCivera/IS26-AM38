@@ -51,7 +51,8 @@ public class CreateLobbyController {
             );
 
             Platform.runLater( () -> server.addNewGameLobby(params) );
-            router.navigateTo(Screen.LOADING);
+
+            //router.navigateTo(Screen.LOADING);
 
         } catch (NumberFormatException e) {
             showError("Numero giocatori non valido");

@@ -1,13 +1,13 @@
-
 package it.polimi.ingsw.am38.gui.joinLobby;
 
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.gui.GuiContext;
-import it.polimi.ingsw.am38.gui.GuiFrontend;
 import it.polimi.ingsw.am38.gui.GuiRouter;
 import it.polimi.ingsw.am38.gui.Screen;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import javafx.application.Platform;
+import javafx.beans.value.ObservableValue;
+import java.util.List;
 
 public class JoinLobbyController {
 
@@ -21,10 +21,13 @@ public class JoinLobbyController {
         this.server = router.getConnectionToServer();
     }
 
+    // Permette alla View di agganciarsi reattivamente alla lista delle stanze
+    public ObservableValue<List<GameParameters>> availableGamesObservable() {
+        return guiContext.availableGamesProperty();
+    }
+
     public void handleSelectGame(GameParameters game) {
-
-        Platform.runLater( () -> server.selectLobbyGame(game.gameName()) );
-
+        Platform.runLater(() -> server.selectLobbyGame(game.gameName()));
         router.navigateTo(Screen.LOADING);
     }
 
@@ -33,6 +36,6 @@ public class JoinLobbyController {
     }
 
     public void refreshLobby() {
-        Platform.runLater( () -> server.showGames() );
+        Platform.runLater(() -> server.showGames());
     }
 }
