@@ -96,7 +96,6 @@ public class MainMenuController {
         }
     }
 
-    // ✅ DERIVATO DA handleReconnectLast
     public void handleReconnectLast() {
         try {
             TokenLoader.purgeExpired(SESSION_FILE);

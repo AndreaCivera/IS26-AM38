@@ -28,7 +28,7 @@ public class MesosApplication extends Application {
         GuiRouter router = new GuiRouter(stage, guiContext);
         guiContext.setRouter(router);
 
-        ClientFrontend frontend = new GuiFrontend(guiContext);
+        ClientFrontend frontend = new GuiFrontend(guiContext, router);
 
         GameContext context = new GameContext(
                 guiContext,

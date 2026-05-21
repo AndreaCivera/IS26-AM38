@@ -21,26 +21,24 @@ import java.util.List;
 import java.util.Map;
 
 public class GuiFrontend implements ClientFrontend {
-    private final GuiRouter guiRouter;
+    private GuiRouter guiRouter;
     private Totem totem;
     private final GuiContext guiContext;
 
 
-    public GuiFrontend(GuiContext guiContext) {
+    public GuiFrontend(GuiContext guiContext, GuiRouter guiRouter) {
         this.guiRouter = guiRouter;
         this.guiContext = guiContext;
 
     }
 
     public GuiRouter getRouter() {
-        return router;
+        return guiRouter;
     }
 
     public void setRouter(GuiRouter router) {
-        this.router = router;
-
+        this.guiRouter = router;
     }
-
 
 
     @Override
@@ -52,7 +50,6 @@ public class GuiFrontend implements ClientFrontend {
     public void onSetPosition(VirtualTotem totem, Integer position) {
         VirtualBiddingCell biddingCell = guiContext.getVirtualGameState().getBiddingTrail().getBiddingCells().get(position);
 
-        bi
 
     }
 
