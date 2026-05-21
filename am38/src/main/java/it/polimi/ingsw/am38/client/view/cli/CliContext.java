@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
-public class CliContext implements ClientStateView {
+public class CliContext{
     private final ClientSessionContext sessionContext;
     private final AtomicReference<CliState> state;
 
@@ -53,12 +53,10 @@ public class CliContext implements ClientStateView {
         sessionContext.setGameName(gameName);
     }
 
-    @Override
     public VirtualGameState getVirtualGameState() {
         return sessionContext.getVirtualGameState();
     }
 
-    @Override
     public void setVirtualGameState(VirtualGameState virtualGameState) {
         sessionContext.setVirtualGameState(virtualGameState);
     }
