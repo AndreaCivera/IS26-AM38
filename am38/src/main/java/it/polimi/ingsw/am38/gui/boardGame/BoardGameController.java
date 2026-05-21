@@ -12,10 +12,10 @@ import java.util.List;
 public class BoardGameController {
 
     private final GuiRouter router;
-    private final GuiFrontend guiFrontend;
+    private final GuiContext guiFrontend;
     private final IConnectionToServer server;
 
-    public BoardGameController(GuiRouter router, GuiFrontend guiFrontend) {
+    public BoardGameController(GuiRouter router, GuiContext guiFrontend) {
         this.router = router;
         this.guiFrontend = guiFrontend;
         this.server = router.getConnectionToServer();
