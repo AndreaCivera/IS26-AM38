@@ -54,9 +54,12 @@ class BottomRowTest {
 
     @Test
     void getInitialEvents() {
+        assertEquals(0, bottomRow.getEvents().size());
+    }
 
-        assertEquals(0, bottomRow.getCharacters().size());
-
+    @Test
+    void getInitialBuilding() {
+        assertEquals(0, bottomRow.getBuildings().size());
     }
 
     @Test
@@ -71,13 +74,6 @@ class BottomRowTest {
         bottomRow.addCard(event2);
 
         assertEquals(events, bottomRow.getEvents());
-
-    }
-
-    @Test
-    void getInitialBuilding() {
-
-        assertEquals(0, bottomRow.getCharacters().size());
 
     }
 

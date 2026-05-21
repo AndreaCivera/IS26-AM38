@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ScoringTableTest {
 
-    ScoringTable scoringTable;
+    private ScoringTable scoringTable;
 
     @BeforeEach
     void setUp() {
@@ -17,139 +17,90 @@ class ScoringTableTest {
     }
 
     @Test
-    void put() {
-
-
-    }
-
-    @Test
-    void get() {
-
-        //assertNotNull(scoringTable.get());
-
-    }
-
-    @Test
-    void getModifiers() {
-
+    void constructor_shouldInitializePointsAndMaps() {
+        assertEquals(0, scoringTable.getFoodPoints().getValue());
+        assertEquals(0, scoringTable.getPrestigePoints().getValue());
         assertNotNull(scoringTable.getModifiers());
+        assertNotNull(scoringTable.getNumOfCharactersMap());
+        assertNotNull(scoringTable.getNumOfInventionsMap());
 
+        for (CharacterType type : CharacterType.values()) {
+            assertEquals(0, scoringTable.getNumOfCharacters(type));
+        }
     }
 
     @Test
-    void getPrestigePoints() {
+    void putAndGet_shouldUseModifierTable() {
+        scoringTable.put(ModifierKey.SHAMANSTARS, 5);
+        scoringTable.put(ModifierKey.EXTRACARD, true);
+        scoringTable.put(ModifierKey.BONUSBUILDINGENDGAME, new PrestigePoint(12));
 
-        assertNotNull(scoringTable.getPrestigePoints());
-
+        assertEquals(5, scoringTable.get(ModifierKey.SHAMANSTARS));
+        assertTrue(scoringTable.get(ModifierKey.EXTRACARD));
+        assertEquals(12, scoringTable.get(ModifierKey.BONUSBUILDINGENDGAME).getValue());
     }
 
     @Test
-    void getFoodPoints() {
-
-        assertNotNull(scoringTable.getFoodPoints());
-
-    }
-
-    @Test
-    void addPrestigePoints() {
-
+    void addPrestigePoints_shouldIncreasePrestigePoints() {
         scoringTable.addPrestigePoints(new PrestigePoint(3));
+        scoringTable.addPrestigePoints(new PrestigePoint(2));
 
-        assertEquals(3, scoringTable.getPrestigePoints().getValue());
-
+        assertEquals(5, scoringTable.getPrestigePoints().getValue());
     }
 
     @Test
-    void addFoodPoints() {
-
+    void addFoodPoints_shouldIncreaseFoodPoints() {
         scoringTable.addFoodPoints(new FoodPoint(3));
+        scoringTable.addFoodPoints(new FoodPoint(2));
 
-        assertEquals(3, scoringTable.getFoodPoints().getValue());
-
+        assertEquals(5, scoringTable.getFoodPoints().getValue());
     }
 
     @Test
-    void getTotalCharacters() {
-
+    void getTotalCharacters_shouldReturnSumOfAllCharacters() {
         scoringTable.incrementCharacters(CharacterType.BUILDER);
         scoringTable.incrementCharacters(CharacterType.INVENTOR);
         scoringTable.incrementCharacters(CharacterType.BUILDER);
         scoringTable.incrementCharacters(CharacterType.PICKER);
 
         assertEquals(4, scoringTable.getTotalCharacters());
-
     }
 
     @Test
-    void getNumOfCharacters() {
-
+    void getNumOfCharacters_shouldReturnCharacterCount() {
         scoringTable.incrementCharacters(CharacterType.BUILDER);
         scoringTable.incrementCharacters(CharacterType.BUILDER);
 
-        assertEquals(2,  scoringTable.getNumOfCharacters(CharacterType.BUILDER));
-
+        assertEquals(2, scoringTable.getNumOfCharacters(CharacterType.BUILDER));
     }
 
     @Test
-    void incrementCharacters() {
+    void incrementCharacters_shouldInitializeMissingCharacterEntryAndIncrement() {
+        scoringTable.getNumOfCharactersMap().remove(CharacterType.BUILDER);
 
         scoringTable.incrementCharacters(CharacterType.BUILDER);
-        assertEquals(1, scoringTable.getNumOfCharactersMap().get(CharacterType.BUILDER));
 
-
+        assertEquals(1, scoringTable.getNumOfCharacters(CharacterType.BUILDER));
     }
 
     @Test
-    void incrementInventions() {
-
-        scoringTable.incrementInventions(Invention.BAKERY);
-        assertEquals(1, scoringTable.getNumOfInventionsMap().get(Invention.BAKERY));
-
-
-    }
-
-    @Test
-    void getNumOfInventions() {
-
+    void incrementInventions_shouldIncrementInventionCount() {
         scoringTable.incrementInventions(Invention.BAKERY);
         scoringTable.incrementInventions(Invention.BAKERY);
 
-        assertEquals(2,  scoringTable.getNumOfInventions(Invention.BAKERY));
-
-
-    }
-
-    /*@Test
-    void getShamanStars() {
-
-        assertNotNull(scoringTable.getShamanStars());
-
+        assertEquals(2, scoringTable.getNumOfInventionsMap().get(Invention.BAKERY));
     }
 
     @Test
-    void addShamanStars(){
-
-        scoringTable.addShamanStars(3);
-
-        assertEquals(3, scoringTable.getShamanStars());
-
-    }*/
-
-    /*@Test
-    void getBuildingDiscountPoints() {
-
-        assertNotNull(scoringTable.getBuildingDiscountPoints());
-
+    void getNumOfInventions_shouldReturnZeroWhenInventionIsMissing() {
+        assertEquals(0, scoringTable.getNumOfInventions(Invention.BAKERY));
     }
 
     @Test
-    void addFoodDiscountPoints() {
+    void getNumOfInventions_shouldReturnInventionCount() {
+        scoringTable.incrementInventions(Invention.BAKERY);
+        scoringTable.incrementInventions(Invention.BAKERY);
 
-        scoringTable.addFoodDiscountPoints(new FoodPoint(3));
-
-        assertEquals(3,scoringTable.getBuildingDiscountPoints().getValue());
-
+        assertEquals(2, scoringTable.getNumOfInventions(Invention.BAKERY));
     }
-*/
-
 }

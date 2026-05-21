@@ -1,108 +1,156 @@
 package it.polimi.ingsw.am38.board.deck;
 
 import it.polimi.ingsw.am38.card.Card;
-import org.junit.jupiter.api.BeforeEach;
+import it.polimi.ingsw.am38.exceptions.NoValidEraException;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class DeckTest {
 
-    Deck deck;
-    DeckConfig config;
-    List<Card> cardList;
-    DeckBuilder deckBuilder;
+    @Test
+    void constructor_shouldCreateDeckWithCorrectConfigAndCards() {
+        Deck deck = new Deck(1, 2, DeckType.PLAYDECK);
 
-    @BeforeEach
-    void setUp() {
-        deck = new Deck(2, 2, DeckType.PLAYDECK);
-        config = new DeckConfig(2,2, DeckType.PLAYDECK);
-        deckBuilder = new DeckBuilder();
-        cardList = deckBuilder.createDeck(config);
+        assertNotNull(deck.getCardList());
+        assertFalse(deck.getCardList().isEmpty());
+        assertEquals(1, deck.getConfig().getEra());
+        assertEquals(2, deck.getConfig().getNumOfPlayers());
+        assertEquals(DeckType.PLAYDECK, deck.getConfig().getDeckType());
     }
 
     @Test
-    void create(){
+    void shuffle_shouldKeepSameCardsAndSameSize() {
+        Deck deck = new Deck(2, 2, DeckType.PLAYDECK);
 
-        assertNotNull( deck.getCardList() );
+        List<Card> beforeShuffle = List.copyOf(deck.getCardList());
+        int initialSize = deck.size();
 
-    }
-
-    @Test
-    void shuffle(){
-
-        List<Card> cL = List.copyOf(deck.getCardList());
         deck.shuffle();
 
-        assertEquals(new HashSet<>(cL), new HashSet<>(deck.getCardList()));
-
+        assertEquals(initialSize, deck.size());
+        assertEquals(new HashSet<>(beforeShuffle), new HashSet<>(deck.getCardList()));
     }
 
+    @Test
+    void drawCard_shouldRemoveAndReturnFirstCard() throws NoValidEraException {
+        Deck deck = new Deck(2, 2, DeckType.PLAYDECK);
+
+        Card expectedFirstCard = deck.getCardList().getFirst();
+        int initialSize = deck.size();
+
+        Card drawnCard = deck.drawCard();
+
+        assertSame(expectedFirstCard, drawnCard);
+        assertEquals(initialSize - 1, deck.size());
+        assertFalse(deck.getCardList().contains(expectedFirstCard));
+    }
 
     @Test
-    void drawCard() {
+    void drawCard_whenDeckIsEmpty_shouldThrowNoValidEraException() throws NoValidEraException {
+        Deck deck = new Deck(1, 2, DeckType.BUILDINGDECK);
 
+        while (deck.size() > 0) {
+            deck.drawCard();
+        }
 
-        cardList.removeFirst();
+        assertThrows(NoValidEraException.class, deck::drawCard);
+    }
+
+    @Test
+    void size_shouldReturnCurrentDeckSize() throws NoValidEraException {
+        Deck deck = new Deck(1, 2, DeckType.PLAYDECK);
+
+        int initialSize = deck.getCardList().size();
+
+        assertEquals(initialSize, deck.size());
+
         deck.drawCard();
 
-        Iterator<?> it2 = deck.getCardList().iterator();
-
-        boolean sameClasses = cardList.stream()
-                .allMatch(e -> e.getClass().equals(it2.next().getClass()));
-
-        assertTrue(sameClasses);
-
-
+        assertEquals(initialSize - 1, deck.size());
     }
 
     @Test
-    void size() {
-
-        assertEquals( cardList.size(), deck.size());
-
-    }
-
-    @Test
-    void getCurrentEra() {
+    void getCurrentEra_shouldReturnConfigEra() {
+        Deck deck = new Deck(2, 2, DeckType.PLAYDECK);
 
         assertEquals(2, deck.getCurrentEra());
-
     }
 
     @Test
-    void nextEraDeckValid() {
+    void nextEraDeck_fromEraOne_shouldMoveToEraTwoAndRebuildDeck() {
+        Deck deck = new Deck(1, 2, DeckType.PLAYDECK);
+        List<Card> oldCards = List.copyOf(deck.getCardList());
 
         deck.nextEraDeck();
-        assertEquals(3, deck.getConfig().getEra());
 
+        assertEquals(2, deck.getConfig().getEra());
+        assertEquals(2, deck.getCurrentEra());
+        assertNotEquals(oldCards, deck.getCardList());
+        assertFalse(deck.getCardList().isEmpty());
     }
-    @Test
-    void nextEraDeckInvalid() {
 
-        deck = new Deck(3,2,DeckType.PLAYDECK);
+    @Test
+    void nextEraDeck_fromEraTwo_shouldMoveToEraThreeAndRebuildDeck() {
+        Deck deck = new Deck(2, 2, DeckType.PLAYDECK);
+
         deck.nextEraDeck();
+
         assertEquals(3, deck.getConfig().getEra());
-
+        assertEquals(3, deck.getCurrentEra());
+        assertFalse(deck.getCardList().isEmpty());
     }
 
     @Test
-    void getCardList() {
+    void nextEraDeck_fromEraThree_shouldStayInEraThreeAndRebuildDeck() {
+        Deck deck = new Deck(3, 2, DeckType.PLAYDECK);
 
-        assertEquals(cardList, deck.getCardList());
+        deck.drawCard();
 
+        int sizeAfterDraw = deck.size();
+
+        deck.nextEraDeck();
+
+        assertEquals(3, deck.getConfig().getEra());
+        assertTrue(deck.size() > sizeAfterDraw);
     }
 
     @Test
-    void getDeckBuilder(){
+    void nextEraDeck_shouldKeepSameNumOfPlayersAndDeckType() {
+        Deck deck = new Deck(1, 4, DeckType.BUILDINGDECK);
+
+        deck.nextEraDeck();
+
+        assertEquals(4, deck.getConfig().getNumOfPlayers());
+        assertEquals(DeckType.BUILDINGDECK, deck.getConfig().getDeckType());
+        assertEquals(2, deck.getConfig().getEra());
+    }
+
+    @Test
+    void getDeckBuilder_shouldReturnNotNullDeckBuilder() {
+        Deck deck = new Deck(1, 2, DeckType.PLAYDECK);
 
         assertNotNull(deck.getDeckBuilder());
-
     }
 
+    @Test
+    void getConfig_shouldReturnCurrentConfig() {
+        Deck deck = new Deck(1, 2, DeckType.PLAYDECK);
+
+        DeckConfig config = deck.getConfig();
+
+        assertEquals(1, config.getEra());
+        assertEquals(2, config.getNumOfPlayers());
+        assertEquals(DeckType.PLAYDECK, config.getDeckType());
+    }
+
+    @Test
+    void getCardList_shouldReturnInternalCardList() {
+        Deck deck = new Deck(1, 2, DeckType.PLAYDECK);
+
+        assertSame(deck.getCardList(), deck.getCardList());
+    }
 }

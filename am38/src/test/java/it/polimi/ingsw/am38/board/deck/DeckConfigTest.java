@@ -1,82 +1,78 @@
 package it.polimi.ingsw.am38.board.deck;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class DeckConfigTest {
 
-    DeckConfig deckConfigPlayDeck;
-    DeckConfig deckConfigBuildingDeck;
-
-    @BeforeEach
-    void setUp() {
-        deckConfigPlayDeck = new DeckConfig(2,1,DeckType.PLAYDECK);
-        deckConfigBuildingDeck = new  DeckConfig(2,1,DeckType.BUILDINGDECK);
-    }
-
-
     @Test
-    void getNumOfPlayers() {
-        assertEquals(2,deckConfigPlayDeck.getNumOfPlayers());
-    }
-
-    @Test
-    void getEra() {
-        assertEquals(1,deckConfigPlayDeck.getEra());
-    }
-
-    @Test
-    void getDeckType() {
-        assertAll(
-                () -> assertEquals(DeckType.PLAYDECK, deckConfigPlayDeck.getDeckType()),
-                () -> assertEquals(DeckType.BUILDINGDECK, deckConfigBuildingDeck.getDeckType())
-        );
-    }
-
-    @Test
-    void testHashCode() {
-        assertEquals(deckConfigPlayDeck.hashCode(), deckConfigPlayDeck.hashCode());
-    }
-
-    @Test
-    void testEquals_sameObject() {
+    void getters_shouldReturnConstructorValues() {
         DeckConfig config = new DeckConfig(2, 1, DeckType.PLAYDECK);
-        assertEquals(config, config); // same object -> true
+
+        assertEquals(2, config.getNumOfPlayers());
+        assertEquals(1, config.getEra());
+        assertEquals(DeckType.PLAYDECK, config.getDeckType());
     }
 
     @Test
-    void testEquals_differentNumOfPlayers() {
+    void equals_withSameObject_shouldReturnTrue() {
+        DeckConfig config = new DeckConfig(2, 1, DeckType.PLAYDECK);
+
+        assertEquals(config, config);
+    }
+
+    @Test
+    void equals_withEquivalentObject_shouldReturnTrue() {
+        DeckConfig config1 = new DeckConfig(2, 1, DeckType.PLAYDECK);
+        DeckConfig config2 = new DeckConfig(2, 1, DeckType.PLAYDECK);
+
+        assertEquals(config1, config2);
+        assertEquals(config1.hashCode(), config2.hashCode());
+    }
+
+    @Test
+    void equals_withDifferentNumOfPlayers_shouldReturnFalse() {
         DeckConfig config1 = new DeckConfig(2, 1, DeckType.PLAYDECK);
         DeckConfig config2 = new DeckConfig(3, 1, DeckType.PLAYDECK);
-        assertNotEquals(config1, config2); // numOfPlayers differs -> false
+
+        assertNotEquals(config1, config2);
     }
 
     @Test
-    void testEquals_differentEra() {
+    void equals_withDifferentEra_shouldReturnFalse() {
         DeckConfig config1 = new DeckConfig(2, 1, DeckType.PLAYDECK);
         DeckConfig config2 = new DeckConfig(2, 2, DeckType.PLAYDECK);
-        assertNotEquals(config1, config2); // era differs -> false
+
+        assertNotEquals(config1, config2);
     }
 
     @Test
-    void testEquals_differentDeckType() {
+    void equals_withDifferentDeckType_shouldReturnFalse() {
         DeckConfig config1 = new DeckConfig(2, 1, DeckType.PLAYDECK);
         DeckConfig config2 = new DeckConfig(2, 1, DeckType.BUILDINGDECK);
-        assertNotEquals(config1, config2); // deckType differs -> false
+
+        assertNotEquals(config1, config2);
     }
 
     @Test
-    void testEquals_null() {
+    void equals_withNull_shouldReturnFalse() {
         DeckConfig config = new DeckConfig(2, 1, DeckType.PLAYDECK);
-        assertNotEquals(config, null); // must not be equal to null
+
+        assertNotEquals(null, config);
     }
 
     @Test
-    void testEquals_differentClass() {
+    void equals_withDifferentClass_shouldReturnFalse() {
         DeckConfig config = new DeckConfig(2, 1, DeckType.PLAYDECK);
-        String notAConfig = "not a config";
-        assertNotEquals(config, notAConfig); // object of different classes -> false
+
+        assertNotEquals("not a config", config);
+    }
+
+    @Test
+    void hashCode_shouldBeStable() {
+        DeckConfig config = new DeckConfig(2, 1, DeckType.PLAYDECK);
+
+        assertEquals(config.hashCode(), config.hashCode());
     }
 }

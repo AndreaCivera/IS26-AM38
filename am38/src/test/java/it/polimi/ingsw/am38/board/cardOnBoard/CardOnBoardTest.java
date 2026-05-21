@@ -17,6 +17,7 @@ import it.polimi.ingsw.am38.card.events.Event;
 import it.polimi.ingsw.am38.card.events.Hunting;
 import it.polimi.ingsw.am38.card.events.ShamanicRitual;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.exceptions.NoValidActionException;
 import it.polimi.ingsw.am38.exceptions.NoValidEraException;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.utilities.CardId;
@@ -78,80 +79,33 @@ class CardOnBoardTest {
     }
 
     @Test
-    void refillUpperRowInvalid(){
-        cardOnBoard.init(gameConfiguration);
-        cardOnBoard.getPlayDeck().getCardList().clear();
-        assertThrows(NoValidEraException.class, () -> {
-            cardOnBoard.refillUpperRow();
-        });
-    }
-
-    @Test
     void moveBuildingUpperToBottom(){
 
-        Building b1 = new BuildingOnEndGameEffect(3,new PrestigePoint(25),BuildingEffectName.PRESTIGE_POINT_ENDGAME,new FoodPoint(10), CardId.TEST_UNIT);
-        cardOnBoard.getUpperRow().addCard(b1);
+        Building b1 = new BuildingOnEndGameEffect(
+                3,
+                new PrestigePoint(25),
+                BuildingEffectName.PRESTIGE_POINT_ENDGAME,
+                new FoodPoint(10),
+                CardId.TEST_UNIT
+        );
 
-        Building b2 = new BuildingOnDrawEffect(2,new PrestigePoint(4), BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW,new FoodPoint(6), CardId.TEST_UNIT);
+        Building b2 = new BuildingOnDrawEffect(
+                2,
+                new PrestigePoint(4),
+                BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW,
+                new FoodPoint(6),
+                CardId.TEST_UNIT
+        );
+
+        cardOnBoard.getUpperRow().addCard(b1);
         cardOnBoard.getUpperRow().addCard(b2);
 
-        //cardOnBoard.moveBuildingUpperToBottom();    it's private
+        cardOnBoard.moveBuildingUpperToBottom();
 
         assertAll(
-
-                () -> assertEquals(0, cardOnBoard.getUpperRow().getBuildings().size()),
-
-                () -> assertEquals(b1, cardOnBoard.getBottomRow().getBuildings().getFirst()),
-                () -> assertEquals(b2, cardOnBoard.getBottomRow().getBuildings().getLast())
-
-        );
-
-    }
-
-    @Test
-    void moveUpperToBottom(){
-
-        Characters c1 = new Hunter(2,false, CardId.TEST_UNIT);
-        cardOnBoard.getUpperRow().addCard(c1);
-
-        Event e1 = new Hunting(3,3,1, CardId.TEST_UNIT);
-        cardOnBoard.getUpperRow().addCard(e1);
-
-        //cardOnBoard.moveUpperToBottomRow();  it's private
-
-        assertAll(
-                () -> assertEquals(0, cardOnBoard.getUpperRow().getCharacters().size()),
-                () -> assertEquals(0, cardOnBoard.getUpperRow().getEvents().size()),
-
-                () -> assertEquals(c1, cardOnBoard.getBottomRow().getCharacters().getFirst()),
-                () -> assertEquals(e1, cardOnBoard.getBottomRow().getEvents().getFirst())
-        );
-
-    }
-
-    @Test
-    void onChangeEra(){
-
-        Building building1 = new BuildingOnDrawEffect(2,new PrestigePoint(4), BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW,new FoodPoint(6), CardId.TEST_UNIT);
-        Building building2 = new BuildingOnCavePainting(2,new PrestigePoint(6),BuildingEffectName.CAVE_PAINTING_EVENT,new FoodPoint(5), CardId.TEST_UNIT);
-
-        List<Building> buildingsUpper = List.of(building1,building2);
-
-        cardOnBoard.getUpperRow().addCard(building1);
-        cardOnBoard.getUpperRow().addCard(building2);
-
-        Building building3 = new BuildingOnDrawEffect(2,new PrestigePoint(4), BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW,new FoodPoint(6), CardId.TEST_UNIT);
-        Building building4 = new BuildingOnCavePainting(2,new PrestigePoint(6),BuildingEffectName.CAVE_PAINTING_EVENT,new FoodPoint(5), CardId.TEST_UNIT);
-
-        List<Building> buildingsBottom = List.of(building3,building4);
-
-        cardOnBoard.getBottomRow().addCard(building3);
-        cardOnBoard.getBottomRow().addCard(building4);
-        //cardOnBoard.onChangeEra(); it's private
-
-        assertAll(
-                () -> assertEquals(0, cardOnBoard.getUpperRow().getBuildings().size()),
-                () -> assertEquals(buildingsUpper, cardOnBoard.getBottomRow().getBuildings())
+                () -> assertTrue(cardOnBoard.getUpperRow().getBuildings().isEmpty()),
+                () -> assertEquals(List.of(b1, b2),
+                        cardOnBoard.getBottomRow().getBuildings())
         );
     }
 
@@ -385,24 +339,24 @@ class CardOnBoardTest {
 
         Characters c1 = new Hunter(2,false, CardId.TEST_UNIT);
 
-
         Characters c2 = new Artist(1, CardId.TEST_UNIT);
         cardOnBoard.getUpperRow().addCard(c2);
 
-        Characters c3 = new Inventor(3,Invention.BAKERY, CardId.TEST_UNIT);
-        cardOnBoard.getUpperRow().addCard(c3);
-
-        Building b1 = new BuildingOnEndGameEffect(3,new PrestigePoint(25),BuildingEffectName.PRESTIGE_POINT_ENDGAME,new FoodPoint(10), CardId.TEST_UNIT);
+        Building b1 = new BuildingOnEndGameEffect(
+                3,
+                new PrestigePoint(25),
+                BuildingEffectName.PRESTIGE_POINT_ENDGAME,
+                new FoodPoint(10),
+                CardId.TEST_UNIT
+        );
         cardOnBoard.getBottomRow().addCard(b1);
 
-        List<Characters> selChar = List.of(c1,c2);
+        List<Characters> selChar = List.of(c1);
         List<Building> selBuil = List.of(b1);
 
-
-
-        assertThrows(GameException.class, () ->  cardOnBoard.drawSetOfCard(action,selChar,selBuil));
-
-
+        assertThrows(NoValidActionException.class, () ->
+                cardOnBoard.drawSetOfCard(action, selChar, selBuil)
+        );
     }
 
     @Test
@@ -443,6 +397,39 @@ class CardOnBoardTest {
                 () -> assertEquals(e1, cardOnBoard.getEvents().getFirst())
         );
 
+    }
+
+    @Test
+    void drawSetOfCards_whenSelectedEvent_shouldNotDrawEventAndThrowsException() {
+        Action action = new Action(1, 0, 1);
+
+        Event event = new Hunting(2, 3, 1, CardId.TEST_UNIT);
+        cardOnBoard.getBottomRow().addCard(event);
+
+        assertThrows(NoValidActionException.class, () ->
+                cardOnBoard.drawSetOfCard(action, List.of(), List.of())
+        );
+
+        assertTrue(cardOnBoard.getBottomRow().getEvents().contains(event));
+    }
+
+    @Test
+    void setForNextRound_shouldKeepBottomBuildings() {
+        cardOnBoard.init(gameConfiguration);
+
+        Building building = new BuildingOnEndGameEffect(
+                3,
+                new PrestigePoint(25),
+                BuildingEffectName.PRESTIGE_POINT_ENDGAME,
+                new FoodPoint(10),
+                CardId.TEST_UNIT
+        );
+
+        cardOnBoard.getBottomRow().addCard(building);
+
+        cardOnBoard.setForNextRound();
+
+        assertTrue(cardOnBoard.getBottomRow().getBuildings().contains(building));
     }
 
 }

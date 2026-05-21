@@ -11,6 +11,7 @@ import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
 import it.polimi.ingsw.am38.card.characters.Characters;
 import it.polimi.ingsw.am38.card.characters.Inventor;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.exceptions.NoValidActionException;
 import it.polimi.ingsw.am38.observers.playerturn.IBuildingOnPlayVisitor;
 import it.polimi.ingsw.am38.observers.playerturn.PlayerTurnObserver;
 import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
@@ -254,6 +255,33 @@ public class PlayerTurnObserverTest {
         }
     }
 
+    private static class ThrowingCardOnBoard extends CardOnBoard {
+        @Override
+        public void drawSetOfCard(Action action, List<Characters> selectedCharacters, List<Building> selectedBuildings) {
+            throw new NoValidActionException("Invalid draw");
+        }
+    }
+
+    @Test
+    void applyPlayerTurn_whenCardOnBoardThrowsNoValidActionException_shouldWrapIntoGameException() {
+        Totem totem = new Totem("P1", ColorType.BLACK);
+        PlayerHand player = new PlayerHand(totem);
+
+        PlayerTurnObserver observer = new PlayerTurnObserver(new TestBuildingVisitor());
+        observer.addPlayerAsListener(player);
+
+        BiddingTrail bt = new BiddingTrail();
+        bt.init(new GameConfiguration(2, BigInteger.ONE, "g", null));
+        bt.placeTotem(totem, 2);
+
+        observer.addBiddingTrailAsListener(bt);
+        observer.addCardOnBoardAsListener(new ThrowingCardOnBoard());
+
+        assertThrows(GameException.class, () ->
+                observer.applyPlayerTurn(new ArrayList<>(), new ArrayList<>(), totem)
+        );
+    }
+
     @Test
     void applyPlayerTurn_shouldSelectCorrectPlayer() {
         Totem t1 = new Totem("P1", ColorType.BLACK);
@@ -420,6 +448,83 @@ public class PlayerTurnObserverTest {
         assertEquals(
                 prestigeBeforeLastTurn - 2,
                 lastPlayer.getScoringTable().getPrestigePoints().getValue()
+        );
+    }
+    @Test
+    void applyPlayerTurn_withNullCharacters_shouldNotThrow() {
+        Totem totem = new Totem("P1", ColorType.BLACK);
+        PlayerHand player = new PlayerHand(totem);
+
+        PlayerTurnObserver observer = new PlayerTurnObserver(new TestBuildingVisitor());
+        observer.addPlayerAsListener(player);
+
+        BiddingTrail bt = new BiddingTrail();
+        bt.init(new GameConfiguration(2, BigInteger.ONE, "g", null));
+        bt.placeTotem(totem, 2);
+
+        observer.addBiddingTrailAsListener(bt);
+        observer.addCardOnBoardAsListener(new FakeCardOnBoard());
+
+        assertDoesNotThrow(() ->
+                observer.applyPlayerTurn(null, new ArrayList<>(), totem)
+        );
+    }
+
+    @Test
+    void applyPlayerTurn_withNullBuildings_shouldNotThrow() {
+        Totem totem = new Totem("P1", ColorType.BLACK);
+        PlayerHand player = new PlayerHand(totem);
+
+        PlayerTurnObserver observer = new PlayerTurnObserver(new TestBuildingVisitor());
+        observer.addPlayerAsListener(player);
+
+        BiddingTrail bt = new BiddingTrail();
+        bt.init(new GameConfiguration(2, BigInteger.ONE, "g", null));
+        bt.placeTotem(totem, 2);
+
+        observer.addBiddingTrailAsListener(bt);
+        observer.addCardOnBoardAsListener(new FakeCardOnBoard());
+
+        assertDoesNotThrow(() ->
+                observer.applyPlayerTurn(new ArrayList<>(), null, totem)
+        );
+    }
+
+    @Test
+    void applyPlayerTurn_withUnknownTotem_shouldThrowException() {
+        Totem validTotem = new Totem("P1", ColorType.BLACK);
+        Totem unknownTotem = new Totem("Unknown", ColorType.WHITE);
+
+        PlayerHand player = new PlayerHand(validTotem);
+
+        PlayerTurnObserver observer = new PlayerTurnObserver(new TestBuildingVisitor());
+        observer.addPlayerAsListener(player);
+
+        BiddingTrail bt = new BiddingTrail();
+        bt.init(new GameConfiguration(2, BigInteger.ONE, "g", null));
+        bt.placeTotem(unknownTotem, 2);
+
+        observer.addBiddingTrailAsListener(bt);
+        observer.addCardOnBoardAsListener(new FakeCardOnBoard());
+
+        assertThrows(IllegalArgumentException.class, () ->
+                observer.applyPlayerTurn(new ArrayList<>(), new ArrayList<>(), unknownTotem)
+        );
+    }
+
+    @Test
+    void applyExtraCardTurn_withUnknownTotem_shouldThrowException() {
+        Totem validTotem = new Totem("P1", ColorType.BLACK);
+        Totem unknownTotem = new Totem("Unknown", ColorType.WHITE);
+
+        PlayerHand player = new PlayerHand(validTotem);
+
+        PlayerTurnObserver observer = new PlayerTurnObserver(new TestBuildingVisitor());
+        observer.addPlayerAsListener(player);
+        observer.addCardOnBoardAsListener(new FakeCardOnBoard());
+
+        assertThrows(IllegalArgumentException.class, () ->
+                observer.applyExtraCardTurn(new ArrayList<>(), new ArrayList<>(), unknownTotem)
         );
     }
 }

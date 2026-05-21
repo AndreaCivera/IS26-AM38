@@ -53,10 +53,14 @@ class UpperRowTest {
 
     @Test
     void getInitialEvents() {
-
-        assertEquals(0, upperRow.getCharacters().size());
-
+        assertEquals(0, upperRow.getEvents().size());
     }
+
+    @Test
+    void getInitialBuilding() {
+        assertEquals(0, upperRow.getBuildings().size());
+    }
+
 
     @Test
     void addEventCard(){
@@ -70,13 +74,6 @@ class UpperRowTest {
         upperRow.addCard(event2);
 
         assertEquals(events, upperRow.getEvents());
-
-    }
-
-    @Test
-    void getInitialBuilding() {
-
-        assertEquals(0, upperRow.getCharacters().size());
 
     }
 

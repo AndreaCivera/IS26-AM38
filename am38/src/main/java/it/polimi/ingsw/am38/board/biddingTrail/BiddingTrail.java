@@ -75,6 +75,15 @@ public class BiddingTrail implements IBiddingTrail{
         if(selectedCell == null || !selectedCell.isFree()){
             throw new GameException("The position you've chosen is not valid :D",ErrorType.NO_VALID_POSITION, totem);
         }
+
+        for(BiddingCell cell : biddingCells){
+            if(!cell.isFree() && cell.getTotem().equals(totem)){
+                throw new GameException(
+                        "This totem has already been placed",
+                        ErrorType.NO_VALID_POSITION, totem
+                );
+            }
+        }
         selectedCell.placeTotem(totem);
     }
 
