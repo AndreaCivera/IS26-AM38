@@ -2,9 +2,7 @@ package it.polimi.ingsw.am38.utilities;
 
 import it.polimi.ingsw.am38.card.characters.CharacterType;
 
-import java.util.Collections;
-import java.util.EnumSet;
-import java.util.Set;
+import java.util.*;
 
 public enum CardId {
 
@@ -44,10 +42,10 @@ public enum CardId {
     INVENTOR_E1_MUSIC_4P,
     INVENTOR_E1_POTTERY_4P,
 
-    EVENT_E1_HUNTING,
-    EVENT_E1_SHAMANIC_RITUAL,
-    EVENT_E1_CAVE_PAINTING,
-    EVENT_E1_STARVATION,
+    EVENT_E1_HUNTING_FOOD_1_PRESTIGE_1,
+    EVENT_E1_SHAMANIC_RITUAL_BONUS_5_MALUS_3,
+    EVENT_E1_CAVE_PAINTING_ARTIST_0_MALUS_2_BONUS_1,
+    EVENT_E1_STARVATION_FOOD1_PRESTIGE_1,
 
     // === ERA 2 ===
     BUILDER_E2_FOOD_MINUS_1_PRESTIGE_4,
@@ -84,10 +82,10 @@ public enum CardId {
     INVENTOR_E2_KNOTTING,
     INVENTOR_E2_FISHING_4P,
 
-    EVENT_E2_HUNTING,
-    EVENT_E2_SHAMANIC_RITUAL,
-    EVENT_E2_CAVE_PAINTING,
-    EVENT_E2_STARVATION,
+    EVENT_E2_HUNTING_FOOD_1_PRESTIGE_2,
+    EVENT_E2_SHAMANIC_RITUAL_BONUS_10_MALUS_5,
+    EVENT_E2_CAVE_PAINTING_ARTIST_1_MALUS_2_BONUS_2,
+    EVENT_E2_STARVATION_FOOD_1_PRESTIGE_2,
 
     // === ERA 3 ===
     BUILDER_E3_FOOD_MINUS_1_PRESTIGE_5,
@@ -123,10 +121,10 @@ public enum CardId {
     INVENTOR_E3_NAVIGATION_3P,
     INVENTOR_E3_WEAPONRY_3P,
 
-    EVENT_E3_HUNTING,
-    EVENT_E3_SHAMANIC_RITUAL_FINAL,
-    EVENT_E3_CAVE_PAINTING,
-    EVENT_E3_STARVATION_FINAL,
+    EVENT_E3_HUNTING_FOOD_1_PRESTIGE_3,
+    EVENT_E3_SHAMANIC_RITUAL_FINAL_BONUS_15_MALUS_7,
+    EVENT_E3_CAVE_PAINTING_ARTIST_2_MALUS_2_BONUS_3,
+    EVENT_E3_STARVATION_FINAL_FOOD_1_PRESTIGE_3,
 
     // === BUILDINGS ===
     BUILDING_E1_IMMUNITY_SHAMANIC_ONDRAW_COST_5_PRESTIGE_2,
@@ -184,22 +182,6 @@ public enum CardId {
         CHARACTER_CARDS = Collections.unmodifiableSet(characters);
         EVENT_CARDS = Collections.unmodifiableSet(events);
         BUILDING_CARDS = Collections.unmodifiableSet(buildings);
-    }
-
-    /* =======================
-       PUBLIC ACCESS METHODS
-       ======================= */
-
-    public static Set<CardId> getCharacterCards() {
-        return CHARACTER_CARDS;
-    }
-
-    public static Set<CardId> getEventCards() {
-        return EVENT_CARDS;
-    }
-
-    public static Set<CardId> getBuildingCards() {
-        return BUILDING_CARDS;
     }
 
     /* =======================
@@ -361,6 +343,72 @@ public enum CardId {
 
         for (int i = 0; i < parts.length; i++) {
             if (parts[i].equals("PRESTIGE") && i + 1 < parts.length) {
+                return Integer.parseInt(parts[i + 1]);
+            }
+        }
+        return 0;
+    }
+
+    public static String buildEventDescription(CardId id) {
+
+        String name = id.name();
+
+        if (name.contains("HUNTING")) {
+            return buildHuntingEvent(id);
+        }
+
+        if (name.contains("SHAMANIC_RITUAL")) {
+            return buildRitualEvent(id);
+        }
+
+        if (name.contains("CAVE_PAINTING")) {
+            return buildPaintingEvent(id);
+        }
+
+        if (name.contains("STARVATION")) {
+            return buildStarvationEvent(id);
+        }
+
+        return "event";
+    }
+
+    private static String buildHuntingEvent(CardId id) {
+        int food = extractValue(id, "FOOD");
+        int prestige = extractValue(id, "PRESTIGE");
+
+        return "hunt ⚡ → +" + food + "🍖 +" + prestige + "⭐ times Hunter";
+    }
+
+    private static String buildRitualEvent(CardId id) {
+        int bonus = extractValue(id, "BONUS");
+        int malus = extractValue(id, "MALUS");
+
+        return "ritual ⚡ → ⭐> +" + bonus + " / ⭐< -" + malus;
+    }
+
+    private static String buildPaintingEvent(CardId id) {
+        int artist = extractValue(id, "ARTIST");
+        int bonus = extractValue(id, "BONUS");
+        int malus = extractValue(id, "MALUS");
+
+        return "painting ⚡ → if 🎨 ≤ " + artist +
+                " → -" + malus +
+                " | if 🎨 > " + artist +
+                " → +" + bonus;
+    }
+
+    private static String buildStarvationEvent(CardId id) {
+        int food = extractValue(id, "FOOD");
+        int prestige = extractValue(id, "PRESTIGE");
+
+        return "starvation ⚡ → -" + food + "🍖 -" + prestige + "⭐ times Picker";
+    }
+
+    private static int extractValue(CardId id, String key) {
+        String[] parts = id.name().split("_");
+
+        for (int i = 0; i < parts.length - 1; i++) {
+            if (parts[i].equals(key)) {
                 return Integer.parseInt(parts[i + 1]);
             }
         }

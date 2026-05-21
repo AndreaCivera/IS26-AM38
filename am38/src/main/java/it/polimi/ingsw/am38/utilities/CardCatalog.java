@@ -114,17 +114,17 @@ public final class CardCatalog {
 
 
         // ================= EVENTS =================
-        CARDS.put(CardId.EVENT_E1_HUNTING,
-                new Hunting(1, 1, 1, CardId.EVENT_E1_HUNTING));
+        CARDS.put(CardId.EVENT_E1_HUNTING_FOOD_1_PRESTIGE_1,
+                new Hunting(1, 1, 1, CardId.EVENT_E1_HUNTING_FOOD_1_PRESTIGE_1));
 
-        CARDS.put(CardId.EVENT_E1_SHAMANIC_RITUAL,
-                new ShamanicRitual(1, 5, -3, CardId.EVENT_E1_SHAMANIC_RITUAL));
+        CARDS.put(CardId.EVENT_E1_SHAMANIC_RITUAL_BONUS_5_MALUS_3,
+                new ShamanicRitual(1, 5, -3, CardId.EVENT_E1_SHAMANIC_RITUAL_BONUS_5_MALUS_3));
 
-        CARDS.put(CardId.EVENT_E1_CAVE_PAINTING,
-                new CavePainting(1, 1, -2, 0, 1, CardId.EVENT_E1_CAVE_PAINTING));
+        CARDS.put(CardId.EVENT_E1_CAVE_PAINTING_ARTIST_0_MALUS_2_BONUS_1,
+                new CavePainting(1, 1, -2, 0, 1, CardId.EVENT_E1_CAVE_PAINTING_ARTIST_0_MALUS_2_BONUS_1));
 
-        CARDS.put(CardId.EVENT_E1_STARVATION,
-                new Starvation(1, -1, CardId.EVENT_E1_STARVATION));
+        CARDS.put(CardId.EVENT_E1_STARVATION_FOOD1_PRESTIGE_1,
+                new Starvation(1, -1, CardId.EVENT_E1_STARVATION_FOOD1_PRESTIGE_1));
 
 
         // ================= BUILDINGS =================
@@ -271,17 +271,17 @@ public final class CardCatalog {
 
 
         // -------- EVENTS --------
-        CARDS.put(CardId.EVENT_E2_HUNTING,
-                new Hunting(2, 2, 1, CardId.EVENT_E2_HUNTING));
+        CARDS.put(CardId.EVENT_E2_HUNTING_FOOD_1_PRESTIGE_2,
+                new Hunting(2, 2, 1, CardId.EVENT_E2_HUNTING_FOOD_1_PRESTIGE_2));
 
-        CARDS.put(CardId.EVENT_E2_SHAMANIC_RITUAL,
-                new ShamanicRitual(2, 10, -5, CardId.EVENT_E2_SHAMANIC_RITUAL));
+        CARDS.put(CardId.EVENT_E2_SHAMANIC_RITUAL_BONUS_10_MALUS_5,
+                new ShamanicRitual(2, 10, -5, CardId.EVENT_E2_SHAMANIC_RITUAL_BONUS_10_MALUS_5));
 
-        CARDS.put(CardId.EVENT_E2_CAVE_PAINTING,
-                new CavePainting(2, 2, -2, 1, 2, CardId.EVENT_E2_CAVE_PAINTING));
+        CARDS.put(CardId.EVENT_E2_CAVE_PAINTING_ARTIST_1_MALUS_2_BONUS_2,
+                new CavePainting(2, 2, -2, 1, 2, CardId.EVENT_E2_CAVE_PAINTING_ARTIST_1_MALUS_2_BONUS_2));
 
-        CARDS.put(CardId.EVENT_E2_STARVATION,
-                new Starvation(2, -2, CardId.EVENT_E2_STARVATION));
+        CARDS.put(CardId.EVENT_E2_STARVATION_FOOD_1_PRESTIGE_2,
+                new Starvation(2, -2, CardId.EVENT_E2_STARVATION_FOOD_1_PRESTIGE_2));
 
 
         // -------- BUILDINGS ERA 2 --------
@@ -433,17 +433,17 @@ public final class CardCatalog {
 
 
         // -------- EVENTS --------
-        CARDS.put(CardId.EVENT_E3_HUNTING,
-                new Hunting(3, 3, 1, CardId.EVENT_E3_HUNTING));
+        CARDS.put(CardId.EVENT_E3_HUNTING_FOOD_1_PRESTIGE_3,
+                new Hunting(3, 3, 1, CardId.EVENT_E3_HUNTING_FOOD_1_PRESTIGE_3));
 
-        CARDS.put(CardId.EVENT_E3_SHAMANIC_RITUAL_FINAL,
-                new ShamanicRitual(3, 15, -7, CardId.EVENT_E3_SHAMANIC_RITUAL_FINAL));
+        CARDS.put(CardId.EVENT_E3_SHAMANIC_RITUAL_FINAL_BONUS_15_MALUS_7,
+                new ShamanicRitual(3, 15, -7, CardId.EVENT_E3_SHAMANIC_RITUAL_FINAL_BONUS_15_MALUS_7));
 
-        CARDS.put(CardId.EVENT_E3_CAVE_PAINTING,
-                new CavePainting(3, 3, -2, 2, 3, CardId.EVENT_E3_CAVE_PAINTING));
+        CARDS.put(CardId.EVENT_E3_CAVE_PAINTING_ARTIST_2_MALUS_2_BONUS_3,
+                new CavePainting(3, 3, -2, 2, 3, CardId.EVENT_E3_CAVE_PAINTING_ARTIST_2_MALUS_2_BONUS_3));
 
-        CARDS.put(CardId.EVENT_E3_STARVATION_FINAL,
-                new Starvation(3, -3, CardId.EVENT_E3_STARVATION_FINAL));
+        CARDS.put(CardId.EVENT_E3_STARVATION_FINAL_FOOD_1_PRESTIGE_3,
+                new Starvation(3, -3, CardId.EVENT_E3_STARVATION_FINAL_FOOD_1_PRESTIGE_3));
 
 
         // -------- BUILDINGS ERA 3 --------

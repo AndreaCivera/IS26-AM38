@@ -67,7 +67,6 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
             buildingDeck.nextEraDeck();
             moveBuildingUpperToBottom(); // sposto edifici sulla riga inferiore
         }
-
     }
 
     public void moveBuildingUpperToBottom(){
