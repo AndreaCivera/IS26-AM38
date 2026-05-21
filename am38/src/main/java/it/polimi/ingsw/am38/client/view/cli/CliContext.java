@@ -15,12 +15,10 @@ import java.util.concurrent.atomic.AtomicReference;
 public class CliContext implements ClientStateView {
     private final ClientSessionContext sessionContext;
     private final AtomicReference<CliState> state;
-    private final AtomicReference<List<GameParameters>> gameParameters;
 
     public CliContext(CliState initialState, ClientSessionContext sessionContext) {
         this.state = new AtomicReference<>(initialState);
         this.sessionContext = sessionContext;
-        this.gameParameters = new AtomicReference<>(new ArrayList<>());
     }
 
     public CliState getState() {

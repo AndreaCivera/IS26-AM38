@@ -30,7 +30,11 @@ public class ClientSessionContext {
     }
 
     public VirtualGameState getVirtualGameState() {
-        return virtualGameState.get();
+        VirtualGameState state = virtualGameState.get();
+        if (state == null) {
+            throw new IllegalStateException("virtualGameState not initialized yet");
+        }
+        return state;
     }
 
     public void setVirtualGameState(VirtualGameState virtualGameState) {
@@ -39,10 +43,6 @@ public class ClientSessionContext {
 
     public boolean isRunning() {
         return running.get();
-    }
-
-    public void setRunning(boolean running) {
-        this.running.set(running);
     }
 
     public void stop() {
