@@ -10,16 +10,16 @@ import javafx.scene.Parent;
 
 public class JoinLobbyFactory implements ViewFactory {
 
-    private final GuiContext guiFrontend;
+    private final GuiContext guiContext;
 
-    public JoinLobbyFactory(GuiContext guiFrontend) {
-        this.guiFrontend = guiFrontend;
+    public JoinLobbyFactory(GuiContext guiContext) {
+        this.guiContext = guiContext;
     }
 
     @Override
     public Parent createView(GuiRouter router) {
 
-        JoinLobbyController controller = new JoinLobbyController(router, new GuiFrontend(null, null));
+        JoinLobbyController controller = new JoinLobbyController(router, guiContext);
         JoinLobbyView view = new JoinLobbyView(controller);
         return view.getRoot();
 

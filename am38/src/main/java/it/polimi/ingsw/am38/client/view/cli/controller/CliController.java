@@ -243,7 +243,7 @@ public class CliController {
             return;
         }
 
-        ViewPlayer.print(playerHand);
+        //ViewPlayer.print(playerHand);
     }
 
     private void handleSelectGame(SelectGameCommand parsedCommand) {

@@ -10,151 +10,151 @@ import javafx.scene.layout.*;
 import java.util.Objects;
 
 public class BoardGameView implements GameView {
+    /*
+        private final BorderPane root;
 
-    private final BorderPane root;
+        private final HBox upperRow;
+        private final HBox biddingTrail;
+        private final HBox bottomRow;
 
-    private final HBox upperRow;
-    private final HBox biddingTrail;
-    private final HBox bottomRow;
+        prive final VBox playerStats;
 
-    private final VBox playerStats;
+        private final BoardGameController controller;
 
-    private final BoardGameController controller;
+        public BoardGameView(BoardGameController controller) {
+            this.controller = controller;
 
-    public BoardGameView(BoardGameController controller) {
-        this.controller = controller;
+            root = new BorderPane();
+            root.setPadding(new Insets(20));
 
-        root = new BorderPane();
-        root.setPadding(new Insets(20));
+            // ✅ inizializzazione contenitori
+            upperRow = new HBox(15);
+            biddingTrail = new HBox(30);
+            bottomRow = new HBox(15);
+            playerStats = new VBox(10);
 
-        // ✅ inizializzazione contenitori
-        upperRow = new HBox(15);
-        biddingTrail = new HBox(30);
-        bottomRow = new HBox(15);
-        playerStats = new VBox(10);
+            setupLayout();
+            applyStyles();
+        }
 
-        setupLayout();
-        applyStyles();
-    }
+        // ✅ LAYOUT
+        private void setupLayout() {
 
-    // ✅ LAYOUT
-    private void setupLayout() {
+            upperRow.setAlignment(Pos.CENTER);
+            biddingTrail.setAlignment(Pos.CENTER);
+            bottomRow.setAlignment(Pos.CENTER);
 
-        upperRow.setAlignment(Pos.CENTER);
-        biddingTrail.setAlignment(Pos.CENTER);
-        bottomRow.setAlignment(Pos.CENTER);
+            // ✅ tavolo centrale
+            VBox centerTable = new VBox(40);
+            centerTable.setAlignment(Pos.CENTER);
+            centerTable.getChildren().addAll(
+                    upperRow,
+                    biddingTrail,
+                    bottomRow
+            );
 
-        // ✅ tavolo centrale
-        VBox centerTable = new VBox(40);
-        centerTable.setAlignment(Pos.CENTER);
-        centerTable.getChildren().addAll(
-                upperRow,
-                biddingTrail,
-                bottomRow
-        );
+            root.setCenter(centerTable);
 
-        root.setCenter(centerTable);
+            // ✅ pannello laterale player
+            Label title = new Label("Player Info");
 
-        // ✅ pannello laterale player
-        Label title = new Label("Player Info");
+            Label playerName = new Label("Name: ");
+            Label score = new Label("Score: ");
 
-        Label playerName = new Label("Name: ");
-        Label score = new Label("Score: ");
+            playerStats.getChildren().addAll(
+                    title,
+                    playerName,
+                    score
+            );
 
-        playerStats.getChildren().addAll(
-                title,
-                playerName,
-                score
-        );
+            playerStats.setAlignment(Pos.TOP_CENTER);
+            root.setRight(playerStats);
+        }
 
-        playerStats.setAlignment(Pos.TOP_CENTER);
-        root.setRight(playerStats);
-    }
+        // ✅ STILE
+        private void applyStyles() {
+            root.getStyleClass().add("game-board");
+            upperRow.getStyleClass().add("card-row");
+            bottomRow.getStyleClass().add("card-row");
+            biddingTrail.getStyleClass().add("bidding-trail");
 
-    // ✅ STILE
-    private void applyStyles() {
-        root.getStyleClass().add("game-board");
-        upperRow.getStyleClass().add("card-row");
-        bottomRow.getStyleClass().add("card-row");
-        biddingTrail.getStyleClass().add("bidding-trail");
+            root.getStylesheets().add(
+                    Objects.requireNonNull(
+                            getClass().getResource(
+                                    "/it/polimi/ingsw/am38/styles/BoardStyle.css"
+                            )
+                    ).toExternalForm()
+            );
+        }
 
-        root.getStylesheets().add(
-                Objects.requireNonNull(
-                        getClass().getResource(
-                                "/it/polimi/ingsw/am38/styles/BoardStyle.css"
-                        )
-                ).toExternalForm()
-        );
-    }
+        // ======================
+        // ✅ UPPER ROW
+        // ======================
 
-    // ======================
-    // ✅ UPPER ROW
-    // ======================
+        public void addCardToUpperRow(Parent cardNode) {
+            upperRow.getChildren().add(cardNode);
+        }
 
-    public void addCardToUpperRow(Parent cardNode) {
-        upperRow.getChildren().add(cardNode);
-    }
+        public void clearUpperRow() {
+            upperRow.getChildren().clear();
+        }
 
-    public void clearUpperRow() {
-        upperRow.getChildren().clear();
-    }
+        // ======================
+        // ✅ BOTTOM ROW
+        // ======================
 
-    // ======================
-    // ✅ BOTTOM ROW
-    // ======================
+        public void addCardToBottomRow(Parent cardNode) {
+            bottomRow.getChildren().add(cardNode);
+        }
 
-    public void addCardToBottomRow(Parent cardNode) {
-        bottomRow.getChildren().add(cardNode);
-    }
+        public void clearBottomRow() {
+            bottomRow.getChildren().clear();
+        }
 
-    public void clearBottomRow() {
-        bottomRow.getChildren().clear();
-    }
+        // ======================
+        // ✅ BIDDING TRAIL
+        // ======================
 
-    // ======================
-    // ✅ BIDDING TRAIL
-    // ======================
+        public void addToBiddingTrail(Parent node) {
+            biddingTrail.getChildren().add(node);
+        }
 
-    public void addToBiddingTrail(Parent node) {
-        biddingTrail.getChildren().add(node);
-    }
+        public void clearBiddingTrail() {
+            biddingTrail.getChildren().clear();
+        }
 
-    public void clearBiddingTrail() {
-        biddingTrail.getChildren().clear();
-    }
+        // ======================
+        // ✅ REFRESH COMPLETO (IMPORTANTISSIMO)
+        // ======================
 
-    // ======================
-    // ✅ REFRESH COMPLETO (IMPORTANTISSIMO)
-    // ======================
+        public void refresh() {
 
-    public void refresh() {
+            clearUpperRow();
+            clearBottomRow();
+            clearBiddingTrail();
 
-        clearUpperRow();
-        clearBottomRow();
-        clearBiddingTrail();
+            // 👉 QUI in futuro leggerai dal context tramite controller
+            // esempio:
+            // VirtualGameState state = controller.getGameState();
+            // e ridisegni tutto
+        }
 
-        // 👉 QUI in futuro leggerai dal context tramite controller
-        // esempio:
-        // VirtualGameState state = controller.getGameState();
-        // e ridisegni tutto
-    }
+        // ======================
+        // ✅ UTILITY
+        // ======================
 
-    // ======================
-    // ✅ UTILITY
-    // ======================
+        public void clearAll() {
+            upperRow.getChildren().clear();
+            bottomRow.getChildren().clear();
+            biddingTrail.getChildren().clear();
+        }
 
-    public void clearAll() {
-        upperRow.getChildren().clear();
-        bottomRow.getChildren().clear();
-        biddingTrail.getChildren().clear();
-    }
-
-    // ======================
-    // ✅ ROOT
-    // ======================
-
+        // ======================
+        // ✅ ROOT
+        // ======================
+    */
     @Override
     public Parent getRoot() {
-        return root;
+        return null;
     }
 }

@@ -56,30 +56,9 @@ public class CreateLobbyView implements GameView {
         Button btnConfirm = createMesosButton("Conferma");
         Button btnBack = createMesosButton("Back");
 
-        btnConfirm.setOnAction(e -> {
-            String numeroText = tfNumero.getText();
-            String gameName = tfGameName.getText();
-
-            if (numeroText.isEmpty() || gameName.isEmpty()) {
-                errorLabel.setText("Inserisci tutti i campi");
-                return;
-            }
-
-            try {
-                int numero = Integer.parseInt(numeroText);
-
-                if (numero < 2 || numero > 4) {
-                    errorLabel.setText("Numero giocatori deve essere tra 2 e 4");
-                    return;
-                }
-
-                // ✅ chiamata controller
-                controller.handleCreateGame(numeroText, gameName);
-
-            } catch (NumberFormatException ex) {
-                errorLabel.setText("Numero giocatori non valido");
-            }
-        });
+        btnConfirm.setOnAction(e ->
+                controller.handleCreateGame(tfNumero.getText(), tfGameName.getText())
+        );
 
         btnBack.setOnAction(e -> controller.handleMenuForm());
 

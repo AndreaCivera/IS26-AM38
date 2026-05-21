@@ -7,21 +7,24 @@ import it.polimi.ingsw.am38.gui.GuiFrontend;
 import it.polimi.ingsw.am38.gui.GuiRouter;
 import it.polimi.ingsw.am38.gui.Screen;
 import it.polimi.ingsw.am38.network.game.GameParameters;
+import javafx.application.Platform;
 
 public class JoinLobbyController {
 
     private final GuiRouter router;
     private final IConnectionToServer server;
-    private final GuiFrontend guiFrontend;
+    private final GuiContext guiContext;
 
-    public JoinLobbyController(GuiRouter router, GuiFrontend guiFrontend) {
+    public JoinLobbyController(GuiRouter router, GuiContext guiContext) {
         this.router = router;
-        this.guiFrontend = guiFrontend;
+        this.guiContext = guiContext;
         this.server = router.getConnectionToServer();
     }
 
     public void handleSelectGame(GameParameters game) {
-        server.selectLobbyGame(game.gameName());
+
+        Platform.runLater( () -> server.selectLobbyGame(game.gameName()) );
+
         router.navigateTo(Screen.LOADING);
     }
 
@@ -30,6 +33,6 @@ public class JoinLobbyController {
     }
 
     public void refreshLobby() {
-        server.showGames();
+        Platform.runLater( () -> server.showGames() );
     }
 }

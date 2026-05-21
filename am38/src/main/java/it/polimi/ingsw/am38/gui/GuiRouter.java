@@ -8,6 +8,8 @@ import it.polimi.ingsw.am38.gui.Menu.MainMenuFactory;
 import it.polimi.ingsw.am38.gui.Settings.SettingsFactory;
 import it.polimi.ingsw.am38.gui.ShamanDelirium.ShamanDeliriumFactory;
 //import it.polimi.ingsw.am38.gui.boardGame.BoardGameFactory;
+//import it.polimi.ingsw.am38.gui.joinLobby.JoinLobbyFactory;
+import it.polimi.ingsw.am38.gui.boardGame.BoardGameFactory;
 import it.polimi.ingsw.am38.gui.joinLobby.JoinLobbyFactory;
 import it.polimi.ingsw.am38.gui.loadingMenu.LoadingFactory;
 import javafx.scene.Parent;
@@ -51,8 +53,8 @@ public class GuiRouter {
 
 
         // factories che hanno bisogno di un virtualModel
-        //factories.put(Screen.BOARD_GAME, new BoardGameFactory(guiFrontend) );
-        //factories.put(Screen.JOIN_LOBBY, new JoinLobbyFactory(guiFrontend) );
+        factories.put(Screen.BOARD_GAME, new BoardGameFactory(guiContext) );
+        factories.put(Screen.JOIN_LOBBY, new JoinLobbyFactory(guiContext) );
 
     }
 
@@ -85,4 +87,6 @@ public class GuiRouter {
     public IConnectionToServer getConnectionToServer() {
         return connectionToServer;
     }
+
+    public GuiContext getGuiContext() { return guiContext; }
 }

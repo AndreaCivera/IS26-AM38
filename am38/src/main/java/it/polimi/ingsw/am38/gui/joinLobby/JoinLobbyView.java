@@ -15,13 +15,12 @@ import java.util.List;
 
 public class JoinLobbyView implements GameView {
 
-    private final StackPane root;
+    private final BorderPane root;
 
     public JoinLobbyView(JoinLobbyController controller) {
 
-        root = new StackPane();
-        /*
         root = new BorderPane();
+
         root.setPadding(new Insets(20));
 
         Label title = new Label("Available Games");
@@ -30,22 +29,6 @@ public class JoinLobbyView implements GameView {
         VBox listBox = new VBox(10);
         listBox.setAlignment(Pos.CENTER);
 
-        if (games.isEmpty()) {
-            listBox.getChildren().add(new Label("No games available"));
-        } else {
-            for (GameParameters game : games) {
-
-                Button gameButton = new Button(
-                        game.gameName() + " (" + game.numberOfPlayers() + " players)"
-                );
-
-                gameButton.setOnAction(e ->
-                        controller.handleSelectGame(game)
-                );
-
-                listBox.getChildren().add(gameButton);
-            }
-        }
 
         Button refresh = new Button("Refresh");
         refresh.setOnAction(e -> controller.refreshLobby());
@@ -60,7 +43,7 @@ public class JoinLobbyView implements GameView {
         root.setCenter(listBox);
         root.setBottom(bottom);
 
-         */
+
     }
 
     @Override

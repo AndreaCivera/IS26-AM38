@@ -50,7 +50,7 @@ public class CreateLobbyController {
                     gameName
             );
 
-            server.addNewGameLobby(params);
+            Platform.runLater( () -> server.addNewGameLobby(params) );
             router.navigateTo(Screen.LOADING);
 
         } catch (NumberFormatException e) {
