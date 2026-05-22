@@ -16,8 +16,8 @@ public class CardPickPermissionResolver {
     }
 
     public void validatePicks(List<CardPickInput> picks) {
-        if (picks == null || picks.isEmpty()) {
-            throw new IllegalArgumentException("You must pick at least one card");
+        if (picks == null) {
+            throw new IllegalArgumentException("List of picks cannot be null");
         }
 
         VirtualBiddingCell currentCell = findCurrentPlayerBiddingCell();
@@ -47,18 +47,6 @@ public class CardPickPermissionResolver {
 
         if (lowerPicks > lowerAllowed) {
             throw new IllegalArgumentException("You cannot pick this many cards from the lower row");
-        }
-    }
-
-    public void validatePick(CardRow row) {
-        VirtualBiddingCell currentCell = findCurrentPlayerBiddingCell();
-
-        if (row == CardRow.UPPER && currentCell.getNumOfCardsFromUpperRow() <= 0) {
-            throw new IllegalArgumentException("You cannot pick from the upper row");
-        }
-
-        if (row == CardRow.LOWER && currentCell.getNumOfCardFromBottomRow() <= 0) {
-            throw new IllegalArgumentException("You cannot pick from the bottom row");
         }
     }
 

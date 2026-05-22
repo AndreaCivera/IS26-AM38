@@ -12,13 +12,11 @@ public class TokenLoader {
     private static final ObjectMapper mapper =
             new ObjectMapper().findAndRegisterModules();
 
-    // ✅ cache + timestamp
     private static final Map<String, List<ConnectionToken>> cache = new ConcurrentHashMap<>();
     private static final Map<String, Long> lastModifiedMap = new ConcurrentHashMap<>();
 
     public static synchronized void writeToken(ConnectionToken token, String fileName) {
         File file = new File(fileName);
-        System.out.println("[DEBUG] Scrittura file: " + file.getAbsolutePath());
 
 
         try {
@@ -27,13 +25,10 @@ public class TokenLoader {
 
             List<ConnectionToken> tokens = loadTokens(fileName);
 
-            // rimuovi duplicati
             tokens.removeIf(t -> t.getTokenId().equals(token.getTokenId()));
 
-            // rimuovi scaduti
             tokens.removeIf(ConnectionToken::isExpired);
 
-            // aggiungi se valido
             if (!token.isExpired()) {
                 tokens.add(token);
             }

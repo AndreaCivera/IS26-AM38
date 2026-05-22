@@ -4,9 +4,7 @@ import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.view.ClientFrontend;
 import it.polimi.ingsw.am38.client.view.cli.output.CliPrinter;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualBiddingCell;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.client.virtualmodel.*;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
@@ -222,13 +220,19 @@ public class CliFrontend implements ClientFrontend {
     @Override
     public void onChooseCard(
             VirtualTotem totem,
-            List<CardId> cards
+            List<CardId> cards,
+            Integer newFoodPoints,
+            Integer newPrestigePoints
     ) {
+        VirtualPlayerHand playerHand = cliContext.getVirtualGameState().getPlayerHands().stream().filter(t -> t.getTotem().equals(totem)).findFirst().get();
+        Integer DeltaFood = playerHand.getVirtualScoringTable().getFoodPoints().getValue() - newFoodPoints;
+        Integer DeltaPrestige = playerHand.getVirtualScoringTable().getPrestigePoints().getValue() - newPrestigePoints;
+
 
         VirtualGameState gameState =
                 cliContext.getVirtualGameState();
 
-        outPrinter.onChooseCard(totem, cards);
+        outPrinter.onChooseCard(totem, cards, DeltaFood, DeltaPrestige);
 
         List<VirtualTotem> order =
                 gameState.getTotemsOrder();

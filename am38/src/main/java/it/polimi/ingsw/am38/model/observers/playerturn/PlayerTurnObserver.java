@@ -52,8 +52,8 @@ public class PlayerTurnObserver {
         if (selectedBuildings == null) {
             selectedBuildings = new ArrayList<>();
         }
-        Action action = biddingTrail.getAction(totem);
 
+        Action action = biddingTrail.getAction(totem);
 
         PlayerHand player = playerHands.stream()
                 .filter(p -> totem.equals(p.getTotem()))

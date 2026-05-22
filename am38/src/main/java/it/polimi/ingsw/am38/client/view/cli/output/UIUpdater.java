@@ -30,7 +30,7 @@ public interface UIUpdater {
 
     void onEndGame(ScoringResultsDTO scoringResults);
 
-    void onChooseCard(VirtualTotem totem, List<CardId> cards);
+    void onChooseCard(VirtualTotem totem, List<CardId> cards, Integer deltaFoodPoint, Integer deltaPrestigePoint);
 
     void onGameException(GameException gameException);
 

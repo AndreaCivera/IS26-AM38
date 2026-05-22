@@ -161,25 +161,28 @@ public class CliController {
         }
 
         try {
-            cardPickPermissionResolver.validatePicks(parsedCommand.picks());
+            List<CardPickInput> picks = parsedCommand.picks();
+            cardPickPermissionResolver.validatePicks(picks);
 
             List<CardDTO> selectedCharacters = new ArrayList<>();
             List<CardDTO> selectedBuildings = new ArrayList<>();
             Set<CardPickInput> alreadyPicked = new HashSet<>();
 
-            for (CardPickInput pick : parsedCommand.picks()) {
-                if (!alreadyPicked.add(pick)) {
-                    System.err.println("You cannot pick the same card twice");
-                    return;
+            if (picks != null) {
+                for (CardPickInput pick : picks) {
+                    if (!alreadyPicked.add(pick)) {
+                        System.err.println("You cannot pick the same card twice");
+                        return;
+                    }
+
+                    CardSelection selection = cardSelectionResolver.resolveCardSelection(
+                            pick.row(),
+                            pick.index()
+                    );
+
+                    selectedCharacters.addAll(selection.selectedCharacters());
+                    selectedBuildings.addAll(selection.selectedBuildings());
                 }
-
-                CardSelection selection = cardSelectionResolver.resolveCardSelection(
-                        pick.row(),
-                        pick.index()
-                );
-
-                selectedCharacters.addAll(selection.selectedCharacters());
-                selectedBuildings.addAll(selection.selectedBuildings());
             }
 
             connectionToServer.chooseCard(selectedCharacters, selectedBuildings);

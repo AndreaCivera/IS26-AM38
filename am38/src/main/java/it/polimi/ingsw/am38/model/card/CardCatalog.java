@@ -129,8 +129,8 @@ public final class CardCatalog {
         CARDS.put(CardId.EVENT_E1_CAVE_PAINTING_ARTIST_0_MALUS_2_BONUS_1,
                 new CavePainting(1, 1, -2, 0, 1, CardId.EVENT_E1_CAVE_PAINTING_ARTIST_0_MALUS_2_BONUS_1));
 
-        CARDS.put(CardId.EVENT_E1_STARVATION_FOOD1_PRESTIGE_1,
-                new Starvation(1, -1, CardId.EVENT_E1_STARVATION_FOOD1_PRESTIGE_1));
+        CARDS.put(CardId.EVENT_E1_STARVATION_FOOD_1_PRESTIGE_1,
+                new Starvation(1, -1, CardId.EVENT_E1_STARVATION_FOOD_1_PRESTIGE_1));
 
 
         // ================= BUILDINGS =================

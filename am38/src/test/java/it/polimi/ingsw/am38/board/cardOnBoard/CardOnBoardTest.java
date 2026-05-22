@@ -28,6 +28,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -402,13 +403,13 @@ class CardOnBoardTest {
     }
 
     @Test
-    void drawSetOfCards_whenSelectedEvent_shouldNotDrawEventAndThrowsException() {
+    void drawSetOfCards_whenOnlyEventIsPresentAndListsAreEmpty_shouldAllowPass() {
         Action action = new Action(1, 0, 1);
 
         Event event = new Hunting(2, 3, 1, CardId.TEST_UNIT);
         cardOnBoard.getBottomRow().addCard(event);
 
-        assertThrows(NoValidActionException.class, () ->
+        assertDoesNotThrow(() ->
                 cardOnBoard.drawSetOfCard(action, List.of(), List.of())
         );
 
@@ -432,6 +433,82 @@ class CardOnBoardTest {
         cardOnBoard.setForNextRound();
 
         assertTrue(cardOnBoard.getBottomRow().getBuildings().contains(building));
+    }
+
+    @Test
+    void drawSetOfCard_shouldThrow_whenNotEnoughCardsAndListsAreNotEmpty() throws Exception {
+        CardOnBoard board = new CardOnBoard();
+        board.init(gameConfiguration);
+
+        int impossibleUpper =
+                board.getUpperRow().getCharacters().size() +
+                        board.getUpperRow().getBuildings().size() + 1;
+
+        // position = 1, bottom = 0, upper = impossibile
+        Action action = new Action(1, 0, impossibleUpper);
+
+        Characters c1 = board.getUpperRow().getCharacters().get(0);
+
+        List<Characters> selectedCharacters = new ArrayList<>();
+        selectedCharacters.add(c1);
+
+        List<Building> selectedBuildings = new ArrayList<>();
+
+        assertThrows(NoValidActionException.class, () ->
+                board.drawSetOfCard(action, selectedCharacters, selectedBuildings)
+        );
+    }
+
+    @Test
+    void drawSetOfCard_shouldRemoveCards_whenSelectionIsValid() throws Exception {
+        CardOnBoard board = new CardOnBoard();
+        board.init(gameConfiguration);
+
+        Characters c1 = board.getUpperRow().getCharacters().get(0);
+        Characters c2 = board.getUpperRow().getCharacters().get(1);
+
+        // position = 1, bottom = 0, upper = 2
+        Action action = new Action(1, 0, 2);
+
+        assertEquals(2, action.getNumOfCardsFromUpperRow());
+        assertEquals(0, action.getNumOfCardsFromBottomRow());
+
+        List<Characters> selectedCharacters = new ArrayList<>();
+        selectedCharacters.add(c1);
+        selectedCharacters.add(c2);
+
+        List<Building> selectedBuildings = new ArrayList<>();
+
+        int upperBefore = board.getUpperRow().getCharacters().size();
+
+        assertDoesNotThrow(() ->
+                board.drawSetOfCard(action, selectedCharacters, selectedBuildings)
+        );
+
+        assertEquals(upperBefore - 2, board.getUpperRow().getCharacters().size());
+        assertFalse(board.getUpperRow().getCharacters().contains(c1));
+        assertFalse(board.getUpperRow().getCharacters().contains(c2));
+    }
+
+    @Test
+    void drawSetOfCard_shouldAllowPass_whenNotEnoughCardsAndListsAreEmpty() throws Exception {
+        CardOnBoard board = new CardOnBoard();
+        GameConfiguration config = gameConfiguration;
+        board.init(config);
+
+        int impossibleUpper =
+                board.getUpperRow().getCharacters().size() +
+                        board.getUpperRow().getBuildings().size() + 1;
+
+        // position = 1, bottom = 0, upper = impossibile
+        Action action = new Action(1, 0, impossibleUpper);
+
+        List<Characters> selectedCharacters = new ArrayList<>();
+        List<Building> selectedBuildings = new ArrayList<>();
+
+        assertDoesNotThrow(() ->
+                board.drawSetOfCard(action, selectedCharacters, selectedBuildings)
+        );
     }
 
 }

@@ -206,13 +206,19 @@ public class CliPrinter implements UIUpdater {
     }
 
     @Override
-    public void onChooseCard(VirtualTotem totem, List<CardId> cardIds) {
+    public void onChooseCard(VirtualTotem totem, List<CardId> cardIds, Integer deltaFoodPoint, Integer deltaPrestigePoint) {
 
         if (totem.compare(cliContext.getTotem())) {
 
             printStream.println(
                     "\nYou chose these cards:"
             );
+            if(deltaFoodPoint !=0) {
+                printStream.println("You gained " + deltaFoodPoint + " food points.");
+            }
+            if(deltaPrestigePoint !=0) {
+                printStream.println("You gained " + deltaPrestigePoint + " prestiges.");
+            }
 
         } else {
 
@@ -402,7 +408,7 @@ public class CliPrinter implements UIUpdater {
     ) {
 
         printStream.println(
-                "\nEvent card resolved: " + cardId
+                "\nEvent card resolved: " + CardDescriptionCatalog.getDescription(cardId)
         );
 
         if (
@@ -422,7 +428,6 @@ public class CliPrinter implements UIUpdater {
         );
 
         for (EventEffect effect : eventEffects) {
-
             printStream.println(
                     "- "
                             + effect.getTotem().getPlayerName()

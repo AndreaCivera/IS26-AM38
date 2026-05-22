@@ -47,7 +47,7 @@ public class DeckUtils {
         deck.add(CardCatalog.get(CardId.EVENT_E1_HUNTING_FOOD_1_PRESTIGE_1));
         deck.add(CardCatalog.get(CardId.EVENT_E1_SHAMANIC_RITUAL_BONUS_5_MALUS_3));
         deck.add(CardCatalog.get(CardId.EVENT_E1_CAVE_PAINTING_ARTIST_0_MALUS_2_BONUS_1));
-        deck.add(CardCatalog.get(CardId.EVENT_E1_STARVATION_FOOD1_PRESTIGE_1));
+        deck.add(CardCatalog.get(CardId.EVENT_E1_STARVATION_FOOD_1_PRESTIGE_1));
 
         return deck;
     }

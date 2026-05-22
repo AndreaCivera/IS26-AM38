@@ -25,7 +25,7 @@ public interface ClientFrontend {
 
     void onEndGame(Integer roundNumber, ScoringResultsDTO scoringResults);
 
-    void onChooseCard(VirtualTotem totem, List<CardId> cards);
+    void onChooseCard(VirtualTotem totem, List<CardId> cards, Integer newFoodPoint, Integer newPrestigePoint);
 
     void onEventApplied(List<EventEffect> events, CardId cardId);
 

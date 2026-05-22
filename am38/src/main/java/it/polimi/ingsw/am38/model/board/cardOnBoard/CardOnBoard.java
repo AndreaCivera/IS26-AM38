@@ -153,51 +153,107 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
     }
 
     @Override
-    public void drawSetOfCard(Action action, List<Characters> selectedCharacters, List<Building> selectedBuildings) throws NoValidActionException {
+    public void drawSetOfCard(Action action,
+                              List<Characters> selectedCharacters,
+                              List<Building> selectedBuildings)
+            throws NoValidActionException {
 
-        List<Characters> sC = new ArrayList<>(selectedCharacters);
-        List<Building> sB = new ArrayList<>(selectedBuildings);
+        List<Characters> safeCharacters =
+                (selectedCharacters == null) ? new ArrayList<>() : new ArrayList<>(selectedCharacters);
 
-        List<Characters> sC2 = new ArrayList<>(selectedCharacters);
-        List<Building> sB2 = new ArrayList<>(selectedBuildings);
+        List<Building> safeBuildings =
+                (selectedBuildings == null) ? new ArrayList<>() : new ArrayList<>(selectedBuildings);
 
-        int numUpperDrawn = action.getNumOfCardsFromUpperRow();
-        int numBottomDrawn = action.getNumOfCardsFromBottomRow();
+        int requiredUpper = action.getNumOfCardsFromUpperRow();
+        int requiredBottom = action.getNumOfCardsFromBottomRow();
 
-        int upperDrawn = 0;
-        int bottomDrawn = 0;
+        int upperAvailable =
+                cardFromUpperRow.getCharacters().size() +
+                        cardFromUpperRow.getBuildings().size();
 
-        for(Characters c : sC){
-            if( upperDrawn < numUpperDrawn && cardFromUpperRow.getCharacters().remove(c)){
-                upperDrawn++;
-                sC2.remove(c);
+        int bottomAvailable =
+                cardFromBottomRow.getCharacters().size() +
+                        cardFromBottomRow.getBuildings().size();
+
+        boolean boardHasEnoughCards =
+                upperAvailable >= requiredUpper &&
+                        bottomAvailable >= requiredBottom;
+
+        if (!boardHasEnoughCards) {
+            boolean playerPasses =
+                    safeCharacters.isEmpty() && safeBuildings.isEmpty();
+
+            if (playerPasses) {
+                return; // il giocatore passa il turno
             }
-        }
 
-        for(Building b : sB){
-            if( upperDrawn < numUpperDrawn &&  cardFromUpperRow.getBuildings().remove(b)){
-                upperDrawn++;
-                sB2.remove(b);
-            }
-        }
-
-        for(Characters c : sC2){
-            if( bottomDrawn < numBottomDrawn && cardFromBottomRow.getCharacters().remove(c)){
-                bottomDrawn++;
-            }
-        }
-
-        for(Building b : sB2){
-            if( bottomDrawn < numBottomDrawn && cardFromBottomRow.getBuildings().remove(b)){
-                bottomDrawn++;
-            }
-        }
-
-        if( upperDrawn < numUpperDrawn || bottomDrawn < numBottomDrawn){
             throw new NoValidActionException("Scemo pesca meglio");
         }
 
+        int validatedUpper = 0;
+        int validatedBottom = 0;
+
+        List<Characters> remainingCharacters = new ArrayList<>(safeCharacters);
+        List<Building> remainingBuildings = new ArrayList<>(safeBuildings);
+
+        List<Characters> upperCharactersToRemove = new ArrayList<>();
+        List<Building> upperBuildingsToRemove = new ArrayList<>();
+        List<Characters> bottomCharactersToRemove = new ArrayList<>();
+        List<Building> bottomBuildingsToRemove = new ArrayList<>();
+
+        // prima provo a soddisfare la upper
+        for (Characters c : safeCharacters) {
+            if (validatedUpper < requiredUpper &&
+                    cardFromUpperRow.getCharacters().contains(c)) {
+                upperCharactersToRemove.add(c);
+                remainingCharacters.remove(c);
+                validatedUpper++;
+            }
+        }
+
+        for (Building b : safeBuildings) {
+            if (validatedUpper < requiredUpper &&
+                    cardFromUpperRow.getBuildings().contains(b)) {
+                upperBuildingsToRemove.add(b);
+                remainingBuildings.remove(b);
+                validatedUpper++;
+            }
+        }
+
+        // poi provo a soddisfare la bottom con quello che resta
+        for (Characters c : remainingCharacters) {
+            if (validatedBottom < requiredBottom &&
+                    cardFromBottomRow.getCharacters().contains(c)) {
+                bottomCharactersToRemove.add(c);
+                validatedBottom++;
+            }
+        }
+
+        for (Building b : remainingBuildings) {
+            if (validatedBottom < requiredBottom &&
+                    cardFromBottomRow.getBuildings().contains(b)) {
+                bottomBuildingsToRemove.add(b);
+                validatedBottom++;
+            }
+        }
+
+        // =========================
+        // 4. SELEZIONE NON VALIDA
+        // =========================
+        if (validatedUpper != requiredUpper || validatedBottom != requiredBottom) {
+            throw new NoValidActionException("Scemo pesca meglio");
+        }
+
+        // =========================
+        // 5. ESECUZIONE REALE
+        // =========================
+        cardFromUpperRow.getCharacters().removeAll(upperCharactersToRemove);
+        cardFromUpperRow.getBuildings().removeAll(upperBuildingsToRemove);
+
+        cardFromBottomRow.getCharacters().removeAll(bottomCharactersToRemove);
+        cardFromBottomRow.getBuildings().removeAll(bottomBuildingsToRemove);
     }
+
 
     @Override
     public void addCard(Characters characters) {
