@@ -36,12 +36,8 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
          */
         do {
             Card drawnCard = playDeck.drawCard();
-            if (drawnCard instanceof Characters c) {
-                cardFromBottomRow.addCard(c);
-            }
-            else {
-                drawnCard.acceptCardParser(this);
-            }
+            drawnCard.acceptCardParser(this);
+
         } while ( cardFromBottomRow.getCharacters().size() < (numOfPlayers+1) );
 
         refillUpperRow();
@@ -56,16 +52,16 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
         Finché il numero di Character + numero di Event è minore di numOfPlayer + 4 continuo a pescare e metto
         la carta nella lista corrispondente
         */
-        try{
-            while ( (cardFromUpperRow.getCharacters().size() + cardFromUpperRow.getEvents().size() ) < (numOfPlayers + 4) ){
+        while ( (cardFromUpperRow.getCharacters().size() + cardFromUpperRow.getEvents().size() ) < (numOfPlayers + 4) ){
+            try{
                 //prova a pescare, se il deck è finito viene lanciata eccezione di nuova era
                 playDeck.drawCard().acceptCardParser(this);
             }
-        }
-        catch (NoValidEraException e) { // c'è una nuova era
-            playDeck.nextEraDeck();
-            buildingDeck.nextEraDeck();
-            moveBuildingUpperToBottom(); // sposto edifici sulla riga inferiore
+            catch (NoValidEraException e) { // c'è una nuova era
+                playDeck.nextEraDeck();
+                buildingDeck.nextEraDeck();
+                moveBuildingUpperToBottom(); // sposto edifici sulla riga inferiore
+            }
         }
     }
 
