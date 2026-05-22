@@ -45,7 +45,9 @@ public class PlayerTurnObserver {
         buildingsOnDrawEffect.add(b);
     }
 
-    public void applyPlayerTurn(List<Characters> selectedCharacters, List<Building> selectedBuildings, Totem totem){
+    public void applyPlayerTurn(List<Characters> selectedCharacters,
+                                List<Building> selectedBuildings,
+                                Totem totem) {
         if (selectedCharacters == null) {
             selectedCharacters = new ArrayList<>();
         }
@@ -53,42 +55,60 @@ public class PlayerTurnObserver {
             selectedBuildings = new ArrayList<>();
         }
 
-        Action action = biddingTrail.getAction(totem);
+        final Action action;
+        try {
+            action = biddingTrail.getAction(totem);
+        } catch (IllegalArgumentException e) {
+            throw new GameException(
+                    "Totem must be placed on the bidding trail before choosing cards",
+                    ErrorType.NO_ACTION_ALLOWED,
+                    totem
+            );
+        }
 
         PlayerHand player = playerHands.stream()
                 .filter(p -> totem.equals(p.getTotem()))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Totem not found"));
+                .orElseThrow(() -> new GameException(
+                        "Totem not found",
+                        ErrorType.NO_CURRENT_PLAYER,
+                        totem
+                ));
 
-        if(action.getFoodGains().getValue() == 0){
-            try{
-                cardOnBoard.drawSetOfCard(biddingTrail.getAction(totem), selectedCharacters, selectedBuildings);
-            }
-            catch(NoValidActionException e){
-                throw new GameException(e.getMessage(),ErrorType.NO_VALID_DRAWN_CARD, totem);
-            }
-
-            // Parsing delle building
-            //Buildings are applied immediately on draw, before resolving characters of the same turn
-            for(Building b: selectedBuildings){
-                b.onDraw(player,visitor);
+        if (action.getFoodGains().getValue() == 0) {
+            try {
+                cardOnBoard.drawSetOfCard(action, selectedCharacters, selectedBuildings);
+            } catch (NoValidActionException e) {
+                throw new GameException(
+                        e.getMessage(),
+                        ErrorType.NO_VALID_DRAWN_CARD,
+                        totem
+                );
             }
 
-            for(BuildingOnDrawEffect b: buildingsOnDrawEffect){
+            for (Building b : selectedBuildings) {
+                if (b != null) {
+                    b.onDraw(player, visitor);
+                }
+            }
+
+            for (BuildingOnDrawEffect b : buildingsOnDrawEffect) {
                 b.applyEffect();
             }
 
             buildingsOnDrawEffect.clear();
 
-            drawCharacter(selectedCharacters,player);
-
-        }
-
-        else{
-            if(selectedCharacters.isEmpty() && selectedBuildings.isEmpty()){
+            drawCharacter(selectedCharacters, player);
+        } else {
+            if (selectedCharacters.isEmpty() && selectedBuildings.isEmpty()) {
                 player.getScoringTable().addFoodPoints(action.getFoodGains());
+            } else {
+                throw new GameException(
+                        "This action does not allow drawing cards",
+                        ErrorType.NO_VALID_DRAWN_CARD,
+                        totem
+                );
             }
-            else throw new GameException("Mesos fa schifo", ErrorType.NO_VALID_DRAWN_CARD, totem);
         }
 
         applyOrderPathReturn(player);

@@ -6,7 +6,6 @@ import it.polimi.ingsw.am38.database.GameResultEntry;
 import org.junit.jupiter.api.*;
 
 import java.sql.Connection;
-import java.sql.SQLException;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -22,12 +21,17 @@ class DatabaseTest {
     }
 
     @BeforeEach
-    void setup() throws SQLException {
+    void setup() throws Exception {
         dao = new GameResultDAO(handler.getConnection());
+        cleanupTestRows();
     }
 
     @AfterEach
     void cleanup() throws Exception {
+        cleanupTestRows();
+    }
+
+    private void cleanupTestRows() throws Exception {
         try (Connection conn = handler.getConnection()) {
             conn.createStatement().executeUpdate(
                     "DELETE FROM game_results WHERE nickname LIKE 'Test_%'"
@@ -35,67 +39,113 @@ class DatabaseTest {
         }
     }
 
+    private String uniqueName(String base) {
+        return "Test_" + base + "_" + System.nanoTime();
+    }
+
+    // =========================
+    // TEST CONNECTION
+    // =========================
+    @Test
+    void testConnection_shouldBeOpenAndValid() throws Exception {
+        try (Connection conn = handler.getConnection()) {
+            assertNotNull(conn);
+            assertFalse(conn.isClosed());
+            assertTrue(conn.isValid(2));
+        }
+    }
+
+    // =========================
+    // TEST INSERT
+    // =========================
     @Test
     void testInsert() throws Exception {
-        GameResultEntry entry = new GameResultEntry("Test_Insert", 100, 2);
+        int TEST_PLAYERS = 2;
+        String nickname = uniqueName("Insert");
 
+        GameResultEntry entry = new GameResultEntry(nickname, 100, TEST_PLAYERS);
         dao.save(entry);
 
-        List<GameResultEntry> results = dao.getLeaderboard(2);
+        List<GameResultEntry> results = dao.getLeaderboard(TEST_PLAYERS);
 
         assertTrue(results.stream().anyMatch(e ->
-                e.getNickname().equals("Test_Insert") &&
-                        e.getScore() == 100
+                e.getNickname().equals(nickname) &&
+                        e.getScore() == 100 &&
+                        e.getNumPlayers() == TEST_PLAYERS
         ));
     }
 
+    // =========================
+    // TEST SELECT BY NUM PLAYERS
+    // =========================
     @Test
     void testSelectByNumPlayers() throws Exception {
-        dao.save(new GameResultEntry("Test_P2", 10, 2));
-        dao.save(new GameResultEntry("Test_P3", 10, 3));
+        int PLAYERS_1 = 3;
+        int PLAYERS_2 = 4;
 
-        List<GameResultEntry> results = dao.getLeaderboard(2);
+        dao.save(new GameResultEntry(uniqueName("P3"), 10, PLAYERS_1));
+        dao.save(new GameResultEntry(uniqueName("P4"), 10, PLAYERS_2));
 
-        assertTrue(results.stream().allMatch(e -> e.getNumPlayers() == 2));
+        List<GameResultEntry> results = dao.getLeaderboard(PLAYERS_1);
+
+        assertFalse(results.isEmpty());
+        assertTrue(results.stream().allMatch(e -> e.getNumPlayers() == PLAYERS_1));
     }
 
+    // =========================
+    // TEST ORDERING
+    // =========================
     @Test
     void testOrdering() throws Exception {
-        dao.save(new GameResultEntry("Test_Low", 10, 4));
-        dao.save(new GameResultEntry("Test_Mid", 50, 4));
-        dao.save(new GameResultEntry("Test_High", 100, 4));
+        int TEST_PLAYERS = 5;
 
-        List<GameResultEntry> results = dao.getLeaderboard(4);
+        dao.save(new GameResultEntry(uniqueName("Low"), 10, TEST_PLAYERS));
+        dao.save(new GameResultEntry(uniqueName("Mid"), 50, TEST_PLAYERS));
+        dao.save(new GameResultEntry(uniqueName("High"), 100, TEST_PLAYERS));
 
+        List<GameResultEntry> results = dao.getLeaderboard(TEST_PLAYERS);
+
+        assertTrue(results.size() >= 3);
         assertTrue(results.get(0).getScore() >= results.get(1).getScore());
         assertTrue(results.get(1).getScore() >= results.get(2).getScore());
     }
 
+    // =========================
+    // TEST RANK HIGHER SCORE
+    // =========================
     @Test
     void testRankHigherScore() throws Exception {
-        int TEST_PLAYERS = 99;
+        int TEST_PLAYERS = 2;
 
-        dao.save(new GameResultEntry("Test_Low", 10, TEST_PLAYERS));
-        dao.save(new GameResultEntry("Test_Mid", 50, TEST_PLAYERS));
+        GameResultEntry low = new GameResultEntry(uniqueName("Low"), 10, TEST_PLAYERS);
+        GameResultEntry mid = new GameResultEntry(uniqueName("Mid"), 50, TEST_PLAYERS);
+        GameResultEntry high = new GameResultEntry(uniqueName("High"), 100, TEST_PLAYERS);
 
-        GameResultEntry high =
-                new GameResultEntry("Test_High", 100, TEST_PLAYERS);
-
+        dao.save(low);
+        dao.save(mid);
         dao.save(high);
 
-        int rank = dao.getRank(high);
+        int rankLow = dao.getRank(low);
+        int rankMid = dao.getRank(mid);
+        int rankHigh = dao.getRank(high);
 
-        assertEquals(1, rank);
+        assertTrue(rankHigh < rankMid);
+        assertTrue(rankMid < rankLow);
     }
 
+    // =========================
+    // TEST RANK TIE BREAKER
+    // =========================
     @Test
     void testRankTieBreaker() throws Exception {
-        GameResultEntry first = new GameResultEntry("Test_First", 100, 2);
+        int TEST_PLAYERS = 3;
+
+        GameResultEntry first = new GameResultEntry(uniqueName("First"), 100, TEST_PLAYERS);
         dao.save(first);
 
-        Thread.sleep(1000);
+        Thread.sleep(1100);
 
-        GameResultEntry second = new GameResultEntry("Test_Second", 100, 2);
+        GameResultEntry second = new GameResultEntry(uniqueName("Second"), 100, TEST_PLAYERS);
         dao.save(second);
 
         int rankFirst = dao.getRank(first);

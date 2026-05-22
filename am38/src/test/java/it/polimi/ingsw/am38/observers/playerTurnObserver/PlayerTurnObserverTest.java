@@ -507,7 +507,7 @@ public class PlayerTurnObserverTest {
         observer.addBiddingTrailAsListener(bt);
         observer.addCardOnBoardAsListener(new FakeCardOnBoard());
 
-        assertThrows(IllegalArgumentException.class, () ->
+        assertThrows(GameException.class, () ->
                 observer.applyPlayerTurn(new ArrayList<>(), new ArrayList<>(), unknownTotem)
         );
     }

@@ -30,7 +30,7 @@ public class GameContext implements IView {
     private final ClientSessionContext sessionContext;
     private final ClientFrontend frontend;
 
-    private List<VirtualTotem> playerReconnected;
+    private final List<VirtualTotem> playerReconnected;
     private Integer currentRoundNumber;
     private VirtualGameState virtualGameState;
 
@@ -169,7 +169,7 @@ public class GameContext implements IView {
 
         removeFirstTotemFromOrder();
 
-        frontend.onChooseCard(totem, cards);
+        frontend.onChooseCard(totem, cards,  newFoodPoint, newPrestigePoint);
     }
 
     @Override

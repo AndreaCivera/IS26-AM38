@@ -31,14 +31,14 @@ import java.util.List;
 
 public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisitor {
 
-    private List<PlayerHand> players;
-    private BiddingTrail biddingTrail;
+    private final List<PlayerHand> players;
+    private final BiddingTrail biddingTrail;
     private CardOnBoard cardOnBoard;
     private String gameName;
 
     private final EventObserver eventEnabler;
     private final EndGameObserver endGameEnabler;
-    private PlayerTurnObserver playerTurnEnabler;
+    private final PlayerTurnObserver playerTurnEnabler;
     private final NextRoundObserver nextRoundEnabler;
 
     private List<Totem> playerOrder;
@@ -141,7 +141,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
             );
         }
 
-        if (!totem.equals(playerOrder.get(0))) {
+        if (!totem.equals(playerOrder.getFirst())) {
             throw new GameException(
                     "Not your turn",
                     ErrorType.NO_CURRENT_PLAYER,
@@ -150,7 +150,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         }
 
         biddingTrail.placeTotem(totem, position);
-        playerOrder.remove(0);
+        playerOrder.removeFirst();
 
         view.updateSetPosition(new TotemDTO(totem), position);
     }
@@ -261,16 +261,22 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         return c.size() + b.size() == 1;
     }
 
-    private boolean validateFoodBuildingRequirement(List<Building> selectedBuildings, PlayerHand player){
-        if(selectedBuildings.isEmpty()){
+    private boolean validateFoodBuildingRequirement(List<Building> selectedBuildings, PlayerHand player) {
+        if (selectedBuildings == null || selectedBuildings.isEmpty()) {
             return true;
         }
 
-        for(Building building : selectedBuildings){
-            if(building.getRequiredFood().getValue() > player.getScoringTable().getFoodPoints().getValue()){
+        for (Building building : selectedBuildings) {
+            if (building == null) {
+                return false;
+            }
+
+            if (building.getRequiredFood().getValue() >
+                    player.getScoringTable().getFoodPoints().getValue()) {
                 return false;
             }
         }
+
         return true;
     }
 

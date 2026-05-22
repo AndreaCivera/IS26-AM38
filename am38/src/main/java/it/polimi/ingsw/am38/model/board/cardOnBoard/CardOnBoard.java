@@ -28,42 +28,88 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
         this.cardFromUpperRow = new UpperRow();
     }
 
-    private void initTable(){
+    private void initTable() {
         /*
         pesco una carda dal playDeck, vedo di che tipo è e se è Character la metto nella BottomRow, se è Event
         la metto nella UpperRow. Quando nella BottomRow ho un numero di carte pari a numOfPlayer + 1 esco dal while
         e chiamo la funizone refillUpperRow() e infine aggiungo tutte le building dell'era nella lista di UpperRow
          */
-        do {
-            Card drawnCard = playDeck.drawCard();
-            drawnCard.acceptCardParser(this);
 
-        } while ( cardFromBottomRow.getCharacters().size() < (numOfPlayers+1) );
+        while (cardFromBottomRow.getCharacters().size() < (numOfPlayers + 1)) {
+            try {
+                Card drawnCard = playDeck.drawCard();
+
+                if (drawnCard instanceof Characters c) {
+                    cardFromBottomRow.addCard(c);
+                } else {
+                    drawnCard.acceptCardParser(this);
+                }
+
+            } catch (NoValidEraException e) {
+                throw new IllegalStateException(
+                        "Not enough cards to initialize the board correctly",
+                        e
+                );
+            }
+        }
 
         refillUpperRow();
+        refillBuildingsUpperRow();
+    }
 
-        while( buildingDeck.size() != 0 ){  //if it is not empty then draw
+
+    private void refillBuildingsUpperRow() {
+        while (buildingDeck.size() != 0) {
             buildingDeck.drawCard().acceptCardParser(this);
         }
     }
 
     public void refillUpperRow() {
-        /*
-        Finché il numero di Character + numero di Event è minore di numOfPlayer + 4 continuo a pescare e metto
-        la carta nella lista corrispondente
-        */
-        while ( (cardFromUpperRow.getCharacters().size() + cardFromUpperRow.getEvents().size() ) < (numOfPlayers + 4) ){
-            try{
-                //prova a pescare, se il deck è finito viene lanciata eccezione di nuova era
-                playDeck.drawCard().acceptCardParser(this);
-            }
-            catch (NoValidEraException e) { // c'è una nuova era
-                playDeck.nextEraDeck();
-                buildingDeck.nextEraDeck();
-                moveBuildingUpperToBottom(); // sposto edifici sulla riga inferiore
+        while (upperRowTribeCardsCount() < (numOfPlayers + 4)) {
+            try {
+                Card drawnCard = playDeck.drawCard();
+
+                // durante il refill, characters ed events vanno nella upper row
+                drawnCard.acceptCardParser(this);
+
+            } catch (NoValidEraException e) {
+                boolean changedEra = advanceEra();
+
+                // ✅ nessuna nuova era disponibile: stop refill
+                if (!changedEra) {
+                    return;
+                }
             }
         }
     }
+
+    private boolean advanceEra() {
+        int currentEra = playDeck.getConfig().getEra();
+
+        // ✅ se sono già nell’ultima era, non posso avanzare
+        if (currentEra >= 3) {
+            return false;
+        }
+
+        playDeck.nextEraDeck();
+        buildingDeck.nextEraDeck();
+
+        int newEra = playDeck.getConfig().getEra();
+
+        // ✅ all’inizio dell’Era III si scartano prima le building della bottom row
+        if (newEra == 3) {
+            discardBottomBuildings();
+        }
+
+        // ✅ le building che erano nella upper row scendono nella bottom row
+        moveBuildingUpperToBottom();
+
+        // ✅ le building della nuova era entrano nella upper row
+        refillBuildingsUpperRow();
+
+        return true;
+    }
+
 
     public void moveBuildingUpperToBottom(){
         for(Building b : cardFromUpperRow.getBuildings()){
@@ -100,6 +146,15 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
         return cards;
     }
 
+    private int upperRowTribeCardsCount() {
+        return cardFromUpperRow.getCharacters().size() + cardFromUpperRow.getEvents().size();
+    }
+
+    private void discardBottomBuildings() {
+        cardFromBottomRow.getBuildings().clear();
+    }
+
+
 
     @Override
     public void init(GameConfiguration config) {
@@ -123,7 +178,6 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
         cardFromBottomRow.getEvents().clear();
 
         moveUpperToBottomRow();
-
         refillUpperRow();
 
     }

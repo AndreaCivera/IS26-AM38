@@ -55,14 +55,10 @@ public class GuiFrontend implements ClientFrontend {
     }
 
     @Override
-    public void onChooseCard(
-            VirtualTotem totem,
-            List<CardId> cards
-    ) {
-        Platform.runLater(() -> {
-            // TODO: update/render board and player hands
-        });
+    public void onChooseCard(VirtualTotem totem, List<CardId> cards, Integer newFoodPoint, Integer newPrestigePoint) {
+
     }
+
 
     @Override
     public void onEventApplied(
