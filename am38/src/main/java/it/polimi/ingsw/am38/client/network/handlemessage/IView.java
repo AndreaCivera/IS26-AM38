@@ -1,6 +1,6 @@
 package it.polimi.ingsw.am38.client.network.handlemessage;
 
-import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameStateEndRound;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
@@ -10,7 +10,7 @@ import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
-import it.polimi.ingsw.am38.utilities.CardId;
+import it.polimi.ingsw.am38.model.card.CardId;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 
 import java.util.List;

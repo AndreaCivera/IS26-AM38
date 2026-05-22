@@ -2,7 +2,7 @@ package it.polimi.ingsw.am38.client.virtualmodel;
 
 import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.DTO.PlayerPointDTO;
-import it.polimi.ingsw.am38.utilities.CardId;
+import it.polimi.ingsw.am38.model.card.CardId;
 
 import java.util.*;
 import java.util.stream.Stream;

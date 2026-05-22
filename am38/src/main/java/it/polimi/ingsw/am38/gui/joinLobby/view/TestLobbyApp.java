@@ -1,14 +1,5 @@
 package it.polimi.ingsw.am38.gui.joinLobby.view;
 
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
-import it.polimi.ingsw.am38.gui.GuiRouter;
-import it.polimi.ingsw.am38.gui.joinLobby.JoinLobbyController;
-import it.polimi.ingsw.am38.gui.joinLobby.JoinLobbyView;
-import javafx.application.Application;
-import javafx.scene.Scene;
-import javafx.stage.Stage;
-
-import static it.polimi.ingsw.am38.board.playerHand.ColorType.*;
 /*
 public class TestLobbyApp extends Application {
 

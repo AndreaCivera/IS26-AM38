@@ -2,9 +2,9 @@ package it.polimi.ingsw.am38.view;
 
 import it.polimi.ingsw.am38.DTO.BiddingCellDTO;
 import it.polimi.ingsw.am38.DTO.DTOMapper;
-import it.polimi.ingsw.am38.board.biddingTrail.BiddingTrail;
+import it.polimi.ingsw.am38.model.board.biddingTrail.BiddingTrail;
 import it.polimi.ingsw.am38.client.view.cli.rendering.BoxUtils;
-import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
+import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;
 
 import org.junit.jupiter.api.Test;
 

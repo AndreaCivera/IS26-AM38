@@ -1,6 +1,6 @@
 package it.polimi.ingsw.am38.network.game.gamevent.event;
 
-import it.polimi.ingsw.am38.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.network.server.SocketClientHandler;
 
 public class AddSocketPlayer extends GameEvent {

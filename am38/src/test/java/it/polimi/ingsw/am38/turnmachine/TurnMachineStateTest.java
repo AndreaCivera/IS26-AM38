@@ -1,10 +1,13 @@
 package it.polimi.ingsw.am38.turnmachine;
 
-import it.polimi.ingsw.am38.board.playerHand.ColorType;
-import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.card.buildings.Building;
-import it.polimi.ingsw.am38.card.characters.Characters;
-import it.polimi.ingsw.am38.network.game.gamestate.GameState;
+import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
+import it.polimi.ingsw.am38.model.card.buildings.Building;
+import it.polimi.ingsw.am38.model.card.characters.Characters;
+import it.polimi.ingsw.am38.model.gamestate.GameState;
+import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;
+import it.polimi.ingsw.am38.model.turnmachine.ITurnMachineNextStateSetter;
+import it.polimi.ingsw.am38.model.turnmachine.TurnMachineState;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -100,6 +103,19 @@ public class TurnMachineStateTest {
         public GameState getGameState() {
             return gameState;
         }
+
+
+        private List<Totem> pendingTotems = new ArrayList<>();
+
+        public void setPendingTotems(List<Totem> totems) {
+            this.pendingTotems = totems;
+        }
+
+        @Override
+        public List<Totem> getPendingTotems() {
+            return pendingTotems;
+        }
+
 
         public TurnMachineState getState() {
             return state;
@@ -343,7 +359,6 @@ public class TurnMachineStateTest {
         FakeGameState gs = new FakeGameState();
         FakeContext ctx = new FakeContext(gs);
 
-        // lista player
         List<Totem> players = new ArrayList<>();
         Totem p1 = new Totem("P1", ColorType.BLACK);
         Totem p2 = new Totem("P2", ColorType.WHITE);
@@ -351,15 +366,19 @@ public class TurnMachineStateTest {
         players.add(p1);
         players.add(p2);
 
-        // flag per verificare le chiamate
+
+
+        ctx.setPendingTotems(players); // 👈 serve setter nel fake
+
         gs.reconnectionCount = 0;
+        gs.remainingPlayers = true;
 
-        TurnMachineState.NEXT_ROUND.reconnectPlayers(players, ctx);
+        TurnMachineState.CHOOSE_ACTION.setPosition(ctx, p1, 1);
 
-        // ✅ verifica che notifyReconnection sia stato chiamato per ogni player
+        // ✅ verifica chiamate
         assertEquals(2, gs.reconnectionCount);
 
-        // ✅ verifica che la lista venga svuotata
+        // ✅ verifica lista svuotata
         assertTrue(players.isEmpty());
     }
 }

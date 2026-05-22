@@ -1,10 +1,14 @@
 package it.polimi.ingsw.am38.board.biddingTrail;
 
-import it.polimi.ingsw.am38.board.playerHand.ColorType;
-import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.model.board.biddingTrail.Action;
+import it.polimi.ingsw.am38.model.board.biddingTrail.BiddingCell;
+import it.polimi.ingsw.am38.model.board.biddingTrail.BiddingTrail;
+import it.polimi.ingsw.am38.model.board.biddingTrail.OrderPath;
+import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.ErrorType;
-import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
+import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

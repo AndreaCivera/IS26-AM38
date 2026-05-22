@@ -1,8 +1,9 @@
 package it.polimi.ingsw.am38.card.events;
 
-import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
-import it.polimi.ingsw.am38.card.characters.Shaman;
-import it.polimi.ingsw.am38.utilities.CardId;
+import it.polimi.ingsw.am38.model.card.events.ShamanicRitual;
+import it.polimi.ingsw.am38.model.board.playerHand.ModifierKey;
+import it.polimi.ingsw.am38.model.card.characters.Shaman;
+import it.polimi.ingsw.am38.model.card.CardId;
 import org.junit.jupiter.api.Test;
 
 import static java.lang.IO.println;

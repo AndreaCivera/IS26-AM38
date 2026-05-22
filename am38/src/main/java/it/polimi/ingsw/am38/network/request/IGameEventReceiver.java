@@ -1,7 +1,7 @@
 package it.polimi.ingsw.am38.network.request;
 
 import it.polimi.ingsw.am38.network.game.gamevent.event.*;
-import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
+import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;
 
 public interface IGameEventReceiver {
     void handle(ChooseCard chooseCard);

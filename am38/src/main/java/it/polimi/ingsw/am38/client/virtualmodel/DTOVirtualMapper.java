@@ -1,9 +1,9 @@
 package it.polimi.ingsw.am38.client.virtualmodel;
 
 import it.polimi.ingsw.am38.DTO.*;
-import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
-import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
-import it.polimi.ingsw.am38.utilities.CardId;
+import it.polimi.ingsw.am38.model.board.playerHand.FoodPoint;
+import it.polimi.ingsw.am38.model.board.playerHand.PrestigePoint;
+import it.polimi.ingsw.am38.model.card.CardId;
 
 import java.util.ArrayList;
 import java.util.HashMap;

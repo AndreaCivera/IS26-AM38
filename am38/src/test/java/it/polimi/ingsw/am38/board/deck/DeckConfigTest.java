@@ -1,5 +1,7 @@
 package it.polimi.ingsw.am38.board.deck;
 
+import it.polimi.ingsw.am38.model.board.deck.DeckConfig;
+import it.polimi.ingsw.am38.model.board.deck.DeckType;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

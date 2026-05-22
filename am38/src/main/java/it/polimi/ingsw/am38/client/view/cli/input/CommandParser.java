@@ -1,6 +1,6 @@
 package it.polimi.ingsw.am38.client.view.cli.input;
 
-import it.polimi.ingsw.am38.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.client.view.cli.CardPickInput;
 import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
 import it.polimi.ingsw.am38.network.game.GameParameters;

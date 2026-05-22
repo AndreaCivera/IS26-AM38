@@ -1,11 +1,11 @@
 package it.polimi.ingsw.am38.turnmachine;
 
-import it.polimi.ingsw.am38.board.playerHand.ColorType;
-import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.card.buildings.Building;
-import it.polimi.ingsw.am38.card.characters.Characters;
+import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.exceptions.NoValidGameStartCallException;
+import it.polimi.ingsw.am38.model.turnmachine.IControllerToTurnMachineState;
+import it.polimi.ingsw.am38.model.turnmachine.ITurnMachineNextStateSetter;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.ErrorType;
 import org.junit.jupiter.api.Test;
 
@@ -17,16 +17,36 @@ import static org.junit.jupiter.api.Assertions.*;
 public class IControllerToTurnMachineStateTest {
 
     // =========================
-    // ✅ FAKE IMPLEMENTATION
+    // ✅ FAKE STATE
     // =========================
     private static class FakeState implements IControllerToTurnMachineState {
         @Override
-        public void transitionToNextState(ITurnMachineNextStateSetter ctx) {
-            // non serve fare nulla
-        }
+        public void transitionToNextState(ITurnMachineNextStateSetter ctx) {}
+
         @Override
         public boolean isAutomatic() {
             return false;
+        }
+    }
+
+    // =========================
+    // ✅ FAKE CONTEXT
+    // =========================
+    private static class FakeContext implements ITurnMachineNextStateSetter {
+
+        private final List<Totem> pendingTotems = new ArrayList<>();
+
+        @Override
+        public void setState(it.polimi.ingsw.am38.model.turnmachine.TurnMachineState state) {}
+
+        @Override
+        public it.polimi.ingsw.am38.model.gamestate.GameState getGameState() {
+            return null;
+        }
+
+        @Override
+        public List<Totem> getPendingTotems() {
+            return pendingTotems;
         }
     }
 
@@ -78,18 +98,19 @@ public class IControllerToTurnMachineStateTest {
     }
 
     // =========================
-    // ✅ reconnectPlayers default
+    // ✅ playerReconnected default
     // =========================
     @Test
-    void reconnectPlayers_shouldNotThrow() {
+    void playerReconnected_shouldAddTotem_toPendingList() {
         FakeState state = new FakeState();
+        FakeContext ctx = new FakeContext();
 
-        List<Totem> players = new ArrayList<>();
-        players.add(new Totem("P1", ColorType.BLACK));
+        Totem t = new Totem("P1", ColorType.BLACK);
 
-        assertDoesNotThrow(() ->
-                state.reconnectPlayers(players, null)
-        );
+        state.playerReconnected(ctx, t);
+
+        assertEquals(1, ctx.getPendingTotems().size());
+        assertTrue(ctx.getPendingTotems().contains(t));
     }
 
     // =========================

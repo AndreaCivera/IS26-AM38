@@ -1,5 +1,7 @@
 package it.polimi.ingsw.am38.board.playerHand;
 
+import it.polimi.ingsw.am38.model.board.playerHand.ModifierKey;
+import it.polimi.ingsw.am38.model.board.playerHand.PrestigePoint;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

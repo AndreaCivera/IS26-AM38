@@ -1,5 +1,8 @@
 package it.polimi.ingsw.am38.board.playerHand;
 
+import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.model.board.playerHand.PlayerHand;
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

@@ -1,8 +1,8 @@
 package it.polimi.ingsw.am38.observers.nextRoundObserver;
 
-import it.polimi.ingsw.am38.board.biddingTrail.BiddingTrail;
-import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
-import it.polimi.ingsw.am38.observers.nextround.NextRoundObserver;
+import it.polimi.ingsw.am38.model.board.biddingTrail.BiddingTrail;
+import it.polimi.ingsw.am38.model.board.cardOnBoard.CardOnBoard;
+import it.polimi.ingsw.am38.model.observers.nextround.NextRoundObserver;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

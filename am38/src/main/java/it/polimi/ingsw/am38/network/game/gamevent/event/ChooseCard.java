@@ -1,9 +1,7 @@
 package it.polimi.ingsw.am38.network.game.gamevent.event;
 
 import it.polimi.ingsw.am38.DTO.CardDTO;
-import it.polimi.ingsw.am38.board.playerHand.Totem;
-
-import it.polimi.ingsw.am38.utilities.CardId;
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 
 import java.util.List;
 

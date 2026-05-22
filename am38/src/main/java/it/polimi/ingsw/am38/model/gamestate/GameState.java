@@ -1,0 +1,371 @@
+package it.polimi.ingsw.am38.model.gamestate;
+
+import it.polimi.ingsw.am38.DTO.*;
+import it.polimi.ingsw.am38.model.board.biddingTrail.BiddingTrail;
+import it.polimi.ingsw.am38.model.board.cardOnBoard.CardOnBoard;
+import it.polimi.ingsw.am38.model.board.playerHand.FoodPoint;
+import it.polimi.ingsw.am38.model.board.playerHand.ModifierKey;
+import it.polimi.ingsw.am38.model.board.playerHand.PlayerHand;
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
+import it.polimi.ingsw.am38.model.card.Card;
+import it.polimi.ingsw.am38.model.card.buildings.Building;
+import it.polimi.ingsw.am38.model.card.buildings.ondraw.BuildingOnDrawEffect;
+import it.polimi.ingsw.am38.model.card.buildings.onendgame.BuildingOnEndGameEffect;
+import it.polimi.ingsw.am38.model.card.buildings.onevent.BuildingOnEventEffect;
+import it.polimi.ingsw.am38.model.card.characters.Characters;
+import it.polimi.ingsw.am38.model.API.IVirtualView;
+import it.polimi.ingsw.am38.model.observers.endgame.EndGameObserver;
+import it.polimi.ingsw.am38.model.observers.endgame.scoringresults.ScoringResults;
+import it.polimi.ingsw.am38.model.observers.event.EventObserver;
+import it.polimi.ingsw.am38.model.observers.nextround.NextRoundObserver;
+import it.polimi.ingsw.am38.model.observers.playerturn.IBuildingOnPlayVisitor;
+import it.polimi.ingsw.am38.model.observers.playerturn.PlayerTurnObserver;
+import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;
+import it.polimi.ingsw.am38.exceptions.*;
+import it.polimi.ingsw.am38.network.servermessage.messsageutils.ErrorType;
+
+
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
+
+public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisitor {
+
+    private List<PlayerHand> players;
+    private BiddingTrail biddingTrail;
+    private CardOnBoard cardOnBoard;
+    private String gameName;
+
+    private final EventObserver eventEnabler;
+    private final EndGameObserver endGameEnabler;
+    private PlayerTurnObserver playerTurnEnabler;
+    private final NextRoundObserver nextRoundEnabler;
+
+    private List<Totem> playerOrder;
+
+    private Totem extraCardPlayer;
+    private boolean extraTurnActive;
+
+    private final IVirtualView view;
+
+    public GameState(IVirtualView view) {
+        this.players = new LinkedList<>();
+        this.biddingTrail = new BiddingTrail();
+        this.cardOnBoard = new CardOnBoard();
+
+        this.view = view;
+
+        this.eventEnabler = new EventObserver(view);
+        this.endGameEnabler = new EndGameObserver(view);
+        this.nextRoundEnabler = new NextRoundObserver();
+        this.playerTurnEnabler = new PlayerTurnObserver(this);
+
+        this.playerOrder = new ArrayList<>();
+
+        this.extraCardPlayer = null;
+        this.extraTurnActive = false;
+
+        connectObservers();
+    }
+
+    private void connectObservers() {
+        eventEnabler.addCardOnBoardAsListener(cardOnBoard);
+
+        nextRoundEnabler.addCardOnBoardAsListener(cardOnBoard);
+        nextRoundEnabler.addBiddingTrailAsListener(biddingTrail);
+
+        playerTurnEnabler.addCardOnBoardAsListener(cardOnBoard);
+        playerTurnEnabler.addBiddingTrailAsListener(biddingTrail);
+    }
+
+    // =========================
+    // START GAME
+    // =========================
+
+    @Override
+    public void notifyStartGame(GameConfiguration config) {
+        biddingTrail.init(config);
+        cardOnBoard.init(config);
+
+        players.clear();
+        playerOrder.clear();
+
+        for (Totem t : config.getTotems()) {
+            playerOrder.add(t);
+
+            PlayerHand hand = new PlayerHand(t);
+            registerPlayer(hand);
+            players.add(hand);
+        }
+
+        assignInitialFood();
+        gameName = config.getGameName();
+        view.updateStartGame(DTOMapper.getDTO(this));
+    }
+
+    private void assignInitialFood() {
+        for (int i = 0; i < players.size(); i++) {
+            PlayerHand player = players.get(i);
+
+            int foodToGive;
+
+            if (i == 0) {
+                foodToGive = 2;
+            } else if (i == 1 || i == 2) {
+                foodToGive = 3;
+            } else {
+                foodToGive = 4;
+            }
+
+            player.getScoringTable().addFoodPoints(new FoodPoint(foodToGive));
+        }
+    }
+    private void registerPlayer(PlayerHand p) {
+        eventEnabler.addPlayerAsListener(p);
+        endGameEnabler.addPlayerListener(p);
+        playerTurnEnabler.addPlayerAsListener(p);
+    }
+
+    // =========================
+    // POSITION PHASE
+    // =========================
+
+    @Override
+    public void notifySetPosition(Totem totem, Integer position) {
+
+        if (playerOrder.isEmpty()) {
+            throw new GameException(
+                    "No players left for positioning",
+                    ErrorType.NO_ACTION_ALLOWED,
+                    totem
+            );
+        }
+
+        if (!totem.equals(playerOrder.get(0))) {
+            throw new GameException(
+                    "Not your turn",
+                    ErrorType.NO_CURRENT_PLAYER,
+                    totem
+            );
+        }
+
+        biddingTrail.placeTotem(totem, position);
+        playerOrder.remove(0);
+
+        view.updateSetPosition(new TotemDTO(totem), position);
+    }
+
+    @Override
+    public Boolean validRemainingPlayer() {
+        return !playerOrder.isEmpty();
+    }
+
+    // =========================
+    // CHOOSE CARD
+    // =========================
+
+    @Override
+    public void notifyChooseCard(List<Characters> characters,
+                                 List<Building> buildings,
+                                 Totem totem) {
+        PlayerHand playerHand = players.stream().filter(p -> p.getTotem().equals(totem)).findFirst().get();
+
+        if(!validateFoodBuildingRequirement(buildings, playerHand)){
+           throw new GameException("Not enough pecunia", ErrorType.NOT_ENOUGH_FOOD_FOR_BUILDING, totem);
+        }
+
+        prepareNextTurnIfNeeded();
+
+
+        validateTurn(totem);
+
+        List<Characters> safeChars = (characters == null) ? new ArrayList<>() : characters;
+        List<Building> safeBuild = (buildings == null) ? new ArrayList<>() : buildings;
+
+        if (isExtraTurn(totem)) {
+            if (!isValidExtraChoice(safeChars, safeBuild)) {
+                throw new GameException(
+                        "Invalid extra card choice",
+                        ErrorType.NO_ACTION_ALLOWED,
+                        totem
+                );
+            }
+
+            playerTurnEnabler.applyExtraCardTurn(safeChars, safeBuild, totem);
+
+            extraTurnActive = false;
+            extraCardPlayer = null;
+        } else {
+            playerTurnEnabler.applyPlayerTurn(safeChars, safeBuild, totem);
+        }
+
+        sendDTOUpdate(totem, safeChars, safeBuild);
+        playerOrder.remove(0);
+
+    }
+
+    private void prepareNextTurnIfNeeded() {
+
+        if (!playerOrder.isEmpty()) return;
+
+        playerOrder = new ArrayList<>(biddingTrail.getTotemsOrder());
+
+        if (playerOrder.isEmpty()) {
+            throw new GameException(
+                    "No players in bidding trail",
+                    ErrorType.NO_ACTION_ALLOWED,
+                    null
+            );
+        }
+
+        for (PlayerHand p : players) {
+            if (Boolean.TRUE.equals(
+                    p.getModifierTable().get(ModifierKey.EXTRACARD))) {
+
+                extraCardPlayer = p.getTotem();
+                extraTurnActive = true;
+                return;
+            }
+        }
+
+        extraTurnActive = false;
+        extraCardPlayer = null;
+    }
+
+    private void validateTurn(Totem totem) {
+
+        if (playerOrder.isEmpty()) {
+            throw new GameException(
+                    "No players available",
+                    ErrorType.NO_ACTION_ALLOWED,
+                    totem
+            );
+        }
+
+        if (!totem.equals(playerOrder.get(0))) {
+            throw new GameException(
+                    "Not your turn",
+                    ErrorType.NO_CURRENT_PLAYER,
+                    totem
+            );
+        }
+    }
+
+    private boolean isExtraTurn(Totem totem) {
+        return extraTurnActive &&
+                extraCardPlayer != null &&
+                extraCardPlayer.equals(totem);
+    }
+
+    private boolean isValidExtraChoice(List<Characters> c, List<Building> b) {
+        return c.size() + b.size() == 1;
+    }
+
+    private boolean validateFoodBuildingRequirement(List<Building> selectedBuildings, PlayerHand player){
+        if(selectedBuildings.isEmpty()){
+            return true;
+        }
+
+        for(Building building : selectedBuildings){
+            if(building.getRequiredFood().getValue() > player.getScoringTable().getFoodPoints().getValue()){
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void sendDTOUpdate(Totem t,
+                               List<Characters> c,
+                               List<Building> b) {
+
+        List<CardDTO> dto = new ArrayList<>();
+
+        for (Card card : c) dto.add(DTOMapper.getDTO(card));
+        for (Card card : b) dto.add(DTOMapper.getDTO(card));
+
+        PlayerHand playerHand = players.stream().filter(x -> x.getTotem().equals(t)).findFirst().orElse(null);
+
+        assert playerHand != null;
+
+        Integer newFoodPoints = playerHand.getScoringTable().getFoodPoints().getValue();
+        Integer newPrestigePoints = playerHand.getScoringTable().getPrestigePoints().getValue();
+
+        view.updateChooseCard(new TotemDTO(t), dto,newFoodPoints, newPrestigePoints);
+    }
+
+    @Override
+    public void notifyEventApplication() {
+        eventEnabler.applyEvent();
+    }
+
+    @Override
+    public Integer getCurrentRound() {
+        return nextRoundEnabler.getCurrentRound();
+    }
+
+    @Override
+    public void notifyEndRound() {
+        playerOrder = biddingTrail.getTotemsOrder();
+        nextRoundEnabler.applySetForNextRound();
+        GameStateEndRoundDTO gameStateEndRoundDTO = DTOMapper.getEndRoundDTO(this);
+        view.updateRoundEnded(gameStateEndRoundDTO,
+                nextRoundEnabler.getCurrentRound());
+    }
+
+    @Override
+    public void notifyDisconnectedPlayer(Totem totem) {
+        playerOrder.remove(totem);
+        biddingTrail.playerDisconnected(totem);
+        view.updatePlayerDisconnected(new TotemDTO(totem));
+    }
+
+    @Override
+    public void notifyReconnection(Totem totem) {
+        if (!playerOrder.contains(totem)) {
+            playerOrder.add(totem);
+        }
+        view.updatePlayerReconnected(new TotemDTO(totem));
+    }
+
+    // =========================
+    // END GAME
+    // =========================
+
+    @Override
+    public void notifyEndGame() {
+        ScoringResults results = endGameEnabler.applyEndGameScoring();
+        view.updateEndGame(DTOMapper.getDTO(results));
+    }
+
+    // =========================
+    // VISITOR
+    // =========================
+
+    @Override
+    public void addBuildingAsListener(BuildingOnDrawEffect e) {
+        playerTurnEnabler.addBuildingAsListener(e);
+    }
+
+    @Override
+    public void addBuildingAsListener(BuildingOnEndGameEffect e) {
+        endGameEnabler.addBuildingAsListener(e);
+    }
+
+    @Override
+    public void addBuildingAsListener(BuildingOnEventEffect e) {
+        e.addAsEffectListener(eventEnabler);
+    }
+
+    // =========================
+    // GETTERS
+    // =========================
+
+    public List<PlayerHand> getPlayers() { return players; }
+    public CardOnBoard getCardOnBoard() { return cardOnBoard; }
+    public BiddingTrail getBiddingTrail() { return biddingTrail; }
+    public String getGameName() { return gameName; }
+
+    public void setCardOnBoard(CardOnBoard board) {
+        this.cardOnBoard = board;
+    }
+}

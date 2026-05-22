@@ -1,23 +1,23 @@
 package it.polimi.ingsw.am38.observers.playerTurnObserver;
 
-import it.polimi.ingsw.am38.board.biddingTrail.Action;
-import it.polimi.ingsw.am38.board.biddingTrail.BiddingTrail;
-import it.polimi.ingsw.am38.board.playerHand.*;
-import it.polimi.ingsw.am38.card.buildings.Building;
-import it.polimi.ingsw.am38.card.buildings.BuildingEffectName;
-import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
-import it.polimi.ingsw.am38.card.buildings.onendgame.BuildingOnEndGameEffect;
-import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
-import it.polimi.ingsw.am38.card.characters.Characters;
-import it.polimi.ingsw.am38.card.characters.Inventor;
+import it.polimi.ingsw.am38.model.board.biddingTrail.Action;
+import it.polimi.ingsw.am38.model.board.biddingTrail.BiddingTrail;
+import it.polimi.ingsw.am38.model.board.playerHand.*;
+import it.polimi.ingsw.am38.model.card.buildings.Building;
+import it.polimi.ingsw.am38.model.card.buildings.BuildingEffectName;
+import it.polimi.ingsw.am38.model.card.buildings.ondraw.BuildingOnDrawEffect;
+import it.polimi.ingsw.am38.model.card.buildings.onendgame.BuildingOnEndGameEffect;
+import it.polimi.ingsw.am38.model.card.buildings.onevent.BuildingOnEventEffect;
+import it.polimi.ingsw.am38.model.card.characters.Characters;
+import it.polimi.ingsw.am38.model.card.characters.Inventor;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.exceptions.NoValidActionException;
-import it.polimi.ingsw.am38.observers.playerturn.IBuildingOnPlayVisitor;
-import it.polimi.ingsw.am38.observers.playerturn.PlayerTurnObserver;
-import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
-import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
-import it.polimi.ingsw.am38.utilities.CardId;
-import it.polimi.ingsw.am38.utilities.Invention;
+import it.polimi.ingsw.am38.model.observers.playerturn.IBuildingOnPlayVisitor;
+import it.polimi.ingsw.am38.model.observers.playerturn.PlayerTurnObserver;
+import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;
+import it.polimi.ingsw.am38.model.board.cardOnBoard.CardOnBoard;
+import it.polimi.ingsw.am38.model.card.CardId;
+import it.polimi.ingsw.am38.model.card.characters.Invention;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigInteger;
@@ -526,5 +526,44 @@ public class PlayerTurnObserverTest {
         assertThrows(IllegalArgumentException.class, () ->
                 observer.applyExtraCardTurn(new ArrayList<>(), new ArrayList<>(), unknownTotem)
         );
+    }
+
+    @Test
+    void applyPlayerTurn_shouldRegisterOnDrawBuildingInObserver() {
+        Totem totem = new Totem("Player1", ColorType.BLACK);
+        PlayerHand player = new PlayerHand(totem);
+
+        TestBuildingVisitor visitor = new TestBuildingVisitor();
+        PlayerTurnObserver observer = new PlayerTurnObserver(visitor);
+        visitor.setPlayerTurnObserver(observer);
+
+        observer.addPlayerAsListener(player);
+        observer.addCardOnBoardAsListener(new FakeCardOnBoard());
+
+        // setup bidding → deve permettere draw
+        BiddingTrail bt = new BiddingTrail();
+        bt.init(new GameConfiguration(2, BigInteger.ONE, "g", null));
+        bt.placeTotem(totem, 2);
+        observer.addBiddingTrailAsListener(bt);
+
+        Building building = new BuildingOnDrawEffect(
+                1,
+                new PrestigePoint(0),
+                BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW,
+                new FoodPoint(0),
+                CardId.BUILDING_E1_EXTRA_FOOD_ONDRAW_COST_3_PRESTIGE_3
+        );
+
+        List<Building> buildings = new ArrayList<>();
+        buildings.add(building);
+
+        // ACT
+        observer.applyPlayerTurn(new ArrayList<>(), buildings, totem);
+
+        // ASSERT:
+        // se lo smistamento NON funziona → l'effetto non viene applicato
+        assertEquals(3,
+                player.getModifierTable().get(ModifierKey.SHAMANSTARS),
+                "La building non è stata registrata/applicata correttamente");
     }
 }

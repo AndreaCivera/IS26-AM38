@@ -1,13 +1,11 @@
 package it.polimi.ingsw.am38.client.virtualmodel;
 
 
-import it.polimi.ingsw.am38.board.playerHand.*;
-import it.polimi.ingsw.am38.card.characters.CharacterType;
-import it.polimi.ingsw.am38.utilities.CardId;
-import it.polimi.ingsw.am38.utilities.Invention;
+import it.polimi.ingsw.am38.model.card.characters.CharacterType;
+import it.polimi.ingsw.am38.model.board.playerHand.FoodPoint;
+import it.polimi.ingsw.am38.model.board.playerHand.PrestigePoint;
+import it.polimi.ingsw.am38.model.card.characters.Invention;
 import java.util.Map;
-
-import static it.polimi.ingsw.am38.utilities.CardId.isCharacter;
 
 public class VirtualScoringTable  {
 

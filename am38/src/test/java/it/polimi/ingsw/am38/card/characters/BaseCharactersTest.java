@@ -1,7 +1,6 @@
 package it.polimi.ingsw.am38.card.characters;
 
-import it.polimi.ingsw.am38.board.playerHand.*;
-import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
+import it.polimi.ingsw.am38.model.board.playerHand.*;
 import org.junit.jupiter.api.BeforeEach;
 
 public class BaseCharactersTest {

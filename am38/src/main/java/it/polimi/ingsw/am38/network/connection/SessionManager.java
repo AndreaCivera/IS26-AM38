@@ -1,8 +1,8 @@
 package it.polimi.ingsw.am38.network.connection;
 
 import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
-import it.polimi.ingsw.am38.board.playerHand.ColorType;
-import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.update.IConnection;
 import it.polimi.ingsw.am38.DTO.TotemDTO;

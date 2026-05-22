@@ -1,13 +1,14 @@
 package it.polimi.ingsw.am38.card;
 
-import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
-import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
-import it.polimi.ingsw.am38.card.buildings.Building;
-import it.polimi.ingsw.am38.card.buildings.BuildingEffectName;
-import it.polimi.ingsw.am38.card.characters.*;
-import it.polimi.ingsw.am38.card.events.Hunting;
-import it.polimi.ingsw.am38.observers.playerturn.IBuildingOnPlayVisitor;
-import it.polimi.ingsw.am38.utilities.CardId;
+import it.polimi.ingsw.am38.model.card.characters.Artist;
+import it.polimi.ingsw.am38.model.card.characters.Hunter;
+import it.polimi.ingsw.am38.model.board.playerHand.FoodPoint;
+import it.polimi.ingsw.am38.model.board.playerHand.PrestigePoint;
+import it.polimi.ingsw.am38.model.card.buildings.Building;
+import it.polimi.ingsw.am38.model.card.buildings.BuildingEffectName;
+import it.polimi.ingsw.am38.model.card.events.Hunting;
+import it.polimi.ingsw.am38.model.observers.playerturn.IBuildingOnPlayVisitor;
+import it.polimi.ingsw.am38.model.card.CardId;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

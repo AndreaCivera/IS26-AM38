@@ -3,8 +3,7 @@ package it.polimi.ingsw.am38.network.connection;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.am38.DTO.*;
-import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.card.events.EventType;
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
@@ -15,7 +14,7 @@ import it.polimi.ingsw.am38.network.server.SocketClientHandler;
 import it.polimi.ingsw.am38.network.servermessage.ErrorConnectionMessage;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import it.polimi.ingsw.am38.network.update.IConnection;
-import it.polimi.ingsw.am38.network.update.IVirtualView;
+import it.polimi.ingsw.am38.model.API.IVirtualView;
 
 import java.io.IOException;
 import java.io.PrintWriter;

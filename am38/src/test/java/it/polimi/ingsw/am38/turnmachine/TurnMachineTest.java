@@ -1,14 +1,15 @@
 package it.polimi.ingsw.am38.turnmachine;
 
 import it.polimi.ingsw.am38.DTO.*;
-import it.polimi.ingsw.am38.board.playerHand.ColorType;
-import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.card.buildings.Building;
-import it.polimi.ingsw.am38.card.characters.Characters;
+import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;
+import it.polimi.ingsw.am38.model.turnmachine.TurnMachine;
+import it.polimi.ingsw.am38.model.turnmachine.TurnMachineState;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
-import it.polimi.ingsw.am38.network.update.IVirtualView;
+import it.polimi.ingsw.am38.model.API.IVirtualView;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigInteger;
@@ -142,7 +143,7 @@ public class TurnMachineTest {
     @Test
     void playerReconnected_shouldNotifyView() {
         FakeVirtualView view = new FakeVirtualView();
-        TurnMachine tm = new TurnMachine(view);
+        TurnMachine tm = initTM(view);
 
         Totem player = new Totem("P1", ColorType.BLACK);
 

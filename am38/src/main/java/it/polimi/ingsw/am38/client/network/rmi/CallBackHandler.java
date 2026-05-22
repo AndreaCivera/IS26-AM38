@@ -1,7 +1,7 @@
 package it.polimi.ingsw.am38.client.network.rmi;
 
 import it.polimi.ingsw.am38.DTO.*;
-import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.network.handlemessage.MessageServerQueue;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;

@@ -1,14 +1,11 @@
 package it.polimi.ingsw.am38.client.view.cli;
 
-import it.polimi.ingsw.am38.board.playerHand.ColorType;
-import it.polimi.ingsw.am38.board.playerHand.Totem;
-import it.polimi.ingsw.am38.client.exceptions.PingException;
+import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.network.ping.PingAction;
-import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.DTO.CardDTO;
 
-import java.rmi.RemoteException;
 import java.util.List;
 
 public interface IConnectionToServer extends PingAction {

@@ -1,7 +1,11 @@
 package it.polimi.ingsw.am38.board.playerHand;
 
-import it.polimi.ingsw.am38.card.characters.CharacterType;
-import it.polimi.ingsw.am38.utilities.Invention;
+import it.polimi.ingsw.am38.model.card.characters.CharacterType;
+import it.polimi.ingsw.am38.model.board.playerHand.FoodPoint;
+import it.polimi.ingsw.am38.model.board.playerHand.ModifierKey;
+import it.polimi.ingsw.am38.model.board.playerHand.PrestigePoint;
+import it.polimi.ingsw.am38.model.board.playerHand.ScoringTable;
+import it.polimi.ingsw.am38.model.card.characters.Invention;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

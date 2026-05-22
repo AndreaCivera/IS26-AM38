@@ -1,13 +1,16 @@
 package it.polimi.ingsw.am38.observers.endGameObserver;
 
 import it.polimi.ingsw.am38.DTO.*;
-import it.polimi.ingsw.am38.board.playerHand.*;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.model.board.playerHand.PlayerHand;
+import it.polimi.ingsw.am38.model.board.playerHand.PrestigePoint;
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
-import it.polimi.ingsw.am38.network.update.IVirtualView;
-import it.polimi.ingsw.am38.observers.endgame.EndGameObserver;
-import it.polimi.ingsw.am38.observers.endgame.scoringresults.ScoringResults;
+import it.polimi.ingsw.am38.model.API.IVirtualView;
+import it.polimi.ingsw.am38.model.observers.endgame.EndGameObserver;
+import it.polimi.ingsw.am38.model.observers.endgame.scoringresults.ScoringResults;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

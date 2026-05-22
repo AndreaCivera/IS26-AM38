@@ -1,7 +1,7 @@
 package it.polimi.ingsw.am38.client.view.cli.controller;
 
 import it.polimi.ingsw.am38.DTO.CardDTO;
-import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.network.reconnection.ConnectionToken;
 import it.polimi.ingsw.am38.client.network.reconnection.TokenLoader;
 import it.polimi.ingsw.am38.client.view.cli.CardPickInput;

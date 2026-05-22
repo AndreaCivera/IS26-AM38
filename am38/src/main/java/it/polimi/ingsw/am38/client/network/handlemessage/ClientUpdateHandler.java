@@ -9,7 +9,7 @@ import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameStateEndRound;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.*;
-import it.polimi.ingsw.am38.utilities.CardId;
+import it.polimi.ingsw.am38.model.card.CardId;
 
 import java.util.ArrayList;
 import java.util.HashMap;

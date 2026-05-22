@@ -3,7 +3,7 @@ package it.polimi.ingsw.am38.client.view.cli.rendering;
 import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualCardOnBoard;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualUpperRow;
-import it.polimi.ingsw.am38.utilities.CardId;
+import it.polimi.ingsw.am38.model.card.CardId;
 
 import java.util.List;
 

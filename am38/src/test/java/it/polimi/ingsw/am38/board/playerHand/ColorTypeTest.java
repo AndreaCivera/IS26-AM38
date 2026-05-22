@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.board.playerHand;
 
+import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

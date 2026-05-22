@@ -1,7 +1,7 @@
 package it.polimi.ingsw.am38.client;
 
-import it.polimi.ingsw.am38.card.characters.CharacterType;
-import it.polimi.ingsw.am38.utilities.CardId;
+import it.polimi.ingsw.am38.model.card.characters.CharacterType;
+import it.polimi.ingsw.am38.model.card.CardId;
 
 import java.util.EnumMap;
 import java.util.Map;

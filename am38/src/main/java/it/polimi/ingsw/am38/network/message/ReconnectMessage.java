@@ -2,7 +2,7 @@ package it.polimi.ingsw.am38.network.message;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 
 public class ReconnectMessage extends ClientMessage {
 

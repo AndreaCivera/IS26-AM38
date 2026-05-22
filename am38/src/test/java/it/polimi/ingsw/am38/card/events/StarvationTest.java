@@ -1,16 +1,17 @@
 package it.polimi.ingsw.am38.card.events;
 
-import it.polimi.ingsw.am38.board.playerHand.FoodPoint;
-import it.polimi.ingsw.am38.board.playerHand.PrestigePoint;
-import it.polimi.ingsw.am38.card.buildings.BuildingEffectName;
-import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnStarvation;
-import it.polimi.ingsw.am38.card.characters.Artist;
-import it.polimi.ingsw.am38.card.characters.Hunter;
-import it.polimi.ingsw.am38.card.characters.Inventor;
-import it.polimi.ingsw.am38.card.characters.Picker;
+import it.polimi.ingsw.am38.model.card.events.Starvation;
+import it.polimi.ingsw.am38.model.board.playerHand.FoodPoint;
+import it.polimi.ingsw.am38.model.board.playerHand.PrestigePoint;
+import it.polimi.ingsw.am38.model.card.buildings.BuildingEffectName;
+import it.polimi.ingsw.am38.model.card.buildings.onevent.BuildingOnStarvation;
+import it.polimi.ingsw.am38.model.card.characters.Artist;
+import it.polimi.ingsw.am38.model.card.characters.Hunter;
+import it.polimi.ingsw.am38.model.card.characters.Inventor;
+import it.polimi.ingsw.am38.model.card.characters.Picker;
 import it.polimi.ingsw.am38.exceptions.NotEnoughFoodException;
-import it.polimi.ingsw.am38.utilities.CardId;
-import it.polimi.ingsw.am38.utilities.Invention;
+import it.polimi.ingsw.am38.model.card.CardId;
+import it.polimi.ingsw.am38.model.card.characters.Invention;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

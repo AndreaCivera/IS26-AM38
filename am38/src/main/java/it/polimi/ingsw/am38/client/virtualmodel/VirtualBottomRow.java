@@ -1,7 +1,7 @@
 
 package it.polimi.ingsw.am38.client.virtualmodel;
 
-import it.polimi.ingsw.am38.utilities.CardId;
+import it.polimi.ingsw.am38.model.card.CardId;
 
 import java.util.ArrayList;
 import java.util.List;

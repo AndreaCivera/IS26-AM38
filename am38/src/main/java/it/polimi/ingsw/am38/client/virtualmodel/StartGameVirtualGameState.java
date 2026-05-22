@@ -1,11 +1,6 @@
 package it.polimi.ingsw.am38.client.virtualmodel;
 
-import it.polimi.ingsw.am38.board.playerHand.ScoringTable;
-import it.polimi.ingsw.am38.network.message.PlayerState;
-
-import java.util.List;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicReference;
 
 public class StartGameVirtualGameState {
     private final VirtualBiddingTrail biddingTrail;

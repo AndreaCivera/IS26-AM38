@@ -1,7 +1,9 @@
 package it.polimi.ingsw.am38.card.characters;
 
-import it.polimi.ingsw.am38.board.playerHand.ModifierKey;
-import it.polimi.ingsw.am38.utilities.CardId;
+import it.polimi.ingsw.am38.model.card.characters.CharacterType;
+import it.polimi.ingsw.am38.model.card.characters.Shaman;
+import it.polimi.ingsw.am38.model.board.playerHand.ModifierKey;
+import it.polimi.ingsw.am38.model.card.CardId;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

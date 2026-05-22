@@ -1,6 +1,10 @@
 package it.polimi.ingsw.am38.board.deck;
 
-import it.polimi.ingsw.am38.card.Card;
+import it.polimi.ingsw.am38.model.card.Card;
+import it.polimi.ingsw.am38.model.board.deck.DeckBuilder;
+import it.polimi.ingsw.am38.model.board.deck.DeckConfig;
+import it.polimi.ingsw.am38.model.board.deck.DeckCreateMethod;
+import it.polimi.ingsw.am38.model.board.deck.DeckType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

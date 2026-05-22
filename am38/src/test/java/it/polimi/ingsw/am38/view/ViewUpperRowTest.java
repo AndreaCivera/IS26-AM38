@@ -1,18 +1,16 @@
 package it.polimi.ingsw.am38.view;
 
-import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
-import it.polimi.ingsw.am38.board.playerHand.ColorType;
-import it.polimi.ingsw.am38.board.playerHand.Totem;
+import it.polimi.ingsw.am38.model.board.cardOnBoard.CardOnBoard;
+import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewBottomRow;
 import it.polimi.ingsw.am38.client.virtualmodel.DTOVirtualMapper;
-import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
+import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.DTO.DTOMapper;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigInteger;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class ViewUpperRowTest {
 

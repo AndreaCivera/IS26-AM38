@@ -1,17 +1,17 @@
 package it.polimi.ingsw.am38.observers.eventObserver;
 
 import it.polimi.ingsw.am38.DTO.*;
-import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
-import it.polimi.ingsw.am38.board.playerHand.*;
-import it.polimi.ingsw.am38.card.buildings.BuildingEffectName;
-import it.polimi.ingsw.am38.card.buildings.onevent.*;
-import it.polimi.ingsw.am38.card.events.*;
+import it.polimi.ingsw.am38.model.board.playerHand.*;
+import it.polimi.ingsw.am38.model.card.buildings.onevent.*;
+import it.polimi.ingsw.am38.model.card.events.*;
+import it.polimi.ingsw.am38.model.board.cardOnBoard.CardOnBoard;
+import it.polimi.ingsw.am38.model.card.buildings.BuildingEffectName;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
-import it.polimi.ingsw.am38.network.update.IVirtualView;
-import it.polimi.ingsw.am38.observers.event.EventObserver;
-import it.polimi.ingsw.am38.utilities.CardId;
+import it.polimi.ingsw.am38.model.API.IVirtualView;
+import it.polimi.ingsw.am38.model.observers.event.EventObserver;
+import it.polimi.ingsw.am38.model.card.CardId;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

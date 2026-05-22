@@ -1,12 +1,10 @@
 package it.polimi.ingsw.am38.client.view.cli.resolver;
 
 import it.polimi.ingsw.am38.DTO.CardDTO;
-import it.polimi.ingsw.am38.client.ClientStateView;
 import it.polimi.ingsw.am38.client.view.ClientSessionContext;
 import it.polimi.ingsw.am38.client.view.cli.input.CardRow;
 import it.polimi.ingsw.am38.client.virtualmodel.*;
-import it.polimi.ingsw.am38.exceptions.NotEnoughFoodException;
-import it.polimi.ingsw.am38.utilities.CardId;
+import it.polimi.ingsw.am38.model.card.CardId;
 
 import java.util.List;
 

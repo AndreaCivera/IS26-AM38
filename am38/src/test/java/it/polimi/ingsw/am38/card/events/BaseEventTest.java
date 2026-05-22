@@ -1,11 +1,11 @@
 package it.polimi.ingsw.am38.card.events;
 
-import it.polimi.ingsw.am38.board.playerHand.*;
-import it.polimi.ingsw.am38.card.buildings.ondraw.BuildingOnDrawEffect;
-import it.polimi.ingsw.am38.card.buildings.onendgame.BuildingOnEndGameEffect;
-import it.polimi.ingsw.am38.card.buildings.onevent.BuildingOnEventEffect;
-import it.polimi.ingsw.am38.observers.playerturn.IBuildingOnPlayVisitor;
-import it.polimi.ingsw.am38.turnmachine.GameConfiguration;
+import it.polimi.ingsw.am38.model.board.playerHand.*;
+import it.polimi.ingsw.am38.model.card.buildings.ondraw.BuildingOnDrawEffect;
+import it.polimi.ingsw.am38.model.card.buildings.onendgame.BuildingOnEndGameEffect;
+import it.polimi.ingsw.am38.model.card.buildings.onevent.BuildingOnEventEffect;
+import it.polimi.ingsw.am38.model.observers.playerturn.IBuildingOnPlayVisitor;
+import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 
 import java.math.BigInteger;
@@ -21,7 +21,7 @@ public class BaseEventTest {
     protected ScoringTable secondScoringTable;
     protected ScoringTable thirdScoringTable;
 
-    protected ModifierTable  modifierTable;
+    protected ModifierTable modifierTable;
     protected  ModifierTable secondModifierTable;
     protected ModifierTable thirdModifierTable;
 

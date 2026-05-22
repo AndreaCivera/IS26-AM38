@@ -1,18 +1,21 @@
 package it.polimi.ingsw.am38.DTO;
 
-import it.polimi.ingsw.am38.board.biddingTrail.BiddingTrail;
-import it.polimi.ingsw.am38.board.cardOnBoard.BottomRow;
-import it.polimi.ingsw.am38.board.cardOnBoard.CardOnBoard;
-import it.polimi.ingsw.am38.board.cardOnBoard.UpperRow;
-import it.polimi.ingsw.am38.board.playerHand.*;
-import it.polimi.ingsw.am38.card.Card;
-import it.polimi.ingsw.am38.card.buildings.Building;
-import it.polimi.ingsw.am38.card.characters.CharacterType;
-import it.polimi.ingsw.am38.card.characters.Characters;
-import it.polimi.ingsw.am38.card.events.Event;
-import it.polimi.ingsw.am38.network.game.gamestate.GameState;
-import it.polimi.ingsw.am38.observers.endgame.scoringresults.ScoringResults;
-import it.polimi.ingsw.am38.utilities.Invention;
+import it.polimi.ingsw.am38.model.board.biddingTrail.BiddingTrail;
+import it.polimi.ingsw.am38.model.board.cardOnBoard.BottomRow;
+import it.polimi.ingsw.am38.model.board.cardOnBoard.CardOnBoard;
+import it.polimi.ingsw.am38.model.board.cardOnBoard.UpperRow;
+import it.polimi.ingsw.am38.model.card.Card;
+import it.polimi.ingsw.am38.model.card.buildings.Building;
+import it.polimi.ingsw.am38.model.card.characters.CharacterType;
+import it.polimi.ingsw.am38.model.card.characters.Characters;
+import it.polimi.ingsw.am38.model.card.events.Event;
+import it.polimi.ingsw.am38.model.board.playerHand.ModifierKey;
+import it.polimi.ingsw.am38.model.board.playerHand.ModifierTable;
+import it.polimi.ingsw.am38.model.board.playerHand.PlayerHand;
+import it.polimi.ingsw.am38.model.board.playerHand.ScoringTable;
+import it.polimi.ingsw.am38.model.gamestate.GameState;
+import it.polimi.ingsw.am38.model.observers.endgame.scoringresults.ScoringResults;
+import it.polimi.ingsw.am38.model.card.characters.Invention;
 
 import java.util.ArrayList;
 import java.util.Arrays;

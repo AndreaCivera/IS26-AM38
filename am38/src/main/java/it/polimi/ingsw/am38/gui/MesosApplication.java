@@ -36,7 +36,7 @@ public class MesosApplication extends Application {
 
         GuiContext guiContext = new GuiContext();
         GuiRouter router = new GuiRouter(stage, guiContext);
-        guiContext.setRouter(router);
+        //guiContext.setRouter(router);
 
         ClientSessionContext clientSessionContext = new ClientSessionContext();
 
