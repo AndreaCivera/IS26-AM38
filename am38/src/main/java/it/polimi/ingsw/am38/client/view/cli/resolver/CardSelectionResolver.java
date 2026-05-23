@@ -39,7 +39,7 @@ public class CardSelectionResolver {
         if (index < 1) {
             throw new IllegalArgumentException("Card index must be greater than 0");
         }
-        
+
         validateCurrentActionCanBeSatisfied(cardOnBoard);
 
         List<CardId> characters;
@@ -109,32 +109,12 @@ public class CardSelectionResolver {
     }
 
     private void validateCurrentActionCanBeSatisfied(VirtualCardOnBoard cardOnBoard) {
-        VirtualGameState state = clientSessionContext.getVirtualGameState();
-
-        if (state == null) {
-            throw new IllegalStateException("Game State not available yet");
-        }
-
-        VirtualBiddingCell currentCell = getCurrentPlayerBiddingCell(state);
-
-        // Se non riesco a ricostruire la cella corrente, non blocco qui
-        if (currentCell == null) {
-            return;
-        }
-
-        int requiredUpper = currentCell.getNumOfCardsFromUpperRow();
-        int requiredBottom = currentCell.getNumOfCardFromBottomRow();
 
         int selectableUpper = countSelectableUpper(cardOnBoard);
         int selectableBottom = countSelectableBottom(cardOnBoard);
 
-        boolean enoughUpper = selectableUpper >= requiredUpper;
-        boolean enoughBottom = selectableBottom >= requiredBottom;
-
-        if (!enoughUpper || !enoughBottom) {
-            throw new IllegalArgumentException(
-                    "Not enough selectable cards for this action. Pass the turn by sending empty lists."
-            );
+        if (selectableUpper == 0 && selectableBottom == 0) {
+            return;
         }
     }
 
@@ -201,5 +181,19 @@ public class CardSelectionResolver {
                                 cell.getTotem().compare(clientSessionContext.getTotem()))
                 .findFirst()
                 .orElse(null);
+    }
+
+    public boolean hasAnySelectableCard() {
+
+        VirtualGameState state = clientSessionContext.getVirtualGameState();
+
+        if (state == null || state.getCardOnBoard() == null) {
+            return false;
+        }
+
+        VirtualCardOnBoard board = state.getCardOnBoard();
+
+        return countSelectableUpper(board) > 0 ||
+                countSelectableBottom(board) > 0;
     }
 }

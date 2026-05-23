@@ -75,7 +75,22 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
 
     @Override
     public void playerDisconnected(Totem totem) {
-        gameState.notifyDisconnectedPlayer(totem);
+
+        GamePhase currentGamePhase;
+
+        if (state == TurnMachineState.PLAYER_TURN) {
+            currentGamePhase = GamePhase.POSITION;
+        } else if (state == TurnMachineState.CHOOSE_ACTION) {
+            currentGamePhase = GamePhase.CHOOSE_CARD;
+        } else {
+            throw new RuntimeException("Wrong TurnMachineState for reconnection");
+        }
+
+        gameState.notifyDisconnectedPlayer(totem, currentGamePhase);
+
+        if (!gameState.validRemainingPlayer()) {
+            state.transitionToNextState(this);
+        }
     }
 
     @Override

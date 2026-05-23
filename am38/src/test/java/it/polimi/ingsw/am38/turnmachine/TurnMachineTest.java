@@ -7,6 +7,7 @@ import it.polimi.ingsw.am38.model.API.IVirtualView;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;
+import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
 import it.polimi.ingsw.am38.model.turnmachine.TurnMachine;
 import it.polimi.ingsw.am38.model.turnmachine.TurnMachineState;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
@@ -52,7 +53,7 @@ public class TurnMachineTest {
         }
 
         @Override
-        public void updatePlayerDisconnected(TotemDTO t) {}
+        public void updatePlayerDisconnected(TotemDTO t, GamePhase gamePhase) {}
 
         @Override
         public void updatePlayerReconnected(TotemDTO t) {

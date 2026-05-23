@@ -5,6 +5,7 @@ import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.*;
+import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
 import it.polimi.ingsw.am38.network.ConfigLoader;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.connection.ConnectionBroadcaster;
@@ -306,7 +307,7 @@ public class LobbyGame implements Runnable {
             addGameEvent(new PlayerDisconnected(totem));
         } else {
             sessionManager.removePlayer(totem);
-            connectionBroadcaster.updatePlayerDisconnected(new TotemDTO(totem));
+            connectionBroadcaster.updatePlayerDisconnected(new TotemDTO(totem), GamePhase.IN_LOBBY);
         }
 
         if (!sessionManager.isLobbyAlive()) {

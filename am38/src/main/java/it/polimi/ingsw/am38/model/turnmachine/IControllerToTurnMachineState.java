@@ -36,6 +36,7 @@ public interface IControllerToTurnMachineState {
         }
     }
 
+
     void transitionToNextState(ITurnMachineNextStateSetter ctx);
 
     boolean isAutomatic();

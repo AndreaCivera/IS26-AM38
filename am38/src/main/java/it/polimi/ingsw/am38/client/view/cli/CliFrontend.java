@@ -8,6 +8,7 @@ import it.polimi.ingsw.am38.client.virtualmodel.*;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
@@ -405,7 +406,43 @@ public class CliFrontend implements ClientFrontend {
     }
 
     @Override
-    public void onPlayerDisconnected(VirtualTotem totem) {
+    public void onPlayerDisconnected(VirtualTotem totem, GamePhase gamePhase) {
+
+        if(gamePhase == GamePhase.IN_LOBBY){
+            outPrinter.onPlayerDisconnected(totem);
+            return;
+        }
+
+        VirtualGameState gameState = cliContext.getVirtualGameState();
+        List<VirtualTotem> order = gameState.getTotemsOrder();
+
+        if (order == null || order.isEmpty()) {
+
+            cliContext.setState(CliState.WAITING_TURN);
+            outPrinter.onPlayerDisconnected(totem);
+            return;
+        }
+
+        VirtualTotem current = order.get(0);
+
+        if (current.compare(cliContext.getTotem())) {
+
+            // 👉 è il mio turno
+            if (gamePhase == GamePhase.POSITION) {
+
+                cliContext.setState(CliState.CHOOSING_POSITION);
+
+            } else {
+
+                cliContext.setState(CliState.CHOOSING_CARD);
+            }
+
+        } else {
+
+            cliContext.setState(CliState.WAITING_TURN);
+        }
+
+        // ✅ stampa DOPO aver aggiornato lo stato
         outPrinter.onPlayerDisconnected(totem);
     }
 

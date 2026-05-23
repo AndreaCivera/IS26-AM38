@@ -13,6 +13,7 @@ import it.polimi.ingsw.am38.client.virtualmodel.*;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
 import it.polimi.ingsw.am38.network.ConfigLoader;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
@@ -275,8 +276,43 @@ public class GameContext implements IView {
     }
 
     @Override
-    public void onPlayerDisconnected(VirtualTotem totem) {
-        sessionContext.getVirtualGameState().getTotemsOrder().remove(totem);
-        frontend.onPlayerDisconnected(totem);
+    public void onPlayerDisconnected(VirtualTotem totem, GamePhase gamePhase) {
+
+        if(gamePhase == GamePhase.IN_LOBBY){
+            frontend.onPlayerDisconnected(totem, gamePhase);
+            return;
+        }
+
+        List<VirtualTotem> order = virtualGameState.getTotemsOrder();
+
+        if (order != null) {
+            order.remove(totem);
+        }
+
+        for (VirtualBiddingCell cell : virtualGameState.getBiddingTrail().getBiddingCells()) {
+            if (totem.equals(cell.getTotem())) {
+                cell.setTotem(null);
+            }
+        }
+
+        if (gamePhase == GamePhase.CHOOSE_CARD &&
+                (order == null || order.isEmpty())) {
+
+            List<VirtualTotem> newOrder = new LinkedList<>();
+
+            for (VirtualBiddingCell cell :
+                    virtualGameState.getBiddingTrail().getBiddingCells()) {
+
+                if (cell.getTotem() != null) {
+                    newOrder.add(cell.getTotem());
+                }
+            }
+
+            virtualGameState.setTotemsOrder(newOrder);
+        }
+
+        frontend.onPlayerDisconnected(totem, gamePhase);
     }
+
+
 }

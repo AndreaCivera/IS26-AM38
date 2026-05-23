@@ -5,6 +5,7 @@ import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
@@ -211,11 +212,10 @@ public class RMIConnection implements IConnection {
     }
 
     @Override
-    public void updatePlayerDisconnected(TotemDTO totemDTO) {
+    public void updatePlayerDisconnected(TotemDTO totemDTO, GamePhase currentGamePhase) {
         safeCall(() -> {
             try {
-                callback.updatePlayerDisconnected(totemDTO
-                );
+                callback.updatePlayerDisconnected(totemDTO, currentGamePhase);
             }
             catch (RemoteException e) {
                 throw new RuntimeException(e);

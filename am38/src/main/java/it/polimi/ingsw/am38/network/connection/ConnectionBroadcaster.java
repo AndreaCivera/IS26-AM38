@@ -8,6 +8,7 @@ import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.server.SocketClientHandler;
@@ -150,9 +151,9 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
     }
 
     @Override
-    public void updatePlayerDisconnected(TotemDTO totemDTO){
+    public void updatePlayerDisconnected(TotemDTO totemDTO, GamePhase gamePhase){
         broadcast(conn -> {
-            conn.updatePlayerDisconnected(totemDTO);
+            conn.updatePlayerDisconnected(totemDTO, gamePhase);
         });
     }
 

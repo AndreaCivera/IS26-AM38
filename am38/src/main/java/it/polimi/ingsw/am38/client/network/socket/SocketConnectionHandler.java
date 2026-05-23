@@ -31,7 +31,7 @@ public class SocketConnectionHandler implements IConnectionToServer {
             Thread listener = new Thread(new SocketListener(in, handler));
             listener.start();
         } catch (Exception e) {
-            throw new RuntimeException("Errore connessione Socket", e);
+            throw new RuntimeException(e);
         }
     }
 

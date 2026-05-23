@@ -7,6 +7,7 @@ import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.model.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.model.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
+import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import it.polimi.ingsw.am38.model.API.IVirtualView;
 import it.polimi.ingsw.am38.model.observers.endgame.EndGameObserver;
@@ -124,7 +125,7 @@ class EndGameObserverTest {
         }
 
         @Override
-        public void updatePlayerDisconnected(TotemDTO totemDTO) {
+        public void updatePlayerDisconnected(TotemDTO totemDTO, GamePhase gamePhase) {
         }
 
         @Override

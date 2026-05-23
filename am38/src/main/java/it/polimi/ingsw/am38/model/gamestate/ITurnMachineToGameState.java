@@ -4,6 +4,7 @@ import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.model.card.buildings.Building;
 import it.polimi.ingsw.am38.model.card.characters.Characters;
 import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;
+import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
 
 import java.util.List;
 
@@ -23,7 +24,7 @@ public interface ITurnMachineToGameState {
 
     void notifyEndRound();
 
-    void notifyDisconnectedPlayer(Totem totem);
+    void notifyDisconnectedPlayer(Totem totem,  GamePhase gamePhase);
 
     void notifyReconnection(Totem totem);
 }

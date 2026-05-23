@@ -5,6 +5,7 @@ import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
@@ -25,7 +26,7 @@ public interface Callback extends Remote {
     void onPong() throws RemoteException;
     void updateEventApplied(List<EventEffect> eventApplied, CardDTO event) throws RemoteException;
     void updatePlayerReconnected(TotemDTO totemDTO) throws RemoteException;
-    void updatePlayerDisconnected(TotemDTO totemDTO) throws RemoteException;
+    void updatePlayerDisconnected(TotemDTO totemDTO, GamePhase gamePhase) throws RemoteException;
 
     void onSendGameParameters(List<GameParameters> gameParameters) throws  RemoteException;
     void updateAcceptedConnection(Totem totem) throws RemoteException;

@@ -15,20 +15,25 @@ public class StartupTui {
     }
 
     public ClientLaunchOptions askLaunchOptions() throws IOException {
+
         while (true) {
+
             ViewType viewType = askViewType();
             ConnectionProtocol connectionProtocol = askConnectionProtocol();
 
             if (askConfirmation(viewType, connectionProtocol)) {
-                return new ClientLaunchOptions(viewType, connectionProtocol);
-            }
 
+                return new ClientLaunchOptions(viewType, connectionProtocol);
+
+            }
             System.out.println("Ok, let's repeat the configuration.\n");
         }
     }
 
     public ViewType askViewType() throws IOException {
+
         while (true) {
+
             System.out.print("=== MESOS ===\n");
             System.out.println("Choose interface:");
             System.out.print("1) CLI\n");
@@ -37,7 +42,12 @@ public class StartupTui {
 
             String input = inputReader.readLine();
 
+            if (input == null) {
+                throw new IOException("Input closed");
+            }
+
             switch (input.trim()) {
+
                 case "1" -> {
                     return ViewType.CLI;
                 }
@@ -52,7 +62,9 @@ public class StartupTui {
     }
 
     public ConnectionProtocol askConnectionProtocol() throws IOException {
+
         while (true) {
+
             System.out.print("=== CONNECTION ===\n");
             System.out.println("Choose connection protocol:");
             System.out.print("1) SOCKET\n");
@@ -61,7 +73,12 @@ public class StartupTui {
 
             String input = inputReader.readLine();
 
+            if (input == null) {
+                throw new IOException("Input closed");
+            }
+
             switch (input.trim()) {
+
                 case "1" -> {
                     return ConnectionProtocol.SOCKET;
                 }
@@ -81,6 +98,7 @@ public class StartupTui {
     ) throws IOException {
 
         while (true) {
+
             System.out.println("=== SUMMARY ===");
             System.out.println("Selected interface: " + viewType.name());
             System.out.println("Selected connection protocol: " + connectionProtocol.name());
@@ -93,6 +111,7 @@ public class StartupTui {
             }
 
             switch (input.trim()) {
+
                 case "y", "yes", "Y", "YES" -> {
                     return true;
                 }

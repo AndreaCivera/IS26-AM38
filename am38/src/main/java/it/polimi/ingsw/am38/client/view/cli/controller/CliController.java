@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.client.view.cli.controller;
 
 import it.polimi.ingsw.am38.DTO.CardDTO;
+import it.polimi.ingsw.am38.client.view.cli.console.CLIConsole;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.network.reconnection.ConnectionToken;
 import it.polimi.ingsw.am38.client.network.reconnection.TokenLoader;
@@ -20,6 +21,7 @@ import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
 import it.polimi.ingsw.am38.client.view.cli.rendering.BiddingTrailView;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewPlayer;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
+
 import java.util.*;
 import java.util.function.Consumer;
 
@@ -31,6 +33,8 @@ public class CliController {
     private final CardPickPermissionResolver cardPickPermissionResolver;
 
     private final Map<Class<? extends ParsedCommand>, Consumer<ParsedCommand>> handlers = new HashMap<>();
+
+    private static final String SESSION_FILE = "sessions.json";
 
     public CliController(CliContext cliContext,
                          IConnectionToServer connectionToServer,
@@ -49,20 +53,19 @@ public class CliController {
         if (handler != null) {
             handler.accept(parsedCommand);
         } else {
-            System.err.println("Unknown command type: " + parsedCommand.getClass().getSimpleName());
+            CLIConsole.error("Unknown command type: " + parsedCommand.getClass().getSimpleName());
         }
     }
 
     private void initHandlers() {
 
-        handlers.put(InvalidCommand.class, cmd -> {
-            InvalidCommand c = (InvalidCommand) cmd;
-            System.err.println(c.reason());
-        });
+        handlers.put(InvalidCommand.class, cmd ->
+                CLIConsole.error(((InvalidCommand) cmd).reason())
+        );
 
         handlers.put(QuitCommand.class, cmd -> {
             cliContext.stop();
-            System.out.println("Exiting CLI");
+            CLIConsole.println("Exiting CLI");
         });
 
         handlers.put(HelpCommand.class, cmd -> showHelp());
@@ -73,7 +76,7 @@ public class CliController {
             JoinCommand c = (JoinCommand) cmd;
 
             if (cliContext.getState() != CliState.LOBBY) {
-                System.err.println("You must select a game before joining");
+                CLIConsole.error("You must select a game before joining");
                 return;
             }
 
@@ -82,87 +85,80 @@ public class CliController {
 
         handlers.put(ShowBoardCommand.class, cmd -> handleShowBoard());
 
-        handlers.put(ShowPlayerCommand.class, cmd -> {
-            handleShowPlayer((ShowPlayerCommand) cmd);
-        });
+        handlers.put(ShowPlayerCommand.class, cmd -> handleShowPlayer((ShowPlayerCommand) cmd));
 
-        handlers.put(PlaceTotemCommand.class, cmd -> {
-            handlePlaceTotem((PlaceTotemCommand) cmd);
-        });
+        handlers.put(PlaceTotemCommand.class, cmd -> handlePlaceTotem((PlaceTotemCommand) cmd));
 
-        handlers.put(PickCardCommand.class, cmd -> {
-            handlePickCard((PickCardCommand) cmd);
-        });
+        handlers.put(PickCardCommand.class, cmd -> handlePickCard((PickCardCommand) cmd));
 
-        handlers.put(SelectGameCommand.class, cmd -> {
-            handleSelectGame((SelectGameCommand) cmd);
-        });
+        handlers.put(SelectGameCommand.class, cmd -> handleSelectGame((SelectGameCommand) cmd));
 
-        handlers.put(ShowPlayersInLobbyCommand.class, cmd -> {
-            handleShowPlayersInLobby((ShowPlayersInLobbyCommand) cmd);
-        });
+        handlers.put(ShowPlayersInLobbyCommand.class, cmd -> handleShowPlayersInLobby());
 
-        handlers.put(ReadyCommand.class, cmd -> {
-            handleReady((ReadyCommand) cmd);
-        });
-        handlers.put(AddNewGameParametersControl.class, cmd -> {
-             handleAddGameConfiguration((AddNewGameParametersControl) cmd);
-        });
-        handlers.put(ColorsCommand.class, cmd -> {
-            handleColors((ColorsCommand) cmd);
-        });
+        handlers.put(ReadyCommand.class, cmd -> handleReady());
 
-        handlers.put(ReconnectCommand.class, cmd -> {
-            handleReconnection((ReconnectCommand) cmd);
-        });
+        handlers.put(AddNewGameParametersControl.class, cmd -> handleAddGameConfiguration((AddNewGameParametersControl) cmd));
 
-        handlers.put(ReconnectLastCommand.class, cmd -> {
-            handleReconnectLast();
-        });
+        handlers.put(ColorsCommand.class, cmd -> handleColors());
 
+        handlers.put(ReconnectCommand.class, cmd -> handleReconnection((ReconnectCommand) cmd));
+
+        handlers.put(ReconnectLastCommand.class, cmd -> handleReconnectLast());
     }
 
     private void showHelp() {
-        System.out.println("""
+        CLIConsole.println("""
                 help                                    show this help
                 games                                   show available games
                 create game <gameName> <numOfPlayers>   create a new game
                 select game <gameName>                  select a game to join
                 colors                                  show available colors
                 join <playerName> <color>               join a game
-                ready                                   mark yourself as read
+                ready                                   mark yourself as ready
                 players                                 show other players in lobby
                 board                                   show board
                 player <playerName>                     show a player's tribe
-                position <cell>                         choose a BiddingTrail cell, example: position A
-                pick <upper/lower> <n>                  pick a card, example: pick upper 2
+                position <cell>                         choose a BiddingTrail cell
+                pick <upper/lower> <n>                  pick a card
                 quit                                    exit
                 reconnect                               reconnect to game
                 """);
     }
 
-    private void handlePlaceTotem(PlaceTotemCommand parsedCommand) {
+    private void handlePlaceTotem(PlaceTotemCommand cmd) {
         if (cliContext.getTotem() == null) {
-            System.err.println("Totem is not set yet");
-            return;
-        }
-        if (cliContext.getState() != CliState.CHOOSING_POSITION) {
-            System.err.println("You cannot place your totem now");
+            CLIConsole.error("Totem is not set yet");
             return;
         }
 
-        connectionToServer.setPosition(parsedCommand.biddingCellPosition());
+        if (cliContext.getState() != CliState.CHOOSING_POSITION) {
+            CLIConsole.error("You cannot place your totem now");
+            return;
+        }
+
+        connectionToServer.setPosition(cmd.biddingCellPosition());
     }
 
-    private void handlePickCard(PickCardCommand parsedCommand) {
+    private void handlePickCard(PickCardCommand cmd) {
+
         if (cliContext.getState() != CliState.CHOOSING_CARD) {
-            System.err.println("You cannot pick a card");
+            CLIConsole.error("You cannot pick a card");
             return;
         }
 
         try {
-            List<CardPickInput> picks = parsedCommand.picks();
-            cardPickPermissionResolver.validatePicks(picks);
+            List<CardPickInput> picks = cmd.picks();
+            boolean canPick = cardSelectionResolver.hasAnySelectableCard();
+
+            if (canPick && (picks == null || picks.isEmpty())) {
+                CLIConsole.error("You must pick at least one valid card.");
+                return;
+            }
+
+            if (!canPick && picks != null && !picks.isEmpty()) {
+                CLIConsole.error("No valid cards available. You must pass.");
+                return;
+            }
 
             List<CardDTO> selectedCharacters = new ArrayList<>();
             List<CardDTO> selectedBuildings = new ArrayList<>();
@@ -170,15 +166,14 @@ public class CliController {
 
             if (picks != null) {
                 for (CardPickInput pick : picks) {
+
                     if (!alreadyPicked.add(pick)) {
-                        System.err.println("You cannot pick the same card twice");
+                        CLIConsole.error("You cannot pick the same card twice");
                         return;
                     }
 
-                    CardSelection selection = cardSelectionResolver.resolveCardSelection(
-                            pick.row(),
-                            pick.index()
-                    );
+                    CardSelection selection =
+                            cardSelectionResolver.resolveCardSelection(pick.row(), pick.index());
 
                     selectedCharacters.addAll(selection.selectedCharacters());
                     selectedBuildings.addAll(selection.selectedBuildings());
@@ -188,7 +183,7 @@ public class CliController {
             connectionToServer.chooseCard(selectedCharacters, selectedBuildings);
 
         } catch (IllegalArgumentException | IllegalStateException e) {
-            System.err.println("Invalid selection: " + e.getMessage());
+            CLIConsole.error("Invalid selection: " + e.getMessage());
         }
     }
 
@@ -201,87 +196,77 @@ public class CliController {
         VirtualGameState state = cliContext.getVirtualGameState();
 
         if (state == null) {
-            System.err.println("Board not available yet");
-            return;
-        }
-        if (state.getCardOnBoard() == null || state.getBiddingTrail() == null) {
-            System.err.println("Board is incomplete");
+            CLIConsole.error("Board not available yet");
             return;
         }
 
-        System.out.println("BIDDING TRAIL:");
+        CLIConsole.println("BIDDING TRAIL:");
         new BiddingTrailView().print(state.getBiddingTrail());
 
-        System.out.println("UPPER ROW:");
+        CLIConsole.println("UPPER ROW:");
         ViewUpperRow.print(state.getCardOnBoard());
 
-        System.out.println("BOTTOM ROW:");
+        CLIConsole.println("BOTTOM ROW:");
         ViewBottomRow.print(state.getCardOnBoard());
     }
 
-    private void handleShowPlayer(ShowPlayerCommand parsedCommand) {
+    private void handleShowPlayer(ShowPlayerCommand cmd) {
         if (cliContext.getTotem() == null) {
-            System.err.println("Totem is not set yet");
-            return;
-        }
-        if (cliContext.getState() == CliState.MAIN_MENU || cliContext.getState() == CliState.LOBBY) {
-            System.err.println("Tribe not available yet");
+            CLIConsole.error("Totem is not set yet");
             return;
         }
 
         VirtualGameState state = cliContext.getVirtualGameState();
-        if (state == null || state.getPlayerHands() == null) {
-            System.err.println("Tribe not available yet");
-            return;
-        }
 
         VirtualPlayerHand playerHand = state.getPlayerHands()
                 .stream()
-                .filter(p -> p.getTotem().getPlayerName().equalsIgnoreCase(parsedCommand.playerName()))
+                .filter(p -> p.getTotem().getPlayerName().equalsIgnoreCase(cmd.playerName()))
                 .findFirst()
                 .orElse(null);
 
         if (playerHand == null) {
-            System.err.println("Player not found: " + parsedCommand.playerName());
+            CLIConsole.error("Player not found: " + cmd.playerName());
             return;
         }
 
         new ViewPlayer().print(playerHand);
     }
 
-    private void handleSelectGame(SelectGameCommand parsedCommand) {
-        cliContext.setGameName(parsedCommand.gameName());
-        connectionToServer.selectLobbyGame(parsedCommand.gameName());
+    private void handleSelectGame(SelectGameCommand cmd) {
+        cliContext.setGameName(cmd.gameName());
+        connectionToServer.selectLobbyGame(cmd.gameName());
     }
 
-    private void handleShowPlayersInLobby(ShowPlayersInLobbyCommand parsedCommand) {
+    private void handleShowPlayersInLobby() {
         if (cliContext.getState() != CliState.LOBBY) {
-            System.err.println("You cannot see the other players connected");
+            CLIConsole.error("You cannot see the other players connected");
             return;
         }
+
         connectionToServer.showPlayersInLobby();
     }
 
-    private void handleReady(ReadyCommand parsedCommand) {
+    private void handleReady() {
         if (cliContext.getState() != CliState.LOBBY) {
-            System.err.println("You cannot set ready");
+            CLIConsole.error("You cannot set ready");
             return;
         }
+
         cliContext.setState(CliState.WAITING_SERVER);
         connectionToServer.readyToPlay();
     }
 
-    private void handleAddGameConfiguration(AddNewGameParametersControl parsedCommand) {
-        if(cliContext.getState() != CliState.MAIN_MENU){
-            System.err.println("You cannot add game");
+    private void handleAddGameConfiguration(AddNewGameParametersControl cmd) {
+        if (cliContext.getState() != CliState.MAIN_MENU) {
+            CLIConsole.error("You cannot add game");
             return;
         }
 
-        connectionToServer.addNewGameLobby(parsedCommand.gameParameters());
-
+        connectionToServer.addNewGameLobby(cmd.gameParameters());
     }
-    private void handleColors(ColorsCommand parsedCommand) {
-        System.out.println("""
+
+    private void handleColors() {
+        CLIConsole.println("""
             Available colors:
             YELLOW
             ORANGE
@@ -289,23 +274,9 @@ public class CliController {
             WHITE
             BLACK
             """);
-
     }
 
-    private static final String SESSION_FILE = "sessions.json";
-
     private void reconnectWithToken(ConnectionToken token) {
-
-        if (token == null) {
-            System.err.println("Invalid token.");
-            return;
-        }
-
-        if (token.isExpired()) {
-            System.err.println("Session expired. Please login again.");
-            return;
-        }
-
         cliContext.setState(CliState.WAITING_SERVER);
         cliContext.setGameName(token.getGameId());
 
@@ -317,24 +288,15 @@ public class CliController {
 
         connectionToServer.reconnect(totem, token.getGameId());
 
-        System.out.println("Reconnecting to game "
+        CLIConsole.println("Reconnecting to game "
                 + token.getGameId() + " as "
                 + token.getPlayerName());
     }
 
     private void handleReconnection(ReconnectCommand cmd) {
-        if (cliContext.getState() != CliState.MAIN_MENU) {
-            System.err.println("You cannot reconnect because you are not in main menu.");
-        }
+
         try {
-            TokenLoader.purgeExpired(SESSION_FILE);
-
             List<ConnectionToken> tokens = TokenLoader.loadTokens(SESSION_FILE);
-
-            if (tokens.isEmpty()) {
-                System.err.println("No saved sessions found.");
-                return;
-            }
 
             ConnectionToken selected = tokens.stream()
                     .filter(t ->
@@ -345,51 +307,36 @@ public class CliController {
                     .orElse(null);
 
             if (selected == null) {
-                System.err.println("No saved session found for this player/game.");
+                CLIConsole.error("No saved session found.");
                 return;
             }
 
             reconnectWithToken(selected);
 
         } catch (ConnectionException e) {
-            System.err.println("Reconnection failed: " + e.getMessage());
+            CLIConsole.error("Reconnection failed: " + e.getMessage());
             cliContext.setState(CliState.MAIN_MENU);
-
         }
     }
 
     private void handleReconnectLast() {
-        if (cliContext.getState() != CliState.MAIN_MENU) {
-            System.err.println("You cannot reconnect because you are not in main menu.");
-        }
-
         try {
-            TokenLoader.purgeExpired(SESSION_FILE);
-
             List<ConnectionToken> tokens = TokenLoader.loadTokens(SESSION_FILE);
 
-            if (tokens.isEmpty()) {
-                System.err.println("No saved sessions found.");
-                return;
-            }
-
             ConnectionToken lastValid = tokens.stream()
-                    .filter(t -> !t.isExpired())
-                    .reduce((first, second) -> second)
+                    .reduce((a, b) -> b)
                     .orElse(null);
 
             if (lastValid == null) {
-                System.err.println("No valid (non-expired) sessions found.");
+                CLIConsole.error("No saved sessions found.");
                 return;
             }
 
             reconnectWithToken(lastValid);
 
         } catch (ConnectionException e) {
-            System.err.println("Reconnection failed: " + e.getMessage());
+            CLIConsole.error("Reconnection failed: " + e.getMessage());
             cliContext.setState(CliState.MAIN_MENU);
-
         }
     }
 }
-

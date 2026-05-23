@@ -8,6 +8,7 @@ import it.polimi.ingsw.am38.model.board.cardOnBoard.CardOnBoard;
 import it.polimi.ingsw.am38.model.card.buildings.BuildingEffectName;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import it.polimi.ingsw.am38.model.API.IVirtualView;
 import it.polimi.ingsw.am38.model.observers.event.EventObserver;
@@ -326,7 +327,7 @@ class EventObserverTest {
         }
 
         @Override
-        public void updatePlayerDisconnected(TotemDTO totemDTO) {
+        public void updatePlayerDisconnected(TotemDTO totemDTO, GamePhase gamePhase) {
         }
 
         @Override

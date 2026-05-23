@@ -7,6 +7,7 @@ import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
@@ -137,7 +138,7 @@ public class GuiFrontend implements ClientFrontend {
     }
 
     @Override
-    public void onPlayerDisconnected(VirtualTotem totem) {
+    public void onPlayerDisconnected(VirtualTotem totem, GamePhase gamePhase) {
 
     }
 

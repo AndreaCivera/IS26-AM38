@@ -6,6 +6,7 @@ import it.polimi.ingsw.am38.client.network.handlemessage.MessageServerQueue;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
@@ -91,9 +92,9 @@ public class CallBackHandler extends UnicastRemoteObject implements Callback {
     }
 
     @Override
-    public void updatePlayerDisconnected(TotemDTO totemDTO) throws RemoteException {
+    public void updatePlayerDisconnected(TotemDTO totemDTO, GamePhase gamePhase) throws RemoteException {
 
-        PlayerDisconnectedUpdate msg = new PlayerDisconnectedUpdate(totemDTO);
+        PlayerDisconnectedUpdate msg = new PlayerDisconnectedUpdate(totemDTO, gamePhase);
         queue.enqueue(msg);
     }
 

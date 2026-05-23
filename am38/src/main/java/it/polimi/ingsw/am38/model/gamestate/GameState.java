@@ -22,6 +22,7 @@ import it.polimi.ingsw.am38.model.observers.playerturn.IBuildingOnPlayVisitor;
 import it.polimi.ingsw.am38.model.observers.playerturn.PlayerTurnObserver;
 import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.exceptions.*;
+import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.ErrorType;
 
 
@@ -319,10 +320,10 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     }
 
     @Override
-    public void notifyDisconnectedPlayer(Totem totem) {
+    public void notifyDisconnectedPlayer(Totem totem,  GamePhase gamePhase ) {
         playerOrder.remove(totem);
         biddingTrail.playerDisconnected(totem);
-        view.updatePlayerDisconnected(new TotemDTO(totem));
+        view.updatePlayerDisconnected(new TotemDTO(totem), gamePhase);
     }
 
     @Override

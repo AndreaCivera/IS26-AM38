@@ -11,6 +11,7 @@ import it.polimi.ingsw.am38.model.card.buildings.Building;
 import it.polimi.ingsw.am38.model.card.characters.Characters;
 import it.polimi.ingsw.am38.model.gamestate.GameState;
 import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;
+import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.ErrorType;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import org.junit.jupiter.api.BeforeEach;
@@ -72,7 +73,7 @@ class GameStateTest {
         public void updateGameException(GameException e) {}
 
         @Override
-        public void updatePlayerDisconnected(TotemDTO t) {
+        public void updatePlayerDisconnected(TotemDTO t, GamePhase gamePhase) {
             disconnectedCalled = true;
         }
 

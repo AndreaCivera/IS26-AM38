@@ -185,7 +185,7 @@ public class ClientUpdateHandler implements Runnable {
 
     private void handle(PlayerDisconnectedUpdate update) {
         VirtualTotem totem = DTOVirtualMapper.convertTo(update.getTotem());
-        view.onPlayerDisconnected(totem);
+        view.onPlayerDisconnected(totem, update.getGamePhase());
     }
 
     public void stop() {
