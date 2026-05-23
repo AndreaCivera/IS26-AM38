@@ -79,9 +79,9 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
         GamePhase currentGamePhase;
 
         if (state == TurnMachineState.PLAYER_TURN) {
-            currentGamePhase = GamePhase.POSITION;
-        } else if (state == TurnMachineState.CHOOSE_ACTION) {
             currentGamePhase = GamePhase.CHOOSE_CARD;
+        } else if (state == TurnMachineState.CHOOSE_ACTION) {
+            currentGamePhase = GamePhase.POSITION;
         } else {
             throw new RuntimeException("Wrong TurnMachineState for reconnection");
         }

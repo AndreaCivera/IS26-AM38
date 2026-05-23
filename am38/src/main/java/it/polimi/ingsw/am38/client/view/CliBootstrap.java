@@ -52,8 +52,7 @@ public class CliBootstrap {
             CliController controller = new CliController(
                     cliContext,
                     runtime.getConnectionToServer(),
-                    resolver,
-                    permissionResolver
+                    resolver
             );
 
             CLIConsole.println("CLI started. Type help to show commands");

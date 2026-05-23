@@ -278,16 +278,21 @@ public class GameContext implements IView {
     @Override
     public void onPlayerDisconnected(VirtualTotem totem, GamePhase gamePhase) {
 
+        System.out.println(gamePhase);
+
         if(gamePhase == GamePhase.IN_LOBBY){
             frontend.onPlayerDisconnected(totem, gamePhase);
             return;
         }
 
         List<VirtualTotem> order = virtualGameState.getTotemsOrder();
+        order.remove(totem);
 
-        if (order != null) {
-            order.remove(totem);
+        if(currentRoundNumber == 0){
+            frontend.onPlayerDisconnected(totem, gamePhase);
+            return;
         }
+
 
         for (VirtualBiddingCell cell : virtualGameState.getBiddingTrail().getBiddingCells()) {
             if (totem.equals(cell.getTotem())) {
@@ -313,6 +318,5 @@ public class GameContext implements IView {
 
         frontend.onPlayerDisconnected(totem, gamePhase);
     }
-
 
 }

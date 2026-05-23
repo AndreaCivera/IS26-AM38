@@ -13,7 +13,6 @@ import it.polimi.ingsw.am38.client.view.cli.input.ParsedCommand;
 import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewBottomRow;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewUpperRow;
-import it.polimi.ingsw.am38.client.view.cli.resolver.CardPickPermissionResolver;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardSelection;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardSelectionResolver;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
@@ -30,20 +29,17 @@ public class CliController {
     private final CliContext cliContext;
     private final IConnectionToServer connectionToServer;
     private final CardSelectionResolver cardSelectionResolver;
-    private final CardPickPermissionResolver cardPickPermissionResolver;
 
     private final Map<Class<? extends ParsedCommand>, Consumer<ParsedCommand>> handlers = new HashMap<>();
 
-    private static final String SESSION_FILE = "sessions.json";
+    private static final String SESSION_FILE = "session.json";
 
     public CliController(CliContext cliContext,
                          IConnectionToServer connectionToServer,
-                         CardSelectionResolver cardSelectionResolver,
-                         CardPickPermissionResolver cardPickPermissionResolver) {
+                         CardSelectionResolver cardSelectionResolver) {
         this.connectionToServer = connectionToServer;
         this.cliContext = cliContext;
         this.cardSelectionResolver = cardSelectionResolver;
-        this.cardPickPermissionResolver = cardPickPermissionResolver;
         initHandlers();
     }
 
@@ -270,7 +266,7 @@ public class CliController {
             Available colors:
             YELLOW
             ORANGE
-            CYAN 
+            CYAN
             WHITE
             BLACK
             """);

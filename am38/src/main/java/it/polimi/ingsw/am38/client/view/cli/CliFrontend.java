@@ -408,7 +408,7 @@ public class CliFrontend implements ClientFrontend {
     @Override
     public void onPlayerDisconnected(VirtualTotem totem, GamePhase gamePhase) {
 
-        if(gamePhase == GamePhase.IN_LOBBY){
+        if (gamePhase == GamePhase.IN_LOBBY) {
             outPrinter.onPlayerDisconnected(totem);
             return;
         }
@@ -416,10 +416,10 @@ public class CliFrontend implements ClientFrontend {
         VirtualGameState gameState = cliContext.getVirtualGameState();
         List<VirtualTotem> order = gameState.getTotemsOrder();
 
-        if (order == null || order.isEmpty()) {
+        outPrinter.onPlayerDisconnected(totem);
 
+        if (order == null || order.isEmpty()) {
             cliContext.setState(CliState.WAITING_TURN);
-            outPrinter.onPlayerDisconnected(totem);
             return;
         }
 
@@ -427,23 +427,19 @@ public class CliFrontend implements ClientFrontend {
 
         if (current.compare(cliContext.getTotem())) {
 
-            // 👉 è il mio turno
             if (gamePhase == GamePhase.POSITION) {
-
+                System.out.println("\nIt's now your turn to choose position.");
                 cliContext.setState(CliState.CHOOSING_POSITION);
-
             } else {
-
+                System.out.println("\nIt's now your turn to choose a card.");
                 cliContext.setState(CliState.CHOOSING_CARD);
             }
 
         } else {
 
+            System.out.println("\nWaiting for next player...");
             cliContext.setState(CliState.WAITING_TURN);
         }
-
-        // ✅ stampa DOPO aver aggiornato lo stato
-        outPrinter.onPlayerDisconnected(totem);
     }
 
     @Override

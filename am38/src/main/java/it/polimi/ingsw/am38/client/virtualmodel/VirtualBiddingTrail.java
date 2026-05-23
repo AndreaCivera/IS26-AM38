@@ -5,7 +5,6 @@ import java.util.List;
 public class VirtualBiddingTrail {
     public List<VirtualBiddingCell> biddingCells;
 
-
     public VirtualBiddingTrail(List<VirtualBiddingCell> biddingCells) {
         this.biddingCells = biddingCells;
     }
