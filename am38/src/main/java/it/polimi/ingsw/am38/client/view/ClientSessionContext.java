@@ -49,4 +49,8 @@ public class ClientSessionContext implements ClientStateView {
     public void stop() {
         this.running.set(false);
     }
+
+    public void setRunning(boolean running) {
+        this.running.set(running);
+    }
 }
