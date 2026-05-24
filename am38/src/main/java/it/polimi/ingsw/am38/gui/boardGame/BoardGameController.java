@@ -1,32 +1,61 @@
 package it.polimi.ingsw.am38.gui.boardGame;
 
+import it.polimi.ingsw.am38.DTO.CardDTO;
+import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.gui.GuiContext;
+import it.polimi.ingsw.am38.gui.GuiFrontend;
 import it.polimi.ingsw.am38.gui.GuiRouter;
-import it.polimi.ingsw.am38.gui.RefreshableView;
+import it.polimi.ingsw.am38.gui.Screen;
 
-public class BoardGameController implements RefreshableView {
+import java.util.List;
+
+public class BoardGameController {
 
     private final GuiRouter router;
-    private final GuiContext context;
-    private BoardGameView view;
+    private final GuiContext guiContext;
+    private final IConnectionToServer server;
 
-    public BoardGameController(GuiRouter router, GuiContext context) {
+    public BoardGameController(GuiRouter router, GuiContext guiContext) {
         this.router = router;
-        this.context = context;
+        this.guiContext = guiContext;
+        this.server = router.getConnectionToServer();
     }
 
-    public void setView(BoardGameView view) {
-        this.view = view;
+    /*
+    public void handlePickCard(List<CardDTO> characters, List<CardDTO> buildings) {
+        server.chooseCard(characters, buildings);
     }
 
-    @Override
-    public void refresh() {
-        if (view == null) {
-            return;
-        }
 
-        view.clearUpperRow();
-
-        //rendering delle carte
+    public void handlePlaceTotem(String position) {
+        server.setPosition(position);
     }
+
+    // ✅ SHOW BOARD (qui NON stampi, la view legge dal context)
+    public void refreshBoard() {
+        // la GUI dovrebbe leggere da context.getVirtualGameState()
+        // quindi basta chiamare repaint/refresh della view
+    }
+
+    // ✅ SHOW PLAYER (la GUI usa i dati, non stampa)
+    public void selectPlayer(String playerName) {
+        context.setSelectedPlayer(playerName); // devi avere questo campo nel context
+    }
+
+    // ✅ READY (deriva da handleReady)
+    public void handleReady() {
+        server.readyToPlay();
+    }
+
+    // ✅ BACK TO MENU
+    public void handleExitGame() {
+        router.navigateTo(Screen.MAIN_MENU);
+    }
+
+    // ✅ SHOW PLAYERS LOBBY (opzionale)
+    public void handleShowPlayers() {
+        server.showPlayersInLobby();
+    }
+
+ */
 }

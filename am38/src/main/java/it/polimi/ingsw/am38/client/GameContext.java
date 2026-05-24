@@ -79,7 +79,6 @@ public class GameContext implements IView {
                 .findFirst().ifPresent(virtualBiddingCell -> {virtualBiddingCell.setTotem(totem);});
         removeFirstTotemFromOrder();
 
-
         frontend.onSetPosition(totem, position);
     }
 

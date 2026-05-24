@@ -1,15 +1,16 @@
 package it.polimi.ingsw.am38.gui.CreateLobbyView;
 
 import it.polimi.ingsw.am38.gui.GameView;
+import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
+import javafx.animation.ScaleTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.StackPane;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.scene.paint.*;
+import javafx.util.Duration;
 
 public class CreateLobbyView implements GameView {
 
@@ -17,55 +18,129 @@ public class CreateLobbyView implements GameView {
 
     public CreateLobbyView(CreateLobbyController controller) {
 
-
         root = new StackPane();
 
 
-        GridPane grid = new GridPane();
-        grid.setAlignment(Pos.CENTER);
-        grid.setHgap(10);
-        grid.setVgap(10);
-        grid.setPadding(new Insets(25));
+        Pane background = createMesosBackground();
 
-        // ... (campi numero e nomi giocatori come prima) ...
-        Label lblNumero = new Label("Numero Giocatori:");
-        TextField tfNumero = new TextField();
-        grid.add(lblNumero, 0, 1);
-        grid.add(tfNumero, 1, 1);
 
-        Label lblNomi = new Label("Nomi Giocatori:");
-        TextField tfNomi = new TextField();
-        grid.add(lblNomi, 0, 2);
-        grid.add(tfNomi, 1, 2);
+        VBox card = new VBox(15);
+        card.setAlignment(Pos.CENTER);
+        card.setPadding(new Insets(30));
+        card.setMaxWidth(350);
 
-        // --- SEZIONE PULSANTI ---
+        card.setStyle(
+                "-fx-background-color: linear-gradient(to bottom, #f5e6c8, #e8d3a5);" +
+                        "-fx-background-radius: 20;" +
+                        "-fx-border-color: #8b5e3c;" +
+                        "-fx-border-width: 2;" +
+                        "-fx-border-radius: 20;"
+        );
 
-        Button btnConfirm = new Button("Conferma");
-        Button btnBack = new Button("Back");
+        // ✅ TITOLO
+        Label title = new Label("CREATE GAME");
+        title.setStyle(
+                "-fx-font-size: 28px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-text-fill: #5a3e2b;"
+        );
 
-        // Creiamo un HBox per mettere i pulsanti uno accanto all'altro
-        HBox hbButtons = new HBox(10); // 10 è lo spazio tra i pulsanti
-        hbButtons.setAlignment(Pos.CENTER_RIGHT); // Allinea i pulsanti a destra della cella
-        hbButtons.getChildren().addAll(btnConfirm, btnBack);
+        // ✅ CAMPI INPUT
+        TextField tfNumero = createStyledField("Numero Giocatori (2-4)");
+        TextField tfGameName = createStyledField("Nome Partita");
 
-        // Aggiungiamo l'HBox alla griglia (colonna 1, riga 4)
-        grid.add(hbButtons, 1, 4);
+        Label errorLabel = new Label();
+        errorLabel.setStyle("-fx-text-fill: red;");
 
-        // Azioni dei pulsanti
-        btnConfirm.setOnAction(e -> {
-            controller.handleLoading();
-            System.out.println("Lobby creata!");
-        });
+        
+        Button btnConfirm = createMesosButton("Conferma");
+        Button btnBack = createMesosButton("Back");
 
-        btnBack.setOnAction(e -> {
-            controller.handleMenuForm();
-        });
+        btnConfirm.setOnAction(e ->
+                controller.handleCreateGame(tfNumero.getText(), tfGameName.getText())
+        );
 
-        // 5. Preparazione della Scena
-        root.getChildren().add(grid);
+        btnBack.setOnAction(e -> controller.handleMenuForm());
 
+        HBox buttons = new HBox(10, btnConfirm, btnBack);
+        buttons.setAlignment(Pos.CENTER);
+
+        card.getChildren().addAll(title, tfNumero, tfGameName, errorLabel, buttons);
+
+        root.getChildren().addAll(background, card);
+
+        playFadeIn(card);
     }
 
+    // 🌅 BACKGROUND
+    private Pane createMesosBackground() {
+
+        Pane pane = new Pane();
+
+        LinearGradient gradient = new LinearGradient(
+                0, 0, 1, 1, true, CycleMethod.NO_CYCLE,
+                new Stop(0, Color.web("#3b2a1a")),
+                new Stop(1, Color.web("#c49a6c"))
+        );
+
+        pane.setBackground(new Background(new BackgroundFill(gradient, null, null)));
+
+        return pane;
+    }
+
+    // 📥 INPUT
+    private TextField createStyledField(String placeholder) {
+
+        TextField tf = new TextField();
+        tf.setPromptText(placeholder);
+
+        tf.setStyle(
+                "-fx-background-color: rgba(255,255,255,0.8);" +
+                        "-fx-background-radius: 10;" +
+                        "-fx-border-radius: 10;" +
+                        "-fx-border-color: #8b5e3c;" +
+                        "-fx-padding: 8;"
+        );
+
+        return tf;
+    }
+
+    // 🎯 BOTTONI
+    private Button createMesosButton(String text) {
+
+        Button button = new Button(text);
+
+        button.setStyle(
+                "-fx-background-color: linear-gradient(#a97142, #8b5e3c);" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 10;"
+        );
+
+        ScaleTransition hover = new ScaleTransition(Duration.millis(150), button);
+        hover.setToX(1.08);
+        hover.setToY(1.08);
+        hover.setInterpolator(Interpolator.EASE_BOTH);
+
+        button.setOnMouseEntered(e -> hover.playFromStart());
+
+        button.setOnMouseExited(e -> {
+            button.setScaleX(1);
+            button.setScaleY(1);
+        });
+
+        return button;
+    }
+
+    // ✨ ANIMAZIONE
+    private void playFadeIn(VBox node) {
+
+        node.setOpacity(0);
+
+        FadeTransition ft = new FadeTransition(Duration.seconds(1), node);
+        ft.setToValue(1);
+        ft.play();
+    }
 
     @Override
     public Parent getRoot() {
