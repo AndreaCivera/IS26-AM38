@@ -1,19 +1,19 @@
 package it.polimi.ingsw.am38.gui;
 
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
-import it.polimi.ingsw.am38.board.biddingTrail.BiddingCell;
-import it.polimi.ingsw.am38.board.playerHand.Totem;
+
 import it.polimi.ingsw.am38.client.view.ClientFrontend;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualBiddingCell;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
+import it.polimi.ingsw.am38.model.card.CardId;
+import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
-import it.polimi.ingsw.am38.utilities.CardId;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
 
@@ -76,12 +76,6 @@ public class GuiFrontend implements ClientFrontend {
     }
 
     @Override
-    public void onPlayerDisconnected(VirtualTotem totem) {
-        guiContext.refreshState();
-        showInfoAlert("Disconnessione", totem.getPlayerName() + " si è disconnesso.");
-    }
-
-    @Override
     public void onPlayerReconnected(VirtualTotem totem) {
         guiContext.refreshState();
         showInfoAlert("Riconnessione", totem.getPlayerName() + " si è riconnesso!");
@@ -90,15 +84,6 @@ public class GuiFrontend implements ClientFrontend {
     // ==========================================
     // 3. EVENTI TRANSIENTI (UI INTERNA)
     // ==========================================
-
-    @Override
-    public void onChooseCard(VirtualTotem totem, List<CardId> cards) {
-        guiContext.refreshState(); // Aggiorno eventuali cambi a terra fatti dal server
-
-        // Uso una property apposita creata nel GuiContext.
-        // Il tuo BoardGameController sarà in ascolto su questa property e aprirà il popup.
-        //guiContext.setCardsToChoose(cards);
-    }
 
     @Override
     public void onEventApplied(List<EventEffect> events, CardId cardId) {
@@ -126,8 +111,23 @@ public class GuiFrontend implements ClientFrontend {
     }
 
     @Override
+    public void onChooseCard(VirtualTotem totem, List<CardId> cards, Integer newFoodPoint, Integer newPrestigePoint) {
+        guiContext.refreshState(); // Aggiorno eventuali cambi a terra fatti dal server
+
+        // Uso una property apposita creata nel GuiContext.
+        // Il tuo BoardGameController sarà in ascolto su questa property e aprirà il popup.
+        //guiContext.setCardsToChoose(cards);
+    }
+
+    @Override
     public void onDatabaseScoring(List<GameResultEntry> scoringResults) {
         // Aggiorna una property globale o naviga a una schermata statica di leaderboard
+    }
+
+    @Override
+    public void onPlayerDisconnected(VirtualTotem totem, GamePhase gamePhase) {
+        guiContext.refreshState();
+        showInfoAlert("Disconnessione", totem.getPlayerName() + " si è disconnesso.");
     }
 
     @Override
@@ -181,20 +181,4 @@ public class GuiFrontend implements ClientFrontend {
             alert.show(); // show() invece di showAndWait() per non bloccare l'interazione
         });
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }

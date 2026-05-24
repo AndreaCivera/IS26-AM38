@@ -4,7 +4,6 @@ import it.polimi.ingsw.am38.client.ClientLaunchOptions;
 import it.polimi.ingsw.am38.client.GameContext;
 import it.polimi.ingsw.am38.client.view.ClientFrontend;
 import it.polimi.ingsw.am38.client.view.ClientRuntime;
-import it.polimi.ingsw.am38.client.view.GuiBootstrap;
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.network.ConfigLoader;
 import javafx.application.Application;
