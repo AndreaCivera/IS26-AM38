@@ -12,6 +12,7 @@ import it.polimi.ingsw.am38.gui.ShamanDelirium.ShamanDeliriumFactory;
 import it.polimi.ingsw.am38.gui.boardGame.BoardGameFactory;
 import it.polimi.ingsw.am38.gui.joinLobby.JoinLobbyFactory;
 import it.polimi.ingsw.am38.gui.loadingMenu.LoadingFactory;
+import it.polimi.ingsw.am38.gui.lobbydetails.LobbyDetailsFactory;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -25,6 +26,10 @@ public class GuiRouter {
     private final GuiContext guiContext;
     private IConnectionToServer connectionToServer;
 
+
+
+    private Screen currentScreen = null;
+
     // every View is built by a ViewFactory
     private final Map<Screen, ViewFactory> factories = new EnumMap<>(Screen.class);
 
@@ -35,9 +40,7 @@ public class GuiRouter {
 
         this.stage.setTitle("Mesos");
         this.stage.setMaximized(true);
-
         registerRoutes(guiContext);
-
     }
 
     private void registerRoutes(GuiContext guiContext) {
@@ -55,6 +58,9 @@ public class GuiRouter {
         // factories che hanno bisogno di un virtualModel
         factories.put(Screen.BOARD_GAME, new BoardGameFactory(guiContext) );
         factories.put(Screen.JOIN_LOBBY, new JoinLobbyFactory(guiContext) );
+
+        factories.put(Screen.LOBBY_DETAILS, new LobbyDetailsFactory(guiContext));
+
 
     }
 
@@ -78,6 +84,7 @@ public class GuiRouter {
             scene.setRoot(root);
         }
 
+        this.currentScreen = screen;
     }
 
     public void init(IConnectionToServer connectionToServer) {
@@ -89,4 +96,8 @@ public class GuiRouter {
     }
 
     public GuiContext getGuiContext() { return guiContext; }
+
+    public Screen getCurrentScreen() {
+        return currentScreen;
+    }
 }

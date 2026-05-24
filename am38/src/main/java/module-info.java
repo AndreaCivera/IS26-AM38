@@ -26,5 +26,12 @@ module it.polimi.ingsw.am38 {
     opens it.polimi.ingsw.am38.client.network.handlemessage to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.client.network.reconnection to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.gui to javafx.graphics;
+    exports it.polimi.ingsw.am38.gui.lobbydetails;
+    opens it.polimi.ingsw.am38.gui.lobbydetails to javafx.graphics;
+
+    opens it.polimi.ingsw.am38.model.board.playerHand to com.fasterxml.jackson.databind;
+
+    opens it.polimi.ingsw.am38.client.virtualmodel
+            to com.fasterxml.jackson.databind;
 
 }

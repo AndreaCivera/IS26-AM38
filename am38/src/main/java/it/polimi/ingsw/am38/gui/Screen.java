@@ -13,6 +13,6 @@ public enum Screen {
     LOADING,
     BOARD_GAME,
     END_GAME,
-    SCOREBOARD
-
+    SCOREBOARD,
+    LOBBY_DETAILS,
 }

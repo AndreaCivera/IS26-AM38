@@ -152,3 +152,31 @@
     -fx-text-fill: #a94424;
     -fx-padding: 40;
 }
+
+/* --- C. BOTTONE CREATE LOBBY --- */
+.btn-create {
+    -fx-background-color: linear-gradient(to bottom, #6a994e, #386641); /* verde rituale */
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-background-radius: 10;
+    -fx-border-color: #2d5a2e;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-effect: dropshadow(three-pass-box, rgba(56, 102, 65, 0.3), 6, 0, 0, 3);
+}
+
+/* Hover */
+.btn-create:hover {
+    -fx-background-color: linear-gradient(to bottom, #7fb069, #4f7d4f);
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+    -fx-effect: dropshadow(three-pass-box, rgba(56, 102, 65, 0.5), 10, 0, 0, 4);
+}
+
+/* Click */
+.btn-create:pressed {
+    -fx-background-color: linear-gradient(to bottom, #2d5a2e, #1b3a1b);
+    -fx-scale-x: 0.97;
+    -fx-scale-y: 0.97;
+}

@@ -4,11 +4,13 @@ import it.polimi.ingsw.am38.client.view.ClientSessionContext;
 import it.polimi.ingsw.am38.client.virtualmodel.*;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.network.game.GameParameters;
+import it.polimi.ingsw.am38.network.message.PlayerState;
 import javafx.application.Platform;
 import javafx.beans.property.*;
 import javafx.beans.value.ObservableValue;
 
 import java.util.List;
+import java.util.Map;
 
 public class GuiContext extends ClientSessionContext {
 
@@ -24,6 +26,24 @@ public class GuiContext extends ClientSessionContext {
     private final IntegerProperty positionProperty = new SimpleIntegerProperty();
     private final IntegerProperty roundNumberProperty = new SimpleIntegerProperty();
 
+    // =========================
+    // ✅ STATO LOBBY (SOURCE OF TRUTH)
+    // =========================
+    // uso una Map perché voglio anche lo stato dei player
+    private final ObjectProperty<Map<VirtualTotem, PlayerState>> lobbyPlayersState =
+            new SimpleObjectProperty<>(Map.of());
+
+    // =========================
+    // ✅ STATO READY (solo mio)
+    // =========================
+    private final BooleanProperty readyProperty = new SimpleBooleanProperty(false);
+
+    // =========================
+    // ✅ LISTA GIOCHI DISPONIBILI
+    // =========================
+    private final ObjectProperty<List<GameParameters>> availableGamesProperty =
+            new SimpleObjectProperty<>(List.of());
+
     public GuiContext() {
         super();
     }
@@ -34,8 +54,8 @@ public class GuiContext extends ClientSessionContext {
 
     public ObservableValue<VirtualBiddingTrail> biddingTrailObservable() {
         return virtualGameStateProperty.map(VirtualGameState::getBiddingTrail);
-                                        // aggancio l'oggetto BiddingTrail aggiornato a virtualGameStatePropriety
-                                        // con map filtro questo oggetto BiddingTrail aggiornato e lo restituisco
+        // aggancio l'oggetto BiddingTrail aggiornato a virtualGameStateProperty
+        // con map filtro questo oggetto BiddingTrail aggiornato e lo restituisco
     }
 
     public ObservableValue<List<VirtualPlayerHand>> playerHandsObservable() {
@@ -50,19 +70,20 @@ public class GuiContext extends ClientSessionContext {
         return virtualGameStateProperty.map(VirtualGameState::getCardOnBoard);
     }
 
-
-
     // restituisco le proprietà
     public StringProperty gameNameProperty() { return gameNameProperty; }
     public BooleanProperty runningProperty() { return runningProperty; }
     public IntegerProperty positionProperty() { return positionProperty; }
     public IntegerProperty roundNumberProperty() { return roundNumberProperty; }
     public ObjectProperty<VirtualGameState> virtualGameStateProperty() { return virtualGameStateProperty; }
-
-
+    public ObjectProperty<Map<VirtualTotem, PlayerState>> lobbyPlayersStateProperty() { return lobbyPlayersState; }
+    public BooleanProperty readyProperty() { return readyProperty; }
+    public ObjectProperty<List<GameParameters>> availableGamesProperty() { return availableGamesProperty; }
 
     public void setRoundNumber(Integer roundNumber) {
-        Platform.runLater(() -> this.roundNumberProperty.set(roundNumber != null ? roundNumber : 0));
+        Platform.runLater(() ->
+                this.roundNumberProperty.set(roundNumber != null ? roundNumber : 0)
+        );
     }
 
     public void setPosition(Integer position, VirtualTotem totem) {
@@ -75,29 +96,81 @@ public class GuiContext extends ClientSessionContext {
     // setter, solo per i campi di VirtualGameState! non più per i sottocampi
     @Override
     public void setVirtualGameState(VirtualGameState virtualGameState) {
-        super.setVirtualGameState(virtualGameState);                                // NECESSARIO! Fa override, va aggiornato
-                                                                                    // però ClientSessionContext, che non veniva
-                                                                                    // aggiornato perché GameContext usa questo
-                                                                                    // override!
-        Platform.runLater(() -> this.virtualGameStateProperty.set(virtualGameState));
+
+        super.setVirtualGameState(virtualGameState);
+        // NECESSARIO! Fa override, va aggiornato però ClientSessionContext,
+        // che non veniva aggiornato perché GameContext usa questo override!
+
+        Platform.runLater(() ->
+                this.virtualGameStateProperty.set(virtualGameState)
+        );
     }
 
     @Override
     public void setGameName(String gameName) {
         super.setGameName(gameName);
-        Platform.runLater(() -> this.gameNameProperty.set(gameName));
+        Platform.runLater(() ->
+                this.gameNameProperty.set(gameName)
+        );
     }
 
     @Override
     public void setRunning(boolean running) {
         super.setRunning(running);
-        Platform.runLater(() -> this.runningProperty.set(running));
+        Platform.runLater(() ->
+                this.runningProperty.set(running)
+        );
     }
 
+    // =========================
+    // ✅ SET LOBBY STATE
+    // =========================
+    public void setLobbyPlayersState(Map<VirtualTotem, PlayerState> map) {
+        Platform.runLater(() ->
+                this.lobbyPlayersState.set(map != null ? map : Map.of())
+        );
+    }
 
+    // =========================
+    // ✅ READY SETTER
+    // =========================
+    public void setReady(boolean ready) {
+        Platform.runLater(() ->
+                this.readyProperty.set(ready)
+        );
+    }
 
-    //GIOCATA DEL SECOLO
+    public void setAvailableGames(List<GameParameters> games) {
+        Platform.runLater(() ->
+                this.availableGamesProperty.set(games != null ? games : List.of())
+        );
+    }
+
+    public ObjectProperty<Totem> totemProperty() {
+        return totemProperty;
+    }
+
+    public Totem getTotem() {
+        return totemProperty.get();
+    }
+
+    public void setTotem(Totem totem) {
+        Platform.runLater(() ->
+                this.totemProperty.set(totem)
+        );
+    }
+
+    // =========================
+    // ✅ UTILITY PLAYER IDENTIFICATION
+    // =========================
+    public boolean isMyTotem(VirtualTotem vt) {
+        if (vt == null || getTotem() == null) return false;
+        return vt.compare(getTotem());
+    }
+
+    // GIOCATA DEL SECOLO
     public void refreshState() {
+
         // Prendo il VirtualGameState che GameContext ha aggiornato
         VirtualGameState updatedState = super.getVirtualGameState();
 
@@ -108,21 +181,4 @@ public class GuiContext extends ClientSessionContext {
             this.virtualGameStateProperty.set(updatedState);
         });
     }
-
-
-
-
-
-
-    private final ObjectProperty<List<GameParameters>> availableGamesProperty = new SimpleObjectProperty<>(List.of());
-
-    public ObjectProperty<List<GameParameters>> availableGamesProperty() {
-        return availableGamesProperty;
-    }
-
-    public void setAvailableGames(List<GameParameters> games) {
-        Platform.runLater(() -> this.availableGamesProperty.set(games != null ? games : List.of()));
-    }
-
-
 }

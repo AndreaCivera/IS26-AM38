@@ -44,7 +44,6 @@ public class GuiFrontend implements ClientFrontend {
     @Override
     public void onConnectionToLobby(List<GameParameters> gameParameters) {
         // Puoi salvare i parametri nel GuiContext se ti servono
-
         guiContext.setAvailableGames(gameParameters);
         Platform.runLater(() -> guiRouter.navigateTo(Screen.JOIN_LOBBY));
     }
@@ -132,8 +131,17 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
+
         // Aggiorna una property per la lobby nel GuiContext
-        // guiContext.setLobbyPlayers(playerInLobby);
+        // guiContext.setLobbyPlayers(playerInLobby)
+
+        guiContext.setLobbyPlayersState(playerInLobby);
+
+        Platform.runLater(() -> {
+            if (guiRouter.getCurrentScreen() != Screen.LOBBY_DETAILS) {
+                guiRouter.navigateTo(Screen.LOBBY_DETAILS);
+            }
+        });
     }
 
     @Override

@@ -1,0 +1,173 @@
+/* =========================
+   ROOT BASE
+   ========================= */
+.lobby-root {
+    -fx-background-color: linear-gradient(to bottom, #2c1c12, #5a3e2b);
+}
+
+/* =========================
+   TITLE
+   ========================= */
+.lobby-title {
+    -fx-font-size: 28px;
+    -fx-text-fill: #f5e6c8;
+    -fx-font-weight: bold;
+}
+
+/* =========================
+   PLAYER ROW / CARD
+   ========================= */
+.lobby-row {
+    -fx-background-color: rgba(255, 255, 255, 0.1);
+    -fx-background-radius: 15;
+    -fx-border-radius: 15;
+    -fx-border-color: #8b5e3c;
+    -fx-border-width: 1.5;
+}
+
+/* =========================
+   PLAYER LABEL
+   ========================= */
+.lobby-name-label {
+    -fx-text-fill: #f5e6c8;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.lobby-players-label {
+    -fx-text-fill: #e8d3a5;
+    -fx-font-size: 14px;
+}
+
+/* =========================
+   GENERIC BUTTON BASE
+   ========================= */
+.button {
+    -fx-background-radius: 12;
+    -fx-cursor: hand;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16 8 16;
+}
+
+/* =========================
+   CREATE / READY BUTTON
+   ========================= */
+.btn-create {
+    -fx-background-color: linear-gradient(to bottom, #8fbc8f, #5f8f5f);
+    -fx-text-fill: white;
+}
+
+.btn-create:hover {
+    -fx-background-color: linear-gradient(to bottom, #a5d6a7, #6fbf73);
+}
+
+.btn-create:pressed {
+    -fx-background-color: #4f7f4f;
+}
+
+/* =========================
+   JOIN BUTTON
+   ========================= */
+.btn-join {
+    -fx-background-color: linear-gradient(to bottom, #4a90e2, #2f6fb2);
+    -fx-text-fill: white;
+}
+
+.btn-join:hover {
+    -fx-background-color: linear-gradient(to bottom, #6aa9f0, #417fd4);
+}
+
+.btn-join:pressed {
+    -fx-background-color: #2a5a8f;
+}
+
+/* =========================
+   SYSTEM BUTTONS (refresh, back, leave)
+   ========================= */
+.btn-system {
+    -fx-background-color: linear-gradient(to bottom, #d2b48c, #a67c52);
+    -fx-text-fill: #2c1c12;
+}
+
+.btn-system:hover {
+    -fx-background-color: linear-gradient(to bottom, #e2c79d, #b88c63);
+}
+
+.btn-system:pressed {
+    -fx-background-color: #8b5e3c;
+}
+
+/* =========================
+   DISABLED BUTTON
+   ========================= */
+.button:disabled {
+    -fx-opacity: 0.5;
+    -fx-background-color: gray;
+    -fx-text-fill: #dddddd;
+}
+
+/* =========================
+   SCROLL PANE
+   ========================= */
+.lobby-scroll-pane {
+    -fx-background: transparent;
+    -fx-background-color: transparent;
+}
+
+/* =========================
+   NO LOBBY LABEL
+   ========================= */
+.no-games-label {
+    -fx-text-fill: #e8d3a5;
+    -fx-font-size: 16px;
+    -fx-font-style: italic;
+}
+
+/* =========================
+   PLAYER CARD (YOU highlight)
+   ========================= */
+.player-you {
+    -fx-border-color: gold;
+    -fx-border-width: 2;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-padding: 6;
+}
+
+/* =========================
+   READY STATE (future use)
+   ========================= */
+.player-ready {
+    -fx-text-fill: #7CFC00;
+}
+
+.player-not-ready {
+    -fx-text-fill: #ff6b6b;
+}
+
+.lobby-card {
+    -fx-background-color: linear-gradient(to bottom, #f5e6c8, #e8d3a5);
+    -fx-background-radius: 15;
+    -fx-border-color: #8b5e3c;
+    -fx-border-width: 2;
+    -fx-border-radius: 15;
+}
+
+.error-label {
+    -fx-text-fill: red;
+}
+
+.player-ready {
+    -fx-text-fill: #4CAF50;
+    -fx-font-weight: bold;
+}
+
+.player-not-ready {
+    -fx-text-fill: #ff6b6b;
+}
+
+.player-you {
+    -fx-border-color: gold;
+    -fx-border-width: 2;
+}

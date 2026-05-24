@@ -35,6 +35,9 @@ public class JoinLobbyView implements GameView {
         BorderPane.setAlignment(title, Pos.CENTER);
         root.setTop(title);
 
+        // ✅ FORM CREAZIONE LOBBY
+        VBox createForm = createLobbyForm();
+
         // --- LISTA LOBBY SCROLLABILE ---
         listBox = new VBox(15);
         listBox.setAlignment(Pos.TOP_CENTER);
@@ -43,7 +46,12 @@ public class JoinLobbyView implements GameView {
         ScrollPane scrollPane = new ScrollPane(listBox);
         scrollPane.setFitToWidth(true);
         scrollPane.getStyleClass().add("lobby-scroll-pane");
-        root.setCenter(scrollPane);
+
+        // ✅ layout centrale: form + lista
+        VBox centerContent = new VBox(20, createForm, scrollPane);
+        centerContent.setAlignment(Pos.TOP_CENTER);
+
+        root.setCenter(centerContent);
 
         // --- BOTTONI DI SISTEMA (Bottom) ---
         Button refresh = new Button("Refresh List");
@@ -65,6 +73,61 @@ public class JoinLobbyView implements GameView {
 
         // Collegamento reattivo al Model tramite il controller
         controller.availableGamesObservable().subscribe(this::updateLobbyList);
+    }
+
+    // ✅ FORM CREAZIONE LOBBY
+    private VBox createLobbyForm() {
+
+        VBox card = new VBox(12);
+        card.setAlignment(Pos.CENTER);
+        card.setPadding(new Insets(20));
+        card.setMaxWidth(320);
+
+        card.setStyle(
+                "-fx-background-color: linear-gradient(to bottom, #f5e6c8, #e8d3a5);" +
+                        "-fx-background-radius: 15;" +
+                        "-fx-border-color: #8b5e3c;" +
+                        "-fx-border-width: 2;" +
+                        "-fx-border-radius: 15;"
+        );
+
+        Label title = new Label("Create Lobby");
+        title.getStyleClass().add("lobby-title");
+
+        TextField tfPlayers = createStyledField("Players (2-4)");
+        TextField tfName = createStyledField("Game name");
+
+        Label errorLabel = new Label();
+        errorLabel.setStyle("-fx-text-fill: red;");
+
+        Button createButton = new Button("Create");
+        createButton.setPrefWidth(160);
+        createButton.setMinHeight(42);
+        createButton.getStyleClass().add("btn-create");
+
+        createButton.setOnAction(e ->
+                controller.handleCreateGame(tfPlayers.getText(), tfName.getText())
+        );
+
+        card.getChildren().addAll(title, tfPlayers, tfName, errorLabel, createButton);
+
+        return card;
+    }
+    
+    private TextField createStyledField(String placeholder) {
+
+        TextField tf = new TextField();
+        tf.setPromptText(placeholder);
+
+        tf.setStyle(
+                "-fx-background-color: rgba(255,255,255,0.8);" +
+                        "-fx-background-radius: 10;" +
+                        "-fx-border-radius: 10;" +
+                        "-fx-border-color: #8b5e3c;" +
+                        "-fx-padding: 6;"
+        );
+
+        return tf;
     }
 
     private void updateLobbyList(List<GameParameters> games) {
@@ -99,9 +162,7 @@ public class JoinLobbyView implements GameView {
             joinButton.setMinHeight(38);
             joinButton.getStyleClass().add("btn-join");
 
-
             joinButton.setOnAction(e -> controller.handleSelectGame(game));
-
 
             HBox.setHgrow(infoBox, javafx.scene.layout.Priority.ALWAYS);
             lobbyRow.getChildren().addAll(infoBox, joinButton);
