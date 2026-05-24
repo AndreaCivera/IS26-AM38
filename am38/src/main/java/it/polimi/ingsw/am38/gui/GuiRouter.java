@@ -7,6 +7,7 @@ import it.polimi.ingsw.am38.gui.FormMenuView.FormMenuFactory;
 import it.polimi.ingsw.am38.gui.Menu.MainMenuFactory;
 import it.polimi.ingsw.am38.gui.Settings.SettingsFactory;
 import it.polimi.ingsw.am38.gui.ShamanDelirium.ShamanDeliriumFactory;
+import it.polimi.ingsw.am38.gui.boardGame.BoardGameController;
 import it.polimi.ingsw.am38.gui.boardGame.BoardGameFactory;
 import it.polimi.ingsw.am38.gui.joinLobby.JoinLobbyFactory;
 import it.polimi.ingsw.am38.gui.loadingMenu.LoadingFactory;
@@ -22,6 +23,8 @@ public class GuiRouter {
     private Scene scene;
     private final GuiContext context;
     private IConnectionToServer connectionToServer;
+    private RefreshableView  currentRefreshable;
+    private Screen currentScreen;
 
     // every View is built by a ViewFactory
     private final Map<Screen, ViewFactory> factories = new EnumMap<>(Screen.class);
@@ -35,6 +38,8 @@ public class GuiRouter {
         this.stage.setMaximized(true);
 
         registerRoutes(guiContext);
+
+        this.context.setRouter(this);
 
     }
 
@@ -58,15 +63,15 @@ public class GuiRouter {
 
     public void navigateTo(Screen screen) {
 
-        // vedo se c'è una factory che crea la view
         ViewFactory factory = factories.get(screen);
         if (factory == null) {
             System.err.println("This " + screen + " is not registered to the routes");
             return;
         }
 
-        // creo la view con la factory
         Parent root = factory.createView(this);
+
+        this.currentScreen = screen;
 
         if (scene == null) {
             scene = new Scene(root, 500, 500);
@@ -75,11 +80,32 @@ public class GuiRouter {
         } else {
             scene.setRoot(root);
         }
-
     }
 
     public void init(IConnectionToServer connectionToServer) {
         this.connectionToServer = connectionToServer;
+    }
+
+    public GuiContext getContext() {
+        return context;
+    }
+
+    public IConnectionToServer getConnectionToServer() {
+        return connectionToServer;
+    }
+
+    public void setCurrentRefreshable(RefreshableView currentRefreshable) {
+        this.currentRefreshable = currentRefreshable;
+    }
+
+    public void refreshCurrentView() {
+        if (currentRefreshable != null) {
+            currentRefreshable.refresh();
+        }
+    }
+
+    public Screen getCurrentScreen() {
+        return currentScreen;
     }
 
 }

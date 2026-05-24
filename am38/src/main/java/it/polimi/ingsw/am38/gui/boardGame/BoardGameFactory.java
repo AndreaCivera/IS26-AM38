@@ -15,11 +15,15 @@ public class BoardGameFactory implements ViewFactory {
 
     @Override
     public Parent createView(GuiRouter router) {
-
         BoardGameController controller = new BoardGameController(router, context);
         BoardGameView view = new BoardGameView(controller);
-        return view.getRoot();
 
+        controller.setView(view);
+        router.setCurrentRefreshable(controller);
+
+        controller.refresh();
+
+        return view.getRoot();
     }
 
 }

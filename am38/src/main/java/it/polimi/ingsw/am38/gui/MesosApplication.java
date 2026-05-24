@@ -40,7 +40,7 @@ public class MesosApplication extends Application {
 
         ClientSessionContext clientSessionContext = new ClientSessionContext();
 
-        ClientFrontend frontend = new GuiFrontend();
+        ClientFrontend frontend = new GuiFrontend(guiContext);
 
         GameContext context = new GameContext(
                 clientSessionContext,

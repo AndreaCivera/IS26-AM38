@@ -1,6 +1,7 @@
-package it.polimi.ingsw.am38.client.view;
+package it.polimi.ingsw.am38.gui;
 
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
+import it.polimi.ingsw.am38.client.view.ClientFrontend;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
@@ -18,6 +19,11 @@ import java.util.List;
 import java.util.Map;
 
 public class GuiFrontend implements ClientFrontend {
+    private final GuiContext guiContext;
+
+    public GuiFrontend(GuiContext guiContext) {
+        this.guiContext = guiContext;
+    }
 
     @Override
     public void onStartGame(VirtualGameState virtualGameState) {
@@ -88,7 +94,17 @@ public class GuiFrontend implements ClientFrontend {
     @Override
     public void onNewPlayerConnected(VirtualTotem totem) {
         Platform.runLater(() -> {
-            // TODO: update lobby players
+
+            Map<VirtualTotem, PlayerState> players =
+                    guiContext.getPlayersInLobby();
+
+            if (players != null) {
+                players.put(totem, PlayerState.WAITING_FOR_PLAY);
+            }
+
+            guiContext.setState(GuiState.LOBBY);
+
+            guiContext.getRouter().navigateTo(Screen.JOIN_LOBBY);
         });
     }
 
@@ -105,7 +121,17 @@ public class GuiFrontend implements ClientFrontend {
             VirtualTotem virtualTotem
     ) {
         Platform.runLater(() -> {
-            // TODO: update player state in lobby/game
+
+            Map<VirtualTotem, PlayerState> players =
+                    guiContext.getPlayersInLobby();
+
+            if (players != null) {
+                players.put(virtualTotem, playerState);
+            }
+
+            guiContext.setState(GuiState.LOBBY);
+
+            guiContext.getRouter().navigateTo(Screen.JOIN_LOBBY);
         });
     }
 
@@ -124,11 +150,12 @@ public class GuiFrontend implements ClientFrontend {
     }
 
     @Override
-    public void onShowPlayerInLobby(
-            Map<VirtualTotem, PlayerState> playerStateMap
-    ) {
+    public void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerStateMap) {
         Platform.runLater(() -> {
-            // TODO: render lobby players
+            guiContext.setPlayersInLobby(playerStateMap);
+            guiContext.setState(GuiState.LOBBY);
+
+            guiContext.getRouter().navigateTo(Screen.JOIN_LOBBY);
         });
     }
 

@@ -1,145 +1,221 @@
 package it.polimi.ingsw.am38.gui.joinLobby;
 
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.network.message.PlayerState;
+import it.polimi.ingsw.am38.gui.GuiContext;
+import it.polimi.ingsw.am38.gui.GuiState;
+
+import javafx.animation.FadeTransition;
+import javafx.animation.ScaleTransition;
+import javafx.animation.TranslateTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.layout.VBox;
-
 import javafx.scene.control.Label;
+import javafx.scene.control.Button;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.util.Duration;
+
+import java.util.Map;
+import java.util.Optional;
 
 public class JoinLobbyView {
 
     private final VBox root;
     private final VBox playersBox;
     private final Label statusLabel;
+    private final GuiContext guiContext;
 
-    public JoinLobbyView(JoinLobbyController controller) {
+    public JoinLobbyView(JoinLobbyController controller, GuiContext guiContext) {
+
+        this.guiContext = guiContext;
 
         root = new VBox(24);
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(40));
         root.setStyle("""
-                -fx-background-color: linear-gradient(tobottom, #2b140f, #5f2417);
+                -fx-background-color: linear-gradient(to bottom, #2b140f, #5f2417);
                 """);
 
+        // Titolo
         Label title = new Label("Lobby");
-        title.setFont(Font.font ("Arial", FontWeight.BOLD,42));
+        title.setFont(Font.font("Arial", FontWeight.BOLD, 42));
         title.setTextFill(Color.web("#d94b2b"));
-        title.setStyle("""
-               -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5),6, 0.3,2,2);
-                """);
 
-        statusLabel = new Label("Waiting for players...");
+        // Status
+        statusLabel = new Label();
         statusLabel.setFont(Font.font("Arial", 18));
         statusLabel.setTextFill(Color.web("#f2b36d"));
-        statusLabel.setStyle("-fx-font-weight: bold");
 
+        // Box giocatori
         playersBox = new VBox(12);
         playersBox.setAlignment(Pos.CENTER);
         playersBox.setMaxWidth(420);
         playersBox.setPadding(new Insets(20));
         playersBox.setStyle("""
-                -fx-background-color: rgba(255,239,201,0.16); 
-                -fx-background-radius: 18; 
-                -fx-border-color:#f7d27a; 
-                -fx-border-radius:18; 
+                -fx-background-color: rgba(255,239,201,0.16);
+                -fx-background-radius: 18;
+                -fx-border-color: #f7d27a;
+                -fx-border-radius: 18;
                 -fx-border-width: 2;
                 """);
 
-
-        Label playerLabel1 = new Label("Giocatore 1" + " - " + "BLU");
-        playerLabel1.setFont(Font.font("Arial", FontWeight.BOLD, 18));
-        playerLabel1.setTextFill(Color.web("#3b1f14"));
-        playerLabel1.setMaxWidth(Double.MAX_VALUE);
-        playerLabel1.setAlignment(Pos.CENTER);
-        playerLabel1.setPadding(new Insets(12));
-        playerLabel1.setStyle("""
-               -fx-background-color: #f5e6c8;
-               -fx-background-radius:12;
-               -fx-border-color:#3b1f14;
-               -fx-border-radius:12;
-               -fx-border-width:1;
+        // Bottone READY
+        Button readyButton = new Button("READY");
+        readyButton.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        readyButton.setStyle("""
+                -fx-background-color: #4CAF50;
+                -fx-text-fill: white;
+                -fx-background-radius: 10;
+                -fx-padding: 8 20 8 20;
                 """);
-        Label playerLabel2 = new Label("Giocatore 2" + " - " + "ROSSO");
-        playerLabel2.setStyle("""
-               -fx-background-color: #f5e6c8;
-               -fx-background-radius:12;
-               -fx-border-color:#3b1f14;
-               -fx-border-radius:12;
-               -fx-border-width:1;
-                """);
-        playerLabel2.setFont(Font.font("Arial", FontWeight.BOLD, 18));
-        playerLabel2.setTextFill(Color.web("#3b1f14"));
-        playerLabel2.setMaxWidth(Double.MAX_VALUE);
-        playerLabel2.setAlignment(Pos.CENTER);
-        playerLabel2.setPadding(new Insets(12));
 
-        Label playerLabel3 = new Label("Giocatore 3" + " - " + "BIANCO");
-        playerLabel3.setStyle("""
-               -fx-background-color: #f5e6c8;
-               -fx-background-radius:12;
-               -fx-border-color:#3b1f14;
-               -fx-border-radius:12;
-               -fx-border-width:1;
-                """);
-        playerLabel3.setFont(Font.font("Arial", FontWeight.BOLD, 18));
-        playerLabel3.setTextFill(Color.web("#3b1f14"));
-        playerLabel3.setMaxWidth(Double.MAX_VALUE);
-        playerLabel3.setAlignment(Pos.CENTER);
-        playerLabel3.setPadding(new Insets(12));
-        Label playerLabel4 = new Label("Giocatore 4" + " - " + "VIOLA");
-        playerLabel4.setStyle("""
-               -fx-background-color: #f5e6c8;
-               -fx-background-radius:12;
-               -fx-border-color:#3b1f14;
-               -fx-border-radius:12;
-               -fx-border-width:1;
-                """);
-        playerLabel4.setFont(Font.font("Arial", FontWeight.BOLD, 18));
-        playerLabel4.setTextFill(Color.web("#3b1f14"));
-        playerLabel4.setMaxWidth(Double.MAX_VALUE);
-        playerLabel4.setAlignment(Pos.CENTER);
-        playerLabel4.setPadding(new Insets(12));
+        readyButton.setOnAction(e -> controller.onPlayerReady());
 
-        playersBox.getChildren().addAll(playerLabel1, playerLabel2, playerLabel3, playerLabel4);
-        statusLabel.setText("Players connected: " + playersBox.getChildren().size());
+        root.getChildren().addAll(title, statusLabel, playersBox, readyButton);
 
-        root.getChildren().addAll(title,statusLabel,playersBox);
+        // inizializzazione view
+        updateView();
     }
 
-    public Parent getRoot(){
+    public Parent getRoot() {
         return root;
     }
 
-    /*
-    public void addPlayer(VirtualTotem player){
-        Label playerLabel = new Label(player.getPlayerName() + " - " + player.getColorType());
+    private void updateView() {
 
-        playerLabel.setFont(Font.font("Arial", FontWeight.BOLD, 18));
-        playerLabel.setTextFill(Color.web("#3b1f14"));
-        playerLabel.setMaxWidth(Double.MAX_VALUE);
-        playerLabel.setAlignment(Pos.CENTER);
-        playerLabel.setPadding(new Insets(12));
+        playersBox.getChildren().clear();
 
-        playerLabel.setStyle("""
-               -fx-background-color: #f5e6c8;
-               -fx-background-radius:12;
-               -fx-border-color:#3b1f14;
-               -fx-border-radius:12;
-               -fx-border-width:1;
-                """);
-        playersBox.getChildren().add(playerLabel);
-        statusLabel.setText("Players connected: " + playersBox.getChildren().size());
+        if (guiContext.getState() != GuiState.LOBBY) {
+
+            Label notInLobby = new Label("Non sei in lobby");
+            notInLobby.setFont(Font.font("Arial", FontWeight.BOLD, 24));
+            notInLobby.setTextFill(Color.web("#f2b36d"));
+
+            playersBox.getChildren().add(notInLobby);
+            statusLabel.setText("");
+
+            return;
+        }
+
+        updatePlayersFromMap(guiContext.getPlayersInLobby());
     }
 
-     */
 
-    private void clearPlayers(){
+    public void updatePlayersFromMap(Map<VirtualTotem, PlayerState> playersMap) {
+
         playersBox.getChildren().clear();
-        statusLabel.setText("Waiting for players...");
+
+        if (playersMap == null || playersMap.isEmpty()) {
+            statusLabel.setText("Waiting for players...");
+            return;
+        }
+
+        playersMap.entrySet().stream()
+                .sorted((a, b) -> Boolean.compare(
+                        !isMyTotem(a.getKey()),
+                        !isMyTotem(b.getKey())
+                ))
+                .forEach(entry -> {
+
+                    VirtualTotem totem = entry.getKey();
+                    PlayerState state = entry.getValue();
+
+                    boolean isMe = isMyTotem(totem);
+
+                    String text = totem.getPlayerName()
+                            + " - " + totem.getColorType()
+                            + " (" + state + ")";
+
+                    if (isMe) {
+                        text = "👑 " + text + " [YOU]";
+                    }
+
+                    Label label = new Label(text);
+
+                    label.setFont(Font.font("Arial", FontWeight.BOLD, isMe ? 20 : 18));
+                    label.setMaxWidth(Double.MAX_VALUE);
+                    label.setAlignment(Pos.CENTER);
+                    label.setPadding(new Insets(12));
+
+
+                    if (isMe) {
+                        label.setStyle("""
+                            -fx-background-color: linear-gradient(to right, #64b5f6, #bbdefb);
+                            -fx-border-color: #0d47a1;
+                            -fx-border-width: 3;
+                            -fx-background-radius:16;
+                            -fx-border-radius:16;
+                        """);
+                        label.setTextFill(Color.web("#0d47a1"));
+
+                    } else if (state == PlayerState.READY_TO_PLAY) {
+                        label.setStyle("""
+                            -fx-background-color: #b9f6ca;
+                            -fx-border-color: #2e7d32;
+                            -fx-border-width: 2;
+                            -fx-background-radius:12;
+                            -fx-border-radius:12;
+                        """);
+                        label.setTextFill(Color.web("#1b5e20"));
+
+                    } else {
+                        label.setStyle("""
+                            -fx-background-color: #f5e6c8;
+                            -fx-border-color: #3b1f14;
+                            -fx-border-width: 1;
+                            -fx-background-radius:12;
+                            -fx-border-radius:12;
+                        """);
+                        label.setTextFill(Color.web("#3b1f14"));
+                    }
+
+                    playersBox.getChildren().add(label);
+
+                    animateNewPlayer(label);
+
+                    if (state == PlayerState.READY_TO_PLAY) {
+                        animateReady(label);
+                    }
+                });
+
+        statusLabel.setText("Players connected: " + playersMap.size());
+    }
+
+    
+    private boolean isMyTotem(VirtualTotem vTotem) {
+        Optional<VirtualTotem> myTotem = guiContext.getPlayersInLobby().keySet().stream().filter(v -> v.compare(guiContext.getTotem())).findFirst();
+
+        return myTotem.isPresent();
+    }
+
+    private void animateNewPlayer(Label label) {
+
+        FadeTransition fade = new FadeTransition(Duration.millis(500), label);
+        fade.setFromValue(0);
+        fade.setToValue(1);
+
+        TranslateTransition slide = new TranslateTransition(Duration.millis(500), label);
+        slide.setFromY(-20);
+        slide.setToY(0);
+
+        fade.play();
+        slide.play();
+    }
+
+    private void animateReady(Label label) {
+
+        ScaleTransition scale = new ScaleTransition(Duration.millis(300), label);
+        scale.setFromX(1);
+        scale.setFromY(1);
+        scale.setToX(1.1);
+        scale.setToY(1.1);
+        scale.setCycleCount(2);
+        scale.setAutoReverse(true);
+
+        scale.play();
     }
 }

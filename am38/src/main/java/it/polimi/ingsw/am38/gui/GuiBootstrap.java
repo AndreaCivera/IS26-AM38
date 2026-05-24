@@ -1,7 +1,6 @@
-package it.polimi.ingsw.am38.client.view;
+package it.polimi.ingsw.am38.gui;
 
 import it.polimi.ingsw.am38.client.ClientLaunchOptions;
-import it.polimi.ingsw.am38.gui.MesosApplication;
 import it.polimi.ingsw.am38.network.ConfigLoader;
 
 public class GuiBootstrap {
