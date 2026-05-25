@@ -110,8 +110,8 @@ public class ScoringTableObservable {
         return new VirtualScoringTable(
                 getFoodPoints(),
                 getPrestigePoints(),
-                characters
-                // ⚠️ aggiungi inventions se il costruttore lo supporta
+                characters,
+                inventions
         );
     }
 

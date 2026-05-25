@@ -8,7 +8,9 @@ import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import javafx.application.Platform;
 import javafx.beans.property.*;
+import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.ObservableMap;
 
 import java.util.List;
 import java.util.Map;
@@ -28,8 +30,9 @@ public class GuiContext extends ClientSessionContext {
     private final IntegerProperty positionProperty = new SimpleIntegerProperty();
     private final IntegerProperty roundNumberProperty = new SimpleIntegerProperty();
 
-    private final ObjectProperty<Map<VirtualTotem, PlayerState>> lobbyPlayersState =
-            new SimpleObjectProperty<>(Map.of());
+    private final ObservableMap<VirtualTotem, PlayerState> lobbyPlayersState =
+            FXCollections.observableHashMap();
+
 
     private final BooleanProperty readyProperty = new SimpleBooleanProperty(false);
 
@@ -77,10 +80,6 @@ public class GuiContext extends ClientSessionContext {
     public BooleanProperty runningProperty() { return runningProperty; }
     public IntegerProperty positionProperty() { return positionProperty; }
     public IntegerProperty roundNumberProperty() { return roundNumberProperty; }
-
-    public ObjectProperty<Map<VirtualTotem, PlayerState>> lobbyPlayersStateProperty() {
-        return lobbyPlayersState;
-    }
 
     public BooleanProperty readyProperty() { return readyProperty; }
     public ObjectProperty<List<GameParameters>> availableGamesProperty() { return availableGamesProperty; }
@@ -131,12 +130,6 @@ public class GuiContext extends ClientSessionContext {
         Platform.runLater(() -> this.runningProperty.set(running));
     }
 
-    public void setLobbyPlayersState(Map<VirtualTotem, PlayerState> map) {
-        Platform.runLater(() ->
-                this.lobbyPlayersState.set(map != null ? map : Map.of())
-        );
-    }
-
     public void setReady(boolean ready) {
         Platform.runLater(() ->
                 this.readyProperty.set(ready)
@@ -170,4 +163,26 @@ public class GuiContext extends ClientSessionContext {
         if (vt == null || getTotem() == null) return false;
         return vt.compare(getTotem());
     }
+
+    public void setLobbyPlayersState(Map<VirtualTotem, PlayerState> map) {
+        Platform.runLater(() -> {
+
+            lobbyPlayersState.clear();
+
+            if (map != null) {
+                lobbyPlayersState.putAll(map);
+            }
+        });
+    }
+
+    public ObservableMap<VirtualTotem, PlayerState> getLobbyPlayersState() {
+        return lobbyPlayersState;
+    }
+
+    public void updatePlayerState(VirtualTotem totem, PlayerState state) {
+        Platform.runLater(() -> {
+            lobbyPlayersState.put(totem, state);
+        });
+    }
+
 }

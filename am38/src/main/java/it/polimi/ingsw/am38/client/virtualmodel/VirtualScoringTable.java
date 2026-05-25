@@ -11,12 +11,14 @@ public class VirtualScoringTable  {
     private FoodPoint foodPoints;
     private PrestigePoint prestigePoints;
     private Map<CharacterType, Integer> numOfCharacters;
+    private Map<Invention, Integer> numOfInventions;
 
     public VirtualScoringTable(FoodPoint foodPoints, PrestigePoint prestigePoints,
-                               Map<CharacterType, Integer> numOfCharacters) {
+                               Map<CharacterType, Integer> numOfCharacters, Map<Invention, Integer> numOfInventions ) {
         this.foodPoints = foodPoints;
         this.prestigePoints = prestigePoints;
         this.numOfCharacters = numOfCharacters;
+        this.numOfInventions = numOfInventions;
     }
 
     public PrestigePoint getPrestigePoints() {

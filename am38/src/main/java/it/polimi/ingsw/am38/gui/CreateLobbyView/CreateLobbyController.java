@@ -4,12 +4,8 @@ import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.gui.GuiRouter;
 import it.polimi.ingsw.am38.gui.Screen;
 import it.polimi.ingsw.am38.network.game.GameParameters;
-
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
-
-import java.util.Arrays;
-import java.util.List;
 
 public class CreateLobbyController {
 
@@ -31,8 +27,8 @@ public class CreateLobbyController {
 
     public void handleCreateGame(String numeroText, String gameName) {
 
-        if (numeroText == null || numeroText.isEmpty()
-                || gameName == null || gameName.isEmpty()) {
+        if (numeroText == null || numeroText.isBlank()
+                || gameName == null || gameName.isBlank()) {
             showError("Compila tutti i campi");
             return;
         }
@@ -40,7 +36,7 @@ public class CreateLobbyController {
         try {
             int numberOfPlayers = Integer.parseInt(numeroText);
 
-            if (numberOfPlayers < 2 || numberOfPlayers > 5) {
+            if (numberOfPlayers < 2 || numberOfPlayers > 4) {
                 showError("Numero giocatori deve essere tra 2 e 4");
                 return;
             }
@@ -50,9 +46,8 @@ public class CreateLobbyController {
                     gameName
             );
 
-            Platform.runLater( () -> server.addNewGameLobby(params) );
-
-            //router.navigateTo(Screen.LOADING);
+            // ✅ SOLO CREAZIONE (server poi risponde con lobby)
+            Platform.runLater(() -> server.addNewGameLobby(params));
 
         } catch (NumberFormatException e) {
             showError("Numero giocatori non valido");
@@ -66,5 +61,4 @@ public class CreateLobbyController {
             alert.show();
         });
     }
-
 }

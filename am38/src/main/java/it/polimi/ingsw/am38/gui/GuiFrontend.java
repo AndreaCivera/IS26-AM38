@@ -45,14 +45,6 @@ public class GuiFrontend implements ClientFrontend {
     // ==========================================
 
     @Override
-    public void onStartGame(VirtualGameState gameState) {
-        runFx(() -> {
-            guiContext.getGameStateObservable().setModel(gameState);
-            guiRouter.navigateTo(Screen.BOARD_GAME);
-        });
-    }
-
-    @Override
     public void onConnectionToLobby(List<GameParameters> gameParameters) {
         runFx(() -> {
             guiContext.setAvailableGames(gameParameters);
@@ -96,12 +88,34 @@ public class GuiFrontend implements ClientFrontend {
     }
 
     @Override
-    public void onNewPlayerState(PlayerState playerState, VirtualTotem totem) {
-        runFx(() ->
-                guiContext.getGameStateObservable()
-                        .updateFromModel(guiContext.getVirtualGameState())
-        );
+    public void onStartGame(VirtualGameState gameState) {
+        guiContext.setVirtualGameState(gameState);
+        runFx(() -> {
+            guiContext.getGameStateObservable().setModel(gameState);
+            guiRouter.navigateTo(Screen.BOARD_GAME);
+
+        });
     }
+
+    @Override
+    public void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
+
+        runFx(() -> {
+
+            // ✅ aggiorna observable map
+            guiContext.setLobbyPlayersState(playerInLobby);
+
+            // ✅ entra in lobby SOLO la prima volta
+            if (guiRouter.getCurrentScreen() == null ||
+                    guiRouter.getCurrentScreen() != Screen.LOBBY_DETAILS) {
+
+                guiRouter.navigateTo(Screen.LOBBY_DETAILS);
+            }
+        });
+    }
+
+
+
 
     @Override
     public void onPlayerReconnected(VirtualTotem totem) {
@@ -182,12 +196,16 @@ public class GuiFrontend implements ClientFrontend {
     }
 
     @Override
-    public void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
-        runFx(() -> {
-            guiContext.setLobbyPlayersState(playerInLobby);
+    public void onNewPlayerState(PlayerState playerState, VirtualTotem totem) {
 
-            if (guiRouter.getCurrentScreen() != Screen.LOBBY_DETAILS) {
-                guiRouter.navigateTo(Screen.LOBBY_DETAILS);
+        runFx(() -> {
+
+            // ✅ aggiorna SOLO il player (ObservableMap → UI aggiorna automaticamente)
+            guiContext.updatePlayerState(totem, playerState);
+
+            // ✅ ready personale
+            if (guiContext.isMyTotem(totem)) {
+                guiContext.setReady(playerState == PlayerState.READY_TO_PLAY);
             }
         });
     }
@@ -244,6 +262,6 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onResetAfterDisconnection(){
-        //TODO
+        guiRouter.navigateTo(Screen.MAIN_MENU);
     }
 }

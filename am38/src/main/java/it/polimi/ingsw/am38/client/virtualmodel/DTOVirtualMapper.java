@@ -146,7 +146,8 @@ public class DTOVirtualMapper {
                 new VirtualScoringTable(
                         new FoodPoint(playerHandDTO.foodPoints()),
                         new PrestigePoint(playerHandDTO.prestigePoints()),
-                        playerHandDTO.charactersByType()
+                        playerHandDTO.charactersByType(),
+                        playerHandDTO.inventionsByType()
                         )
         );
     }
@@ -156,7 +157,8 @@ public class DTOVirtualMapper {
         return new VirtualScoringTable(
                 scoringTableDTO.foodPoints(),
                 scoringTableDTO.prestigePoints(),
-                scoringTableDTO.numOfCharacters()
+                scoringTableDTO.numOfCharacters(),
+                scoringTableDTO.numOfInventions()
         );
     }
 

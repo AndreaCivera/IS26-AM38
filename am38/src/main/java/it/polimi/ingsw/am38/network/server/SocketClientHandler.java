@@ -263,9 +263,10 @@ public class SocketClientHandler implements Runnable {
     }
 
     private void handleQuit(QuitFromGameMessage message) {
-        if(lobbyGame != null){
+        if(lobbyGame == null){
             ServerMessage serverMessage = new ErrorConnectionMessage(new ConnectionException("Quit invalid command", ConnectionErrorType.QUIT_INVALID));
             out.println(ServerUpdateMapper.convertServerMessage(serverMessage));
+            return;
         }
 
         if (lobbyGame != null && totem != null) {

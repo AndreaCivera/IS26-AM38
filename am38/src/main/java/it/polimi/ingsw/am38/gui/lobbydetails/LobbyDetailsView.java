@@ -4,19 +4,18 @@ import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.gui.GameView;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.network.message.PlayerState;
-import javafx.animation.FadeTransition;
-import javafx.animation.ScaleTransition;
-import javafx.animation.TranslateTransition;
+import javafx.animation.*;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.util.Duration;
+import javafx.collections.MapChangeListener;
 
+import java.util.HashMap;
 import java.util.Map;
 
 public class LobbyDetailsView implements GameView {
@@ -25,213 +24,227 @@ public class LobbyDetailsView implements GameView {
     private final VBox playersBox;
     private final LobbyDetailsController controller;
 
+    // ✅ cache per animazioni
+    private Map<VirtualTotem, PlayerState> lastState = new HashMap<>();
+
     public LobbyDetailsView(LobbyDetailsController controller) {
         this.controller = controller;
         this.root = new BorderPane();
 
-        String cssPath = getClass()
-                .getResource("/it/polimi/ingsw/am38/styles/Lobby.css")
-                .toExternalForm();
-        this.root.getStylesheets().add(cssPath);
-
         root.getStyleClass().add("lobby-root");
 
+        // =========================
+        // ✅ TITLE
+        // =========================
         Label title = new Label("Lobby");
         title.getStyleClass().add("lobby-title");
         BorderPane.setAlignment(title, Pos.CENTER);
         root.setTop(title);
 
-        // ✅ FORM JOIN
+        // =========================
+        // ✅ JOIN FORM
+        // =========================
         VBox joinForm = createJoinForm();
 
-        // ✅ LISTA PLAYER
-        playersBox = new VBox(15);
+        // =========================
+        // ✅ PLAYERS LIST
+        // =========================
+        playersBox = new VBox(12);
         playersBox.setAlignment(Pos.TOP_CENTER);
-        playersBox.setPadding(new Insets(20, 0, 20, 0));
+        playersBox.setPadding(new Insets(20));
 
-        ScrollPane scrollPane = new ScrollPane(playersBox);
-        scrollPane.setFitToWidth(true);
-        scrollPane.getStyleClass().add("lobby-scroll-pane");
+        ScrollPane scroll = new ScrollPane(playersBox);
+        scroll.setFitToWidth(true);
 
-        VBox centerContent = new VBox(20, joinForm, scrollPane);
-        centerContent.setAlignment(Pos.TOP_CENTER);
+        VBox center = new VBox(20, joinForm, scroll);
+        center.setAlignment(Pos.TOP_CENTER);
+        root.setCenter(center);
 
-        root.setCenter(centerContent);
+        // =========================
+        // ✅ BUTTONS
+        // =========================
+        root.setBottom(createBottomButtons());
 
-        // ✅ BOTTONI BOTTOM
-        VBox bottom = createBottomButtons();
-        root.setBottom(bottom);
+        // ✅ LISTENER ObservableMap (CORRETTO ✅)
+        controller.getContext().getLobbyPlayersState()
+                .addListener((MapChangeListener<VirtualTotem, PlayerState>) change ->
+                        updatePlayers(controller.getContext().getLobbyPlayersState())
+                );
 
-        // ✅ binding reattivo
-        controller.lobbyStateObservable().subscribe(this::updatePlayers);
+        // ✅ iniziale
+        updatePlayers(controller.getContext().getLobbyPlayersState());
     }
 
-    // ✅ FORM JOIN (stile JoinLobbyView)
+    // =========================
+    // ✅ JOIN FORM
+    // =========================
     private VBox createJoinForm() {
 
-        VBox card = new VBox(12);
+        VBox card = new VBox(10);
         card.setAlignment(Pos.CENTER);
         card.setPadding(new Insets(20));
         card.setMaxWidth(320);
-
         card.getStyleClass().add("lobby-card");
 
         Label title = new Label("Join Lobby");
-        title.getStyleClass().add("lobby-title");
 
-        TextField tfName = new TextField();
-        tfName.setPromptText("Player name");
+        TextField name = new TextField();
+        name.setPromptText("Player name");
 
-        ComboBox<ColorType> colorBox = new ComboBox<>();
-        colorBox.getItems().addAll(ColorType.values());
-        colorBox.setPromptText("Select color");
+        ComboBox<ColorType> color = new ComboBox<>();
+        color.getItems().addAll(ColorType.values());
+        color.setPromptText("Choose color");
 
-        Label errorLabel = new Label();
-        errorLabel.getStyleClass().add("error-label");
+        Label error = new Label();
 
-        Button joinButton = new Button("Join");
-        joinButton.setPrefWidth(160);
-        joinButton.setMinHeight(42);
-        joinButton.getStyleClass().add("btn-join");
+        Button join = new Button("Join");
 
-        joinButton.setOnAction(e -> {
-            String name = tfName.getText();
-            ColorType color = colorBox.getValue();
+        join.setOnAction(e -> {
 
-            if (name == null || name.isBlank() || color == null) {
-                errorLabel.setText("Fill all fields");
+            if (name.getText().isBlank() || color.getValue() == null) {
+                error.setText("Fill all fields");
                 return;
             }
 
-            controller.onJoinLobby(name, color);
-            joinButton.setDisable(true);
+            controller.onJoinLobby(name.getText(), color.getValue());
+            join.setDisable(true);
         });
 
-        card.getChildren().addAll(title, tfName, colorBox, errorLabel, joinButton);
+        card.getChildren().addAll(title, name, color, error, join);
         return card;
     }
 
-    // ✅ BOTTONI IN BASSO
+    // =========================
+    // ✅ BUTTONS
+    // =========================
     private VBox createBottomButtons() {
 
-        Button readyButton = new Button("Ready");
-        readyButton.setPrefWidth(180);
-        readyButton.setMinHeight(42);
-        readyButton.getStyleClass().add("btn-create");
+        Button ready = new Button("Confirm Ready");
 
-        readyButton.setOnAction(e -> controller.onPlayerReady());
+        ready.setOnAction(e -> controller.onPlayerReady());
 
-        // ✅ disabilitato solo dopo conferma server
-        readyButton.disableProperty().bind(controller.getContext().readyProperty());
+        // ✅ disable quando server conferma
+        ready.disableProperty().bind(controller.getContext().readyProperty());
 
         controller.getContext().readyProperty().addListener((obs, oldVal, newVal) -> {
-            readyButton.setText(newVal ? "Ready ✅" : "Ready");
+            ready.setText(newVal ? "Ready ✅" : "Confirm Ready");
         });
 
-        Button refreshButton = new Button("Refresh Players");
-        refreshButton.setPrefWidth(180);
-        refreshButton.setMinHeight(42);
-        refreshButton.getStyleClass().add("btn-system");
+        Button leave = new Button("Leave Lobby");
+        leave.setOnAction(e -> controller.onQuitLobby());
 
-        refreshButton.setOnAction(e -> controller.onPlayerLobbyListRequest());
+        VBox box = new VBox(10, ready, leave);
+        box.setAlignment(Pos.CENTER);
+        box.setPadding(new Insets(20));
 
-        Button leaveButton = new Button("Leave Lobby");
-        leaveButton.setPrefWidth(180);
-        leaveButton.setMinHeight(42);
-        leaveButton.getStyleClass().add("btn-system");
-
-        VBox bottom = new VBox(12, readyButton, refreshButton, leaveButton);
-        bottom.setAlignment(Pos.CENTER);
-        bottom.setPadding(new Insets(20, 0, 0, 0));
-
-        return bottom;
+        return box;
     }
 
+    // =========================
+    // ✅ UPDATE PLAYERS (CORE)
+    // =========================
     private void updatePlayers(Map<VirtualTotem, PlayerState> map) {
 
-        playersBox.getChildren().clear();
+        Platform.runLater(() -> {
 
-        if (map == null || map.isEmpty()) {
-            Label empty = new Label("Waiting for players...");
-            empty.getStyleClass().add("no-games-label");
-            playersBox.getChildren().add(empty);
-            return;
-        }
+            if (map == null) return;
 
-        for (Map.Entry<VirtualTotem, PlayerState> entry : map.entrySet()) {
+            playersBox.getChildren().clear();
 
-            VirtualTotem vt = entry.getKey();
-            PlayerState state = entry.getValue();
-
-            HBox row = new HBox(30);
-            row.setAlignment(Pos.CENTER_LEFT);
-            row.setPadding(new Insets(15, 25, 15, 25));
-            row.getStyleClass().add("lobby-row");
-
-            VBox info = new VBox(5);
-
-            Label name = new Label(vt.getPlayerName());
-            name.getStyleClass().add("lobby-name-label");
-
-            if (controller.isMe(vt)) {
-                name.setText(name.getText() + " (YOU)");
+            if (map.isEmpty()) {
+                playersBox.getChildren().add(new Label("Waiting for players..."));
+                return;
             }
 
-            Label color = new Label("Color: " + vt.getColorType());
-            color.getStyleClass().add("lobby-players-label");
+            map.entrySet().stream()
+                    .sorted((a, b) ->
+                            a.getKey().getPlayerName()
+                                    .compareToIgnoreCase(b.getKey().getPlayerName()))
+                    .forEach(entry -> {
 
-            Label status = new Label(state.toString());
+                        VirtualTotem vt = entry.getKey();
+                        PlayerState state = entry.getValue();
 
-            switch (state) {
-                case READY_TO_PLAY -> status.getStyleClass().add("player-ready");
-                case WAITING_FOR_PLAY -> status.getStyleClass().add("player-not-ready");
-                case DISCONNECTED -> status.getStyleClass().add("player-disconnected");
-            }
+                        HBox row = buildPlayerRow(vt, state);
+                        playersBox.getChildren().add(row);
 
-            info.getChildren().addAll(name, color, status);
+                        // ✅ JOIN animation
+                        if (!lastState.containsKey(vt)) {
+                            animateJoin(row);
+                        }
 
-            HBox.setHgrow(info, Priority.ALWAYS);
-            row.getChildren().add(info);
+                        // ✅ READY animation
+                        if (lastState.containsKey(vt)
+                                && lastState.get(vt) != state
+                                && state == PlayerState.READY_TO_PLAY) {
 
-            playersBox.getChildren().add(row);
+                            animateReady(row);
+                        }
+                    });
 
-            // =========================
-            // ✅ ANIMAZIONE JOIN (fade + slide)
-            // =========================
-            row.setOpacity(0);
-            row.setTranslateY(20);
-
-            FadeTransition fade = new FadeTransition(Duration.millis(400), row);
-            fade.setFromValue(0);
-            fade.setToValue(1);
-
-            TranslateTransition slide = new TranslateTransition(Duration.millis(400), row);
-            slide.setFromY(20);
-            slide.setToY(0);
-
-            fade.play();
-            slide.play();
-
-            // =========================
-            // ✅ ANIMAZIONE READY (pulse)
-            // =========================
-            if (state == PlayerState.READY_TO_PLAY) {
-
-                ScaleTransition pulse = new ScaleTransition(Duration.millis(300), row);
-                pulse.setFromX(1);
-                pulse.setFromY(1);
-                pulse.setToX(1.1);
-                pulse.setToY(1.1);
-                pulse.setCycleCount(2);
-                pulse.setAutoReverse(true);
-
-                pulse.play();
-            }
-        }
+            // ✅ aggiorna cache
+            lastState = new HashMap<>(map);
+        });
     }
 
-    private void listClear() {
-        playersBox.getChildren().clear();
+    // =========================
+    // ✅ BUILD ROW
+    // =========================
+    private HBox buildPlayerRow(VirtualTotem vt, PlayerState state) {
+
+        HBox row = new HBox(20);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setPadding(new Insets(10));
+        row.getStyleClass().add("lobby-row");
+
+        Label name = new Label(vt.getPlayerName());
+
+        if (controller.isMe(vt)) {
+            name.setText(name.getText() + " (YOU)");
+        }
+
+        Label color = new Label("Color: " + vt.getColorType());
+
+        Label status = new Label(state.toString());
+
+        switch (state) {
+            case READY_TO_PLAY -> status.getStyleClass().add("player-ready");
+            case WAITING_FOR_PLAY -> status.getStyleClass().add("player-not-ready");
+            case DISCONNECTED -> status.getStyleClass().add("player-disconnected");
+        }
+
+        VBox info = new VBox(5, name, color, status);
+        row.getChildren().add(info);
+
+        return row;
+    }
+
+    // =========================
+    // ✅ ANIMAZIONI
+    // =========================
+
+    private void animateJoin(Node node) {
+
+        node.setOpacity(0);
+        node.setTranslateY(20);
+
+        FadeTransition fade = new FadeTransition(Duration.millis(300), node);
+        fade.setToValue(1);
+
+        TranslateTransition slide = new TranslateTransition(Duration.millis(300), node);
+        slide.setToY(0);
+
+        new ParallelTransition(fade, slide).play();
+    }
+
+    private void animateReady(Node node) {
+
+        ScaleTransition pulse = new ScaleTransition(Duration.millis(250), node);
+        pulse.setToX(1.1);
+        pulse.setToY(1.1);
+        pulse.setAutoReverse(true);
+        pulse.setCycleCount(2);
+        pulse.play();
     }
 
     @Override

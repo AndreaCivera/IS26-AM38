@@ -18,7 +18,7 @@ public class BoardGameFactory implements ViewFactory {
     public Parent createView(GuiRouter router) {
 
         BoardGameController controller = new BoardGameController(router, guiContext);
-        BoardGameView view = new BoardGameView();
+        BoardGameView view = new BoardGameView(controller);
         return view.getRoot();
 
     }

@@ -6,8 +6,10 @@ import it.polimi.ingsw.am38.gui.GuiContext;
 import it.polimi.ingsw.am38.gui.GuiRouter;
 import it.polimi.ingsw.am38.gui.Screen;
 import it.polimi.ingsw.am38.gui.observablemodel.GameStateObservable;
-import javafx.beans.property.StringProperty;
+import it.polimi.ingsw.am38.model.card.CardId;
+import javafx.beans.value.ObservableValue;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class BoardGameController {
@@ -22,33 +24,31 @@ public class BoardGameController {
         this.server = router.getConnectionToServer();
     }
 
-    // =========================
-    // ✅ ACCESSO AL MODEL
-    // =========================
     public GameStateObservable getGameState() {
         return guiContext.getGameStateObservable();
     }
 
-    // =========================
-    // ✅ BINDING UTILI UI
-    // =========================
-
-    public StringProperty playerNameProperty() {
+    public ObservableValue<String> playerNameProperty() {
         return guiContext.totemProperty()
                 .map(t -> t != null ? t.getPlayerName() : "");
     }
 
-    public StringProperty scoreProperty() {
-        // esempio semplice (puoi migliorarlo)
+    public ObservableValue<String> scoreProperty() {
         return guiContext.gameNameProperty();
     }
 
-    // =========================
-    // ✅ AZIONI UTENTE
-    // =========================
+    public void sendSelectedCards(List<CardId> selectedCharacters,
+                               List<CardId> selectedBuildings) {
+        List<CardDTO> characters = new ArrayList<>();
+        List<CardDTO> buildings = new ArrayList<>();
+        for(CardId cardId : selectedCharacters) {
+            characters.add(new CardDTO(cardId));
+        }
+        for(CardId cardId : selectedBuildings) {
+            buildings.add(new CardDTO(cardId));
+        }
 
-    public void handlePickCard(List<CardDTO> chosenCards) {
-        server.chooseCard(chosenCards);
+        server.chooseCard(characters, buildings);
     }
 
     public void handlePlaceTotem(int position) {
@@ -66,10 +66,6 @@ public class BoardGameController {
     public void handleShowPlayers() {
         server.showPlayersInLobby();
     }
-
-    // =========================
-    // ✅ HELPERS PER VIEW
-    // =========================
 
     public boolean isMyTurn() {
         return !getGameState().getTotemsOrder().isEmpty()

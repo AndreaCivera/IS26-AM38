@@ -425,16 +425,4 @@ public enum CardId {
         return 0;
     }
 
-
-    public static Image getImage(CardId cardId) {
-        String path = BASE_PATH + cardId.name() + ".png";
-
-        try {
-            return new Image(CardImageMapper.class.getResourceAsStream(path));
-        } catch (Exception e) {
-            // fallback immagine placeholder
-            return new Image(CardImageMapper.class.getResourceAsStream("/cards/default.png"));
-        }
-    }
-
 }
