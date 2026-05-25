@@ -6,9 +6,6 @@ import it.polimi.ingsw.am38.gui.Credits.CreditsFactory;
 import it.polimi.ingsw.am38.gui.FormMenuView.FormMenuFactory;
 import it.polimi.ingsw.am38.gui.Menu.MainMenuFactory;
 import it.polimi.ingsw.am38.gui.Settings.SettingsFactory;
-import it.polimi.ingsw.am38.gui.ShamanDelirium.ShamanDeliriumFactory;
-//import it.polimi.ingsw.am38.gui.boardGame.BoardGameFactory;
-//import it.polimi.ingsw.am38.gui.joinLobby.JoinLobbyFactory;
 import it.polimi.ingsw.am38.gui.boardGame.BoardGameFactory;
 import it.polimi.ingsw.am38.gui.joinLobby.JoinLobbyFactory;
 import it.polimi.ingsw.am38.gui.loadingMenu.LoadingFactory;
@@ -48,7 +45,6 @@ public class GuiRouter {
         // ogni view con la sua factory per crearla
         factories.put(Screen.MAIN_MENU, new MainMenuFactory());
         factories.put(Screen.SETTINGS, new SettingsFactory());
-        factories.put(Screen.SHAMAN_DELIRIUM, new ShamanDeliriumFactory());
         factories.put(Screen.CREDITS, new CreditsFactory());
         factories.put(Screen.FORM_MENU, new FormMenuFactory());
         factories.put(Screen.CREATE_LOBBY, new CreateLobbyFactory());
