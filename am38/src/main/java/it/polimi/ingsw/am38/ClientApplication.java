@@ -38,7 +38,6 @@ public class ClientApplication {
                     ClientLaunchOptions options =
                             startupTui.askLaunchOptions();
 
-                    // 🔥 QUI parte la connessione (dentro bootstrap)
                     if (options.viewType() == ViewType.CLI) {
 
                         new CliBootstrap().start(options, configLoader);
@@ -47,16 +46,12 @@ public class ClientApplication {
 
                         new GuiBootstrap().start(options, configLoader);
                     }
-
-                    // ✅ se non crasha → partito correttamente
                     break;
 
                 } catch (Exception e) {
 
                     System.out.println("\nConnection failed.");
                     System.out.println("Please try again.\n");
-
-                    // 🔁 riparte il flusso (torni alla TUI)
                 }
             }
 

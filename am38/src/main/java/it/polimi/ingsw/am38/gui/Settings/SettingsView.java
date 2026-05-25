@@ -17,17 +17,12 @@ public class SettingsView implements GameView {
 
     public SettingsView(SettingsController controller) {
 
-        // =========================
-        // ROOT
-        // =========================
+
         root = new StackPane();
 
-        // =========================
-        // BACKGROUND IMAGE
-        // =========================
         Image img = new Image(
                 getClass().getResourceAsStream(
-                        "/it/polimi/ingsw/am38/images/sfondoSettings.jpg"
+                        "/it/polimi/ingsw/am38/backgrounds/menu.jpg"
                 )
         );
 
@@ -38,9 +33,7 @@ public class SettingsView implements GameView {
         background.fitWidthProperty().bind(root.widthProperty());
         background.fitHeightProperty().bind(root.heightProperty());
 
-        // =========================
-        // CONTENT
-        // =========================
+
         Label title = new Label("Impostazioni");
         title.getStyleClass().add("settings-title");
 
@@ -68,9 +61,7 @@ public class SettingsView implements GameView {
 
         content.setAlignment(Pos.CENTER);
 
-        // =========================
-        // CENTER BOX
-        // =========================
+
         StackPane settingsBox = new StackPane(content);
 
         settingsBox.setPrefSize(500, 500);
@@ -79,9 +70,7 @@ public class SettingsView implements GameView {
         settingsBox.setAlignment(Pos.CENTER);
         settingsBox.getStyleClass().add("settings-panel");
 
-        // =========================
-        // STACK ORDER
-        // =========================
+
         root.getChildren().addAll(
                 background,
                 settingsBox
@@ -89,14 +78,14 @@ public class SettingsView implements GameView {
 
         StackPane.setAlignment(settingsBox, Pos.CENTER);
 
-        // =========================
-        // CSS
-        // =========================
+
         root.getStylesheets().add(
                 getClass()
                         .getResource("/it/polimi/ingsw/am38/styles/SettingsStyle.css")
                         .toExternalForm()
         );
+
+
     }
 
     @Override

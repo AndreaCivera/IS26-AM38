@@ -9,7 +9,7 @@
    ========================= */
 .settings-panel {
     /* Marrone grotta / pietra calda */
-    -fx-background-color: rgba(58, 42, 28, 0.78);
+    -fx-background-color: rgba(71, 42, 11, 0.55);
 
     -fx-background-radius: 45px;
     -fx-border-radius: 45px;
@@ -71,13 +71,11 @@
     -fx-pref-height: 20px;
 }
 
-/* =========================
-   BACK BUTTON
-   ========================= */
+
 #back-button {
     -fx-font: bold 14px "Montserrat";
 
-    /* rosso ossido (coerente con pitture rupestri) */
+
     -fx-background-color: #8E2F2F;
 
     -fx-text-fill: #F5E6D3;
@@ -97,4 +95,41 @@
 
     -fx-scale-x: 1.05;
     -fx-scale-y: 1.05;
+}
+/*
+
+#back-button{
+    -fx-background-color: linear-gradient(#6a2b18, #1d0703);
+    -fx-alignment: center;
+    -fx-text-fill: #e8bf82;
+    -fx-font: bold 22px "Montserrat";
+    -fx-cursor: hand;
+    -fx-background-radius: 20;
+    -fx-border-radius: 30px;
+
+    -fx-pref-width: 245px;
+    -fx-min-height: 58px;
+    -fx-effect: dropshadow(three-pass-box, black, 15, 0, 0, 3);
+
+    -fx-scale-x: 1.0;
+    -fx-scale-y: 1.0;
+    -fx-translate-y: 0px;
+
+}
+
+#back-button:hover{
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+    -fx-translate-y: -2px;
+
+
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.8), 20, 0, 0, 5);
+}
+*/
+
+
+
+
+.root{
+    -fx-background-color: black;
 }

@@ -1,0 +1,92 @@
+.root-pane {
+    /* Un gradiente radiale che crea un effetto "luce di candela" al centro */
+    -fx-background-color: radial-gradient(center 50% 50%, radius 80%, #3b2a1a, #0b0705);
+}
+
+.lobby-card {
+    /* Gradiente pergamena scura / legno intagliato */
+    -fx-background-color: linear-gradient(to bottom right, rgba(34, 21, 14, 0.95), rgba(17, 9, 5, 0.98));
+
+    -fx-background-radius: 20px;
+    -fx-border-radius: 20px;
+
+    -fx-border-color: linear-gradient(to bottom, #c49a6c, #5a3e2b);
+    -fx-border-width: 2.5px;
+
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.8), 30, 0, 0, 15);
+}
+
+.lobby-title {
+    -fx-font-family: "Montserrat", "System";
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: linear-gradient(to bottom, #ffffff, #e6c28b, #b38649);
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.9), 4, 0, 1, 2);
+    -fx-padding: 0 0 15 0; /* Spazio sotto il titolo */
+}
+
+
+.input-field {
+    /* Sfondo incavato scuro */
+    -fx-background-color: #1a100a;
+    -fx-text-fill: #fff8dc;
+    -fx-prompt-text-fill: #8a643c;
+
+    -fx-font-family: "Montserrat", "System";
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+
+    -fx-border-color: #5a3e2b;
+    -fx-border-width: 1.5px;
+
+    -fx-padding: 12px 15px;
+    /* Ombra interna per dare il senso di profondità */
+    -fx-effect: innershadow(three-pass-box, rgba(0,0,0,0.8), 10, 0, 0, 3);
+}
+
+.input-field:focused {
+    -fx-background-color: #24160e;
+    -fx-border-color: #ffd79e;
+    -fx-prompt-text-fill: transparent;
+}
+
+
+.error-label {
+    -fx-font-family: "Montserrat", "System";
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ff4c4c; /* Rosso vivo */
+    -fx-effect: dropshadow(one-pass-box, rgba(0,0,0,0.8), 2, 0, 0, 1);
+}
+
+.btn-create {
+    -fx-background-color: linear-gradient(to bottom, #a97142, #5a3e2b);
+    -fx-text-fill: #fff8dc;
+    -fx-font-family: "Montserrat", "System";
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-padding: 10px 15px;
+    -fx-cursor: hand;
+
+    -fx-border-color: linear-gradient(to bottom, #ffd79e, #a97142);
+    -fx-border-width: 1.5px;
+
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.4), 6, 0, 0, 3);
+}
+
+.btn-create:hover {
+    -fx-background-color: linear-gradient(to bottom, #c58957, #6e4c35);
+    -fx-text-fill: #ffffff;
+    -fx-border-color: #ffffff;
+}
+
+.btn-create:pressed {
+    -fx-background-color: linear-gradient(to bottom, #422917, #21130a);
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.6), 2, 0, 0, 1);
+}

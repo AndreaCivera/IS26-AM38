@@ -2,6 +2,7 @@ package it.polimi.ingsw.am38.gui.FormMenuView;
 
 import it.polimi.ingsw.am38.gui.GameView;
 import javafx.animation.*;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
@@ -24,42 +25,30 @@ public class FormMenuView implements GameView {
 
         root = new StackPane();
 
-        // 🖼️ BACKGROUND
-        Image bg = new Image(
-                getClass().getResourceAsStream(
-                        "/it/polimi/ingsw/am38/backgrounds/menu.jpg"
-                )
-        );
-
-        ImageView background = new ImageView(bg);
+        // Sfondo
+        ImageView background = new ImageView(new Image(
+                getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/menu.jpg")
+        ));
         background.setPreserveRatio(false);
         background.fitWidthProperty().bind(root.widthProperty());
         background.fitHeightProperty().bind(root.heightProperty());
 
-        // 🌑 OVERLAY
+        // Overlay scuro (Stile spostato completamente nel CSS!)
         Region overlay = new Region();
-        overlay.setStyle("-fx-background-color: rgba(0,0,0,0.55);");
+        overlay.getStyleClass().add("dark-overlay");
         overlay.prefWidthProperty().bind(root.widthProperty());
         overlay.prefHeightProperty().bind(root.heightProperty());
 
-        // ✨ PARTICELLE / PEDINE
+        // Particelle (Totem)
         Pane particlesLayer = createFloatingTotems();
 
-        // 📜 MENU BOX
-        VBox menuBox = new VBox(20);
+        // Box di Menu (Le dimensioni e i limiti ora sono gestiti nel CSS)
+        VBox menuBox = new VBox(22); // Spaziatura leggermente aumentata per respirare
+        menuBox.getStyleClass().add("menu-box");
         menuBox.setAlignment(Pos.CENTER);
-        menuBox.setPadding(new Insets(30));
-        menuBox.setMaxWidth(320);
+        menuBox.setPadding(new Insets(40, 35, 40, 35));
 
-        menuBox.setStyle(
-                "-fx-background-color: rgba(255,255,255,0.08);" +
-                        "-fx-background-radius: 20;" +
-                        "-fx-border-color: #c49a6c;" +
-                        "-fx-border-radius: 20;" +
-                        "-fx-border-width: 2;"
-        );
-
-        // 🎮 BOTTONI
+        // Creazione Bottoni
         Button btnCreate = createButton("CREATE LOBBY");
         btnCreate.setOnAction(e -> controller.handleCreateLobby());
 
@@ -74,92 +63,100 @@ public class FormMenuView implements GameView {
 
         menuBox.getChildren().addAll(btnCreate, btnJoin, btnGet, btnBack);
 
+        // Composizione Scena
         root.getChildren().addAll(background, overlay, particlesLayer, menuBox);
+
+        root.getStylesheets().add(getClass().getResource(
+                "/it/polimi/ingsw/am38/styles/FormMenuStyle.css"
+        ).toExternalForm());
 
         playIntro(menuBox);
     }
 
-    // 🎯 BOTTONI
     private Button createButton(String text) {
-
         Button button = new Button(text);
-        button.setMaxWidth(Double.MAX_VALUE);
+        button.getStyleClass().add("button");
+        button.setMaxWidth(Double.MAX_VALUE); // Permette al bottone di riempire la larghezza del menu-box
 
-        button.setStyle(
-                "-fx-background-color: linear-gradient(#a97142, #5a3e2b);" +
-                        "-fx-text-fill: #fff8dc;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-background-radius: 10;" +
-                        "-fx-padding: 12;"
-        );
+        // Bagliore extra all'hover (coerente con i colori dorati del CSS)
+        DropShadow glow = new DropShadow(15, Color.web("#ffd79e"));
 
-        DropShadow glow = new DropShadow(12, Color.web("#c49a6c"));
-
-        ScaleTransition scale = new ScaleTransition(Duration.millis(150), button);
-        scale.setToX(1.08);
-        scale.setToY(1.08);
+        // Animazione di zoom fluida
+        ScaleTransition scale = new ScaleTransition(Duration.millis(120), button);
 
         button.setOnMouseEntered(e -> {
             button.setEffect(glow);
+            scale.setFromX(button.getScaleX());
+            scale.setFromY(button.getScaleY());
+            scale.setToX(1.04);
+            scale.setToY(1.04);
             scale.playFromStart();
         });
 
         button.setOnMouseExited(e -> {
-            button.setEffect(null);
-            button.setScaleX(1);
-            button.setScaleY(1);
+            button.setEffect(null); // Ritorna all'effetto DropShadow di default del CSS
+            scale.setFromX(button.getScaleX());
+            scale.setFromY(button.getScaleY());
+            scale.setToX(1.0);
+            scale.setToY(1.0);
+            scale.playFromStart();
         });
 
         return button;
     }
 
-    // ✨ PEDINE FLOATING
     private Pane createFloatingTotems() {
 
         Pane pane = new Pane();
+        pane.setMouseTransparent(true);
+
+        pane.prefWidthProperty().bind(root.widthProperty());
+        pane.prefHeightProperty().bind(root.heightProperty());
+
         Random random = new Random();
 
-        for (int i = 0; i < 10; i++) {
+        Platform.runLater(() -> {
+            double screenWidth = pane.getWidth();
+            double screenHeight = pane.getHeight();
 
-            Circle totem = new Circle(6 + random.nextInt(8));
-            totem.setFill(Color.rgb(200, 160, 100, 0.25));
+            for (int i = 0; i < 12; i++) {
 
-            totem.setLayoutX(random.nextDouble() * 800);
-            totem.setLayoutY(random.nextDouble() * 600);
+                Circle totem = new Circle(6 + random.nextInt(8));
+                totem.setFill(Color.rgb(196, 154, 108, 0.20));
 
-            pane.getChildren().add(totem);
+                totem.setLayoutX(random.nextDouble() * screenWidth);
+                totem.setLayoutY(random.nextDouble() * screenHeight);
 
-            TranslateTransition move = new TranslateTransition(
-                    Duration.seconds(6 + random.nextInt(6)), totem
-            );
+                pane.getChildren().add(totem);
 
-            move.setByY(-80 - random.nextInt(80));
-            move.setAutoReverse(true);
-            move.setCycleCount(Animation.INDEFINITE);
-            move.play();
+                TranslateTransition move = new TranslateTransition(
+                        Duration.seconds(6 + random.nextInt(6)), totem
+                );
+                move.setByY(-80 - random.nextInt(80));
+                move.setAutoReverse(true);
+                move.setCycleCount(Animation.INDEFINITE);
+                move.play();
 
-            RotateTransition rotate = new RotateTransition(
-                    Duration.seconds(10 + random.nextInt(10)), totem
-            );
-
-            rotate.setByAngle(360);
-            rotate.setCycleCount(Animation.INDEFINITE);
-            rotate.play();
-        }
+                RotateTransition rotate = new RotateTransition(
+                        Duration.seconds(10 + random.nextInt(10)), totem
+                );
+                rotate.setByAngle(360);
+                rotate.setCycleCount(Animation.INDEFINITE);
+                rotate.play();
+            }
+        });
 
         return pane;
     }
 
-    // 🎬 ANIMAZIONE ENTRATA
     private void playIntro(VBox box) {
-
         box.setOpacity(0);
         box.setTranslateY(40);
 
-        FadeTransition fade = new FadeTransition(Duration.seconds(1), box);
+        FadeTransition fade = new FadeTransition(Duration.seconds(0.8), box);
         fade.setToValue(1);
 
-        TranslateTransition slide = new TranslateTransition(Duration.seconds(1), box);
+        TranslateTransition slide = new TranslateTransition(Duration.seconds(0.8), box);
         slide.setToY(0);
 
         new ParallelTransition(fade, slide).play();

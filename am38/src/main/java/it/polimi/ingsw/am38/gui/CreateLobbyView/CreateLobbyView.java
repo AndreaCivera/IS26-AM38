@@ -3,13 +3,16 @@ package it.polimi.ingsw.am38.gui.CreateLobbyView;
 import it.polimi.ingsw.am38.gui.GameView;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
+import javafx.animation.ParallelTransition;
 import javafx.animation.ScaleTransition;
+import javafx.animation.TranslateTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.layout.*;
-import javafx.scene.paint.*;
+import javafx.scene.paint.Color;
 import javafx.util.Duration;
 
 public class CreateLobbyView implements GameView {
@@ -19,12 +22,17 @@ public class CreateLobbyView implements GameView {
     public CreateLobbyView(CreateLobbyController controller) {
 
         root = new StackPane();
-        Pane background = createBackground();
+        root.getStyleClass().add("root-pane");
 
-        VBox card = new VBox(15);
+        root.getStylesheets().add(getClass().getResource(
+                "/it/polimi/ingsw/am38/styles/CreateLobbyStyle.css"
+        ).toExternalForm());
+
+        VBox card = new VBox(18);
         card.setAlignment(Pos.CENTER);
-        card.setPadding(new Insets(30));
-        card.setMaxWidth(350);
+        card.setPadding(new Insets(40));
+        card.setMaxWidth(420);
+        card.setMaxHeight(400);
         card.getStyleClass().add("lobby-card");
 
         Label title = new Label("CREATE GAME");
@@ -36,6 +44,8 @@ public class CreateLobbyView implements GameView {
         Label errorLabel = new Label();
         errorLabel.getStyleClass().add("error-label");
 
+
+        // Bottoni
         Button confirm = createButton("Confirm");
         Button back = createButton("Back");
         Button menu = createButton("Main Menu");
@@ -43,39 +53,26 @@ public class CreateLobbyView implements GameView {
         confirm.setOnAction(e ->
                 controller.handleCreateGame(tfNumero.getText(), tfGameName.getText())
         );
-
         back.setOnAction(e -> controller.handleMenuForm());
         menu.setOnAction(e -> controller.handleBackToMenu());
 
-        HBox buttons = new HBox(10, confirm, back, menu);
+
+        // Contenitore bottoni
+        HBox buttons = new HBox(15, confirm, back, menu);
         buttons.setAlignment(Pos.CENTER);
 
         card.getChildren().addAll(title, tfNumero, tfGameName, errorLabel, buttons);
-        root.getChildren().addAll(background, card);
+        root.getChildren().add(card);
 
-        playFadeIn(card);
-    }
-
-    private Pane createBackground() {
-        Pane pane = new Pane();
-
-        pane.setBackground(new Background(new BackgroundFill(
-                new LinearGradient(
-                        0, 0, 1, 1, true, CycleMethod.NO_CYCLE,
-                        new Stop(0, Color.web("#3b2a1a")),
-                        new Stop(1, Color.web("#c49a6c"))
-                ),
-                null,
-                null
-        )));
-
-        return pane;
+        playIntro(card);
     }
 
     private TextField createField(String placeholder) {
         TextField tf = new TextField();
         tf.setPromptText(placeholder);
         tf.getStyleClass().add("input-field");
+        // Toglie il focus automatico all'apertura per non nascondere il placeholder
+        tf.setFocusTraversable(false);
         return tf;
     }
 
@@ -83,26 +80,41 @@ public class CreateLobbyView implements GameView {
         Button b = new Button(text);
         b.getStyleClass().add("btn-create");
 
-        ScaleTransition hover = new ScaleTransition(Duration.millis(150), b);
-        hover.setToX(1.08);
-        hover.setToY(1.08);
-        hover.setInterpolator(Interpolator.EASE_BOTH);
+        ScaleTransition hover = new ScaleTransition(Duration.millis(120), b);
+        DropShadow glow = new DropShadow(15, Color.web("#ffd79e"));
 
-        b.setOnMouseEntered(e -> hover.playFromStart());
+        b.setOnMouseEntered(e -> {
+            b.setEffect(glow);
+            hover.setFromX(b.getScaleX());
+            hover.setFromY(b.getScaleY());
+            hover.setToX(1.05); // Animazione più raffinata
+            hover.setToY(1.05);
+            hover.playFromStart();
+        });
+
         b.setOnMouseExited(e -> {
-            b.setScaleX(1);
-            b.setScaleY(1);
+            b.setEffect(null);
+            hover.setFromX(b.getScaleX());
+            hover.setFromY(b.getScaleY());
+            hover.setToX(1.0);
+            hover.setToY(1.0);
+            hover.playFromStart();
         });
 
         return b;
     }
 
-    private void playFadeIn(VBox node) {
+    private void playIntro(VBox node) {
         node.setOpacity(0);
+        node.setTranslateY(30);
 
-        FadeTransition ft = new FadeTransition(Duration.seconds(1), node);
+        FadeTransition ft = new FadeTransition(Duration.seconds(0.8), node);
         ft.setToValue(1);
-        ft.play();
+
+        TranslateTransition tt = new TranslateTransition(Duration.seconds(0.8), node);
+        tt.setToY(0);
+
+        new ParallelTransition(ft, tt).play();
     }
 
     @Override

@@ -25,24 +25,9 @@ import java.util.Random;
 
 public class MainMenuView implements GameView {
 
-    private static final String BACKGROUND_PATH =
-            "/it/polimi/ingsw/am38/backgrounds/menu.jpg";
-
     private static final String FONT_PATH =
             "/it/polimi/ingsw/am38/fonts/primitive.ttf";
 
-    private static final double BUTTON_WIDTH = 245;
-
-    // POSIZIONE FUOCO
-    private static final double FIRE_X_RATIO = 0.50;
-    private static final double FIRE_Y_RATIO = 0.88;
-
-    // GLOW RIDOTTO
-    private static final double GLOW_W_RATIO = 0.28;
-    private static final double GLOW_H_RATIO = 0.10;
-
-    // PARTICELLE
-    private static final int MAX_PARTICLES = 450;
 
     private final StackPane root;
     private final Random random = new Random();
@@ -52,43 +37,60 @@ public class MainMenuView implements GameView {
     public MainMenuView(MainMenuController controller) {
 
         root = new StackPane();
-        root.setStyle("-fx-background-color: black;");
+        root.getStyleClass().add("root");
 
         loadPrimitiveFont();
 
         ImageView background = createBackground();
+
         Pane light = createFireLightLayer();
+
         Pane particles = createParticlesLayer();
 
-        VBox menu = createMenu();
 
-        Button play = createButton("PLAY");
-        Button settings = createButton("SETTINGS");
-        Button shaman = createButton("SHAMAN");
-        Button credits = createButton("CREDITS");
+        // menu
+        VBox btnBox = createMenu();
 
-        play.setOnAction(e -> controller.handlePlay());
-        settings.setOnAction(e -> controller.handleSettings());
-        shaman.setOnAction(e -> controller.handleShamanDelirium());
-        credits.setOnAction(e -> controller.handleCredits());
+        Button playBtn = new Button("PLAY");
+        playBtn.getStyleClass().add("button");
+        playBtn.setFont(Font.font(primitiveFontFamily, FontWeight.BOLD, 18));
+        playBtn.setOnAction(e -> controller.handlePlay());
 
-        menu.getChildren().addAll(play, settings, credits);
+        Button settingsBtn = new Button("SETTINGS");
+        settingsBtn.getStyleClass().add("button");
+        settingsBtn.setFont(Font.font(primitiveFontFamily, FontWeight.BOLD, 18));
+        settingsBtn.setOnAction(e -> controller.handleSettings());
 
-        root.getChildren().addAll(background, light, particles, menu);
+        Button creditsBtn = new Button("CREDITS");
+        creditsBtn.setFont(Font.font(primitiveFontFamily, FontWeight.BOLD, 18));
+        creditsBtn.getStyleClass().add("button");
+        creditsBtn.setOnAction(e -> controller.handleCredits());
 
-        Platform.runLater(() -> playIntro(menu));
+        btnBox.getChildren().addAll(playBtn, settingsBtn, creditsBtn);
+
+        root.getChildren().addAll(background, light, particles, btnBox);
+
+        root.getStylesheets().add(getClass().getResource(
+                "/it/polimi/ingsw/am38/styles/MainMenuStyle.css"
+        ).toExternalForm());
+
+
+        //apply effect after Constructor has showed view
+        Platform.runLater(() -> playIntro(btnBox));
     }
 
-    // ---------------- BACKGROUND ----------------
     private ImageView createBackground() {
-        ImageView bg = new ImageView(new Image(getClass().getResourceAsStream(BACKGROUND_PATH)));
+        ImageView bg = new ImageView(
+                new Image(getClass().getResourceAsStream(
+                          "/it/polimi/ingsw/am38/backgrounds/menu.jpg")
+                )
+        );
         bg.setPreserveRatio(true);
         bg.fitWidthProperty().bind(root.widthProperty());
         bg.fitHeightProperty().bind(root.heightProperty());
         return bg;
     }
 
-    // ---------------- GLOW ----------------
     private Pane createFireLightLayer() {
 
         Pane layer = new Pane();
@@ -99,23 +101,18 @@ public class MainMenuView implements GameView {
 
         Ellipse glow = new Ellipse();
 
-        glow.radiusXProperty().bind(root.widthProperty().multiply(GLOW_W_RATIO));
-        glow.radiusYProperty().bind(root.heightProperty().multiply(GLOW_H_RATIO));
+        // 1. Applichiamo lo stile CSS per colore e ombra
+        glow.getStyleClass().add("fire-glow");
 
-        glow.centerXProperty().bind(root.widthProperty().multiply(FIRE_X_RATIO));
-        glow.centerYProperty().bind(root.heightProperty().multiply(FIRE_Y_RATIO).subtract(30));
+        // 2. I BINDING RESTANO IN JAVA (Il CSS non fa calcoli dinamici di layout)
+        glow.radiusXProperty().bind(root.widthProperty().multiply(0.15));
+        glow.radiusYProperty().bind(root.heightProperty().multiply(0.10));
+        glow.centerXProperty().bind(root.widthProperty().multiply(0.5).subtract(25));
+        glow.centerYProperty().bind(root.heightProperty().multiply(0.88).subtract(30));
 
-        glow.setFill(Color.rgb(255, 140, 50, 0.15));
-
-        DropShadow ds = new DropShadow();
-        ds.setColor(Color.rgb(255, 120, 40, 0.6));
-        ds.setRadius(40);
-        ds.setSpread(0.12);
-        glow.setEffect(ds);
-
-        // animazione fuoco
-        FadeTransition flicker = new FadeTransition(Duration.seconds(1.3), glow);
-        flicker.setFromValue(0.6);
+        // 3. L'ANIMAZIONE RESTA IN JAVA (Il CSS di JavaFX non ha @keyframes)
+        FadeTransition flicker = new FadeTransition(Duration.seconds(0.3), glow);
+        flicker.setFromValue(0.7);
         flicker.setToValue(0.9);
         flicker.setCycleCount(Animation.INDEFINITE);
         flicker.setAutoReverse(true);
@@ -126,7 +123,7 @@ public class MainMenuView implements GameView {
         return layer;
     }
 
-    // ---------------- PARTICELLE ----------------
+    // PARTICLES
     private Pane createParticlesLayer() {
 
         Pane layer = new Pane();
@@ -148,12 +145,12 @@ public class MainMenuView implements GameView {
 
         if (layer.getWidth() < 1) return;
 
-        if (layer.getChildren().size() > MAX_PARTICLES) {
+        if (layer.getChildren().size() > 450) {
             layer.getChildren().remove(0);
         }
 
-        double baseX = layer.getWidth() * FIRE_X_RATIO;
-        double baseY = layer.getHeight() * FIRE_Y_RATIO;
+        double baseX = layer.getWidth() * 0.50;
+        double baseY = layer.getHeight() * 0.88;
 
         Circle p = new Circle(2 + random.nextDouble() * 3);
 
@@ -162,7 +159,7 @@ public class MainMenuView implements GameView {
 
         DropShadow glow;
 
-        // 🔥 FUOCO STANDARD
+        // red
         if (type < 0.6) {
             color = Color.rgb(
                     240 + random.nextInt(15),
@@ -172,7 +169,7 @@ public class MainMenuView implements GameView {
             );
             glow = new DropShadow(10, Color.rgb(255, 120, 40, 0.4));
 
-            // 🔵 MAGIA BLU
+            // blue
         } else if (type < 0.85) {
             color = Color.rgb(
                     80 + random.nextInt(50),
@@ -182,7 +179,7 @@ public class MainMenuView implements GameView {
             );
             glow = new DropShadow(12, Color.rgb(80, 180, 255, 0.7));
 
-            // 🟣 MAGIA VIOLA
+            // violet
         } else {
             color = Color.rgb(
                     180 + random.nextInt(40),
@@ -222,7 +219,6 @@ public class MainMenuView implements GameView {
         pt.play();
     }
 
-    // ---------------- MENU ----------------
     private VBox createMenu() {
 
         VBox box = new VBox(18);
@@ -231,41 +227,6 @@ public class MainMenuView implements GameView {
         box.setTranslateY(60);
 
         return box;
-    }
-
-    private Button createButton(String text) {
-
-        Button b = new Button(text);
-        b.setPrefWidth(BUTTON_WIDTH);
-        b.setMinHeight(58);
-
-        b.setFont(Font.font(primitiveFontFamily, FontWeight.BOLD, 18));
-
-        DropShadow shadow = new DropShadow(15, Color.BLACK);
-        shadow.setOffsetY(3);
-        b.setEffect(shadow);
-
-        applyStyle(b);
-
-        b.setOnMouseEntered(e -> {
-            b.setScaleX(1.05);
-            b.setScaleY(1.05);
-        });
-
-        b.setOnMouseExited(e -> {
-            b.setScaleX(1);
-            b.setScaleY(1);
-        });
-
-        return b;
-    }
-
-    private void applyStyle(Button b) {
-        b.setStyle(
-                "-fx-background-color: linear-gradient(#6a2b18, #1d0703);" +
-                        "-fx-text-fill: #e8bf82;" +
-                        "-fx-background-radius: 20;"
-        );
     }
 
     // ---------------- INTRO ----------------

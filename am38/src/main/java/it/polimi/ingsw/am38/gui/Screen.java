@@ -14,5 +14,5 @@ public enum Screen {
     BOARD_GAME,
     END_GAME,
     SCOREBOARD,
-    LOBBY_DETAILS,
+    LOBBY_DETAILS
 }
