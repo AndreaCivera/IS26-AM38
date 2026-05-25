@@ -3,9 +3,10 @@ package it.polimi.ingsw.am38.gui.boardGame;
 import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.gui.GuiContext;
-import it.polimi.ingsw.am38.gui.GuiFrontend;
 import it.polimi.ingsw.am38.gui.GuiRouter;
 import it.polimi.ingsw.am38.gui.Screen;
+import it.polimi.ingsw.am38.gui.observablemodel.GameStateObservable;
+import javafx.beans.property.StringProperty;
 
 import java.util.List;
 
@@ -21,41 +22,63 @@ public class BoardGameController {
         this.server = router.getConnectionToServer();
     }
 
-    /*
-    public void handlePickCard(List<CardDTO> characters, List<CardDTO> buildings) {
-        server.chooseCard(characters, buildings);
+    // =========================
+    // ✅ ACCESSO AL MODEL
+    // =========================
+    public GameStateObservable getGameState() {
+        return guiContext.getGameStateObservable();
     }
 
+    // =========================
+    // ✅ BINDING UTILI UI
+    // =========================
 
-    public void handlePlaceTotem(String position) {
+    public StringProperty playerNameProperty() {
+        return guiContext.totemProperty()
+                .map(t -> t != null ? t.getPlayerName() : "");
+    }
+
+    public StringProperty scoreProperty() {
+        // esempio semplice (puoi migliorarlo)
+        return guiContext.gameNameProperty();
+    }
+
+    // =========================
+    // ✅ AZIONI UTENTE
+    // =========================
+
+    public void handlePickCard(List<CardDTO> chosenCards) {
+        server.chooseCard(chosenCards);
+    }
+
+    public void handlePlaceTotem(int position) {
         server.setPosition(position);
     }
 
-    // ✅ SHOW BOARD (qui NON stampi, la view legge dal context)
-    public void refreshBoard() {
-        // la GUI dovrebbe leggere da context.getVirtualGameState()
-        // quindi basta chiamare repaint/refresh della view
-    }
-
-    // ✅ SHOW PLAYER (la GUI usa i dati, non stampa)
-    public void selectPlayer(String playerName) {
-        context.setSelectedPlayer(playerName); // devi avere questo campo nel context
-    }
-
-    // ✅ READY (deriva da handleReady)
     public void handleReady() {
         server.readyToPlay();
     }
 
-    // ✅ BACK TO MENU
     public void handleExitGame() {
         router.navigateTo(Screen.MAIN_MENU);
     }
 
-    // ✅ SHOW PLAYERS LOBBY (opzionale)
     public void handleShowPlayers() {
         server.showPlayersInLobby();
     }
 
- */
+    // =========================
+    // ✅ HELPERS PER VIEW
+    // =========================
+
+    public boolean isMyTurn() {
+        return !getGameState().getTotemsOrder().isEmpty()
+                && guiContext.isMyTotem(
+                getGameState().getTotemsOrder().get(0).toModel()
+        );
+    }
+
+    public int getCurrentRound() {
+        return guiContext.roundNumberProperty().get();
+    }
 }

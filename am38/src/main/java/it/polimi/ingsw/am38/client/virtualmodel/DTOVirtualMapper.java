@@ -144,12 +144,9 @@ public class DTOVirtualMapper {
         return new VirtualPlayerHand(
                 convertTo(playerHandDTO.totem()),
                 new VirtualScoringTable(
-                        convertTo(playerHandDTO.modifiers()),
                         new FoodPoint(playerHandDTO.foodPoints()),
                         new PrestigePoint(playerHandDTO.prestigePoints()),
-                        playerHandDTO.charactersByType(),
-                        playerHandDTO.inventionsByType(),
-                        playerHandDTO.buildingDiscountPoints()
+                        playerHandDTO.charactersByType()
                         )
         );
     }
@@ -157,12 +154,9 @@ public class DTOVirtualMapper {
     public static VirtualScoringTable convertTo(ScoringTableDTO scoringTableDTO) {
 
         return new VirtualScoringTable(
-                convertTo(scoringTableDTO.modifiers()),
                 scoringTableDTO.foodPoints(),
                 scoringTableDTO.prestigePoints(),
-                scoringTableDTO.numOfCharacters(),
-                scoringTableDTO.numOfInventions(),
-                scoringTableDTO.buildingDiscountPoints()
+                scoringTableDTO.numOfCharacters()
         );
     }
 

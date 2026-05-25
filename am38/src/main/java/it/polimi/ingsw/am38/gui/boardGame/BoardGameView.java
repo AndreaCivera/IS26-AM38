@@ -1,6 +1,10 @@
 package it.polimi.ingsw.am38.gui.boardGame;
 
+import it.polimi.ingsw.am38.gui.CardView;
 import it.polimi.ingsw.am38.gui.GameView;
+import it.polimi.ingsw.am38.gui.observablemodel.*;
+import it.polimi.ingsw.am38.model.card.CardId;
+import javafx.collections.ListChangeListener;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
@@ -10,151 +14,195 @@ import javafx.scene.layout.*;
 import java.util.Objects;
 
 public class BoardGameView implements GameView {
-    /*
-        private final BorderPane root;
 
-        private final HBox upperRow;
-        private final HBox biddingTrail;
-        private final HBox bottomRow;
+    private final BorderPane root;
 
-        prive final VBox playerStats;
+    private final HBox upperRow;
+    private final HBox biddingTrail;
+    private final HBox bottomRow;
 
-        private final BoardGameController controller;
+    private final VBox playerStats;
 
-        public BoardGameView(BoardGameController controller) {
-            this.controller = controller;
+    private final BoardGameController controller;
 
-            root = new BorderPane();
-            root.setPadding(new Insets(20));
+    public BoardGameView(BoardGameController controller) {
+        this.controller = controller;
 
-            // ✅ inizializzazione contenitori
-            upperRow = new HBox(15);
-            biddingTrail = new HBox(30);
-            bottomRow = new HBox(15);
-            playerStats = new VBox(10);
+        root = new BorderPane();
+        root.setPadding(new Insets(20));
 
-            setupLayout();
-            applyStyles();
+        upperRow = new HBox(15);
+        biddingTrail = new HBox(30);
+        bottomRow = new HBox(15);
+        playerStats = new VBox(10);
+
+        setupLayout();
+        applyStyles();
+        bindView(); // 🔥 NUOVO
+    }
+
+    // ======================
+    // ✅ LAYOUT
+    // ======================
+    private void setupLayout() {
+
+        upperRow.setAlignment(Pos.CENTER);
+        biddingTrail.setAlignment(Pos.CENTER);
+        bottomRow.setAlignment(Pos.CENTER);
+
+        VBox centerTable = new VBox(40);
+        centerTable.setAlignment(Pos.CENTER);
+        centerTable.getChildren().addAll(
+                upperRow,
+                biddingTrail,
+                bottomRow
+        );
+
+        root.setCenter(centerTable);
+
+        Label title = new Label("Player Info");
+        Label playerName = new Label();
+        Label score = new Label();
+
+        // 🔥 binding example (se hai Get nel controller)
+        playerName.textProperty().bind(controller.playerNameProperty());
+        score.textProperty().bind(controller.scoreProperty());
+
+        playerStats.getChildren().addAll(title, playerName, score);
+        playerStats.setAlignment(Pos.TOP_CENTER);
+
+        root.setRight(playerStats);
+    }
+
+    // ======================
+    // ✅ BINDINGS (🔥 CORE)
+    // ======================
+    private void bindView() {
+
+        GameStateObservable gameState = controller.getGameState();
+
+        // ------------------
+        // UPPER ROW
+        // ------------------
+        gameState.cardOnBoardProperty().addListener((obs, oldVal, newVal) -> {
+            rebuildUpperRow();
+        });
+
+        // ------------------
+        // BOTTOM ROW
+        // ------------------
+        gameState.cardOnBoardProperty().addListener((obs, oldVal, newVal) -> {
+            rebuildBottomRow();
+        });
+
+        // ------------------
+        // BIDDING TRAIL
+        // ------------------
+        gameState.biddingTrailProperty().addListener((obs, oldVal, newVal) -> {
+            rebuildBiddingTrail();
+        });
+
+        // anche per aggiornamenti interni alla lista
+        if (gameState.getBiddingTrail() != null) {
+            gameState.getBiddingTrail().getBiddingCells()
+                    .addListener((ListChangeListener<?>) change -> rebuildBiddingTrail());
         }
+    }
 
-        // ✅ LAYOUT
-        private void setupLayout() {
+    // ======================
+    // ✅ RENDER METHODS
+    // ======================
 
-            upperRow.setAlignment(Pos.CENTER);
-            biddingTrail.setAlignment(Pos.CENTER);
-            bottomRow.setAlignment(Pos.CENTER);
+    private void rebuildUpperRow() {
+        upperRow.getChildren().clear();
 
-            // ✅ tavolo centrale
-            VBox centerTable = new VBox(40);
-            centerTable.setAlignment(Pos.CENTER);
-            centerTable.getChildren().addAll(
-                    upperRow,
-                    biddingTrail,
-                    bottomRow
-            );
+        UpperRowObservable row =
+                controller.getGameState()
+                        .getCardOnBoard()
+                        .getUpperRow();
 
-            root.setCenter(centerTable);
+        if (row == null) return;
 
-            // ✅ pannello laterale player
-            Label title = new Label("Player Info");
+        row.getBuildings().forEach(card ->
+                upperRow.getChildren().add(createCardNode(card)));
 
-            Label playerName = new Label("Name: ");
-            Label score = new Label("Score: ");
+        row.getCharacters().forEach(card ->
+                upperRow.getChildren().add(createCardNode(card)));
 
-            playerStats.getChildren().addAll(
-                    title,
-                    playerName,
-                    score
-            );
+        row.getEvents().forEach(card ->
+                upperRow.getChildren().add(createCardNode(card)));
+    }
 
-            playerStats.setAlignment(Pos.TOP_CENTER);
-            root.setRight(playerStats);
-        }
+    private void rebuildBottomRow() {
+        bottomRow.getChildren().clear();
 
-        // ✅ STILE
-        private void applyStyles() {
-            root.getStyleClass().add("game-board");
-            upperRow.getStyleClass().add("card-row");
-            bottomRow.getStyleClass().add("card-row");
-            biddingTrail.getStyleClass().add("bidding-trail");
+        BottomRowObservable row =
+                controller.getGameState()
+                        .getCardOnBoard()
+                        .getBottomRow();
 
-            root.getStylesheets().add(
-                    Objects.requireNonNull(
-                            getClass().getResource(
-                                    "/it/polimi/ingsw/am38/styles/BoardStyle.css"
-                            )
-                    ).toExternalForm()
-            );
-        }
+        if (row == null) return;
 
-        // ======================
-        // ✅ UPPER ROW
-        // ======================
+        row.getBuildings().forEach(card ->
+                bottomRow.getChildren().add(createCardNode(card)));
 
-        public void addCardToUpperRow(Parent cardNode) {
-            upperRow.getChildren().add(cardNode);
-        }
+        row.getCharacters().forEach(card ->
+                bottomRow.getChildren().add(createCardNode(card)));
 
-        public void clearUpperRow() {
-            upperRow.getChildren().clear();
-        }
+        row.getEvents().forEach(card ->
+                bottomRow.getChildren().add(createCardNode(card)));
+    }
 
-        // ======================
-        // ✅ BOTTOM ROW
-        // ======================
+    private void rebuildBiddingTrail() {
+        biddingTrail.getChildren().clear();
 
-        public void addCardToBottomRow(Parent cardNode) {
-            bottomRow.getChildren().add(cardNode);
-        }
+        BiddingTrailObservable trail =
+                controller.getGameState().getBiddingTrail();
 
-        public void clearBottomRow() {
-            bottomRow.getChildren().clear();
-        }
+        if (trail == null) return;
 
-        // ======================
-        // ✅ BIDDING TRAIL
-        // ======================
+        trail.getBiddingCells().forEach(cell ->
+                biddingTrail.getChildren().add(
+                        createBiddingNode(cell)
+                )
+        );
+    }
 
-        public void addToBiddingTrail(Parent node) {
-            biddingTrail.getChildren().add(node);
-        }
+    // ======================
+    // ✅ NODE FACTORY
+    // ======================
+    private Parent createCardNode(CardId cardId) {
+        return new CardView(cardId);
+    }
 
-        public void clearBiddingTrail() {
-            biddingTrail.getChildren().clear();
-        }
+    private Parent createBiddingNode(BiddingCellObservable cell) {
+        // TODO: render cella con posizione + totem
+        return new Label("Pos: " + cell.getPosition());
+    }
 
-        // ======================
-        // ✅ REFRESH COMPLETO (IMPORTANTISSIMO)
-        // ======================
+    // ======================
+    // ✅ STILE
+    // ======================
+    private void applyStyles() {
+        root.getStyleClass().add("game-board");
+        upperRow.getStyleClass().add("card-row");
+        bottomRow.getStyleClass().add("card-row");
+        biddingTrail.getStyleClass().add("bidding-trail");
 
-        public void refresh() {
+        root.getStylesheets().add(
+                Objects.requireNonNull(
+                        getClass().getResource(
+                                "/it/polimi/ingsw/am38/styles/BoardStyle.css"
+                        )
+                ).toExternalForm()
+        );
+    }
 
-            clearUpperRow();
-            clearBottomRow();
-            clearBiddingTrail();
-
-            // 👉 QUI in futuro leggerai dal context tramite controller
-            // esempio:
-            // VirtualGameState state = controller.getGameState();
-            // e ridisegni tutto
-        }
-
-        // ======================
-        // ✅ UTILITY
-        // ======================
-
-        public void clearAll() {
-            upperRow.getChildren().clear();
-            bottomRow.getChildren().clear();
-            biddingTrail.getChildren().clear();
-        }
-
-        // ======================
-        // ✅ ROOT
-        // ======================
-    */
+    // ======================
+    // ✅ ROOT
+    // ======================
     @Override
     public Parent getRoot() {
-        return null;
+        return root; // ✅ FIX BUG
     }
 }

@@ -11,6 +11,10 @@ public class FoodPoint extends Currency {
     }
 
     public void add(FoodPoint foodPoint) {
-        foodValue += foodPoint.getValue();
+        int newValue = foodValue + foodPoint.getValue();
+        if (newValue < 0) {
+            throw new IllegalArgumentException("Food point value cannot be negative");
+        }
+        foodValue = newValue;
     }
 }

@@ -1,13 +1,12 @@
 package it.polimi.ingsw.am38.gui;
 
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
-
 import it.polimi.ingsw.am38.client.view.ClientFrontend;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.client.virtualmodel.*;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.gui.observablemodel.TotemObservable;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.model.card.CardId;
 import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
@@ -17,7 +16,6 @@ import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -31,113 +29,163 @@ public class GuiFrontend implements ClientFrontend {
         this.guiContext = guiRouter.getGuiContext();
     }
 
+    // =============================
+    // UTILITY FX THREAD
+    // =============================
+    private void runFx(Runnable action) {
+        if (Platform.isFxApplicationThread()) {
+            action.run();
+        } else {
+            Platform.runLater(action);
+        }
+    }
+
     // ==========================================
-    // 1. CAMBI DI SCENA PRINCIPALI
+    // 1. CAMBI DI SCENA
     // ==========================================
 
     @Override
     public void onStartGame(VirtualGameState gameState) {
-        guiContext.setVirtualGameState(gameState);
-        Platform.runLater(() -> guiRouter.navigateTo(Screen.BOARD_GAME));
-    }
-
-    @Override
-    public void onConnectionToLobby(List<GameParameters> gameParameters) {
-        // Puoi salvare i parametri nel GuiContext se ti servono
-        guiContext.setAvailableGames(gameParameters);
-        Platform.runLater(() -> guiRouter.navigateTo(Screen.JOIN_LOBBY));
-    }
-
-    // ==========================================
-    // 2. AGGIORNAMENTI DELLO STATO DI GIOCO
-    // ==========================================
-
-    @Override
-    public void onSetPosition(VirtualTotem totem, Integer position) {
-        guiContext.setPosition(position, totem);
-        guiContext.refreshState();
-    }
-
-    @Override
-    public void onRoundEnded(Integer roundNumber) {
-        guiContext.setRoundNumber(roundNumber);
-        //guiContext.refreshState();
-    }
-
-    @Override
-    public void onNewPlayerConnected(VirtualTotem totem) {
-        guiContext.refreshState();
-    }
-
-    @Override
-    public void onNewPlayerState(PlayerState playerState, VirtualTotem totem) {
-        guiContext.refreshState();
-    }
-
-    @Override
-    public void onPlayerReconnected(VirtualTotem totem) {
-        guiContext.refreshState();
-        showInfoAlert("Riconnessione", totem.getPlayerName() + " si è riconnesso!");
-    }
-
-    // ==========================================
-    // 3. EVENTI TRANSIENTI (UI INTERNA)
-    // ==========================================
-
-    @Override
-    public void onEventApplied(List<EventEffect> events, CardId cardId) {
-        guiContext.refreshState();
-        // Come per le carte, puoi creare una property "eventToAnimateProperty"
-        // nel GuiContext che il controller ascolterà per fare animazioni speciali.
-    }
-
-    // ==========================================
-    // 4. FINE PARTITA E CLASSIFICHE
-    // ==========================================
-
-    @Override
-    public void onEndGame(Integer roundNumber, ScoringResultsDTO scoringResults) {
-        guiContext.setRoundNumber(roundNumber);
-        guiContext.setRunning(false);
-        guiContext.refreshState();
-
-        // Puoi creare una Screen.LEADERBOARD e navigarci, o mostrare i risultati
-        // salvandoli in una property del GuiContext.
-        Platform.runLater(() -> {
-            // guiRouter.navigateTo(Screen.END_GAME);
-            showInfoAlert("Fine Partita", "La partita è terminata! Controlla i risultati.");
+        runFx(() -> {
+            guiContext.getGameStateObservable().setModel(gameState);
+            guiRouter.navigateTo(Screen.BOARD_GAME);
         });
     }
 
     @Override
-    public void onChooseCard(VirtualTotem totem, List<CardId> cards, Integer newFoodPoint, Integer newPrestigePoint) {
-        guiContext.refreshState(); // Aggiorno eventuali cambi a terra fatti dal server
+    public void onConnectionToLobby(List<GameParameters> gameParameters) {
+        runFx(() -> {
+            guiContext.setAvailableGames(gameParameters);
+            guiRouter.navigateTo(Screen.JOIN_LOBBY);
+        });
+    }
 
-        // Uso una property apposita creata nel GuiContext.
-        // Il tuo BoardGameController sarà in ascolto su questa property e aprirà il popup.
-        //guiContext.setCardsToChoose(cards);
+    // ==========================================
+    // 2. UPDATE MODEL (🔥 IMPORTANTI)
+    // ==========================================
+
+    @Override
+    public void onSetPosition(VirtualTotem totem, Integer position) {
+        runFx(() -> {
+            guiContext.getGameStateObservable()
+                    .getBiddingTrail()
+                    .getBiddingCells()
+                    .stream()
+                    .filter(cell -> cell.getPosition() == position)
+                    .findFirst()
+                    .ifPresent(cell -> cell.setTotem(new TotemObservable(totem)));
+        });
+    }
+
+    @Override
+    public void onRoundEnded(Integer roundNumber) {
+        runFx(() -> {
+            guiContext.setRoundNumber(roundNumber);
+
+            guiContext.getGameStateObservable()
+                    .updateFromModel(guiContext.getVirtualGameState());
+        });
+    }
+
+    @Override
+    public void onNewPlayerConnected(VirtualTotem totem) {
+        runFx(() ->
+                guiContext.getGameStateObservable()
+                        .updateFromModel(guiContext.getVirtualGameState())
+        );
+    }
+
+    @Override
+    public void onNewPlayerState(PlayerState playerState, VirtualTotem totem) {
+        runFx(() ->
+                guiContext.getGameStateObservable()
+                        .updateFromModel(guiContext.getVirtualGameState())
+        );
+    }
+
+    @Override
+    public void onPlayerReconnected(VirtualTotem totem) {
+        runFx(() -> {
+            guiContext.getGameStateObservable()
+                    .updateFromModel(guiContext.getVirtualGameState());
+
+            showInfoAlert("Riconnessione",
+                    totem.getPlayerName() + " si è riconnesso!");
+        });
+    }
+
+    // ==========================================
+    // 3. EVENTI
+    // ==========================================
+
+    @Override
+    public void onEventApplied(List<EventEffect> events, CardId cardId) {
+        runFx(() -> {
+
+            guiContext.getGameStateObservable()
+                    .getCardOnBoard()
+                    .removeCard(cardId);
+
+            guiContext.getGameStateObservable()
+                    .updateFromModel(guiContext.getVirtualGameState());
+        });
+    }
+
+    @Override
+    public void onChooseCard(VirtualTotem totem, List<CardId> cards,
+                             Integer newFoodPoint, Integer newPrestigePoint) {
+
+        runFx(() -> {
+
+            VirtualPlayerHand hand = guiContext.getVirtualGameState()
+                    .getPlayerHands()
+                    .stream()
+                    .filter(h -> h.getTotem().equals(totem))
+                    .findFirst()
+                    .orElse(null);
+
+            guiContext.getGameStateObservable()
+                    .updateSinglePlayerHand(hand);
+        });
+    }
+
+    // ==========================================
+    // 4. FINE PARTITA
+    // ==========================================
+
+    @Override
+    public void onEndGame(Integer roundNumber, ScoringResultsDTO scoringResults) {
+        runFx(() -> {
+            guiContext.setRoundNumber(roundNumber);
+            guiContext.setRunning(false);
+
+            showInfoAlert("Fine Partita",
+                    "La partita è terminata! Controlla i risultati.");
+        });
     }
 
     @Override
     public void onDatabaseScoring(List<GameResultEntry> scoringResults) {
-        // Aggiorna una property globale o naviga a una schermata statica di leaderboard
+        // opzionale
     }
 
     @Override
     public void onPlayerDisconnected(VirtualTotem totem, GamePhase gamePhase) {
-        guiContext.refreshState();
-        showInfoAlert("Disconnessione", totem.getPlayerName() + " si è disconnesso.");
+        runFx(() -> {
+
+            guiContext.getGameStateObservable()
+                    .updateFromModel(guiContext.getVirtualGameState());
+
+            showInfoAlert("Disconnessione",
+                    totem.getPlayerName() + " si è disconnesso.");
+        });
     }
 
     @Override
     public void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
+        runFx(() -> {
+            guiContext.setLobbyPlayersState(playerInLobby);
 
-        // Aggiorna una property per la lobby nel GuiContext
-        // guiContext.setLobbyPlayers(playerInLobby)
-
-        guiContext.setLobbyPlayersState(playerInLobby);
-
-        Platform.runLater(() -> {
             if (guiRouter.getCurrentScreen() != Screen.LOBBY_DETAILS) {
                 guiRouter.navigateTo(Screen.LOBBY_DETAILS);
             }
@@ -146,11 +194,11 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onAcceptedConnection(Totem totem) {
-        guiContext.setTotem(totem);
+        runFx(() -> guiContext.setTotem(totem));
     }
 
     // ==========================================
-    // 5. GESTIONE ERRORI TRAMITE JAVAFX ALERTS
+    // ERRORI
     // ==========================================
 
     @Override
@@ -160,15 +208,19 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onSocketConnectionError() {
-        showErrorAlert("Errore di Rete", "Connessione al server persa improvvisamente.");
+        showErrorAlert("Errore di Rete",
+                "Connessione al server persa improvvisamente.");
     }
 
     @Override
     public void onConnectionError(ConnectionErrorType errorType) {
-        showErrorAlert("Errore di Connessione", "Si è verificato un errore: " + errorType.toString());
+        showErrorAlert("Errore di Connessione",
+                "Errore: " + errorType);
     }
 
-    // --- Metodi di utilità per non duplicare codice ---
+    // ==========================================
+    // ALERT
+    // ==========================================
 
     private void showErrorAlert(String title, String content) {
         Platform.runLater(() -> {
@@ -186,7 +238,7 @@ public class GuiFrontend implements ClientFrontend {
             alert.setTitle(title);
             alert.setHeaderText(null);
             alert.setContentText(content);
-            alert.show(); // show() invece di showAndWait() per non bloccare l'interazione
+            alert.show();
         });
     }
 }

@@ -2,6 +2,7 @@ package it.polimi.ingsw.am38.model.card;
 
 import it.polimi.ingsw.am38.model.card.characters.CharacterType;
 import it.polimi.ingsw.am38.model.card.characters.Invention;
+import javafx.scene.image.Image;
 
 import java.util.*;
 
@@ -422,4 +423,17 @@ public enum CardId {
         }
         return 0;
     }
+
+
+    public static Image getImage(CardId cardId) {
+        String path = BASE_PATH + cardId.name() + ".png";
+
+        try {
+            return new Image(CardImageMapper.class.getResourceAsStream(path));
+        } catch (Exception e) {
+            // fallback immagine placeholder
+            return new Image(CardImageMapper.class.getResourceAsStream("/cards/default.png"));
+        }
+    }
+
 }

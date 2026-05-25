@@ -26,9 +26,6 @@ public class VirtualPlayerHand {
     }
 
     public VirtualModifierTable getModifierTable() {
-        return scoringTable.getModifiers();
-    }
-
     public void addCard(CardId cardId) {
         applyCard(cardId);
         playerCard.add(cardId);
@@ -62,16 +59,6 @@ public class VirtualPlayerHand {
 
     public VirtualScoringTable getVirtualScoringTable() {
         return scoringTable;
-    }
-
-    public int getBuildingDiscount() {
-        int total = 0;
-
-        for (CardId card : playerCard) {
-            total += CardId.getBuilderPrestigePoint(card);
-        }
-
-        return total;
     }
 
     public List<CardId> getPlayerCard() {

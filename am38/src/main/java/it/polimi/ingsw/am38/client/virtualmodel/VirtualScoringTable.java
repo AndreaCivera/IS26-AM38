@@ -8,27 +8,15 @@ import it.polimi.ingsw.am38.model.card.characters.Invention;
 import java.util.Map;
 
 public class VirtualScoringTable  {
-
-    private VirtualModifierTable modifiers;
     private FoodPoint foodPoints;
     private PrestigePoint prestigePoints;
     private Map<CharacterType, Integer> numOfCharacters;
-    private Map<Invention, Integer> numOfInventions;
-    private Integer buildingDiscountPoints;
 
-    public VirtualScoringTable(VirtualModifierTable modifiers, FoodPoint foodPoints, PrestigePoint prestigePoints,
-                               Map<CharacterType, Integer> numOfCharacters,
-                               Map<Invention, Integer> numOfInventions, Integer buildingDiscountPoints) {
-        this.modifiers = modifiers;
+    public VirtualScoringTable(FoodPoint foodPoints, PrestigePoint prestigePoints,
+                               Map<CharacterType, Integer> numOfCharacters) {
         this.foodPoints = foodPoints;
         this.prestigePoints = prestigePoints;
         this.numOfCharacters = numOfCharacters;
-        this.numOfInventions = numOfInventions;
-        this.buildingDiscountPoints = buildingDiscountPoints;
-    }
-
-    public VirtualModifierTable getModifiers() {
-        return modifiers;
     }
 
     public PrestigePoint getPrestigePoints() {
@@ -49,9 +37,6 @@ public class VirtualScoringTable  {
 
     public Integer getNumOfCharacters(CharacterType type){
         return numOfCharacters.get(type);
-    }
-    public Integer getNumofInventions(Invention invention){
-        return numOfInventions.getOrDefault( invention, 0);
     }
 
     public Map<CharacterType, Integer> getNumOfCharactersMap() {
@@ -75,16 +60,6 @@ public class VirtualScoringTable  {
                 invention,
                 numOfInventions.getOrDefault(invention, 0) + 1
         );
-    }
-
-    public void addCharacters(Map<CharacterType, Integer> toAdd) {
-        for (Map.Entry<CharacterType, Integer> entry : toAdd.entrySet()) {
-            CharacterType type = entry.getKey();
-            Integer value = entry.getValue();
-
-            numOfCharacters.put(type,
-                    numOfCharacters.getOrDefault(type, 0) + value);
-        }
     }
 
     public void addCharacter(CharacterType type) {
