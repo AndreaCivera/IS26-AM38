@@ -105,6 +105,12 @@ public class BoardGameView implements GameView {
                         updateLimits();
                     });
         }
+
+        // ✅ render iniziale (FONDAMENTALE)
+        rebuildUpperRow();
+        rebuildBottomRow();
+        rebuildBiddingTrail();
+        updateLimits();
     }
 
     // =========================

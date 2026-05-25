@@ -81,19 +81,23 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onNewPlayerConnected(VirtualTotem totem) {
-        runFx(() ->
-                guiContext.getGameStateObservable()
-                        .updateFromModel(guiContext.getVirtualGameState())
-        );
+
+        runFx(() -> {
+            if (guiRouter.getCurrentScreen() == Screen.BOARD_GAME) {
+                return;
+            }
+
+            System.out.println(totem.getPlayerName() + " joined lobby");
+        });
     }
 
     @Override
     public void onStartGame(VirtualGameState gameState) {
         guiContext.setVirtualGameState(gameState);
+
         runFx(() -> {
             guiContext.getGameStateObservable().setModel(gameState);
             guiRouter.navigateTo(Screen.BOARD_GAME);
-
         });
     }
 

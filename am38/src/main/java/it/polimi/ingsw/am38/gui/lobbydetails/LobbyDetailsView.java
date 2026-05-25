@@ -73,6 +73,23 @@ public class LobbyDetailsView implements GameView {
 
         // ✅ iniziale
         updatePlayers(controller.getContext().getLobbyPlayersState());
+
+        controller.getContext().getLobbyPlayersState()
+                .addListener((javafx.collections.MapChangeListener<VirtualTotem, PlayerState>) change -> {
+
+                    if (change.wasAdded() && !change.wasRemoved()) {
+
+                        VirtualTotem newPlayer = change.getKey();
+
+                        // ✅ evita notifica per te stesso
+                        if (!controller.isMe(newPlayer)) {
+
+                            showJoinNotification(newPlayer);
+                        }
+                    }
+
+                    updatePlayers(controller.getContext().getLobbyPlayersState());
+                });
     }
 
     // =========================
@@ -112,6 +129,28 @@ public class LobbyDetailsView implements GameView {
 
         card.getChildren().addAll(title, name, color, error, join);
         return card;
+    }
+
+    private void showJoinNotification(VirtualTotem vt) {
+
+        Label toast = new Label(vt.getPlayerName() + " joined the lobby");
+        toast.setStyle(
+                "-fx-background-color: #2ecc71;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-padding: 10;" +
+                        "-fx-background-radius: 10;"
+        );
+
+        root.getChildren().add(toast);
+        StackPane.setAlignment(toast, Pos.TOP_RIGHT);
+        StackPane.setMargin(toast, new Insets(20));
+
+        FadeTransition ft = new FadeTransition(Duration.seconds(3), toast);
+        ft.setFromValue(1);
+        ft.setToValue(0);
+
+        ft.setOnFinished(e -> root.getChildren().remove(toast));
+        ft.play();
     }
 
     // =========================
