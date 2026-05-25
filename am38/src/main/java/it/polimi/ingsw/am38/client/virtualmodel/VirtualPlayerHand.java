@@ -25,7 +25,6 @@ public class VirtualPlayerHand {
         return scoringTable;
     }
 
-    public VirtualModifierTable getModifierTable() {
     public void addCard(CardId cardId) {
         applyCard(cardId);
         playerCard.add(cardId);
