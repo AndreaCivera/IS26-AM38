@@ -28,4 +28,6 @@ public interface IConnectionToServer extends PingAction {
     void reconnect(Totem totem, String gameId);
 
     void showPlayersInLobby();
+
+    void disconnectFromPlay();
 }

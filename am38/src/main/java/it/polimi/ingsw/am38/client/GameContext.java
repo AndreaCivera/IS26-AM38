@@ -31,7 +31,7 @@ public class GameContext implements IView {
     private final ClientSessionContext sessionContext;
     private final ClientFrontend frontend;
 
-    private final List<VirtualTotem> playerReconnected;
+    private List<VirtualTotem> playerReconnected;
     private Integer currentRoundNumber;
     private VirtualGameState virtualGameState;
 
@@ -316,6 +316,16 @@ public class GameContext implements IView {
         }
 
         frontend.onPlayerDisconnected(totem, gamePhase);
+    }
+
+    public void onResetAfterDisconnection() {
+        this.virtualGameState = null;
+        this.currentRoundNumber = 0;
+        this.playerReconnected = new LinkedList<>();
+
+        sessionContext.setVirtualGameState(null);
+        sessionContext.setTotem(null);
+        frontend.onResetAfterDisconnection();
     }
 
 }

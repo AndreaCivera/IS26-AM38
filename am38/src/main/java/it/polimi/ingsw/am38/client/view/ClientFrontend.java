@@ -51,4 +51,6 @@ public interface ClientFrontend {
     void onPlayerDisconnected(VirtualTotem totem, GamePhase gamePhase);
 
     void onPlayerReconnected(VirtualTotem totem);
+
+    void onResetAfterDisconnection();
 }

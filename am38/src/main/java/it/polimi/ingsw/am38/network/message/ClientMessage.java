@@ -22,7 +22,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(
                 value = AddNewGameLobbyMessage.class,
                 name = "ADD_NEW_GAME_LOBBY"
-        )
+        ),
+        @JsonSubTypes.Type(value = QuitFromGameMessage.class, name = "QUIT")
 
 })
 

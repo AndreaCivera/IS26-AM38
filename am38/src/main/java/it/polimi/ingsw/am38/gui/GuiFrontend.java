@@ -241,4 +241,9 @@ public class GuiFrontend implements ClientFrontend {
             alert.show();
         });
     }
+
+    @Override
+    public void onResetAfterDisconnection(){
+        //TODO
+    }
 }

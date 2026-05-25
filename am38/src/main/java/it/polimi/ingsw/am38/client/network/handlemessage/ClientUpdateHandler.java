@@ -50,6 +50,7 @@ public class ClientUpdateHandler implements Runnable {
         register(DatabaseScoringUpdate.class,this::handle);
         register(PlayerReconnectedUpdate.class, this::handle);
         register(PlayerDisconnectedUpdate.class, this::handle);
+        register(QuitFromLobbyUpdate.class, this::handle);
     }
 
     private <T extends ServerMessage> void register(Class<T> clazz, HandleUpdateMessageMethod<T> handler) {
@@ -190,5 +191,9 @@ public class ClientUpdateHandler implements Runnable {
 
     public void stop() {
         running = false;
+    }
+
+    private void handle(QuitFromLobbyUpdate update){
+        view.onResetAfterDisconnection();
     }
 }

@@ -447,4 +447,11 @@ public class CliFrontend implements ClientFrontend {
         outPrinter.onPlayerReconnected(totem);
     }
 
+    @Override
+    public void onResetAfterDisconnection() {
+        cliContext.setState(CliState.MAIN_MENU);
+
+        outPrinter.onResetAfterDisconnection();
+    }
+
 }

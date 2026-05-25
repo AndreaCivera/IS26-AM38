@@ -88,6 +88,7 @@ public class SocketClientHandler implements Runnable {
         handleMap.put(ShowGameLobbyMessage.class, (HandleClientTCPMessageMethod<ShowGameLobbyMessage>) this::handleShowGameMessage);
         handleMap.put(ShowPlayerInLobbyMessage.class, (HandleClientTCPMessageMethod<ShowPlayerInLobbyMessage>) this::handleShowPlayerInLobby);
         handleMap.put(ReconnectMessage.class, (HandleClientTCPMessageMethod<ReconnectMessage>) this::handleReconnection);
+        handleMap.put(QuitFromGameMessage.class, (HandleClientTCPMessageMethod<QuitFromGameMessage>) this::handleQuit);
     }
 
     private void handleAddPlayer(AddPlayerMessage msg) {
@@ -259,6 +260,23 @@ public class SocketClientHandler implements Runnable {
     private void handleConnectionError(ConnectionException e) {
         ServerMessage msg = new ErrorConnectionMessage(e);
         out.println(ServerUpdateMapper.convertServerMessage(msg));
+    }
+
+    private void handleQuit(QuitFromGameMessage message) {
+        if(lobbyGame != null){
+            ServerMessage serverMessage = new ErrorConnectionMessage(new ConnectionException("Quit invalid command", ConnectionErrorType.QUIT_INVALID));
+            out.println(ServerUpdateMapper.convertServerMessage(serverMessage));
+        }
+
+        if (lobbyGame != null && totem != null) {
+            lobbyGame.onPlayerDisconnected(totem);
+        }
+
+        lobbyGame = null;
+        totem = null;
+        ServerMessage serverMessage = new QuitFromLobbyUpdate();
+        out.println(ServerUpdateMapper.convertServerMessage(serverMessage));
+
     }
 
     public Socket getSocket() {

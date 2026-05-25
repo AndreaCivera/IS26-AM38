@@ -251,4 +251,9 @@ public class CliPrinter implements UIUpdater {
             CLIConsole.println(rank++ + ") " + e.getNickname() + " - " + e.getScore());
         }
     }
+
+    @Override
+    public void onResetAfterDisconnection(){
+        CLIConsole.println("You've been disconnected from game");
+    }
 }

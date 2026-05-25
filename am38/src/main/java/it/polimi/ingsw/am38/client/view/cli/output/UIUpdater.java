@@ -49,4 +49,6 @@ public interface UIUpdater {
     void onEventApplied(List<EventEffect> eventEffects, CardId cardId);
 
     void onDatabaseScoring(List<GameResultEntry> scoringResults);
+
+    void onResetAfterDisconnection();
 }

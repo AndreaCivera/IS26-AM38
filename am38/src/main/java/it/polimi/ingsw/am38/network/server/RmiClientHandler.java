@@ -231,4 +231,23 @@ public class RmiClientHandler implements ClientToServer {
             return callback;
         }
     }
+
+    @Override
+    public void quitFromGame() throws ConnectionException {
+        if(lobbyGame == null) {
+            throw new ConnectionException("Invalid Quit Request", ConnectionErrorType.QUIT_INVALID);
+        }
+
+        synchronized (lock) {
+            if (lobbyGame != null && totem != null) {
+                lobbyGame.addGameEvent(new PlayerDisconnected(totem));
+            }
+        }
+        lobbyGame = null;
+        totem = null;
+        safeCallback(() ->
+                callback.onQuitGame()
+        );
+    }
+
 }

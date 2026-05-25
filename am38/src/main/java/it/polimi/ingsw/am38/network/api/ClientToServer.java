@@ -31,4 +31,6 @@ public interface ClientToServer extends Remote {
     void showPlayerInLobby() throws ConnectionException, RemoteException;
 
     void reconnect(Totem totem, String gameId) throws ConnectionException, RemoteException;
+
+    void quitFromGame() throws ConnectionException,RemoteException;
 }

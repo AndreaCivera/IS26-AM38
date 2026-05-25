@@ -7,5 +7,6 @@ public enum ConnectionErrorType {
     PLAYER_NOT_IN_GAME,
     LOBBY_FULL,
     GAME_LOBBY_NOT_FOUND,
-    RECONNECTION_FAILED
+    RECONNECTION_FAILED,
+    QUIT_INVALID
 }

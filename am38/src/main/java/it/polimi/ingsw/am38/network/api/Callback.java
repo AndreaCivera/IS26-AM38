@@ -35,4 +35,5 @@ public interface Callback extends Remote {
     void onScoringDatabase(List<GameResultEntry> leaderBoard) throws RemoteException;
     void onError(GameException error)throws RemoteException;
     void onError(ConnectionException error) throws RemoteException;
+    void onQuitGame() throws RemoteException;
 }

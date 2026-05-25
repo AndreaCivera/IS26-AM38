@@ -33,6 +33,7 @@ public class CommandParser {
             case "pick" -> parsePick(tokens);
             case "quit", "exit", "q" -> parseQuit(tokens);
             case "reconnect", "rec" -> parseReconnect(tokens);
+            case "disconnect", "d" -> parseDisconnect(tokens);
 
             default -> new InvalidCommand("Unknown command: " + tokens[0]);
         };
@@ -212,6 +213,13 @@ public class CommandParser {
             return new InvalidCommand("Usage: colors");
         }
         return new ColorsCommand();
+    }
+
+    private ParsedCommand parseDisconnect(String[] tokens) {
+        if (tokens.length != 1) {
+            return new InvalidCommand("Usage: disconnect");
+        }
+        return new DisconnectCommand();
     }
 }
 

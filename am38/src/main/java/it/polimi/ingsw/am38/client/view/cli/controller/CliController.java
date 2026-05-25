@@ -100,6 +100,8 @@ public class CliController {
         handlers.put(ReconnectCommand.class, cmd -> handleReconnection((ReconnectCommand) cmd));
 
         handlers.put(ReconnectLastCommand.class, cmd -> handleReconnectLast());
+
+        handlers.put(DisconnectCommand.class, cmd -> handleDisconnect());
     }
 
     private void showHelp() {
@@ -118,6 +120,7 @@ public class CliController {
                 pick <upper/lower> <n>                  pick a card
                 quit                                    exit
                 reconnect                               reconnect to game
+                disconnect                              disconnect from game and return to lobby
                 """);
     }
 
@@ -334,5 +337,12 @@ public class CliController {
             CLIConsole.error("Reconnection failed: " + e.getMessage());
             cliContext.setState(CliState.MAIN_MENU);
         }
+    }
+
+    private void handleDisconnect(){
+        if(cliContext.getState()==CliState.LOBBY || cliContext.getState()==CliState.MAIN_MENU){
+            CLIConsole.error("You cannot disconnect from the game");
+        }
+        connectionToServer.disconnectFromPlay();
     }
 }

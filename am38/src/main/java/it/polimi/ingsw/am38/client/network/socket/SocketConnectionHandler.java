@@ -101,5 +101,10 @@ public class SocketConnectionHandler implements IConnectionToServer {
         send(new ShowPlayerInLobbyMessage());
     }
 
+    @Override
+    public void disconnectFromPlay(){
+    send(new QuitFromGameMessage());
+    }
+
 }
 

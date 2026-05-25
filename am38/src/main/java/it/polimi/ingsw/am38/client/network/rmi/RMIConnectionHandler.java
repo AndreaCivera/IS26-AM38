@@ -178,4 +178,18 @@ public class RMIConnectionHandler implements IConnectionToServer {
             handleException(e);
         }
     }
+
+    @Override
+    public void disconnectFromPlay(){
+        try {
+            safeRun(() -> {
+                server.quitFromGame();
+                return null;
+            });
+        } catch (Exception e) {
+            handleException(e);
+        }
+
+    }
+
 }

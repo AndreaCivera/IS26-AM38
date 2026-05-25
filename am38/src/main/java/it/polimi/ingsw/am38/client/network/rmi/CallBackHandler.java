@@ -131,4 +131,10 @@ public class CallBackHandler extends UnicastRemoteObject implements Callback {
         ErrorConnectionMessage msg = new ErrorConnectionMessage(error);
         queue.enqueue(msg);
     }
+
+    @Override
+    public void onQuitGame(){
+        queue.enqueue(new QuitFromLobbyUpdate());
+    }
+
 }
