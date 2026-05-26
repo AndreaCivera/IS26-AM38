@@ -11,8 +11,11 @@ module it.polimi.ingsw.am38 {
     requires jdk.compiler;
     requires com.fasterxml.jackson.datatype.jsr310;
 
-    opens it.polimi.ingsw.am38 to javafx.fxml;
+    opens it.polimi.ingsw.am38 to javafx.fxml, com.fasterxml.jackson.databind;
     exports it.polimi.ingsw.am38;
+
+    exports it.polimi.ingsw.am38.gui.boardGame.testing;
+
     exports it.polimi.ingsw.am38.network.servermessage to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.network.game to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.network.servermessage to com.fasterxml.jackson.databind;
@@ -29,6 +32,7 @@ module it.polimi.ingsw.am38 {
     exports it.polimi.ingsw.am38.gui.lobbydetails;
     opens it.polimi.ingsw.am38.gui.lobbydetails to javafx.graphics;
     opens it.polimi.ingsw.am38.model.card to com.fasterxml.jackson.databind;
+    opens it.polimi.ingsw.am38.model.turnmachine to com.fasterxml.jackson.databind;
 
     opens it.polimi.ingsw.am38.model.board.playerHand to com.fasterxml.jackson.databind;
 

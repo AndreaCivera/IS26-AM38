@@ -59,10 +59,7 @@ public class CliController {
                 CLIConsole.error(((InvalidCommand) cmd).reason())
         );
 
-        handlers.put(QuitCommand.class, cmd -> {
-            cliContext.stop();
-            CLIConsole.println("Exiting CLI");
-        });
+        handlers.put(QuitCommand.class, cmd -> handleQuitGame((QuitCommand) cmd));
 
         handlers.put(HelpCommand.class, cmd -> showHelp());
 
@@ -343,6 +340,16 @@ public class CliController {
         if(cliContext.getState()==CliState.LOBBY || cliContext.getState()==CliState.MAIN_MENU){
             CLIConsole.error("You cannot disconnect from the game");
         }
+        connectionToServer.disconnectFromPlay();
+    }
+
+    private void handleQuitGame(QuitCommand cmd) {
+        if(cliContext.getState() == CliState.MAIN_MENU){
+            CLIConsole.error("You cannot quit the game, because you are not in one yet");
+            return;
+        }
+
+        cliContext.setState(CliState.WAITING_SERVER);
         connectionToServer.disconnectFromPlay();
     }
 }

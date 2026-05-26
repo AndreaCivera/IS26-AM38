@@ -74,6 +74,10 @@ public class BoardGameController {
         );
     }
 
+    public void selectPosition(Integer position) {
+        server.setPosition(position);
+    }
+
     public int getCurrentRound() {
         return guiContext.roundNumberProperty().get();
     }

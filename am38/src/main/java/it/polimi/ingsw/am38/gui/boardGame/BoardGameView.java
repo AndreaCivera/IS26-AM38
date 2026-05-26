@@ -3,240 +3,374 @@ package it.polimi.ingsw.am38.gui.boardGame;
 import it.polimi.ingsw.am38.gui.CardView;
 import it.polimi.ingsw.am38.gui.GameView;
 import it.polimi.ingsw.am38.gui.observablemodel.*;
-import it.polimi.ingsw.am38.model.card.CardId;
-import javafx.animation.ScaleTransition;
+import javafx.animation.*;
 import javafx.collections.ListChangeListener;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Parent;
+import javafx.scene.*;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.effect.DropShadow;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
 import javafx.util.Duration;
 
-import java.util.*;
+import java.util.Random;
 
 public class BoardGameView implements GameView {
 
-    private final BorderPane root;
+    private final StackPane root = new StackPane();
 
-    private final HBox upperRow;
-    private final HBox biddingTrail;
-    private final HBox bottomRow;
-    private final VBox playerStats;
+    private final HBox upperRow = new HBox(12);
+    private final HBox biddingTrail = new HBox(18);
+    private final HBox bottomRow = new HBox(12);
 
     private final BoardGameController controller;
 
-    // ✅ selezione
-    private final List<CardId> selectedUpper = new ArrayList<>();
-    private final List<CardId> selectedBottom = new ArrayList<>();
+    private VBox playersPanel;
+    private StackPane playersWrapper;
+    private boolean playersOpen = true;
 
-    private int maxUpper = 0;
-    private int maxBottom = 0;
-
-    private Button confirmButton;
+    private final Random random = new Random();
 
     public BoardGameView(BoardGameController controller) {
         this.controller = controller;
 
-        root = new BorderPane();
-        root.setPadding(new Insets(20));
+        root.setStyle("-fx-background-color: black;");
 
-        upperRow = new HBox(15);
-        biddingTrail = new HBox(30);
-        bottomRow = new HBox(15);
-        playerStats = new VBox(10);
+        BorderPane layout = new BorderPane();
+        layout.setPadding(new Insets(20));
 
-        setupLayout();
+        setupLayout(layout);
         bindView();
+
+        root.getChildren().addAll(createParticles(), layout);
     }
 
     // =========================
     // ✅ LAYOUT
     // =========================
-    private void setupLayout() {
+    private void setupLayout(BorderPane layout) {
 
-        upperRow.setAlignment(Pos.CENTER);
-        bottomRow.setAlignment(Pos.CENTER);
+        upperRow.setAlignment(Pos.BOTTOM_CENTER);   // ✅ CAMBIATO
+        bottomRow.setAlignment(Pos.TOP_CENTER);     // ✅ CAMBIATO
         biddingTrail.setAlignment(Pos.CENTER);
 
-        VBox table = new VBox(30, upperRow, biddingTrail, bottomRow);
+        // ✅ TABLE PIÙ COMPATTA
+        VBox table = new VBox(12, upperRow, biddingTrail, bottomRow); // ✅ 18 → 12
         table.setAlignment(Pos.CENTER);
 
-        confirmButton = new Button("Conferma");
-        confirmButton.setDisable(true);
-        confirmButton.setOnAction(e -> sendSelection());
+        StackPane boardContainer = new StackPane(table);
 
-        VBox center = new VBox(20, table, confirmButton);
+        // ✅ padding meno verticale
+        boardContainer.setPadding(new Insets(12, 20, 12, 20)); // ✅ 20 → ridotto
+
+        // ✅ LIMITI IMPORTANTI (evita stretching)
+        boardContainer.setMaxWidth(850);
+        boardContainer.setPrefWidth(850);
+        boardContainer.setMaxHeight(500); // ✅ AGGIUNTO
+
+        boardContainer.setStyle("""
+        -fx-background-color: rgba(255,255,255,0.05);
+        -fx-background-radius: 18;
+        -fx-border-color: rgba(255,200,120,0.6);
+        -fx-border-width: 2;
+        -fx-border-radius: 18;
+    """);
+
+        // ✅ avvicina carte alle celle
+        upperRow.setTranslateY(10);   // ✅ AGGIUNTO
+        bottomRow.setTranslateY(-10); // ✅ AGGIUNTO
+
+        // ✅ BOTTONE
+        Button confirm = new Button("CONFERMA");
+        confirm.setStyle("""
+        -fx-background-color: linear-gradient(#6a2b18, #1d0703);
+        -fx-text-fill: #e8bf82;
+        -fx-background-radius: 15;
+    """);
+
+        VBox center = new VBox(12, boardContainer, confirm); // ✅ 15 → 12
         center.setAlignment(Pos.CENTER);
 
-        root.setCenter(center);
+        layout.setCenter(center);
+        layout.setTop(createHeader());
 
-        Label name = new Label();
-        name.textProperty().bind(controller.playerNameProperty());
+        // ✅ PLAYER PANEL
+        playersPanel = createPlayersPanel();
 
-        playerStats.getChildren().add(name);
-        playerStats.setAlignment(Pos.TOP_CENTER);
+        playersWrapper = new StackPane(playersPanel);
+        playersWrapper.setPrefWidth(240);
+        playersWrapper.setMaxWidth(240);
 
-        root.setRight(playerStats);
+        layout.setRight(playersWrapper);
+
+        root.getChildren().add(createToggleButton());
     }
 
     // =========================
-    // ✅ BIND
+    // ✅ HEADER
     // =========================
+    private HBox createHeader() {
+
+        Label title = new Label("STONE AGE");
+        Label round = new Label("Round: " + controller.getCurrentRound());
+
+        title.setStyle("-fx-text-fill:#e8bf82; -fx-font-size:20; -fx-font-weight:bold;");
+        round.setStyle("-fx-text-fill:#e8bf82; -fx-font-size:14;");
+
+        VBox box = new VBox(3, title, round);
+
+        HBox header = new HBox(box);
+        header.setPadding(new Insets(10));
+
+        return header;
+    }
+
+    // =========================
+    // ✅ PLAYER PANEL
+    // =========================
+    private VBox createPlayersPanel() {
+
+        VBox panel = new VBox(10);
+        panel.setPadding(new Insets(12));
+
+        panel.setStyle("""
+            -fx-background-color: rgba(0,0,0,0.65);
+            -fx-border-color: gold;
+        """);
+
+        panel.getChildren().add(new Label("PLAYERS"));
+
+        rebuildPlayers(panel);
+
+        return panel;
+    }
+
+    private void rebuildPlayers(VBox panel) {
+
+        panel.getChildren().remove(1, panel.getChildren().size());
+
+        for (PlayerHandObservable p : controller.getGameState().getPlayerHands()) {
+
+            VBox card = new VBox(4);
+            card.setPadding(new Insets(6));
+
+            ImageView totem = createTotemImage(p.getTotem());
+
+            Label name = new Label(p.getTotem().getPlayerName());
+            Label score = new Label("⭐ " +
+                    (p.getScoringTable() != null ? p.getScoringTable().getPrestigePoints() : 0));
+
+            Label food = new Label("🍖 " +
+                    (p.getScoringTable() != null ? p.getScoringTable().getFoodPoints().getValue() : 0));
+
+            card.getChildren().addAll(new HBox(6, totem, name), score, food);
+            panel.getChildren().add(card);
+        }
+    }
+
+    // =========================
+    // ✅ CELLE
+    // =========================
+    private void rebuildBiddingTrail() {
+
+        biddingTrail.getChildren().clear();
+
+        for (var cell : controller.getGameState().getBiddingTrail().getBiddingCells()) {
+
+            StackPane s = new StackPane();
+
+            ImageView cellImg = createCellImage(mapCell(cell.getPosition()));
+            s.getChildren().add(cellImg);
+
+            if (cell.getTotem() != null) {
+                ImageView t = createTotemImage(cell.getTotem());
+                t.setTranslateY(-30);
+                s.getChildren().add(t);
+            }
+
+            addHoverAnimation(s);
+            biddingTrail.getChildren().add(s);
+        }
+    }
+
+    // =========================
+    // ✅ ROWS
+    // =========================
+    private void rebuildUpperRow() {
+
+        upperRow.getChildren().clear();
+
+        var row = controller.getGameState()
+                .getCardOnBoard()
+                .getUpperRow();
+
+        if (row == null) return;
+
+        row.getBuildings()
+                .forEach(c -> upperRow.getChildren().add(wrapCard(new CardView(c))));
+
+        row.getCharacters()
+                .forEach(c -> upperRow.getChildren().add(wrapCard(new CardView(c))));
+
+        row.getEvents()
+                .forEach(c -> upperRow.getChildren().add(wrapCard(new CardView(c))));
+    }
+
+
+    private void rebuildBottomRow() {
+
+        bottomRow.getChildren().clear();
+
+        var row = controller.getGameState()
+                .getCardOnBoard()
+                .getBottomRow();
+
+        if (row == null) return;
+
+        row.getBuildings()
+                .forEach(c -> bottomRow.getChildren().add(wrapCard(new CardView(c))));
+
+        row.getCharacters()
+                .forEach(c -> bottomRow.getChildren().add(wrapCard(new CardView(c))));
+
+        row.getEvents()
+                .forEach(c -> bottomRow.getChildren().add(wrapCard(new CardView(c))));
+    }
+
+    private StackPane wrapCard(CardView card) {
+        StackPane wrapper = new StackPane(card);
+        wrapper.setPadding(new Insets(5));
+        card.setPrefWidth(90);
+
+        addHoverAnimation(wrapper);
+        return wrapper;
+    }
+
+    // =========================
+    // ✅ TOGGLE
+    // =========================
+    private Button createToggleButton() {
+
+        Button t = new Button("◀");
+        StackPane.setAlignment(t, Pos.CENTER_RIGHT);
+
+        t.setOnAction(e -> {
+            double x = playersOpen ? 210 : 0;
+
+            TranslateTransition tt = new TranslateTransition(Duration.millis(200), playersWrapper);
+
+            tt.setToX(x);
+            tt.play();
+
+            playersOpen = !playersOpen;
+            t.setText(playersOpen ? "◀" : "▶");
+        });
+
+        return t;
+    }
+
+    // =========================
+    // ✅ PARTICLES
+    // =========================
+    private Pane createParticles() {
+
+        Pane layer = new Pane();
+        layer.setMouseTransparent(true);
+
+        Timeline t = new Timeline(
+                new KeyFrame(Duration.millis(60), e -> spawnParticle(layer))
+        );
+
+        t.setCycleCount(Animation.INDEFINITE);
+        t.play();
+
+        return layer;
+    }
+
+    private void spawnParticle(Pane layer) {
+
+        Circle p = new Circle(2, Color.ORANGE);
+        p.setLayoutX(random.nextDouble() * 1000);
+        p.setLayoutY(600);
+
+        layer.getChildren().add(p);
+
+        TranslateTransition move = new TranslateTransition(Duration.seconds(2), p);
+        move.setByY(-180);
+
+        FadeTransition fade = new FadeTransition(Duration.seconds(2), p);
+        fade.setToValue(0);
+
+        move.setOnFinished(e -> layer.getChildren().remove(p));
+
+        new ParallelTransition(move, fade).play();
+    }
+
+    // =========================
+    // ✅ UTILS
+    // =========================
+    private ImageView createCellImage(String c) {
+
+        Image img = new Image(getClass().getResourceAsStream(
+                "/it/polimi/ingsw/am38/tokens/cell_" + c + "_front.png"));
+
+        ImageView view = new ImageView(img);
+        view.setFitWidth(115);
+        view.setPreserveRatio(true);
+
+        return view;
+    }
+
+    private ImageView createTotemImage(TotemObservable t) {
+
+        Image img = new Image(getClass().getResourceAsStream(
+                "/it/polimi/ingsw/am38/tokens/totem_" +
+                        t.getColorType().name().toLowerCase() + "_front.png"));
+
+        ImageView view = new ImageView(img);
+        view.setFitWidth(65);
+        view.setPreserveRatio(true);
+
+        return view;
+    }
+
+    private String mapCell(int p) {
+        return "ABCDEFG".substring(p, p + 1);
+    }
+
     private void bindView() {
 
-        GameStateObservable state = controller.getGameState();
+        var state = controller.getGameState();
 
-        state.cardOnBoardProperty().addListener((a, b, c) -> {
-            rebuildUpperRow();
-            rebuildBottomRow();
-        });
+        state.getPlayerHands().addListener((ListChangeListener<PlayerHandObservable>) c ->
+                rebuildPlayers(playersPanel)
+        );
 
-        state.biddingTrailProperty().addListener((a, b, c) -> {
-            rebuildBiddingTrail();
-            updateLimits();
-        });
-
-        if (state.getBiddingTrail() != null) {
-            state.getBiddingTrail().getBiddingCells()
-                    .addListener((ListChangeListener<BiddingCellObservable>) c -> {
-                        rebuildBiddingTrail();
-                        updateLimits();
-                    });
-        }
-
-        // ✅ render iniziale (FONDAMENTALE)
         rebuildUpperRow();
         rebuildBottomRow();
         rebuildBiddingTrail();
-        updateLimits();
     }
 
-    // =========================
-    // ✅ REBUILD
-    // =========================
-    private void rebuildUpperRow() {
-        upperRow.getChildren().clear();
+    // TODO
+    private void addHoverAnimation(Node node) {
 
-        var row = controller.getGameState().getCardOnBoard().getUpperRow();
-        if (row == null) return;
+        ScaleTransition enter = new ScaleTransition(Duration.millis(120), node);
+        enter.setToX(1.1);
+        enter.setToY(1.1);
 
-        row.getBuildings().forEach(c -> upperRow.getChildren().add(cardNode(c, true)));
-        row.getCharacters().forEach(c -> upperRow.getChildren().add(cardNode(c, true)));
-        row.getEvents().forEach(c -> upperRow.getChildren().add(cardNode(c, true)));
+        ScaleTransition exit = new ScaleTransition(Duration.millis(120), node);
+        exit.setToX(1);
+        exit.setToY(1);
+
+        node.setOnMouseEntered(e -> enter.playFromStart());
+        node.setOnMouseExited(e -> exit.playFromStart());
     }
 
-    private void rebuildBottomRow() {
-        bottomRow.getChildren().clear();
-
-        var row = controller.getGameState().getCardOnBoard().getBottomRow();
-        if (row == null) return;
-
-        row.getBuildings().forEach(c -> bottomRow.getChildren().add(cardNode(c, false)));
-        row.getCharacters().forEach(c -> bottomRow.getChildren().add(cardNode(c, false)));
-        row.getEvents().forEach(c -> bottomRow.getChildren().add(cardNode(c, false)));
-    }
-
-    private void rebuildBiddingTrail() {
-        biddingTrail.getChildren().clear();
-
-        var trail = controller.getGameState().getBiddingTrail();
-        if (trail == null) return;
-
-        trail.getBiddingCells()
-                .forEach(cell -> biddingTrail.getChildren()
-                        .add(new Label("Pos " + cell.getPosition())));
-    }
-
-    // =========================
-    // ✅ CARD NODE + ANIMAZIONI
-    // =========================
-    private CardView cardNode(CardId id, boolean upper) {
-
-        CardView card = new CardView(id);
-
-        // 🎯 hover animation
-        card.setOnMouseEntered(e -> animateScale(card, 1.15));
-        card.setOnMouseExited(e -> animateScale(card, 1.0));
-
-        // 🎯 click selection
-        card.setOnMouseClicked(e -> handleClick(card, id, upper));
-
-        return card;
-    }
-
-    private void animateScale(CardView card, double scale) {
-        ScaleTransition st = new ScaleTransition(Duration.millis(150), card);
-        st.setToX(scale);
-        st.setToY(scale);
-        st.play();
-    }
-
-    // =========================
-    // ✅ CLICK LOGIC
-    // =========================
-    private void handleClick(CardView card, CardId id, boolean upper) {
-
-        List<CardId> list = upper ? selectedUpper : selectedBottom;
-        int max = upper ? maxUpper : maxBottom;
-
-        if (list.contains(id)) {
-            list.remove(id);
-            animateScale(card, 1.0);
-            card.setOpacity(1);
-        } else {
-            if (list.size() >= max) return;
-
-            list.add(id);
-
-            // ✨ animazione selezione
-            animateScale(card, 1.25);
-            card.setOpacity(0.5);
-        }
-
-        updateButtonState();
-    }
-
-    private void updateButtonState() {
-        confirmButton.setDisable(
-                selectedUpper.size() != maxUpper ||
-                        selectedBottom.size() != maxBottom
-        );
-    }
-
-    // =========================
-    // ✅ LIMITI
-    // =========================
-    private void updateLimits() {
-
-        for (var cell : controller.getGameState()
-                .getBiddingTrail().getBiddingCells()) {
-
-            if (cell.getTotem() != null &&
-                    controller.isMyTurn()) {
-
-                maxUpper = cell.getNumOfCardsFromUpperRow();
-                maxBottom = cell.getNumOfCardsFromBottomRow();
-                break;
-            }
-        }
-    }
-
-    // =========================
-    // ✅ SEND
-    // =========================
-    private void sendSelection() {
-        controller.sendSelectedCards(selectedUpper, selectedBottom);
-
-        selectedUpper.clear();
-        selectedBottom.clear();
-        updateButtonState();
-    }
-
-    // =========================
-    // ✅ ROOT
-    // =========================
     @Override
     public Parent getRoot() {
         return root;

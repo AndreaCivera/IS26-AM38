@@ -5,16 +5,28 @@ import javafx.scene.image.Image;
 
 public class CardImageMapper {
 
-    private static final String BASE_PATH = "/cards/";
+    private static final String BASE_PATH = "/it/polimi/ingsw/am38/imagesCard/front/";
 
     public static Image getImage(CardId cardId) {
-        String path = BASE_PATH + cardId.name() + ".png";
+        String path = BASE_PATH + cardId.name() + ".jpg";
 
         try {
-            return new Image(CardImageMapper.class.getResourceAsStream(path));
+            var stream = CardImageMapper.class.getResourceAsStream(path);
+
+            if (stream == null) {
+                throw new RuntimeException("Image not found: " + path);
+            }
+
+            return new Image(stream);
         } catch (Exception e) {
-            // fallback immagine placeholder
-            return new Image(CardImageMapper.class.getResourceAsStream("/cards/default.png"));
+            System.err.println("Error loading image: " + path);
+
+            var fallback = CardImageMapper.class.getResourceAsStream(
+                    "/it/polimi/ingsw/am38/imagesCard/back/default.jpg"
+            );
+
+            return new Image(fallback);
         }
     }
+
 }

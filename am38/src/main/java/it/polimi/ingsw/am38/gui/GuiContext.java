@@ -91,10 +91,15 @@ public class GuiContext extends ClientSessionContext {
     public void setVirtualGameState(VirtualGameState virtualGameState) {
         super.setVirtualGameState(virtualGameState);
 
-        Platform.runLater(() -> {
-            // QUI aggiorniamo l'observable invece di fare refresh
+        if (Platform.isFxApplicationThread()) {
+            // ✅ siamo già nel thread JavaFX → set immediato
             getGameStateObservable().setModel(virtualGameState);
-        });
+        } else {
+            // ✅ siamo nel thread rete → runLater
+            Platform.runLater(() ->
+                    getGameStateObservable().setModel(virtualGameState)
+            );
+        }
     }
 
     public void updateGameState(VirtualGameState virtualGameState) {
