@@ -92,4 +92,11 @@ public class BiddingTrailObservable {
         }
     }
 
+    public void clearTrail() {
+        for (BiddingCellObservable cell : biddingCells) {
+            if (cell.getTotem() != null) {
+                cell.setTotem(null);
+            }
+        }
+    }
 }

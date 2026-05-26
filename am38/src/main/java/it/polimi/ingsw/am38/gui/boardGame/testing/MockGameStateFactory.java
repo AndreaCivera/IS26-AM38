@@ -2,9 +2,12 @@ package it.polimi.ingsw.am38.gui.boardGame.testing;
 
 import it.polimi.ingsw.am38.client.virtualmodel.*;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.model.board.playerHand.FoodPoint;
+import it.polimi.ingsw.am38.model.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.model.card.CardId;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 public class MockGameStateFactory {
@@ -12,6 +15,8 @@ public class MockGameStateFactory {
     public static VirtualGameState create() {
 
         VirtualGameState state = new VirtualGameState();
+
+        state.setGameName("Mock Game");
 
         // ======================
         // ✅ UPPER ROW
@@ -44,6 +49,9 @@ public class MockGameStateFactory {
                         CardId.SHAMAN_E1_STAR_1
                 )
         );
+
+
+        state.getPlayerHands().addAll(createPlayers());
 
         // ======================
         // ✅ BOARD
@@ -115,5 +123,58 @@ public class MockGameStateFactory {
         state.setBiddingTrail(new VirtualBiddingTrail(cells));
 
         return state;
+    }
+
+    private static List<VirtualPlayerHand> createPlayers() {
+
+        List<VirtualPlayerHand> players = new ArrayList<>();
+
+        // ======================
+        // ✅ PLAYER 1
+        // ======================
+        VirtualTotem t1 = new VirtualTotem(ColorType.WHITE, "Mario");
+
+        VirtualScoringTable s1 = new VirtualScoringTable(
+                new FoodPoint(5),
+                new PrestigePoint(10),
+                new HashMap<>(),
+                new HashMap<>()
+        );
+
+        VirtualPlayerHand p1 = new VirtualPlayerHand(t1, s1);
+
+
+        p1.addAllCards(List.of(
+                CardId.HUNTER_E1_NO_BONUS_MAN,
+                CardId.ARTIST_E1_MAN,
+                CardId.SHAMAN_E1_STAR_1
+        ));
+
+
+        players.add(p1);
+
+        // ======================
+        // ✅ PLAYER 2
+        // ======================
+        VirtualTotem t2 = new VirtualTotem(ColorType.BLACK, "Luigi");
+
+        VirtualScoringTable s2 = new VirtualScoringTable(
+                new FoodPoint(3),
+                new PrestigePoint(7),
+                new HashMap<>(),
+                new HashMap<>()
+        );
+
+        VirtualPlayerHand p2 = new VirtualPlayerHand(t2, s2);
+
+        p2.addAllCards(List.of(
+                CardId.PICKER_E1_MAN,
+                CardId.SHAMAN_E1_STAR_1,
+                CardId.HUNTER_E1_NO_BONUS_MAN
+        ));
+
+        players.add(p2);
+
+        return players;
     }
 }

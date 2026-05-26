@@ -100,6 +100,7 @@ public class LobbyGame implements Runnable {
                 }
             } catch (Exception e) {
                 e.printStackTrace();
+                destroyLobby();
             }
         }
     }

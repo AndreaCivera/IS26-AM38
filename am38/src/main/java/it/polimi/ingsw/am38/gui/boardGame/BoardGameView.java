@@ -1,23 +1,30 @@
 package it.polimi.ingsw.am38.gui.boardGame;
 
+import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
+import it.polimi.ingsw.am38.client.view.cli.rendering.PlayerStats;
+import it.polimi.ingsw.am38.client.view.cli.rendering.PlayerStatsExtractor;
 import it.polimi.ingsw.am38.gui.CardView;
 import it.polimi.ingsw.am38.gui.GameView;
 import it.polimi.ingsw.am38.gui.observablemodel.*;
+import it.polimi.ingsw.am38.model.card.CardId;
+import it.polimi.ingsw.am38.model.card.characters.CharacterType;
 import javafx.animation.*;
 import javafx.collections.ListChangeListener;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.*;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
+import javafx.scene.control.*;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.util.Duration;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 public class BoardGameView implements GameView {
@@ -25,8 +32,16 @@ public class BoardGameView implements GameView {
     private final StackPane root = new StackPane();
 
     private final HBox upperRow = new HBox(12);
+    private final HBox biddingRow = new HBox(18);
     private final HBox biddingTrail = new HBox(18);
     private final HBox bottomRow = new HBox(12);
+    private final VBox orderPathColumn = new VBox(10);
+
+    private StackPane loadingOverlay;
+
+
+    private final List<StackPane> biddingCellsUI = new ArrayList<>();
+
 
     private final BoardGameController controller;
 
@@ -39,15 +54,74 @@ public class BoardGameView implements GameView {
     public BoardGameView(BoardGameController controller) {
         this.controller = controller;
 
-        root.setStyle("-fx-background-color: black;");
-
         BorderPane layout = new BorderPane();
-        layout.setPadding(new Insets(20));
 
+        // Overlay
+        StackPane helpOverlay = createHelpOverlay();
+        loadingOverlay = createLoadingOverlay();
+
+        // Bottoni
+        Button helpButton = createHelpButton(helpOverlay);
+        Button exitButton = createExitButton();
+
+        // ✅ Container per affiancare ? e ✖
+        HBox topButtons = new HBox(10, helpButton, exitButton);
+        topButtons.setAlignment(Pos.TOP_RIGHT);
+
+        StackPane.setAlignment(topButtons, Pos.TOP_RIGHT);
+        StackPane.setMargin(topButtons, new Insets(15));
+
+        // Setup layout principale
         setupLayout(layout);
         bindView();
 
-        root.getChildren().addAll(createParticles(), layout);
+        // ✅ Ordine di aggiunta al root
+        root.getChildren().addAll(
+                createParticles(),
+                layout,
+                toggle,
+                helpOverlay,
+                loadingOverlay,
+                topButtons
+        );
+
+        // Background
+        root.setStyle("-fx-background-color: black;");
+
+        layout.setPadding(new Insets(20));
+
+        root.addEventFilter(MouseEvent.MOUSE_CLICKED, e -> {
+
+            Node target = (Node) e.getTarget();
+
+            // ✅ ignora click sui controlli UI
+            if (isInteractive(target)) {
+                return;
+            }
+
+            resetAllCells();
+        });
+    }
+
+    private boolean isInteractive(Node node) {
+
+        while (node != null) {
+
+            if (node instanceof Button ||
+                    node instanceof ScrollPane ||
+                    node instanceof Label) {
+
+                return true;
+            }
+
+            if (node == playersWrapper) {
+                return true;
+            }
+
+            node = node.getParent();
+        }
+
+        return false;
     }
 
     // =========================
@@ -55,12 +129,14 @@ public class BoardGameView implements GameView {
     // =========================
     private void setupLayout(BorderPane layout) {
 
-        upperRow.setAlignment(Pos.BOTTOM_CENTER);   // ✅ CAMBIATO
-        bottomRow.setAlignment(Pos.TOP_CENTER);     // ✅ CAMBIATO
+        upperRow.setAlignment(Pos.BOTTOM_CENTER);
+        bottomRow.setAlignment(Pos.TOP_CENTER);
         biddingTrail.setAlignment(Pos.CENTER);
 
+        biddingRow.getChildren().addAll(orderPathColumn, biddingTrail);
+
         // ✅ TABLE PIÙ COMPATTA
-        VBox table = new VBox(12, upperRow, biddingTrail, bottomRow); // ✅ 18 → 12
+        VBox table = new VBox(12, upperRow, biddingRow, bottomRow);
         table.setAlignment(Pos.CENTER);
 
         StackPane boardContainer = new StackPane(table);
@@ -68,10 +144,9 @@ public class BoardGameView implements GameView {
         // ✅ padding meno verticale
         boardContainer.setPadding(new Insets(12, 20, 12, 20)); // ✅ 20 → ridotto
 
-        // ✅ LIMITI IMPORTANTI (evita stretching)
         boardContainer.setMaxWidth(850);
         boardContainer.setPrefWidth(850);
-        boardContainer.setMaxHeight(500); // ✅ AGGIUNTO
+        boardContainer.setMaxHeight(500);
 
         boardContainer.setStyle("""
         -fx-background-color: rgba(255,255,255,0.05);
@@ -91,7 +166,7 @@ public class BoardGameView implements GameView {
         -fx-background-color: linear-gradient(#6a2b18, #1d0703);
         -fx-text-fill: #e8bf82;
         -fx-background-radius: 15;
-    """);
+        """);
 
         VBox center = new VBox(12, boardContainer, confirm); // ✅ 15 → 12
         center.setAlignment(Pos.CENTER);
@@ -99,16 +174,27 @@ public class BoardGameView implements GameView {
         layout.setCenter(center);
         layout.setTop(createHeader());
 
-        // ✅ PLAYER PANEL
         playersPanel = createPlayersPanel();
 
-        playersWrapper = new StackPane(playersPanel);
-        playersWrapper.setPrefWidth(240);
-        playersWrapper.setMaxWidth(240);
+        ScrollPane scroll = new ScrollPane(playersPanel);
+        scroll.setFitToWidth(true);
+        scroll.setPannable(true);
+
+        scroll.setStyle("""
+            -fx-background: transparent;
+            -fx-background-color: transparent;
+        """);
+        playersWrapper = new StackPane(scroll);
+        playersWrapper.setPrefWidth(500);
+        playersWrapper.setMaxWidth(600);
+
+        BorderPane.setMargin(playersWrapper, new Insets(0, 30, 0, 0));
 
         layout.setRight(playersWrapper);
 
-        root.getChildren().add(createToggleButton());
+
+        layout.setRight(playersWrapper);
+
     }
 
     // =========================
@@ -116,7 +202,7 @@ public class BoardGameView implements GameView {
     // =========================
     private HBox createHeader() {
 
-        Label title = new Label("STONE AGE");
+        Label title = new Label("Game : "+ controller.getGameState().getGameName());
         Label round = new Label("Round: " + controller.getCurrentRound());
 
         title.setStyle("-fx-text-fill:#e8bf82; -fx-font-size:20; -fx-font-weight:bold;");
@@ -139,9 +225,11 @@ public class BoardGameView implements GameView {
         panel.setPadding(new Insets(12));
 
         panel.setStyle("""
-            -fx-background-color: rgba(0,0,0,0.65);
+            -fx-background-color: rgba(0,0,0,0.75);
             -fx-border-color: gold;
+            -fx-text-fill: #e8bf82; 
         """);
+
 
         panel.getChildren().add(new Label("PLAYERS"));
 
@@ -150,28 +238,173 @@ public class BoardGameView implements GameView {
         return panel;
     }
 
+    private Button createHelpButton(StackPane helpOverlay) {
+
+        Button help = new Button("?");
+
+        help.setStyle("""
+        -fx-background-color: gold;
+        -fx-text-fill: black;
+        -fx-font-weight: bold;
+        -fx-background-radius: 20;
+        -fx-pref-width: 35;
+        -fx-pref-height: 35;
+    """);
+
+        StackPane.setAlignment(help, Pos.TOP_RIGHT);
+        StackPane.setMargin(help, new Insets(15));
+
+        // ✅ CLICK → mostra overlay
+        help.setOnAction(e -> helpOverlay.setVisible(true));
+
+        return help;
+    }
+
     private void rebuildPlayers(VBox panel) {
 
-        panel.getChildren().remove(1, panel.getChildren().size());
+        // ✅ evita crash
+        if (panel.getChildren().size() > 1) {
+            panel.getChildren().subList(1, panel.getChildren().size()).clear();
+        }
 
         for (PlayerHandObservable p : controller.getGameState().getPlayerHands()) {
 
-            VBox card = new VBox(4);
-            card.setPadding(new Insets(6));
+            VBox card = new VBox(6);
+            card.setPadding(new Insets(8));
+            card.setMaxWidth(Double.MAX_VALUE);
 
+            card.setStyle("""
+            -fx-background-color: rgba(255,255,255,0.05);
+            -fx-background-radius: 10;
+            -fx-border-color: rgba(255,200,120,0.3);
+            -fx-border-radius: 10;
+        """);
+
+            // ✅ TOTEM
             ImageView totem = createTotemImage(p.getTotem());
 
+            // ✅ ✅ BUG FIX 1: NAME MANCANTE
             Label name = new Label(p.getTotem().getPlayerName());
-            Label score = new Label("⭐ " +
-                    (p.getScoringTable() != null ? p.getScoringTable().getPrestigePoints() : 0));
+            name.setStyle("-fx-text-fill: #e8bf82; -fx-font-weight: bold;");
 
-            Label food = new Label("🍖 " +
-                    (p.getScoringTable() != null ? p.getScoringTable().getFoodPoints().getValue() : 0));
+            // ✅ STATS
+            PlayerStats stats = PlayerStatsExtractor.extract(p);
 
-            card.getChildren().addAll(new HBox(6, totem, name), score, food);
+            Label food = createStatLabel("🍖", "Food", stats.food, "#ffb74d");
+            Label score = createStatLabel("⭐", "Prestige", stats.prestige, "#f5d98b");
+            Label chars = createStatLabel("👥", "Characters", stats.totalCharacters, "#80cbc4");
+
+            // ✅ HEADER
+            HBox header = new HBox(8, totem, name);
+            header.setAlignment(Pos.CENTER_LEFT);
+
+            // =========================
+            // ✅ ATTRIBUTI
+            // =========================
+            VBox attributesBox = new VBox(2);
+
+            if (stats.shamanStars > 0) {
+                Label s = new Label("✨ Shaman stars: " + stats.shamanStars);
+                s.setStyle("-fx-text-fill: #cfaefc;");
+                attributesBox.getChildren().add(s);
+            }
+
+            if (stats.builderDiscount > 0) {
+                Label b = new Label("🏗 Builder discount: " + stats.builderDiscount);
+                b.setStyle("-fx-text-fill: #a5d6a7;");
+                attributesBox.getChildren().add(b);
+            }
+
+            // =========================
+            // ✅ PERSONAGGI
+            // =========================
+            VBox characterBox = new VBox(2);
+
+            stats.characters.forEach((type, count) -> {
+                if (count != null && count > 0) {
+                    Label l = new Label(formatCharacter(type) + ": " + count);
+                    l.setStyle("-fx-text-fill: #e8bf82;");
+                    characterBox.getChildren().add(l);
+                }
+            });
+
+            // =========================
+            // ✅ CARTE IN MANO
+            // =========================
+            HBox hand = new HBox(5);
+            hand.setAlignment(Pos.CENTER_LEFT);
+
+            for (CardId cardId : p.getPlayerCards()) {
+
+                CardView cv = new CardView(cardId);
+
+                // ✅ FIX LAYOUT
+                cv.setPrefWidth(50);
+                cv.setScaleX(0.8);
+                cv.setScaleY(0.8);
+
+
+                String description = CardDescriptionCatalog.getDescription(cardId);
+
+                Tooltip tooltip = new Tooltip(description);
+
+                tooltip.setWrapText(true);
+                tooltip.setMaxWidth(250);
+
+                // delay (molto utile!)
+                tooltip.setShowDelay(Duration.millis(200));
+
+                Tooltip.install(cv, tooltip);
+
+
+                hand.getChildren().add(cv);
+            }
+
+            // ✅ opzionale: scroll orizzontale
+            ScrollPane handScroll = new ScrollPane(hand);
+            handScroll.setFitToHeight(true);
+            handScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+            handScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+
+            handScroll.setStyle("""
+            -fx-background: transparent;
+            -fx-background-color: transparent;
+        """);
+
+            // ✅ BUILD CARD
+            card.getChildren().addAll(
+                    header,
+                    score,
+                    food,
+                    chars
+            );
+
+            if (!attributesBox.getChildren().isEmpty()) {
+                card.getChildren().add(attributesBox);
+            }
+
+            if (!characterBox.getChildren().isEmpty()) {
+                card.getChildren().add(characterBox);
+            }
+
+            card.getChildren().add(handScroll);
+
             panel.getChildren().add(card);
         }
     }
+
+
+    private String formatCharacter(CharacterType type) {
+        return switch (type) {
+            case SHAMAN -> "Shamans";
+            case BUILDER -> "Builders";
+            case HUNTER -> "Hunters";
+            case ARTIST -> "Artists";
+            case PICKER -> "Pickers";
+            case INVENTOR -> "Inventors";
+        };
+    }
+
 
     // =========================
     // ✅ CELLE
@@ -179,24 +412,103 @@ public class BoardGameView implements GameView {
     private void rebuildBiddingTrail() {
 
         biddingTrail.getChildren().clear();
+        biddingCellsUI.clear(); // ✅ reset lista UI
 
-        for (var cell : controller.getGameState().getBiddingTrail().getBiddingCells()) {
+        for (var cell : controller.getGameState()
+                .getBiddingTrail()
+                .getBiddingCells()) {
 
             StackPane s = new StackPane();
 
-            ImageView cellImg = createCellImage(mapCell(cell.getPosition()));
-            s.getChildren().add(cellImg);
+            // =========================
+            // ✅ FRONT
+            // =========================
+            ImageView front = createCellImage(mapCell(cell.getPosition()));
 
+            // =========================
+            // ✅ BACK
+            // =========================
+            ImageView back = new ImageView(
+                    new Image(getClass().getResourceAsStream(
+                            "/it/polimi/ingsw/am38/tokens/cell_"
+                                    + mapCell(cell.getPosition()) + "_back.png"
+                    )));
+
+            back.setFitWidth(115);
+            back.setPreserveRatio(true);
+            back.setVisible(false);
+
+            // =========================
+            // ✅ STACK
+            // =========================
+            s.getChildren().addAll(back, front);
+
+            // =========================
+            // ✅ TOTEM (se presente)
+            // =========================
             if (cell.getTotem() != null) {
                 ImageView t = createTotemImage(cell.getTotem());
                 t.setTranslateY(-30);
                 s.getChildren().add(t);
             }
 
+            // =========================
+            // ✅ CLICK → FLIP
+            // =========================
+            s.setOnMouseClicked(e -> {
+                e.consume(); // ✅ blocca click globale
+
+                resetAllCells(); // gira tutte front
+
+                flipCell(s); // gira questa
+            });
+
             addHoverAnimation(s);
+
             biddingTrail.getChildren().add(s);
+            biddingCellsUI.add(s);
         }
     }
+
+    private void flipCell(StackPane cell) {
+
+        ImageView back = (ImageView) cell.getChildren().get(0);
+        ImageView front = (ImageView) cell.getChildren().get(1);
+
+        ScaleTransition shrink = new ScaleTransition(Duration.millis(120), cell);
+        shrink.setToX(0);
+
+        ScaleTransition expand = new ScaleTransition(Duration.millis(120), cell);
+        expand.setToX(1);
+
+        shrink.setOnFinished(e -> {
+
+            boolean showFront = front.isVisible();
+
+            front.setVisible(!showFront);
+            back.setVisible(showFront);
+
+            expand.play();
+        });
+
+        shrink.play();
+    }
+
+    private void resetAllCells() {
+
+        for (StackPane cell : biddingCellsUI) {
+
+            if (cell.getChildren().size() < 2) continue;
+
+            ImageView back = (ImageView) cell.getChildren().get(0);
+            ImageView front = (ImageView) cell.getChildren().get(1);
+
+            if (!front.isVisible()) {
+                flipBack(cell);
+            }
+        }
+    }
+
 
     // =========================
     // ✅ ROWS
@@ -330,7 +642,7 @@ public class BoardGameView implements GameView {
 
         Image img = new Image(getClass().getResourceAsStream(
                 "/it/polimi/ingsw/am38/tokens/totem_" +
-                        t.getColorType().name().toLowerCase() + "_front.png"));
+                        t.getColorType().name().toLowerCase() + "_side.png"));
 
         ImageView view = new ImageView(img);
         view.setFitWidth(65);
@@ -351,9 +663,24 @@ public class BoardGameView implements GameView {
                 rebuildPlayers(playersPanel)
         );
 
+        state.getCardOnBoard().upperRowProperty().addListener((obs, o, n) -> rebuildUpperRow());
+        state.getCardOnBoard().bottomRowProperty().addListener((obs, o, n) -> rebuildBottomRow());
+
+        state.getBiddingTrail().getBiddingCells().addListener(
+                (ListChangeListener<BiddingCellObservable>) c -> rebuildBiddingTrail()
+        );
+
+        controller.getGameState()
+                .getOrderPath()
+                .getOrder()
+                .addListener((ListChangeListener<TotemObservable>) c ->
+                        rebuildOrderPath()
+                );
+
         rebuildUpperRow();
         rebuildBottomRow();
         rebuildBiddingTrail();
+        rebuildOrderPath();
     }
 
     // TODO
@@ -370,6 +697,265 @@ public class BoardGameView implements GameView {
         node.setOnMouseEntered(e -> enter.playFromStart());
         node.setOnMouseExited(e -> exit.playFromStart());
     }
+
+    private StackPane createHelpOverlay() {
+
+        StackPane overlay = new StackPane();
+        overlay.setVisible(false);
+
+        overlay.setStyle("""
+        -fx-background-color: rgba(0,0,0,0.7);
+    """);
+
+        overlay.setPickOnBounds(true);
+
+        ImageView img1 = new ImageView(
+                new Image(getClass().getResourceAsStream(
+                        "/it/polimi/ingsw/am38/imagesCard/help/HELP_CARD_FRONT.jpg"))
+        );
+
+        ImageView img2 = new ImageView(
+                new Image(getClass().getResourceAsStream(
+                        "/it/polimi/ingsw/am38/imagesCard/help/HELP_CARD_BACK.jpg"))
+        );
+
+        double size = 450;
+
+        img1.setFitWidth(size);
+        img1.setFitHeight(size);
+        img1.setPreserveRatio(true);
+
+        img2.setFitWidth(size);
+        img2.setFitHeight(size);
+        img2.setPreserveRatio(true);
+
+
+        HBox container = new HBox(20, img1, img2);
+        container.setAlignment(Pos.CENTER);
+
+        overlay.getChildren().add(container);
+
+        // ✅ chiusura robusta
+        overlay.setOnMouseClicked(e -> overlay.setVisible(false));
+        overlay.setVisible(false);
+        overlay.setMouseTransparent(true); // ✅ AGGIUNGI QUESTO
+
+        return overlay;
+    }
+
+
+    private Label createStatLabel(String icon, String text, int value, String color) {
+
+        Label label = new Label(icon + " " + text + ": " + value);
+
+        label.setStyle(
+                "-fx-text-fill: " + color + ";" +
+                        "-fx-font-size: 13;" +
+                        "-fx-font-weight: bold;"
+        );
+
+        return label;
+    }
+
+    private void rebuildOrderPath() {
+
+        orderPathColumn.getChildren().clear();
+
+        // ✅ wrapper cella (UGUALE alle altre)
+        StackPane cell = new StackPane();
+
+        // ✅ immagine
+        ImageView cellImg = createOrderCellImage();
+        cell.getChildren().add(cellImg);
+
+        // ✅ contenuto (totem)
+        VBox content = new VBox(5);
+        content.setAlignment(Pos.CENTER);
+
+        for (TotemObservable t : controller.getGameState()
+                .getOrderPath()
+                .getOrder()) {
+
+            ImageView totem = createTotemImage(t);
+
+            // leggermente più piccoli per stare dentro
+            totem.setFitWidth(40);
+
+            content.getChildren().add(totem);
+        }
+
+        cell.getChildren().add(content);
+
+        orderPathColumn.setPrefWidth(115);
+        orderPathColumn.setAlignment(Pos.CENTER);
+
+        // ✅ effetto hover come le altre celle
+        addHoverAnimation(cell);
+
+        orderPathColumn.getChildren().add(cell);
+    }
+
+    private ImageView createOrderCellImage() {
+
+        int playerCount = controller.getGameState()
+                .getPlayerHands()
+                .size();
+
+        playerCount = Math.max(2, Math.min(playerCount, 5));
+
+        String path = "/it/polimi/ingsw/am38/tokens/path_"
+                + playerCount + "player.png";
+
+        var stream = getClass().getResourceAsStream(path);
+
+        Image img = new Image(stream);
+
+        ImageView view = new ImageView(img);
+        view.setFitWidth(115);
+        view.setPreserveRatio(true);
+
+        return view;
+    }
+
+    private void flipBack(StackPane cell) {
+
+        ImageView back = (ImageView) cell.getChildren().get(0);
+        ImageView front = (ImageView) cell.getChildren().get(1);
+
+        ScaleTransition shrink = new ScaleTransition(Duration.millis(120), cell);
+        shrink.setToX(0);
+
+        ScaleTransition expand = new ScaleTransition(Duration.millis(120), cell);
+        expand.setToX(1);
+
+        shrink.setOnFinished(e -> {
+
+            // ✅ inverti (torna front)
+            front.setVisible(true);
+            back.setVisible(false);
+
+            expand.play();
+        });
+
+        shrink.play();
+    }
+
+    private Button createExitButton() {
+
+        Button exit = new Button("✖");
+
+        exit.setStyle("""
+            -fx-background-color: linear-gradient(#8b2e1a, #2d0b05);
+            -fx-text-fill: #f5d98b;
+            -fx-font-weight: bold;
+            -fx-background-radius: 20;
+            -fx-border-color: rgba(255,200,120,0.6);
+            -fx-border-radius: 20;
+            -fx-pref-width: 35;
+            -fx-pref-height: 35;
+        """);
+
+        StackPane.setAlignment(exit, Pos.TOP_LEFT);
+        StackPane.setMargin(exit, new Insets(15));
+
+        exit.setOnAction(e -> onExitClicked());
+
+        return exit;
+    }
+
+    private void onExitClicked() {
+
+        // Overlay scuro come il resto della UI
+        StackPane overlay = new StackPane();
+        overlay.setStyle("-fx-background-color: rgba(0,0,0,0.75);");
+
+        // Box centrale
+        VBox dialog = new VBox(15);
+        dialog.setAlignment(Pos.CENTER);
+        dialog.setPadding(new Insets(25));
+
+        dialog.setMaxWidth(300);
+
+        dialog.setStyle("""
+        -fx-background-color: #1a0d07;
+        -fx-background-radius: 15;
+        -fx-border-color: rgba(255,200,120,0.6);
+        -fx-border-radius: 15;
+    """);
+
+        // Testo
+        Label title = new Label("CONFERMA USCITA");
+        title.setStyle("-fx-text-fill: #e8bf82; -fx-font-size:16; -fx-font-weight:bold;");
+
+        Label text = new Label("Vuoi uscire dalla partita?");
+        text.setStyle("-fx-text-fill: #e8bf82;");
+
+        Label warning = new Label("Perderai i progressi attuali.");
+        warning.setStyle("-fx-text-fill: #ffb74d;");
+
+        // Bottoni stile gioco
+        Button yes = new Button("SÌ");
+        Button no = new Button("NO");
+
+        yes.setStyle("""
+        -fx-background-color: linear-gradient(#6a2b18, #1d0703);
+        -fx-text-fill: #e8bf82;
+        -fx-background-radius: 10;
+        -fx-padding: 6 15;
+    """);
+
+        no.setStyle("""
+        -fx-background-color: rgba(255,255,255,0.1);
+        -fx-text-fill: #e8bf82;
+        -fx-background-radius: 10;
+        -fx-padding: 6 15;
+    """);
+
+        HBox buttons = new HBox(10, yes, no);
+        buttons.setAlignment(Pos.CENTER);
+
+        dialog.getChildren().addAll(title, text, warning, buttons);
+        overlay.getChildren().add(dialog);
+
+        overlay.setMouseTransparent(false);
+
+        // ✅ Azioni
+        yes.setOnAction(e -> {
+            root.getChildren().remove(overlay);
+            exitGame();
+        });
+
+        no.setOnAction(e -> root.getChildren().remove(overlay));
+
+        // ✅ aggiungi sopra tutto
+        root.getChildren().add(overlay);
+    }
+
+
+    private void exitGame() {
+        loadingOverlay.setVisible(true);
+        loadingOverlay.setMouseTransparent(false);
+        controller.handleExitGame();
+    }
+
+
+    private StackPane createLoadingOverlay() {
+
+        StackPane overlay = new StackPane();
+
+        overlay.setVisible(false);
+        overlay.setMouseTransparent(true); // ✅ sempre trasparente quando nascosto
+
+        overlay.setStyle("-fx-background-color: rgba(0,0,0,0.6);");
+
+        Label l = new Label("Uscita dalla partita...");
+        l.setStyle("-fx-text-fill: white; -fx-font-size: 18;");
+
+        overlay.getChildren().add(l);
+
+        return overlay;
+    }
+
 
     @Override
     public Parent getRoot() {

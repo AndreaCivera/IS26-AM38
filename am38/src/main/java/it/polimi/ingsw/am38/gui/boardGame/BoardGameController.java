@@ -60,19 +60,13 @@ public class BoardGameController {
     }
 
     public void handleExitGame() {
-        router.navigateTo(Screen.MAIN_MENU);
+        server.disconnectFromPlay();
     }
 
     public void handleShowPlayers() {
         server.showPlayersInLobby();
     }
 
-    public boolean isMyTurn() {
-        return !getGameState().getTotemsOrder().isEmpty()
-                && guiContext.isMyTotem(
-                getGameState().getTotemsOrder().get(0).toModel()
-        );
-    }
 
     public void selectPosition(Integer position) {
         server.setPosition(position);

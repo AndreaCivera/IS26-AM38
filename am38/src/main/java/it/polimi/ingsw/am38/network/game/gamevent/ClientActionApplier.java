@@ -30,7 +30,6 @@ public class ClientActionApplier implements IGameEventReceiver {
         if (!sessionManager.isConnected(message.getTotem())) {
             return;
         }
-        //TODO farlo meglio
         List<Characters> selectedCharacters = new ArrayList<>();
         List<Building> selectedBuildings = new ArrayList<>();
         for (CardDTO character : message.getCharacterCards()){

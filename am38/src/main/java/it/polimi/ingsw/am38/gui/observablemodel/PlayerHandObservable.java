@@ -114,6 +114,7 @@ public class PlayerHandObservable {
     // OBS -> MODEL
     // =========================
     public VirtualPlayerHand toModel() {
+
         VirtualTotem totemModel = getTotem() != null
                 ? getTotem().toModel()
                 : null;
@@ -123,7 +124,8 @@ public class PlayerHandObservable {
                 : null;
 
         VirtualPlayerHand model = new VirtualPlayerHand(totemModel, scoringModel);
-        model.addAllCards(playerCards);
+
+        model.getPlayerCard().addAll(playerCards);
 
         return model;
     }

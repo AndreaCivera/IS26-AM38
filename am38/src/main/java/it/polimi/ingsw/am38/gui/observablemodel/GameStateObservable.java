@@ -30,6 +30,12 @@ public class GameStateObservable {
     private final ObservableList<TotemObservable> totemsOrder =
             FXCollections.observableArrayList();
 
+    private final OrderPathObservable orderPath = new OrderPathObservable();
+
+    public OrderPathObservable getOrderPath() {
+        return orderPath;
+    }
+
     // =========================
     // COSTRUTTORI
     // =========================
@@ -245,4 +251,25 @@ public class GameStateObservable {
             }
         }
     }
+
+    public void buildOrderPathFromBidding() {
+
+        orderPath.clear();
+
+        if (getBiddingTrail() == null) return;
+
+        getBiddingTrail().getBiddingCells()
+                .stream()
+                .sorted((c1, c2) -> Integer.compare(c1.getPosition(), c2.getPosition()))
+                .forEach(cell -> {
+                    if (cell.getTotem() != null) {
+                        orderPath.add(cell.getTotem());
+                    }
+                });
+    }
+
+    public void clearOrderPath() {
+        orderPath.clear();
+    }
+
 }

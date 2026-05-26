@@ -1,0 +1,18 @@
+package it.polimi.ingsw.am38.client.view.cli.rendering;
+
+import it.polimi.ingsw.am38.model.card.characters.CharacterType;
+import it.polimi.ingsw.am38.model.card.characters.Invention;
+
+import java.util.Map;
+
+public class PlayerStats {
+    public int food;
+    public int prestige;
+    public int totalCharacters;
+
+    public int shamanStars;
+    public int builderDiscount;
+
+    public Map<CharacterType, Integer> characters;
+    public Map<Invention, Integer> inventions;
+}

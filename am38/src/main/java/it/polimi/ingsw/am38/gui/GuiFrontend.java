@@ -72,7 +72,17 @@ public class GuiFrontend implements ClientFrontend {
     @Override
     public void onRoundEnded(Integer roundNumber) {
         runFx(() -> {
+
             guiContext.setRoundNumber(roundNumber);
+
+            // ✅ costruisci ORDER PATH
+            guiContext.getGameStateObservable()
+                    .buildOrderPathFromBidding();
+
+            // ✅ svuota bidding trail
+            guiContext.getGameStateObservable()
+                    .getBiddingTrail()
+                    .clearTrail();
 
             guiContext.getGameStateObservable()
                     .updateFromModel(guiContext.getVirtualGameState());
