@@ -1,14 +1,17 @@
 package it.polimi.ingsw.am38.gui.boardGame;
 
 import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
+import it.polimi.ingsw.am38.client.view.cli.input.CardRow;
 import it.polimi.ingsw.am38.client.view.cli.rendering.PlayerStats;
 import it.polimi.ingsw.am38.client.view.cli.rendering.PlayerStatsExtractor;
 import it.polimi.ingsw.am38.gui.CardView;
 import it.polimi.ingsw.am38.gui.GameView;
+import it.polimi.ingsw.am38.gui.GuiState;
 import it.polimi.ingsw.am38.gui.observablemodel.*;
 import it.polimi.ingsw.am38.model.card.CardId;
 import it.polimi.ingsw.am38.model.card.characters.CharacterType;
 import javafx.animation.*;
+import javafx.beans.binding.Bindings;
 import javafx.collections.ListChangeListener;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -67,9 +70,9 @@ public class BoardGameView implements GameView {
         // ✅ Ordine di aggiunta al root
         root.getChildren().addAll(
                 //createParticles(),
-                layout//,
-                //helpOverlay,
-                //loadingOverlay
+                layout,
+                helpOverlay,
+                loadingOverlay
         );
 
         // Background
@@ -151,6 +154,11 @@ public class BoardGameView implements GameView {
         -fx-text-fill: #e8bf82;
         -fx-background-radius: 15;
         """);
+        confirm.setOnAction(
+                event ->  controller.handleConfirm()
+
+        );
+
 
         HBox confirmContainer = new HBox(confirm);
         confirmContainer.setAlignment(Pos.CENTER);
@@ -170,7 +178,6 @@ public class BoardGameView implements GameView {
         Button helpButton = createHelpButton();
         Button exitButton = createExitButton();
         HBox topButtons  = new HBox(10, helpButton, exitButton);
-        topButtons.setStyle("-fx-background-color: blue");
 
         topButtons.setMaxWidth(Double.MAX_VALUE);
         topButtons.setAlignment(Pos.TOP_RIGHT);
@@ -221,7 +228,6 @@ public class BoardGameView implements GameView {
         header.setPadding(new Insets(10));
 
 
-        header.setStyle("-fx-background-color: green");
         return header;
     }
 
@@ -289,7 +295,6 @@ public class BoardGameView implements GameView {
             // ✅ TOTEM
             ImageView totem = createTotemImage(p.getTotem());
 
-            // ✅ ✅ BUG FIX 1: NAME MANCANTE
             Label name = new Label(p.getTotem().getPlayerName());
             name.setStyle("-fx-text-fill: #e8bf82; -fx-font-weight: bold;");
 
@@ -418,13 +423,18 @@ public class BoardGameView implements GameView {
     private void rebuildBiddingTrail() {
 
         biddingTrail.getChildren().clear();
-        biddingCellsUI.clear(); // ✅ reset lista UI
+        biddingCellsUI.clear();
 
         for (var cell : controller.getGameState()
                 .getBiddingTrail()
                 .getBiddingCells()) {
 
             StackPane s = new StackPane();
+
+            if(cell.getTotem().compare(controller.getMyTotem())){
+                controller.setMaxLowerCards(cell.getNumOfCardsFromBottomRow());
+                controller.setMaxUpperCards(cell.getNumOfCardsFromUpperRow());
+            }
 
             // =========================
             // ✅ FRONT
@@ -461,13 +471,37 @@ public class BoardGameView implements GameView {
             // =========================
             // ✅ CLICK → FLIP
             // =========================
+            /*
             s.setOnMouseClicked(e -> {
+
                 e.consume(); // ✅ blocca click globale
 
                 resetAllCells(); // gira tutte front
 
                 flipCell(s); // gira questa
             });
+            */
+
+            s.setOnMouseClicked(
+                    e-> {
+                        controller.setSelectedPosition(cell.getPosition());
+                        //TODO aggiungere effetto che mette la carta selezionata
+                    }
+            );
+
+
+// 1. Creiamo un binding booleano: true se questa cella è quella selezionata nel controller
+            var isSelected = controller.selectedPositionProperty().isEqualTo(cell.getPosition());
+
+// 2. Legiamo (bind) lo stile dello StackPane al risultato del binding booleano
+            s.styleProperty().bind(
+                    Bindings.when(isSelected)
+                            .then("-fx-effect: dropshadow(three-pass-box, rgba(0,255,0,0.8), 15, 0.5, 0, 0);")
+                            .otherwise("")
+            );
+
+
+
 
             addHoverAnimation(s);
 
@@ -533,6 +567,7 @@ public class BoardGameView implements GameView {
             var cardNode = wrapCard(new CardView(c));
             cardNode.setOnMouseClicked(event -> {
                 // Inserisci qui la logica da eseguire al click
+                controller.addChosenBuildingCard(c, CardRow.UPPER);
                 System.out.println("Cliccata carta Building: " + c);
             });
 
@@ -543,7 +578,7 @@ public class BoardGameView implements GameView {
         row.getCharacters().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
             cardNode.setOnMouseClicked(event -> {
-                // Inserisci qui la logica da eseguire al click
+                controller.addChosenCharacterCard(c, CardRow.UPPER);
                 System.out.println("Cliccata carta Character: " + c);
             });
             upperRow.getChildren().add(cardNode);
@@ -589,6 +624,7 @@ public class BoardGameView implements GameView {
             var cardNode = wrapCard(new CardView(c));
             cardNode.setOnMouseClicked(event -> {
                 // Inserisci qui la logica da eseguire al click
+                controller.addChosenBuildingCard(c, CardRow.LOWER);
                 System.out.println("Cliccata carta Building: " + c);
             });
             bottomRow.getChildren().add(cardNode);
@@ -599,6 +635,7 @@ public class BoardGameView implements GameView {
             var cardNode = wrapCard(new CardView(c));
             cardNode.setOnMouseClicked(event -> {
                 // Inserisci qui la logica da eseguire al click
+                controller.addChosenCharacterCard(c, CardRow.LOWER);
                 System.out.println("Cliccata carta Character: " + c);
             });
             bottomRow.getChildren().add(cardNode);
@@ -632,7 +669,6 @@ public class BoardGameView implements GameView {
         StackPane wrapper = new StackPane(card);
         wrapper.setPadding(new Insets(5));
         card.setPrefWidth(90);
-        wrapper.setStyle("-fx-background-color: yellow;");
 
         addHoverAnimation(wrapper);
         return wrapper;

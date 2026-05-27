@@ -102,6 +102,8 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
         public void transitionToNextState(ITurnMachineNextStateSetter ctx) {
             ctx.getGameState().notifyEndRound();
 
+            System.out.println(ctx.getGameState().getCurrentRound());
+
             if (ctx.getGameState().getCurrentRound().equals(10)) {
                 ctx.setState(END_GAME);
             } else {

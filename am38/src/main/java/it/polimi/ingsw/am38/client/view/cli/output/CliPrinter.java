@@ -60,17 +60,43 @@ public class CliPrinter implements UIUpdater {
     public void onSetPosition(VirtualTotem totem, Integer position) {
 
         if (totem.compare(cliContext.getTotem())) {
-            CLIConsole.println("Your totem is set in position " + position);
+            CLIConsole.println("Your totem is set in position " + cellFromPosition(position));
         } else {
-            CLIConsole.println(totem.getPlayerName() + " set position " + position);
+            CLIConsole.println(totem.getPlayerName() + " set position " + cellFromPosition(position));
         }
     }
 
+    private char cellFromPosition(int position) {
+        switch (position) {
+            case 0:
+                return 'a';
+            case 1:
+                return 'b';
+            case 2:
+                return 'c';
+            case 3:
+                return 'd';
+            case 4:
+                return 'e';
+            case 5:
+                return 'f';
+            case 6:
+                return 'g';
+            default:
+                throw new IllegalArgumentException("Invalid position: " + position);
+        }
+    }
     @Override
     public void onRoundEnded(VirtualGameState gameState, Integer roundNumber) {
 
         CLIConsole.println("===== ROUND " + roundNumber + " ENDED =====");
         CLIConsole.println("Game: " + safeGameName(gameState));
+
+        if(roundNumber == 10){
+            CLIConsole.println("Waiting for end game results... ");
+            return;
+        }
+
         CLIConsole.println("New Totem order:");
 
         List<VirtualTotem> totems = gameState.getTotemsOrder();

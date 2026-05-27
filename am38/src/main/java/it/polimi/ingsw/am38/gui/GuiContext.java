@@ -189,6 +189,10 @@ public class GuiContext extends ClientSessionContext {
         });
     }
 
+    public GuiState getGuiStateObjectProperty() {
+        return guiStateObjectProperty.get();
+    }
+
     public GuiState getGuiState() {
         return guiStateObjectProperty.get();
     }

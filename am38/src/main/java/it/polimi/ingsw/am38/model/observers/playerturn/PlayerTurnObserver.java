@@ -75,6 +75,8 @@ public class PlayerTurnObserver {
                         totem
                 ));
 
+
+
         if (action.getFoodGains().getValue() == 0) {
             try {
                 cardOnBoard.drawSetOfCard(action, selectedCharacters, selectedBuildings);

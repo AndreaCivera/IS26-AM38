@@ -8,5 +8,6 @@ public enum GuiState {
     WAITING_TURN,
     CHOOSING_POSITION,
     CHOOSING_CARD,
+
     GAME_OVER
 }

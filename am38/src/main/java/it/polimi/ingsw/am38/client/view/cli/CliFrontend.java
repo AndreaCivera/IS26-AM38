@@ -195,11 +195,14 @@ public class CliFrontend implements ClientFrontend {
         ) {
 
             cliContext.setState(CliState.CHOOSING_POSITION);
+        } else if(roundNumber == 10) {
+            cliContext.setState(CliState.WAITING_SERVER);
+        }
 
-        } else {
-
+        else {
             cliContext.setState(CliState.WAITING_TURN);
         }
+
 
         outPrinter.onRoundEnded(
                 cliContext.getVirtualGameState(),
@@ -213,8 +216,7 @@ public class CliFrontend implements ClientFrontend {
             ScoringResultsDTO scoringResults
     ) {
 
-        cliContext.setState(CliState.GAME_OVER);
-
+        cliContext.setState(CliState.MAIN_MENU);
         outPrinter.onEndGame(scoringResults);
     }
 

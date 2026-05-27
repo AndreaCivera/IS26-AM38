@@ -14,7 +14,7 @@ public class DebugBoardApp extends Application {
         GuiContext context = new GuiContext();
 
         // ✅ INIETTIAMO DATI FAKE
-        context.setVirtualGameState(MockGameStateFactory.create());
+        context.setVirtualGameState(MockGameStateFactory.createWithTotems());
 
         GuiRouter router = new GuiRouter(stage, context);
 
