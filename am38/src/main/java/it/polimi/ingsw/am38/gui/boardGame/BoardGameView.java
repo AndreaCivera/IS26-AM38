@@ -38,10 +38,9 @@ public class BoardGameView implements GameView {
     private final VBox orderPathColumn = new VBox(10);
 
     private StackPane loadingOverlay;
-
+    private StackPane helpOverlay;
 
     private final List<StackPane> biddingCellsUI = new ArrayList<>();
-
 
     private final BoardGameController controller;
 
@@ -52,26 +51,14 @@ public class BoardGameView implements GameView {
     private final Random random = new Random();
 
     public BoardGameView(BoardGameController controller) {
+
         this.controller = controller;
 
         BorderPane layout = new BorderPane();
 
         // Overlay
-        StackPane helpOverlay = createHelpOverlay();
+        helpOverlay = createHelpOverlay();
         loadingOverlay = createLoadingOverlay();
-
-        // Bottoni
-        Button helpButton = createHelpButton(helpOverlay);
-        Button exitButton = createExitButton();
-
-        // ✅ Container per affiancare ? e ✖
-        HBox topButtons = new HBox(10, helpButton, exitButton);
-        topButtons.setMaxWidth(Region.USE_PREF_SIZE);
-        topButtons.setMaxHeight(Region.USE_PREF_SIZE);
-        topButtons.setPickOnBounds(false); // Ignora i click nelle aree vuote tra i bottoni
-
-        StackPane.setAlignment(topButtons, Pos.TOP_RIGHT);
-        StackPane.setMargin(topButtons, new Insets(15));
 
         // Setup layout principale
         setupLayout(layout);
@@ -83,8 +70,8 @@ public class BoardGameView implements GameView {
                 layout,
                 //toggle,
                 helpOverlay,
-                loadingOverlay,
-                topButtons
+                loadingOverlay
+                //topButtons
         );
 
         // Background
@@ -130,42 +117,32 @@ public class BoardGameView implements GameView {
         return false;
     }
 
-    // =========================
-    // ✅ LAYOUT
-    // =========================
     private void setupLayout(BorderPane layout) {
 
         //---parte a sinistra, ma concettualmente al centro del BorderPane in questa architettura---
 
+        // righe dentro il boardConteiner
         upperRow.setAlignment(Pos.CENTER);
-        upperRow.setStyle("-fx-background-color: white;");
         bottomRow.setAlignment(Pos.CENTER);
-        biddingTrail.setAlignment(Pos.CENTER);
 
+        biddingTrail.setAlignment(Pos.CENTER);
         biddingRow.getChildren().addAll(orderPathColumn, biddingTrail);
 
-        // ✅ TABLE PIÙ COMPATTA
         VBox table = new VBox(12, upperRow, biddingRow, bottomRow);
         table.setAlignment(Pos.CENTER);
 
-        StackPane boardContainer = new StackPane(table);
+        table.setMaxWidth(850);
+        table.setPrefWidth(850);
+        table.setMaxHeight(500);
+        table.setPrefHeight(500);
 
-        // ✅ padding meno verticale
-        boardContainer.setPadding(new Insets(12, 20, 12, 20)); // ✅ 20 → ridotto
-
-        boardContainer.setMaxWidth(850);
-        boardContainer.setPrefWidth(850);
-        boardContainer.setMaxHeight(500);
-        boardContainer.setPrefHeight(500);
-
-        //Stackpane board stile
-        boardContainer.setStyle("""
-        -fx-background-color: rgba(255,255,255,0.05);
-        -fx-background-radius: 18;
-        -fx-border-color: rgba(255,200,120,0.6);
-        -fx-border-width: 2;
-        -fx-border-radius: 18;
-    """);
+        table.setStyle("""
+            -fx-background-color: rgba(255,255,255,0.05);
+            -fx-background-radius: 18;
+            -fx-border-color: rgba(255,200,120,0.6);
+            -fx-border-width: 2;
+            -fx-border-radius: 18;
+        """);
 
         // ✅ avvicina carte alle celle
         //upperRow.setTranslateY(10);   // ✅ AGGIUNTO
@@ -180,19 +157,35 @@ public class BoardGameView implements GameView {
         """);
 
         // contenitore a sinistra
-        VBox center = new VBox(12, boardContainer, confirm); // ✅ 15 → 12
+        VBox center = new VBox(12, table, confirm);
         center.setAlignment(Pos.CENTER);
 
         layout.setCenter(center);   //lo metto al centro del BorderPane, la parte a sinistra non c'è in questa architettura
 
-
-
         //TOP BORDERPANE
         HBox header = createHeader();
-        HBox topButtons  = new HBox(12);
+        Button helpButton = createHelpButton();
+        Button exitButton = createExitButton();
+        HBox topButtons  = new HBox(10, helpButton, exitButton);
+        topButtons.setStyle("-fx-background-color: blue");
+        topButtons.setMaxWidth(Double.MAX_VALUE);
+        
+        topButtons.setAlignment(Pos.TOP_RIGHT);
+
+        topButtons.setMaxWidth(Region.USE_PREF_SIZE);
+        topButtons.setMaxHeight(Region.USE_PREF_SIZE);
+        topButtons.setPickOnBounds(false); // Ignora i click nelle aree vuote tra i bottoni
+
+        StackPane.setAlignment(topButtons, Pos.TOP_RIGHT);
+        StackPane.setMargin(topButtons, new Insets(15));
+
+        HBox topBorderPane = new HBox();
+        topBorderPane.getChildren().addAll(header, topButtons);
 
 
-        layout.setTop(createHeader());  // Metto in alto del BorderPane round e nome gioco
+        layout.setTop(topBorderPane);  // Metto in alto del BorderPane round e nome gioco
+
+
 
 
 
@@ -207,6 +200,7 @@ public class BoardGameView implements GameView {
             -fx-background: transparent;
             -fx-background-color: transparent;
         """);
+
         playersWrapper = new StackPane(scroll);
         playersWrapper.setPrefWidth(500);
         playersWrapper.setMaxWidth(600);
@@ -217,9 +211,7 @@ public class BoardGameView implements GameView {
 
     }
 
-    // =========================
-    // ✅ HEADER
-    // =========================
+
     private HBox createHeader() {
 
         Label title = new Label("Game : "+ controller.getGameState().getGameName());
@@ -260,7 +252,7 @@ public class BoardGameView implements GameView {
         return panel;
     }
 
-    private Button createHelpButton(StackPane helpOverlay) {
+    private Button createHelpButton() {
 
         Button help = new Button("?");
 
@@ -924,8 +916,6 @@ public class BoardGameView implements GameView {
         expand.setToX(1);
 
         shrink.setOnFinished(e -> {
-
-            // ✅ inverti (torna front)
             front.setVisible(true);
             back.setVisible(false);
 

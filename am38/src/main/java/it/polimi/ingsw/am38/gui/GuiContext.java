@@ -17,11 +17,12 @@ import java.util.Map;
 
 public class GuiContext extends ClientSessionContext {
 
-    // =========================
-    // ✅ NEW: SOURCE OF TRUTH
-    // =========================
     private final ObjectProperty<GameStateObservable> gameStateObservable =
             new SimpleObjectProperty<>(new GameStateObservable());
+
+
+
+    private final ObjectProperty<GuiState> guiStateObjectProperty = new SimpleObjectProperty<>();
 
     private final ObjectProperty<Totem> totemProperty = new SimpleObjectProperty<>();
     private final StringProperty gameNameProperty = new SimpleStringProperty();
@@ -92,10 +93,8 @@ public class GuiContext extends ClientSessionContext {
         super.setVirtualGameState(virtualGameState);
 
         if (Platform.isFxApplicationThread()) {
-            // ✅ siamo già nel thread JavaFX → set immediato
             getGameStateObservable().setModel(virtualGameState);
         } else {
-            // ✅ siamo nel thread rete → runLater
             Platform.runLater(() ->
                     getGameStateObservable().setModel(virtualGameState)
             );
@@ -190,4 +189,11 @@ public class GuiContext extends ClientSessionContext {
         });
     }
 
+    public GuiState getGuiState() {
+        return guiStateObjectProperty.get();
+    }
+
+    public void setState(GuiState guiState) {
+        guiStateObjectProperty.set(guiState);
+    }
 }

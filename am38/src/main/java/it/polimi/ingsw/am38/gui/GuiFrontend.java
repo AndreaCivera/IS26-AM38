@@ -2,10 +2,12 @@ package it.polimi.ingsw.am38.gui;
 
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.client.view.ClientFrontend;
+import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.virtualmodel.*;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.exceptions.GuiFrontendInputException;
 import it.polimi.ingsw.am38.gui.observablemodel.TotemObservable;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.model.card.CardId;
@@ -58,6 +60,7 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onSetPosition(VirtualTotem totem, Integer position) {
+
         runFx(() -> {
             guiContext.getGameStateObservable()
                     .getBiddingTrail()
@@ -71,15 +74,14 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onRoundEnded(Integer roundNumber) {
+
         runFx(() -> {
 
             guiContext.setRoundNumber(roundNumber);
 
-            // ✅ costruisci ORDER PATH
             guiContext.getGameStateObservable()
                     .buildOrderPathFromBidding();
 
-            // ✅ svuota bidding trail
             guiContext.getGameStateObservable()
                     .getBiddingTrail()
                     .clearTrail();
@@ -105,7 +107,26 @@ public class GuiFrontend implements ClientFrontend {
     public void onStartGame(VirtualGameState gameState) {
         guiContext.setVirtualGameState(gameState);
 
+        GuiState state;
+        List<VirtualTotem> order = gameState.getTotemsOrder();
+
+        if (order == null || order.isEmpty()) {
+            state = GuiState.WAITING_TURN;
+            throw new GuiFrontendInputException("The order is null or empty");
+        }
+
+        VirtualTotem firstTotem = order.get(0);
+
+        if (firstTotem.compare(guiContext.getTotem())) {
+
+            state = GuiState.CHOOSING_POSITION;
+
+        } else {
+            state = GuiState.WAITING_TURN;
+        }
+
         runFx(() -> {
+            guiContext.setState(state);
             guiContext.getGameStateObservable().setModel(gameState);
             guiRouter.navigateTo(Screen.BOARD_GAME);
         });
@@ -115,11 +136,7 @@ public class GuiFrontend implements ClientFrontend {
     public void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
 
         runFx(() -> {
-
-            // ✅ aggiorna observable map
             guiContext.setLobbyPlayersState(playerInLobby);
-
-            // ✅ entra in lobby SOLO la prima volta
             if (guiRouter.getCurrentScreen() == null ||
                     guiRouter.getCurrentScreen() != Screen.LOBBY_DETAILS) {
 
@@ -213,11 +230,8 @@ public class GuiFrontend implements ClientFrontend {
     public void onNewPlayerState(PlayerState playerState, VirtualTotem totem) {
 
         runFx(() -> {
-
-            // ✅ aggiorna SOLO il player (ObservableMap → UI aggiorna automaticamente)
             guiContext.updatePlayerState(totem, playerState);
 
-            // ✅ ready personale
             if (guiContext.isMyTotem(totem)) {
                 guiContext.setReady(playerState == PlayerState.READY_TO_PLAY);
             }

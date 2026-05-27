@@ -4,6 +4,7 @@ import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.gui.GuiContext;
 import it.polimi.ingsw.am38.gui.GuiRouter;
+import it.polimi.ingsw.am38.gui.GuiState;
 import it.polimi.ingsw.am38.gui.Screen;
 import it.polimi.ingsw.am38.gui.observablemodel.GameStateObservable;
 import it.polimi.ingsw.am38.model.card.CardId;
@@ -69,7 +70,8 @@ public class BoardGameController {
 
 
     public void selectPosition(Integer position) {
-        server.setPosition(position);
+        //if(guiContext.getGameStateObservable().)
+        //server.setPosition(position);
     }
 
     public int getCurrentRound() {
