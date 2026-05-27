@@ -169,12 +169,6 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     public void notifyChooseCard(List<Characters> characters,
                                  List<Building> buildings,
                                  Totem totem) {
-        PlayerHand playerHand = players.stream().filter(p -> p.getTotem().equals(totem)).findFirst().get();
-
-        if(!validateFoodBuildingRequirement(buildings, playerHand)){
-           throw new GameException("Not enough pecunia", ErrorType.NOT_ENOUGH_FOOD_FOR_BUILDING, totem);
-        }
-
         prepareNextTurnIfNeeded();
 
 
@@ -260,25 +254,6 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
     private boolean isValidExtraChoice(List<Characters> c, List<Building> b) {
         return c.size() + b.size() == 1;
-    }
-
-    private boolean validateFoodBuildingRequirement(List<Building> selectedBuildings, PlayerHand player) {
-        if (selectedBuildings == null || selectedBuildings.isEmpty()) {
-            return true;
-        }
-
-        for (Building building : selectedBuildings) {
-            if (building == null) {
-                return false;
-            }
-
-            if (building.getRequiredFood().getValue() >
-                    player.getScoringTable().getFoodPoints().getValue()) {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     private void sendDTOUpdate(Totem t,

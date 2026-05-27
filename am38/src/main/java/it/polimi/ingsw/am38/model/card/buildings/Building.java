@@ -33,7 +33,11 @@ public abstract class Building extends Card {
     }
 
     public void onDraw(PlayerHand player, IBuildingOnPlayVisitor buildingVisitor) throws NotEnoughFoodException {
-        player.getScoringTable().addFoodPoints(new FoodPoint((-1) * requiredFood.getValue()));
+        int effectiveCost = requiredFood.getValue() - player.getModifierTable().get(ModifierKey.BUILDERDISCOUNT);
+        if (effectiveCost < 0){
+            effectiveCost = 0;
+        }
+        player.getScoringTable().addFoodPoints(new FoodPoint((-1) * effectiveCost));
         setOwner(player);
         PrestigePoint point = player.getModifierTable().get(ModifierKey.BONUSBUILDINGENDGAME);
         point.add(prestigePointBonus);

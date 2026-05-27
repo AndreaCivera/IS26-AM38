@@ -22,7 +22,7 @@ public class ScoringTable{
         this.prestigePoints = new PrestigePoint(0);
         this.numOfInventions = new EnumMap<>(Invention.class);
         this.numOfCharacters = new HashMap<>();
-        buildingDiscountPoints = new FoodPoint(0);
+        this.buildingDiscountPoints = new FoodPoint(0);
 
         for(CharacterType type: CharacterType.values()){
             numOfCharacters.put(type, 0);

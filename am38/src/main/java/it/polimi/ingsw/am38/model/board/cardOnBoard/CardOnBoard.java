@@ -69,13 +69,11 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
             try {
                 Card drawnCard = playDeck.drawCard();
 
-                // durante il refill, characters ed events vanno nella upper row
                 drawnCard.acceptCardParser(this);
 
             } catch (NoValidEraException e) {
                 boolean changedEra = advanceEra();
 
-                // ✅ nessuna nuova era disponibile: stop refill
                 if (!changedEra) {
                     return;
                 }
@@ -86,25 +84,22 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
     private boolean advanceEra() {
         int currentEra = playDeck.getConfig().getEra();
 
-        // ✅ se sono già nell’ultima era, non posso avanzare
         if (currentEra >= 3) {
             return false;
         }
 
         playDeck.nextEraDeck();
+        playDeck.shuffle();
         buildingDeck.nextEraDeck();
 
         int newEra = playDeck.getConfig().getEra();
 
-        // ✅ all’inizio dell’Era III si scartano prima le building della bottom row
         if (newEra == 3) {
             discardBottomBuildings();
         }
 
-        // ✅ le building che erano nella upper row scendono nella bottom row
         moveBuildingUpperToBottom();
 
-        // ✅ le building della nuova era entrano nella upper row
         refillBuildingsUpperRow();
 
         return true;
@@ -118,7 +113,6 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
         cardFromUpperRow.getBuildings().clear();
     }
 
-    //move characters and events to bottom
     private void moveUpperToBottomRow(){
         for(Characters c : cardFromUpperRow.getCharacters()){
             cardFromBottomRow.addCard(c);

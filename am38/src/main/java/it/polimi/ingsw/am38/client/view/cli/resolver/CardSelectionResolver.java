@@ -5,6 +5,7 @@ import it.polimi.ingsw.am38.client.view.ClientSessionContext;
 import it.polimi.ingsw.am38.client.view.cli.input.CardRow;
 import it.polimi.ingsw.am38.client.virtualmodel.*;
 import it.polimi.ingsw.am38.model.card.CardId;
+import it.polimi.ingsw.am38.model.card.characters.CharacterType;
 
 import java.util.List;
 
@@ -96,9 +97,16 @@ public class CardSelectionResolver {
                     .getFoodPoints()
                     .getValue();
 
+            int totalDiscountBuilding = 0;
+            for (CardId cardId : currentPlayerHand.getPlayerCard()) {
+                if (CardId.getCharacterType(cardId) == CharacterType.BUILDER){
+                    totalDiscountBuilding += CardId.getBuildingDiscountPoint(cardId);
+                }
+            }
+
             int buildingCost = CardId.getBuildingFoodCost(selected);
 
-            if (playerFood < buildingCost) {
+            if (playerFood - totalDiscountBuilding < buildingCost) {
                 throw new IllegalArgumentException("Not enough food to pick this building");
             }
 

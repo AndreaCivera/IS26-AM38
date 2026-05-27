@@ -45,6 +45,25 @@ public class PlayerTurnObserver {
         buildingsOnDrawEffect.add(b);
     }
 
+    private boolean validateFoodBuildingRequirement(List<Building> selectedBuildings, PlayerHand player) {
+        if (selectedBuildings == null || selectedBuildings.isEmpty()) {
+            return true;
+        }
+
+        for (Building building : selectedBuildings) {
+            if (building == null) {
+                return false;
+            }
+
+            if (building.getRequiredFood().getValue() >
+                    player.getScoringTable().getFoodPoints().getValue() - player.getModifierTable().get(ModifierKey.BUILDERDISCOUNT)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public void applyPlayerTurn(List<Characters> selectedCharacters,
                                 List<Building> selectedBuildings,
                                 Totem totem) {
@@ -74,6 +93,10 @@ public class PlayerTurnObserver {
                         ErrorType.NO_CURRENT_PLAYER,
                         totem
                 ));
+
+        if(!validateFoodBuildingRequirement(selectedBuildings, player)){
+            throw new GameException("Not enough pecunia", ErrorType.NOT_ENOUGH_FOOD_FOR_BUILDING, totem);
+        }
 
         if (action.getFoodGains().getValue() == 0) {
             try {
@@ -211,6 +234,10 @@ public class PlayerTurnObserver {
                 .filter(p-> p.getTotem().equals(totem))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Invalid Totem"));
+
+        if(!validateFoodBuildingRequirement(selectedBuildings, player)){
+            throw new GameException("Not enough pecunia", ErrorType.NOT_ENOUGH_FOOD_FOR_BUILDING, totem);
+        }
 
         Action extraCardAction = new Action(-1, 0, 1);
 

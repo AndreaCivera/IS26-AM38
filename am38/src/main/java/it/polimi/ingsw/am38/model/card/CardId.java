@@ -239,7 +239,7 @@ public enum CardId {
 
     public static Integer getBuildingDiscountPoint(CardId cardId) {
         if (!isCharacter(cardId) || getCharacterType(cardId) != CharacterType.BUILDER) {
-            return null;
+            return 0;
         }
 
         String name = cardId.name();
