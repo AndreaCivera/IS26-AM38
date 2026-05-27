@@ -49,6 +49,7 @@ public class GuiRouter {
         factories.put(Screen.LOADING, new LoadingFactory());
 
 
+
         // factories che hanno bisogno di un virtualModel
         factories.put(Screen.BOARD_GAME, new BoardGameFactory(guiContext) );
         factories.put(Screen.JOIN_LOBBY, new JoinLobbyFactory(guiContext) );

@@ -21,7 +21,6 @@ public class MesosApplication extends Application {
         ClientLaunchOptions options = GuiBootstrap.getOptions();
         ConfigLoader loader = GuiBootstrap.getLoader();
 
-        //contesto locale GUI
         GuiContext guiContext = new GuiContext();
 
         GuiRouter router = new GuiRouter(stage, guiContext);
@@ -42,9 +41,7 @@ public class MesosApplication extends Application {
         }
 
         IConnectionToServer server = runtime.getConnectionToServer();
-
         router.init(server);
-
         router.navigateTo(Screen.MAIN_MENU);
     }
 

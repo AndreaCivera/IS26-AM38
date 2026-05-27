@@ -66,7 +66,9 @@ public class BoardGameView implements GameView {
 
         // ✅ Container per affiancare ? e ✖
         HBox topButtons = new HBox(10, helpButton, exitButton);
-        topButtons.setAlignment(Pos.TOP_RIGHT);
+        topButtons.setMaxWidth(Region.USE_PREF_SIZE);
+        topButtons.setMaxHeight(Region.USE_PREF_SIZE);
+        topButtons.setPickOnBounds(false); // Ignora i click nelle aree vuote tra i bottoni
 
         StackPane.setAlignment(topButtons, Pos.TOP_RIGHT);
         StackPane.setMargin(topButtons, new Insets(15));
@@ -79,7 +81,7 @@ public class BoardGameView implements GameView {
         root.getChildren().addAll(
                 createParticles(),
                 layout,
-                toggle,
+                //toggle,
                 helpOverlay,
                 loadingOverlay,
                 topButtons
@@ -90,6 +92,7 @@ public class BoardGameView implements GameView {
 
         layout.setPadding(new Insets(20));
 
+        /*
         root.addEventFilter(MouseEvent.MOUSE_CLICKED, e -> {
 
             Node target = (Node) e.getTarget();
@@ -101,16 +104,19 @@ public class BoardGameView implements GameView {
 
             resetAllCells();
         });
+
+        */
     }
 
     private boolean isInteractive(Node node) {
 
+        System.out.println("hello1 " + node);
         while (node != null) {
 
             if (node instanceof Button ||
                     node instanceof ScrollPane ||
                     node instanceof Label) {
-
+                System.out.println("hello");
                 return true;
             }
 
@@ -129,8 +135,11 @@ public class BoardGameView implements GameView {
     // =========================
     private void setupLayout(BorderPane layout) {
 
-        upperRow.setAlignment(Pos.BOTTOM_CENTER);
-        bottomRow.setAlignment(Pos.TOP_CENTER);
+        //---parte a sinistra, ma concettualmente al centro del BorderPane in questa architettura---
+
+        upperRow.setAlignment(Pos.CENTER);
+        upperRow.setStyle("-fx-background-color: white;");
+        bottomRow.setAlignment(Pos.CENTER);
         biddingTrail.setAlignment(Pos.CENTER);
 
         biddingRow.getChildren().addAll(orderPathColumn, biddingTrail);
@@ -147,7 +156,9 @@ public class BoardGameView implements GameView {
         boardContainer.setMaxWidth(850);
         boardContainer.setPrefWidth(850);
         boardContainer.setMaxHeight(500);
+        boardContainer.setPrefHeight(500);
 
+        //Stackpane board stile
         boardContainer.setStyle("""
         -fx-background-color: rgba(255,255,255,0.05);
         -fx-background-radius: 18;
@@ -157,8 +168,8 @@ public class BoardGameView implements GameView {
     """);
 
         // ✅ avvicina carte alle celle
-        upperRow.setTranslateY(10);   // ✅ AGGIUNTO
-        bottomRow.setTranslateY(-10); // ✅ AGGIUNTO
+        //upperRow.setTranslateY(10);   // ✅ AGGIUNTO
+        //bottomRow.setTranslateY(-10); // ✅ AGGIUNTO
 
         // ✅ BOTTONE
         Button confirm = new Button("CONFERMA");
@@ -168,12 +179,24 @@ public class BoardGameView implements GameView {
         -fx-background-radius: 15;
         """);
 
+        // contenitore a sinistra
         VBox center = new VBox(12, boardContainer, confirm); // ✅ 15 → 12
         center.setAlignment(Pos.CENTER);
 
-        layout.setCenter(center);
-        layout.setTop(createHeader());
+        layout.setCenter(center);   //lo metto al centro del BorderPane, la parte a sinistra non c'è in questa architettura
 
+
+
+        //TOP BORDERPANE
+        HBox header = createHeader();
+        HBox topButtons  = new HBox(12);
+
+
+        layout.setTop(createHeader());  // Metto in alto del BorderPane round e nome gioco
+
+
+
+        // parte a destra
         playersPanel = createPlayersPanel();
 
         ScrollPane scroll = new ScrollPane(playersPanel);
@@ -190,10 +213,7 @@ public class BoardGameView implements GameView {
 
         BorderPane.setMargin(playersWrapper, new Insets(0, 30, 0, 0));
 
-        layout.setRight(playersWrapper);
-
-
-        layout.setRight(playersWrapper);
+        layout.setRight(playersWrapper);    //la metto a destra del BorderPane
 
     }
 
@@ -213,6 +233,8 @@ public class BoardGameView implements GameView {
         HBox header = new HBox(box);
         header.setPadding(new Insets(10));
 
+
+        header.setStyle("-fx-background-color: green");
         return header;
     }
 
@@ -523,6 +545,38 @@ public class BoardGameView implements GameView {
 
         if (row == null) return;
 
+        row.getBuildings().forEach(c -> {
+            var cardNode = wrapCard(new CardView(c));
+            cardNode.setOnMouseClicked(event -> {
+                // Inserisci qui la logica da eseguire al click
+                System.out.println("Cliccata carta Building: " + c);
+            });
+
+            upperRow.getChildren().add(cardNode);
+        });
+
+        // Aggiunta carte Character con evento click
+        row.getCharacters().forEach(c -> {
+            var cardNode = wrapCard(new CardView(c));
+            cardNode.setOnMouseClicked(event -> {
+                // Inserisci qui la logica da eseguire al click
+                System.out.println("Cliccata carta Character: " + c);
+            });
+            upperRow.getChildren().add(cardNode);
+        });
+
+        // Aggiunta carte Event con evento click
+        row.getEvents().forEach(c -> {
+            var cardNode = wrapCard(new CardView(c));
+            cardNode.setOnMouseClicked(event -> {
+                // Inserisci qui la logica da eseguire al click
+                System.out.println("Cliccata carta Event: " + c);
+            });
+            upperRow.getChildren().add(cardNode);
+        });
+
+        /*
+
         row.getBuildings()
                 .forEach(c -> upperRow.getChildren().add(wrapCard(new CardView(c))));
 
@@ -531,6 +585,9 @@ public class BoardGameView implements GameView {
 
         row.getEvents()
                 .forEach(c -> upperRow.getChildren().add(wrapCard(new CardView(c))));
+
+         */
+
     }
 
 
@@ -544,6 +601,36 @@ public class BoardGameView implements GameView {
 
         if (row == null) return;
 
+        row.getBuildings().forEach(c -> {
+            var cardNode = wrapCard(new CardView(c));
+            cardNode.setOnMouseClicked(event -> {
+                // Inserisci qui la logica da eseguire al click
+                System.out.println("Cliccata carta Building: " + c);
+            });
+            bottomRow.getChildren().add(cardNode);
+        });
+
+        // Aggiunta carte Character con evento click
+        row.getCharacters().forEach(c -> {
+            var cardNode = wrapCard(new CardView(c));
+            cardNode.setOnMouseClicked(event -> {
+                // Inserisci qui la logica da eseguire al click
+                System.out.println("Cliccata carta Character: " + c);
+            });
+            bottomRow.getChildren().add(cardNode);
+        });
+
+        // Aggiunta carte Event con evento click
+        row.getEvents().forEach(c -> {
+            var cardNode = wrapCard(new CardView(c));
+            cardNode.setOnMouseClicked(event -> {
+                // Inserisci qui la logica da eseguire al click
+                System.out.println("Cliccata carta Event: " + c);
+            });
+            bottomRow.getChildren().add(cardNode);
+        });
+
+        /*
         row.getBuildings()
                 .forEach(c -> bottomRow.getChildren().add(wrapCard(new CardView(c))));
 
@@ -552,12 +639,16 @@ public class BoardGameView implements GameView {
 
         row.getEvents()
                 .forEach(c -> bottomRow.getChildren().add(wrapCard(new CardView(c))));
+
+
+        */
     }
 
     private StackPane wrapCard(CardView card) {
         StackPane wrapper = new StackPane(card);
         wrapper.setPadding(new Insets(5));
         card.setPrefWidth(90);
+        wrapper.setStyle("-fx-background-color: yellow;");
 
         addHoverAnimation(wrapper);
         return wrapper;
@@ -698,6 +789,8 @@ public class BoardGameView implements GameView {
         node.setOnMouseExited(e -> exit.playFromStart());
     }
 
+
+    // carte help, all'inizio setVisible(false)
     private StackPane createHelpOverlay() {
 
         StackPane overlay = new StackPane();
@@ -738,9 +831,11 @@ public class BoardGameView implements GameView {
         // ✅ chiusura robusta
         overlay.setOnMouseClicked(e -> overlay.setVisible(false));
         overlay.setVisible(false);
-        overlay.setMouseTransparent(true); // ✅ AGGIUNGI QUESTO
+        overlay.setMouseTransparent(false); // ✅ AGGIUNGI QUESTO
 
         return overlay;
+
+
     }
 
 
@@ -939,6 +1034,7 @@ public class BoardGameView implements GameView {
     }
 
 
+    // closing overlay label, all'inizio setVisible(false)
     private StackPane createLoadingOverlay() {
 
         StackPane overlay = new StackPane();
