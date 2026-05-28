@@ -476,6 +476,14 @@ public class BoardGameView implements GameView {
 
             });
 
+
+
+            s.disableProperty().bind(
+                    controller.getGuiPropertyState()
+                            .isNotEqualTo(GuiState.CHOOSING_POSITION)
+            );
+
+
             s.styleProperty().bind(
                     Bindings.when( controller.selectedPositionProperty().isEqualTo(cell.getPosition()) )
                             .then("-fx-effect: dropshadow(three-pass-box, rgba(0,255,0,0.8), 15, 0.5, 0, 0);")
@@ -484,49 +492,12 @@ public class BoardGameView implements GameView {
 
 
 
+
+
             addHoverAnimation(s);
 
             biddingTrail.getChildren().add(s);
             biddingCellsUI.add(s);
-        }
-    }
-
-    private void flipCell(StackPane cell) {
-
-        ImageView back = (ImageView) cell.getChildren().get(0);
-        ImageView front = (ImageView) cell.getChildren().get(1);
-
-        ScaleTransition shrink = new ScaleTransition(Duration.millis(120), cell);
-        shrink.setToX(0);
-
-        ScaleTransition expand = new ScaleTransition(Duration.millis(120), cell);
-        expand.setToX(1);
-
-        shrink.setOnFinished(e -> {
-
-            boolean showFront = front.isVisible();
-
-            front.setVisible(!showFront);
-            back.setVisible(showFront);
-
-            expand.play();
-        });
-
-        shrink.play();
-    }
-
-    private void resetAllCells() {
-
-        for (StackPane cell : biddingCellsUI) {
-
-            if (cell.getChildren().size() < 2) continue;
-
-            ImageView back = (ImageView) cell.getChildren().get(0);
-            ImageView front = (ImageView) cell.getChildren().get(1);
-
-            if (!front.isVisible()) {
-                flipBack(cell);
-            }
         }
     }
 
@@ -553,10 +524,15 @@ public class BoardGameView implements GameView {
                     return;
                 }
 
+
                 controller.addChosenBuildingCard(c, CardRow.UPPER);
 
                 refreshSelectionUI();
             });
+            cardNode.disableProperty().bind(
+                    controller.getGuiPropertyState()
+                            .isNotEqualTo(GuiState.CHOOSING_POSITION)
+            );
 
             upperRow.getChildren().add(cardNode);
         });
@@ -574,6 +550,10 @@ public class BoardGameView implements GameView {
 
                 refreshSelectionUI();
             });
+            cardNode.disableProperty().bind(
+                    controller.getGuiPropertyState()
+                            .isNotEqualTo(GuiState.CHOOSING_POSITION)
+            );
             upperRow.getChildren().add(cardNode);
         });
 
@@ -581,6 +561,10 @@ public class BoardGameView implements GameView {
         row.getEvents().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
             upperRow.getChildren().add(cardNode);
+            cardNode.disableProperty().bind(
+                    controller.getGuiPropertyState()
+                            .isNotEqualTo(GuiState.CHOOSING_POSITION)
+            );
         });
 
     }
@@ -607,6 +591,10 @@ public class BoardGameView implements GameView {
 
                 refreshSelectionUI();
             });
+            cardNode.disableProperty().bind(
+                    controller.getGuiPropertyState()
+                            .isNotEqualTo(GuiState.CHOOSING_POSITION)
+            );
             bottomRow.getChildren().add(cardNode);
         });
 
@@ -623,6 +611,10 @@ public class BoardGameView implements GameView {
 
                 refreshSelectionUI();
             });
+            cardNode.disableProperty().bind(
+                    controller.getGuiPropertyState()
+                            .isNotEqualTo(GuiState.CHOOSING_POSITION)
+            );
             bottomRow.getChildren().add(cardNode);
         });
 
@@ -630,20 +622,11 @@ public class BoardGameView implements GameView {
         row.getEvents().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
             bottomRow.getChildren().add(cardNode);
+            cardNode.disableProperty().bind(
+                    controller.getGuiPropertyState()
+                            .isNotEqualTo(GuiState.CHOOSING_POSITION)
+            );
         });
-
-        /*
-        row.getBuildings()
-                .forEach(c -> bottomRow.getChildren().add(wrapCard(new CardView(c))));
-
-        row.getCharacters()
-                .forEach(c -> bottomRow.getChildren().add(wrapCard(new CardView(c))));
-
-        row.getEvents()
-                .forEach(c -> bottomRow.getChildren().add(wrapCard(new CardView(c))));
-
-
-        */
     }
 
     private StackPane wrapCard(CardView card) {
@@ -653,66 +636,6 @@ public class BoardGameView implements GameView {
 
         addHoverAnimation(wrapper);
         return wrapper;
-    }
-
-    // =========================
-    // ✅ TOGGLE
-    // =========================
-    private Button createToggleButton() {
-
-        Button t = new Button("◀");
-        StackPane.setAlignment(t, Pos.CENTER_RIGHT);
-
-        t.setOnAction(e -> {
-            double x = playersOpen ? 210 : 0;
-
-            TranslateTransition tt = new TranslateTransition(Duration.millis(200), playersWrapper);
-
-            tt.setToX(x);
-            tt.play();
-
-            playersOpen = !playersOpen;
-            t.setText(playersOpen ? "◀" : "▶");
-        });
-
-        return t;
-    }
-
-    // =========================
-    // ✅ PARTICLES
-    // =========================
-    private Pane createParticles() {
-
-        Pane layer = new Pane();
-        layer.setMouseTransparent(true);
-
-        Timeline t = new Timeline(
-                new KeyFrame(Duration.millis(60), e -> spawnParticle(layer))
-        );
-
-        t.setCycleCount(Animation.INDEFINITE);
-        t.play();
-
-        return layer;
-    }
-
-    private void spawnParticle(Pane layer) {
-
-        Circle p = new Circle(2, Color.ORANGE);
-        p.setLayoutX(random.nextDouble() * 1000);
-        p.setLayoutY(600);
-
-        layer.getChildren().add(p);
-
-        TranslateTransition move = new TranslateTransition(Duration.seconds(2), p);
-        move.setByY(-180);
-
-        FadeTransition fade = new FadeTransition(Duration.seconds(2), p);
-        fade.setToValue(0);
-
-        move.setOnFinished(e -> layer.getChildren().remove(p));
-
-        new ParallelTransition(move, fade).play();
     }
 
     // =========================

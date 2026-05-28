@@ -80,6 +80,9 @@ public class GuiContext extends ClientSessionContext {
     public StringProperty gameNameProperty() { return gameNameProperty; }
     public BooleanProperty runningProperty() { return runningProperty; }
     public IntegerProperty positionProperty() { return positionProperty; }
+    public ObjectProperty<GuiState> getGuiStateProperty(){
+        return guiStateObjectProperty;
+    }
     public IntegerProperty roundNumberProperty() { return roundNumberProperty; }
 
     public BooleanProperty readyProperty() { return readyProperty; }
