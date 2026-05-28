@@ -17,7 +17,7 @@ public class DebugBoardApp extends Application {
         GuiContext context = new GuiContext();
 
         // TODO
-        context.setState(GuiState.WAITING_TURN);
+        context.setState(GuiState.CHOOSING_POSITION);
         context.setTotem(new Totem("Mario", ColorType.WHITE));
 
 

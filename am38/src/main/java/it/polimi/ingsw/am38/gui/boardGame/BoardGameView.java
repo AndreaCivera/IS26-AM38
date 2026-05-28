@@ -134,6 +134,7 @@ public class BoardGameView implements GameView {
 
         VBox conteinerRows = new VBox(10, upperRow, biddingRow, bottomRow);
         conteinerRows.setAlignment(Pos.CENTER);
+        conteinerRows.setPadding(new Insets(10));
 
         conteinerRows.setMaxWidth(850);
         conteinerRows.setPrefWidth(850);
@@ -152,18 +153,64 @@ public class BoardGameView implements GameView {
         confirm.setStyle("""
         -fx-background-color: linear-gradient(#6a2b18, #1d0703);
         -fx-text-fill: #e8bf82;
-        -fx-background-radius: 15;
+        -fx-cursor: hand;
+        -fx-background-radius: 20;
+        -fx-border-radius: 30px;
+        -fx-pref-width: 120px;
+        -fx-min-height: 40px;
         """);
         confirm.setOnAction(
                 event ->  controller.handleConfirm()
-
         );
+        confirm.setOnMouseEntered(e -> {
+            confirm.setScaleX(1.1);
+            confirm.setScaleY(1.1);
+        });
 
+        confirm.setOnMouseExited(e -> {
+            confirm.setScaleX(1.0);
+            confirm.setScaleY(1.0);
+        });
 
+        //confirmConteiner
         HBox confirmContainer = new HBox(confirm);
         confirmContainer.setAlignment(Pos.CENTER);
 
-        VBox leftBorderPane = new VBox(10, conteinerRows, confirmContainer);
+
+
+        //LabelState conteiner
+        HBox labelContainer = new HBox();
+        labelContainer.setPrefHeight(100);
+
+        Label labelState = new Label();
+        labelState.setStyle(
+                        "-fx-text-fill: white;" +
+                        "-fx-padding: 6px 14px;" +
+                        "-fx-background-radius: 15px;" +
+                        "-fx-font: bold 22px Montserrat;"
+        );
+        labelContainer.setAlignment(Pos.BOTTOM_LEFT);
+
+        labelContainer.getChildren().addAll(labelState);
+        labelState.textProperty().bind(Bindings.createStringBinding(() -> {
+            GuiState currentState = controller.getGuiPropertyState().get();
+
+            if (currentState == null) {
+                return "Nessuno stato";
+            }
+
+            return switch (currentState) {
+                case WAITING_FOR_SERVER -> "In attesa della risposta del server...";
+                case WAITING_TURN -> "Attendi il tuo turno";
+                case CHOOSING_POSITION ->"Scegli e conferma la posizione del totem";
+                case CHOOSING_CARD -> "Scegli e conferma le carte";
+                default -> currentState.toString();
+            };
+        }, controller.getGuiPropertyState()));
+
+
+
+        VBox leftBorderPane = new VBox(10, conteinerRows, confirmContainer, labelContainer);
         leftBorderPane.setAlignment(Pos.CENTER);
 
         layout.setCenter(leftBorderPane);   //lo metto al centro del BorderPane, la parte a sinistra non c'è in questa architettura
