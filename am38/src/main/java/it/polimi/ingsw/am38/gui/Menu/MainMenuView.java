@@ -7,6 +7,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -28,6 +29,9 @@ public class MainMenuView implements GameView {
     private static final String FONT_PATH =
             "/it/polimi/ingsw/am38/fonts/primitive.ttf";
 
+    // Percorso della tua immagine del bottone
+    private static final String BUTTON_IMAGE_PATH =
+            "/it/polimi/ingsw/am38/images/button.png";
 
     private final StackPane root;
     private final Random random = new Random();
@@ -42,47 +46,73 @@ public class MainMenuView implements GameView {
         loadPrimitiveFont();
 
         ImageView background = createBackground();
-
         Pane light = createFireLightLayer();
-
         Pane particles = createParticlesLayer();
 
-
-        // menu
+        // Menu
         VBox btnBox = createMenu();
 
-        Button playBtn = new Button("PLAY");
-        playBtn.getStyleClass().add("button");
-        playBtn.setFont(Font.font(primitiveFontFamily, FontWeight.BOLD, 18));
-        playBtn.setOnAction(e -> controller.handlePlay());
-
-        Button settingsBtn = new Button("SETTINGS");
-        settingsBtn.getStyleClass().add("button");
-        settingsBtn.setFont(Font.font(primitiveFontFamily, FontWeight.BOLD, 18));
-        settingsBtn.setOnAction(e -> controller.handleSettings());
-
-        Button creditsBtn = new Button("CREDITS");
-        creditsBtn.setFont(Font.font(primitiveFontFamily, FontWeight.BOLD, 18));
-        creditsBtn.getStyleClass().add("button");
-        creditsBtn.setOnAction(e -> controller.handleCredits());
+        // Usiamo il nuovo metodo d'appoggio per creare i bottoni con l'immagine
+        Button playBtn = createImageButton("PLAY", () -> controller.handlePlay());
+        Button settingsBtn = createImageButton("SETTINGS", () -> controller.handleSettings());
+        Button creditsBtn = createImageButton("CREDITS", () -> controller.handleCredits());
 
         btnBox.getChildren().addAll(playBtn, settingsBtn, creditsBtn);
 
-        root.getChildren().addAll(background, light, particles, btnBox);
+        root.getChildren().addAll(background,/* light,*/ particles, btnBox);
 
         root.getStylesheets().add(getClass().getResource(
                 "/it/polimi/ingsw/am38/styles/MainMenuStyle.css"
         ).toExternalForm());
 
-
-        //apply effect after Constructor has showed view
+        // Applica l'effetto dopo che il Costruttore ha mostrato la view
         Platform.runLater(() -> playIntro(btnBox));
+    }
+
+    /**
+     * Metodo d'appoggio per creare un bottone con immagine di sfondo fissa.
+     */
+    private Button createImageButton(String text, Runnable action) {
+        Button btn = new Button(text);
+
+        // Impostazioni Testo
+        btn.setFont(Font.font(primitiveFontFamily, FontWeight.BOLD, 18));
+        btn.setTextFill(Color.WHITE); // Mettiamo il testo bianco per farlo risaltare
+
+        try {
+            // Carica l'immagine
+            Image img = new Image(getClass().getResourceAsStream(BUTTON_IMAGE_PATH));
+            ImageView imgView = new ImageView(img);
+
+            imgView.setPreserveRatio(true);
+
+            imgView.setFitWidth(300);
+            // Inserisce l'immagine nel bottone
+            btn.setGraphic(imgView);
+
+            // Forza il testo ad apparire SOPRA l'immagine (e non di lato)
+            btn.setContentDisplay(ContentDisplay.CENTER);
+
+        } catch (Exception e) {
+            System.err.println("Immagine del bottone non trovata: " + BUTTON_IMAGE_PATH);
+        }
+
+        // Togliamo lo sfondo grigio di default di JavaFX via codice e azzeriamo il padding interno
+        btn.setStyle("-fx-background-color: transparent; -fx-padding: 0;");
+
+        // Aggiungiamo la classe CSS per gestire gli effetti hover
+        btn.getStyleClass().add("image-button");
+
+        // Imposta l'azione al click
+        btn.setOnAction(e -> action.run());
+
+        return btn;
     }
 
     private ImageView createBackground() {
         ImageView bg = new ImageView(
                 new Image(getClass().getResourceAsStream(
-                          "/it/polimi/ingsw/am38/backgrounds/menu.jpg")
+                        "/it/polimi/ingsw/am38/backgrounds/sfondoMenu.png")
                 )
         );
         bg.setPreserveRatio(true);
@@ -92,31 +122,23 @@ public class MainMenuView implements GameView {
     }
 
     private Pane createFireLightLayer() {
-
         Pane layer = new Pane();
         layer.setMouseTransparent(true);
-
         layer.prefWidthProperty().bind(root.widthProperty());
         layer.prefHeightProperty().bind(root.heightProperty());
 
         Ellipse glow = new Ellipse();
-
-        // 1. Applichiamo lo stile CSS per colore e ombra
         glow.getStyleClass().add("fire-glow");
-
-        // 2. I BINDING RESTANO IN JAVA (Il CSS non fa calcoli dinamici di layout)
         glow.radiusXProperty().bind(root.widthProperty().multiply(0.15));
         glow.radiusYProperty().bind(root.heightProperty().multiply(0.10));
         glow.centerXProperty().bind(root.widthProperty().multiply(0.5).subtract(25));
         glow.centerYProperty().bind(root.heightProperty().multiply(0.88).subtract(30));
 
-        // 3. L'ANIMAZIONE RESTA IN JAVA (Il CSS di JavaFX non ha @keyframes)
         FadeTransition flicker = new FadeTransition(Duration.seconds(0.3), glow);
         flicker.setFromValue(0.7);
         flicker.setToValue(0.9);
         flicker.setCycleCount(Animation.INDEFINITE);
         flicker.setAutoReverse(true);
-
         flicker.play();
 
         layer.getChildren().add(glow);
@@ -125,10 +147,8 @@ public class MainMenuView implements GameView {
 
     // PARTICLES
     private Pane createParticlesLayer() {
-
         Pane layer = new Pane();
         layer.setMouseTransparent(true);
-
         layer.prefWidthProperty().bind(root.widthProperty());
         layer.prefHeightProperty().bind(root.heightProperty());
 
@@ -142,58 +162,34 @@ public class MainMenuView implements GameView {
     }
 
     private void spawnParticle(Pane layer) {
-
         if (layer.getWidth() < 1) return;
-
         if (layer.getChildren().size() > 450) {
             layer.getChildren().remove(0);
         }
 
-        double baseX = layer.getWidth() * 0.50;
-        double baseY = layer.getHeight() * 0.88;
+        double baseX = layer.getWidth() * 0.695;
+        double baseY = layer.getHeight() * 0.9;
 
         Circle p = new Circle(2 + random.nextDouble() * 3);
 
         double type = random.nextDouble();
         Color color;
-
         DropShadow glow;
 
-        // red
         if (type < 0.6) {
-            color = Color.rgb(
-                    240 + random.nextInt(15),
-                    100 + random.nextInt(80),
-                    20 + random.nextInt(30),
-                    0.5 + random.nextDouble() * 0.4
-            );
+            color = Color.rgb(240 + random.nextInt(15), 100 + random.nextInt(80), 20 + random.nextInt(30), 0.5 + random.nextDouble() * 0.4);
             glow = new DropShadow(10, Color.rgb(255, 120, 40, 0.4));
-
-            // blue
         } else if (type < 0.85) {
-            color = Color.rgb(
-                    80 + random.nextInt(50),
-                    150 + random.nextInt(80),
-                    255,
-                    0.6 + random.nextDouble() * 0.3
-            );
+            color = Color.rgb(80 + random.nextInt(50), 150 + random.nextInt(80), 255, 0.6 + random.nextDouble() * 0.3);
             glow = new DropShadow(12, Color.rgb(80, 180, 255, 0.7));
-
-            // violet
         } else {
-            color = Color.rgb(
-                    180 + random.nextInt(40),
-                    60 + random.nextInt(60),
-                    230 + random.nextInt(20),
-                    0.7
-            );
+            color = Color.rgb(180 + random.nextInt(40), 60 + random.nextInt(60), 230 + random.nextInt(20), 0.7);
             glow = new DropShadow(12, Color.rgb(200, 100, 255, 0.7));
         }
 
         p.setFill(color);
         p.setEffect(glow);
-
-        p.setLayoutX(baseX + random.nextGaussian() * 90);
+        p.setLayoutX(baseX + random.nextGaussian() * 20);
         p.setLayoutY(baseY + random.nextGaussian() * 10);
 
         layer.getChildren().add(p);
@@ -220,20 +216,24 @@ public class MainMenuView implements GameView {
     }
 
     private VBox createMenu() {
-
-        VBox box = new VBox(18);
+        // Mantieni o aumenta la spaziatura tra i bottoni (es. 32)
+        VBox box = new VBox(32);
         box.setAlignment(Pos.CENTER);
         box.setPadding(new Insets(20));
-        box.setTranslateY(60);
+
+        // 1. Diciamo allo StackPane di posizionare il VBox in basso al centro
+        StackPane.setAlignment(box, Pos.BOTTOM_CENTER);
+
+        // 2. Usiamo il margine inferiore (Bottom) per sollevarlo quanto basta dal bordo dello schermo
+        // Insets(Top, Right, Bottom, Left) -> impostiamo ad esempio 100 pixel dal fondo
+        StackPane.setMargin(box, new Insets(100, 0, 0, 0));
 
         return box;
     }
 
     // ---------------- INTRO ----------------
     private void playIntro(VBox menu) {
-
         menu.setOpacity(0);
-
         FadeTransition f = new FadeTransition(Duration.seconds(1), menu);
         f.setToValue(1);
 

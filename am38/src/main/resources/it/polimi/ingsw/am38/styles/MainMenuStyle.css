@@ -1,56 +1,29 @@
-.button{
-    -fx-background-color: linear-gradient(#6a2b18, #1d0703);
-    -fx-alignment: center;
-    -fx-text-fill: #e8bf82;
-    -fx-font: bold 22px "Montserrat";
+/* Cambia cursore quando passi sopra al bottone */
+.image-button {
     -fx-cursor: hand;
-    -fx-background-radius: 20;
-    -fx-border-radius: 30px;
-
-    -fx-pref-width: 245px;
-    -fx-min-height: 58px;
-    -fx-effect: dropshadow(three-pass-box, black, 15, 0, 0, 3);
-
-    -fx-scale-x: 1.0;
-    -fx-scale-y: 1.0;
-    -fx-translate-y: 0px;
-
 }
 
-.button:hover{
+/* Effetto di ingrandimento e ombra quando il mouse è sopra */
+.image-button:hover {
     -fx-scale-x: 1.05;
     -fx-scale-y: 1.05;
     -fx-translate-y: -2px;
-
-
     -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.8), 20, 0, 0, 5);
 }
 
-
-
-
-.buttonBox{
+/* Sfondo del box del menu (se decidi di usarlo) */
+.buttonBox {
     -fx-background-color: rgba(45, 35, 25, 0.72);
     -fx-background-radius: 20;
     -fx-padding: 30;
 }
 
-.background{
-    -fx-background-repeat: no-repeat;
-    -fx-background-size: cover;
-    -fx-background-position: center;
-}
-
-
-.root{
+.root {
     -fx-background-color: black;
 }
 
-
-/* ellisse light*/
+/* ellisse light */
 .fire-glow {
-
     -fx-fill: rgba(255, 140, 50, 0.15);
     -fx-effect: dropshadow(three-pass-box, rgba(255, 120, 40, 0.6), 40, 0.12, 0, 0);
-
 }
