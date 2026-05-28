@@ -148,9 +148,17 @@ public class BoardGameView implements GameView {
             -fx-border-radius: 18;
         """);
 
+        Button confirm = new Button("CONFERMA");
+        confirm.setStyle("""
+        -fx-background-color: linear-gradient(#6a2b18, #1d0703);
+        -fx-text-fill: #e8bf82;
+        -fx-background-radius: 15;
+        """);
+        confirm.setOnAction(
+                event ->  controller.handleConfirm()
 
+        );
 
-        Button confirm = createConfirmButton();
 
         HBox confirmContainer = new HBox(confirm);
         confirmContainer.setAlignment(Pos.CENTER);
@@ -168,10 +176,7 @@ public class BoardGameView implements GameView {
         HBox header = createHeader();
 
         Button helpButton = createHelpButton();
-
-
         Button exitButton = createExitButton();
-
         HBox topButtons  = new HBox(10, helpButton, exitButton);
 
         topButtons.setMaxWidth(Double.MAX_VALUE);
@@ -208,6 +213,27 @@ public class BoardGameView implements GameView {
         return layout;
     }
 
+
+    private HBox createHeader() {
+
+        Label title = new Label("Game : "+ controller.getGameState().getGameName());
+        Label round = new Label("Round: " + controller.getCurrentRound());
+
+        title.setStyle("-fx-text-fill:#e8bf82; -fx-font-size:20; -fx-font-weight:bold;");
+        round.setStyle("-fx-text-fill:#e8bf82; -fx-font-size:14;");
+
+        VBox box = new VBox(3, title, round);
+
+        HBox header = new HBox(box);
+        header.setPadding(new Insets(10));
+
+
+        return header;
+    }
+
+    // =========================
+    // ✅ PLAYER PANEL
+    // =========================
     private VBox createPlayersPanel() {
 
         VBox panel = new VBox(10);
@@ -227,58 +253,24 @@ public class BoardGameView implements GameView {
         return panel;
     }
 
-    private Button createConfirmButton() {
-        Button confirm = new Button("CONFERMA");
-
-        confirm.getStyleClass().add("confirm-button");
-
-        confirm.setOnAction(
-                event -> controller.handleConfirm()
-        );
-
-        return confirm;
-    }
-
-
-    private HBox createHeader() {
-
-        Label title = new Label("Game : " + controller.getGameState().getGameName());
-        Label round = new Label("Round: " + controller.getCurrentRound());
-
-        title.getStyleClass().add("header-title");
-        round.getStyleClass().add("header-round");
-
-        VBox box = new VBox(title, round);
-        box.getStyleClass().add("header-box");
-
-        HBox header = new HBox(box);
-        header.getStyleClass().add("header-container");
-
-        return header;
-    }
-
-
-    // =========================
-    // ✅ PLAYER PANEL
-    // =========================
     private Button createHelpButton() {
 
         Button help = new Button("?");
 
-        help.getStyleClass().add("help-button");
+        help.setStyle("""
+        -fx-background-color: gold;
+        -fx-text-fill: black;
+        -fx-font-weight: bold;
+        -fx-background-radius: 20;
+        -fx-pref-width: 35;
+        -fx-pref-height: 35;
+    """);
 
+        // ✅ CLICK → mostra overlay
         help.setOnAction(e -> helpOverlay.setVisible(true));
-
-        help.visibleProperty().bind(
-                controller.getGuiStateProperty()
-                        .isNotEqualTo(GuiState.WAITING_FOR_SERVER)
-        );
-
-        help.managedProperty().bind(help.visibleProperty());
 
         return help;
     }
-
 
     private void rebuildPlayers(VBox panel) {
 
@@ -289,30 +281,33 @@ public class BoardGameView implements GameView {
 
         for (PlayerHandObservable p : controller.getGameState().getPlayerHands()) {
 
-            // =========================
-            // ✅ CARD PLAYER
-            // =========================
             VBox card = new VBox(6);
-            card.getStyleClass().add("player-card");
+            card.setPadding(new Insets(8));
             card.setMaxWidth(Double.MAX_VALUE);
 
-            // ✅ TOTEM + NAME
+            card.setStyle("""
+            -fx-background-color: rgba(255,255,255,0.05);
+            -fx-background-radius: 10;
+            -fx-border-color: rgba(255,200,120,0.3);
+            -fx-border-radius: 10;
+        """);
+
+            // ✅ TOTEM
             ImageView totem = createTotemImage(p.getTotem());
 
             Label name = new Label(p.getTotem().getPlayerName());
-            name.getStyleClass().add("player-name");
+            name.setStyle("-fx-text-fill: #e8bf82; -fx-font-weight: bold;");
 
-            HBox header = new HBox(8, totem, name);
-            header.setAlignment(Pos.CENTER_LEFT);
-
-            // =========================
             // ✅ STATS
-            // =========================
             PlayerStats stats = PlayerStatsExtractor.extract(p);
 
             Label food = createStatLabel("🍖", "Food", stats.food, "#ffb74d");
             Label score = createStatLabel("⭐", "Prestige", stats.prestige, "#f5d98b");
             Label chars = createStatLabel("👥", "Characters", stats.totalCharacters, "#80cbc4");
+
+            // ✅ HEADER
+            HBox header = new HBox(8, totem, name);
+            header.setAlignment(Pos.CENTER_LEFT);
 
             // =========================
             // ✅ ATTRIBUTI
@@ -321,13 +316,13 @@ public class BoardGameView implements GameView {
 
             if (stats.shamanStars > 0) {
                 Label s = new Label("✨ Shaman stars: " + stats.shamanStars);
-                s.getStyleClass().add("attribute-shaman");
+                s.setStyle("-fx-text-fill: #cfaefc;");
                 attributesBox.getChildren().add(s);
             }
 
             if (stats.builderDiscount > 0) {
                 Label b = new Label("🏗 Builder discount: " + stats.builderDiscount);
-                b.getStyleClass().add("attribute-builder");
+                b.setStyle("-fx-text-fill: #a5d6a7;");
                 attributesBox.getChildren().add(b);
             }
 
@@ -339,7 +334,7 @@ public class BoardGameView implements GameView {
             stats.characters.forEach((type, count) -> {
                 if (count != null && count > 0) {
                     Label l = new Label(formatCharacter(type) + ": " + count);
-                    l.getStyleClass().add("attribute-label");
+                    l.setStyle("-fx-text-fill: #e8bf82;");
                     characterBox.getChildren().add(l);
                 }
             });
@@ -354,32 +349,46 @@ public class BoardGameView implements GameView {
 
                 CardView cv = new CardView(cardId);
 
+                // ✅ FIX LAYOUT
                 cv.setPrefWidth(50);
                 cv.setScaleX(0.8);
                 cv.setScaleY(0.8);
 
+
                 String description = CardDescriptionCatalog.getDescription(cardId);
 
                 Tooltip tooltip = new Tooltip(description);
+
                 tooltip.setWrapText(true);
                 tooltip.setMaxWidth(250);
+
+                // delay (molto utile!)
                 tooltip.setShowDelay(Duration.millis(200));
 
                 Tooltip.install(cv, tooltip);
 
+
                 hand.getChildren().add(cv);
             }
 
+            // ✅ opzionale: scroll orizzontale
             ScrollPane handScroll = new ScrollPane(hand);
             handScroll.setFitToHeight(true);
             handScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
             handScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-            handScroll.getStyleClass().add("hand-scroll");
 
-            // =========================
+            handScroll.setStyle("""
+            -fx-background: transparent;
+            -fx-background-color: transparent;
+        """);
+
             // ✅ BUILD CARD
-            // =========================
-            card.getChildren().addAll(header, score, food, chars);
+            card.getChildren().addAll(
+                    header,
+                    score,
+                    food,
+                    chars
+            );
 
             if (!attributesBox.getChildren().isEmpty()) {
                 card.getChildren().add(attributesBox);
@@ -464,12 +473,16 @@ public class BoardGameView implements GameView {
                 controller.setSelectedPosition(cell.getPosition());
                 controller.setMaxLowerCards(cell.getNumOfCardsFromBottomRow());
                 controller.setMaxUpperCards(cell.getNumOfCardsFromUpperRow());
+
+                updateSelectedCellStyle();
             });
 
+            // 1. Creiamo un binding booleano: true se questa cella è quella selezionata nel controller
+            var isSelected = controller.selectedPositionProperty().isEqualTo(cell.getPosition());
 
-
-             s.styleProperty().bind(
-                    Bindings.when( controller.selectedPositionProperty().isEqualTo(cell.getPosition()) )
+            // 2. Legiamo (bind) lo stile dello StackPane al risultato del binding booleano
+            s.styleProperty().bind(
+                    Bindings.when(isSelected)
                             .then("-fx-effect: dropshadow(three-pass-box, rgba(0,255,0,0.8), 15, 0.5, 0, 0);")
                             .otherwise("")
             );
@@ -480,6 +493,45 @@ public class BoardGameView implements GameView {
 
             biddingTrail.getChildren().add(s);
             biddingCellsUI.add(s);
+        }
+    }
+
+    private void flipCell(StackPane cell) {
+
+        ImageView back = (ImageView) cell.getChildren().get(0);
+        ImageView front = (ImageView) cell.getChildren().get(1);
+
+        ScaleTransition shrink = new ScaleTransition(Duration.millis(120), cell);
+        shrink.setToX(0);
+
+        ScaleTransition expand = new ScaleTransition(Duration.millis(120), cell);
+        expand.setToX(1);
+
+        shrink.setOnFinished(e -> {
+
+            boolean showFront = front.isVisible();
+
+            front.setVisible(!showFront);
+            back.setVisible(showFront);
+
+            expand.play();
+        });
+
+        shrink.play();
+    }
+
+    private void resetAllCells() {
+
+        for (StackPane cell : biddingCellsUI) {
+
+            if (cell.getChildren().size() < 2) continue;
+
+            ImageView back = (ImageView) cell.getChildren().get(0);
+            ImageView front = (ImageView) cell.getChildren().get(1);
+
+            if (!front.isVisible()) {
+                flipBack(cell);
+            }
         }
     }
 
@@ -584,6 +636,19 @@ public class BoardGameView implements GameView {
             var cardNode = wrapCard(new CardView(c));
             bottomRow.getChildren().add(cardNode);
         });
+
+        /*
+        row.getBuildings()
+                .forEach(c -> bottomRow.getChildren().add(wrapCard(new CardView(c))));
+
+        row.getCharacters()
+                .forEach(c -> bottomRow.getChildren().add(wrapCard(new CardView(c))));
+
+        row.getEvents()
+                .forEach(c -> bottomRow.getChildren().add(wrapCard(new CardView(c))));
+
+
+        */
     }
 
     private StackPane wrapCard(CardView card) {
@@ -593,6 +658,47 @@ public class BoardGameView implements GameView {
 
         addHoverAnimation(wrapper);
         return wrapper;
+    }
+
+    // =========================
+    // ✅ TOGGLE
+    // =========================
+    private Button createToggleButton() {
+
+        Button t = new Button("◀");
+        StackPane.setAlignment(t, Pos.CENTER_RIGHT);
+
+        t.setOnAction(e -> {
+            double x = playersOpen ? 210 : 0;
+
+            TranslateTransition tt = new TranslateTransition(Duration.millis(200), playersWrapper);
+
+            tt.setToX(x);
+            tt.play();
+
+            playersOpen = !playersOpen;
+            t.setText(playersOpen ? "◀" : "▶");
+        });
+
+        return t;
+    }
+
+    // =========================
+    // ✅ PARTICLES
+    // =========================
+    private Pane createParticles() {
+
+        Pane layer = new Pane();
+        layer.setMouseTransparent(true);
+
+        Timeline t = new Timeline(
+                new KeyFrame(Duration.millis(60), e -> spawnParticle(layer))
+        );
+
+        t.setCycleCount(Animation.INDEFINITE);
+        t.play();
+
+        return layer;
     }
 
     private void spawnParticle(Pane layer) {
@@ -694,11 +800,13 @@ public class BoardGameView implements GameView {
     private StackPane createHelpOverlay() {
 
         StackPane overlay = new StackPane();
-        overlay.getStyleClass().add("help-overlay");
-
         overlay.setVisible(false);
+
+        overlay.setStyle("""
+        -fx-background-color: rgba(0,0,0,0.7);
+    """);
+
         overlay.setPickOnBounds(true);
-        overlay.setMouseTransparent(false);
 
         ImageView img1 = new ImageView(
                 new Image(getClass().getResourceAsStream(
@@ -720,24 +828,32 @@ public class BoardGameView implements GameView {
         img2.setFitHeight(size);
         img2.setPreserveRatio(true);
 
-        HBox container = new HBox(img1, img2);
-        container.getStyleClass().add("help-container");
+
+        HBox container = new HBox(20, img1, img2);
+        container.setAlignment(Pos.CENTER);
 
         overlay.getChildren().add(container);
 
-        // ✅ chiusura overlay
+        // ✅ chiusura robusta
         overlay.setOnMouseClicked(e -> overlay.setVisible(false));
+        overlay.setVisible(false);
+        overlay.setMouseTransparent(false); // ✅ AGGIUNGI QUESTO
 
         return overlay;
+
+
     }
 
 
-
-    private Label createStatLabel(String icon, String text, int value, String styleClass) {
+    private Label createStatLabel(String icon, String text, int value, String color) {
 
         Label label = new Label(icon + " " + text + ": " + value);
 
-        label.getStyleClass().addAll("stat-label", styleClass);
+        label.setStyle(
+                "-fx-text-fill: " + color + ";" +
+                        "-fx-font-size: 13;" +
+                        "-fx-font-weight: bold;"
+        );
 
         return label;
     }
@@ -802,54 +918,94 @@ public class BoardGameView implements GameView {
         return view;
     }
 
+    private void flipBack(StackPane cell) {
+
+        ImageView back = (ImageView) cell.getChildren().get(0);
+        ImageView front = (ImageView) cell.getChildren().get(1);
+
+        ScaleTransition shrink = new ScaleTransition(Duration.millis(120), cell);
+        shrink.setToX(0);
+
+        ScaleTransition expand = new ScaleTransition(Duration.millis(120), cell);
+        expand.setToX(1);
+
+        shrink.setOnFinished(e -> {
+            front.setVisible(true);
+            back.setVisible(false);
+
+            expand.play();
+        });
+
+        shrink.play();
+    }
+
     private Button createExitButton() {
 
         Button exit = new Button("✖");
 
-        exit.getStyleClass().add("exit-button");
+        exit.setStyle("""
+            -fx-background-color: linear-gradient(#8b2e1a, #2d0b05);
+            -fx-text-fill: #f5d98b;
+            -fx-font-weight: bold;
+            -fx-background-radius: 20;
+            -fx-border-color: rgba(255,200,120,0.6);
+            -fx-border-radius: 20;
+            -fx-pref-width: 35;
+            -fx-pref-height: 35;
+        """);
 
         exit.setOnAction(e -> onExitClicked());
-
-        exit.disableProperty().bind(
-                controller.getGuiStateProperty().isEqualTo(GuiState.WAITING_TURN)
-        );
-
-        exit.visibleProperty().bind(
-                controller.getGuiStateProperty().isEqualTo(GuiState.CHOOSING_CARD)
-        );
-
-        exit.managedProperty().bind(exit.visibleProperty());
 
         return exit;
     }
 
     private void onExitClicked() {
 
-        // ✅ Overlay
+        // Overlay scuro come il resto della UI
         StackPane overlay = new StackPane();
-        overlay.getStyleClass().add("overlay");
+        overlay.setStyle("-fx-background-color: rgba(0,0,0,0.75);");
 
-        // ✅ Dialog
-        VBox dialog = new VBox();
-        dialog.getStyleClass().add("dialog");
+        // Box centrale
+        VBox dialog = new VBox(15);
         dialog.setAlignment(Pos.CENTER);
+        dialog.setPadding(new Insets(25));
 
-        // ✅ Testi
+        dialog.setMaxWidth(300);
+
+        dialog.setStyle("""
+        -fx-background-color: #1a0d07;
+        -fx-background-radius: 15;
+        -fx-border-color: rgba(255,200,120,0.6);
+        -fx-border-radius: 15;
+    """);
+
+        // Testo
         Label title = new Label("CONFERMA USCITA");
-        title.getStyleClass().add("dialog-title");
+        title.setStyle("-fx-text-fill: #e8bf82; -fx-font-size:16; -fx-font-weight:bold;");
 
         Label text = new Label("Vuoi uscire dalla partita?");
-        text.getStyleClass().add("dialog-text");
+        text.setStyle("-fx-text-fill: #e8bf82;");
 
         Label warning = new Label("Perderai i progressi attuali.");
-        warning.getStyleClass().add("dialog-warning");
+        warning.setStyle("-fx-text-fill: #ffb74d;");
 
-        // ✅ Bottoni
+        // Bottoni stile gioco
         Button yes = new Button("SÌ");
         Button no = new Button("NO");
 
-        yes.getStyleClass().addAll("dialog-button", "dialog-button-confirm");
-        no.getStyleClass().addAll("dialog-button", "dialog-button-cancel");
+        yes.setStyle("""
+        -fx-background-color: linear-gradient(#6a2b18, #1d0703);
+        -fx-text-fill: #e8bf82;
+        -fx-background-radius: 10;
+        -fx-padding: 6 15;
+    """);
+
+        no.setStyle("""
+        -fx-background-color: rgba(255,255,255,0.1);
+        -fx-text-fill: #e8bf82;
+        -fx-background-radius: 10;
+        -fx-padding: 6 15;
+    """);
 
         HBox buttons = new HBox(10, yes, no);
         buttons.setAlignment(Pos.CENTER);
@@ -867,7 +1023,7 @@ public class BoardGameView implements GameView {
 
         no.setOnAction(e -> root.getChildren().remove(overlay));
 
-        // ✅ Aggiungi sopra tutto
+        // ✅ aggiungi sopra tutto
         root.getChildren().add(overlay);
     }
 
@@ -887,16 +1043,15 @@ public class BoardGameView implements GameView {
         overlay.setVisible(false);
         overlay.setMouseTransparent(true); // ✅ sempre trasparente quando nascosto
 
-        overlay.getStyleClass().add("loading-overlay");
+        overlay.setStyle("-fx-background-color: rgba(0,0,0,0.6);");
 
         Label l = new Label("Uscita dalla partita...");
-        l.getStyleClass().add("loading-label");
+        l.setStyle("-fx-text-fill: white; -fx-font-size: 18;");
 
         overlay.getChildren().add(l);
 
         return overlay;
     }
-
 
 
     private void showWarning(String msg) {
@@ -908,27 +1063,46 @@ public class BoardGameView implements GameView {
 
     private void refreshSelectionUI() {
 
+
         List<CardId> selected = controller.getSelectedCards();
 
         upperRow.getChildren().forEach(node -> {
-            CardView card = (CardView) ((StackPane) node).getChildren().get(0);
+            CardView card = (CardView) ((StackPane)node).getChildren().get(0);
 
             if (selected.contains(card.getCardId())) {
-                node.getStyleClass().add("card-container-selected");
+                node.setStyle("-fx-border-color: gold; -fx-border-width: 2;");
             } else {
-                node.getStyleClass().remove("card-container-selected");
+                node.setStyle("");
             }
         });
 
         bottomRow.getChildren().forEach(node -> {
-            CardView card = (CardView) ((StackPane) node).getChildren().get(0);
+            CardView card = (CardView) ((StackPane)node).getChildren().get(0);
 
             if (selected.contains(card.getCardId())) {
-                node.getStyleClass().add("card-container-selected");
+                node.setStyle("-fx-border-color: gold; -fx-border-width: 2;");
             } else {
-                node.getStyleClass().remove("card-container-selected");
+                node.setStyle("");
             }
         });
+    }
+
+    private void updateSelectedCellStyle() {
+
+        int selected = controller.getSelectedPosition();
+
+        for (StackPane cell : biddingCellsUI) {
+
+            int pos = (int) cell.getUserData();
+
+            if (pos == selected) {
+                cell.setStyle(
+                        "-fx-effect: dropshadow(three-pass-box, rgba(0,255,0,0.9), 20, 0.6, 0, 0);"
+                );
+            } else {
+                cell.setStyle("");
+            }
+        }
     }
 
 
