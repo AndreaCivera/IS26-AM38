@@ -11,7 +11,6 @@ import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.model.card.CardId;
 
 import javafx.beans.property.IntegerProperty;
-import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.value.ObservableValue;
 
@@ -208,10 +207,6 @@ public class BoardGameController {
 
     public Totem getMyTotem(){
         return guiContext.getTotem();
-    }
-
-    public ObjectProperty getGuiStateProperty(){
-        return guiContext.guiStateProperty();
     }
 
 }
