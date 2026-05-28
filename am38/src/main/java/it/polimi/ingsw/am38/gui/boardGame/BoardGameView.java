@@ -431,11 +431,6 @@ public class BoardGameView implements GameView {
 
             StackPane s = new StackPane();
 
-            if(cell.getTotem().compare(controller.getMyTotem())){
-                controller.setMaxLowerCards(cell.getNumOfCardsFromBottomRow());
-                controller.setMaxUpperCards(cell.getNumOfCardsFromUpperRow());
-            }
-
             // =========================
             // ✅ FRONT
             // =========================
@@ -466,40 +461,31 @@ public class BoardGameView implements GameView {
                 ImageView t = createTotemImage(cell.getTotem());
                 t.setTranslateY(-30);
                 s.getChildren().add(t);
+
+                if(cell.getTotem().compare(controller.getMyTotem())){
+                    controller.setMaxLowerCards(cell.getNumOfCardsFromBottomRow());
+                    controller.setMaxUpperCards(cell.getNumOfCardsFromUpperRow());
+                }
             }
 
-            // =========================
-            // ✅ CLICK → FLIP
-            // =========================
-            /*
             s.setOnMouseClicked(e -> {
 
-                e.consume(); // ✅ blocca click globale
+                controller.setSelectedPosition(cell.getPosition());
+                controller.setMaxLowerCards(cell.getNumOfCardsFromBottomRow());
+                controller.setMaxUpperCards(cell.getNumOfCardsFromUpperRow());
 
-                resetAllCells(); // gira tutte front
-
-                flipCell(s); // gira questa
+                updateSelectedCellStyle();
             });
-            */
 
-            s.setOnMouseClicked(
-                    e-> {
-                        controller.setSelectedPosition(cell.getPosition());
-                        //TODO aggiungere effetto che mette la carta selezionata
-                    }
-            );
-
-
-// 1. Creiamo un binding booleano: true se questa cella è quella selezionata nel controller
+            // 1. Creiamo un binding booleano: true se questa cella è quella selezionata nel controller
             var isSelected = controller.selectedPositionProperty().isEqualTo(cell.getPosition());
 
-// 2. Legiamo (bind) lo stile dello StackPane al risultato del binding booleano
+            // 2. Legiamo (bind) lo stile dello StackPane al risultato del binding booleano
             s.styleProperty().bind(
                     Bindings.when(isSelected)
                             .then("-fx-effect: dropshadow(three-pass-box, rgba(0,255,0,0.8), 15, 0.5, 0, 0);")
                             .otherwise("")
             );
-
 
 
 
@@ -566,9 +552,15 @@ public class BoardGameView implements GameView {
         row.getBuildings().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
             cardNode.setOnMouseClicked(event -> {
-                // Inserisci qui la logica da eseguire al click
+
+                if (!controller.hasSelectedCell()) {
+                    showWarning("Seleziona prima una cella");
+                    return;
+                }
+
                 controller.addChosenBuildingCard(c, CardRow.UPPER);
-                System.out.println("Cliccata carta Building: " + c);
+
+                refreshSelectionUI(); // 🔥 importantissimo
             });
 
             upperRow.getChildren().add(cardNode);
@@ -578,8 +570,14 @@ public class BoardGameView implements GameView {
         row.getCharacters().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
             cardNode.setOnMouseClicked(event -> {
+                if (!controller.hasSelectedCell()) {
+                    showWarning("Seleziona prima una cella");
+                    return;
+                }
+
                 controller.addChosenCharacterCard(c, CardRow.UPPER);
-                System.out.println("Cliccata carta Character: " + c);
+
+                refreshSelectionUI();
             });
             upperRow.getChildren().add(cardNode);
         });
@@ -587,25 +585,8 @@ public class BoardGameView implements GameView {
         // Aggiunta carte Event con evento click
         row.getEvents().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
-            cardNode.setOnMouseClicked(event -> {
-                // Inserisci qui la logica da eseguire al click
-                System.out.println("Cliccata carta Event: " + c);
-            });
             upperRow.getChildren().add(cardNode);
         });
-
-        /*
-
-        row.getBuildings()
-                .forEach(c -> upperRow.getChildren().add(wrapCard(new CardView(c))));
-
-        row.getCharacters()
-                .forEach(c -> upperRow.getChildren().add(wrapCard(new CardView(c))));
-
-        row.getEvents()
-                .forEach(c -> upperRow.getChildren().add(wrapCard(new CardView(c))));
-
-         */
 
     }
 
@@ -623,9 +604,13 @@ public class BoardGameView implements GameView {
         row.getBuildings().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
             cardNode.setOnMouseClicked(event -> {
-                // Inserisci qui la logica da eseguire al click
+                if (!controller.hasSelectedCell()) {
+                    showWarning("Seleziona prima una cella");
+                    return;
+                }
                 controller.addChosenBuildingCard(c, CardRow.LOWER);
-                System.out.println("Cliccata carta Building: " + c);
+
+                refreshSelectionUI();
             });
             bottomRow.getChildren().add(cardNode);
         });
@@ -635,8 +620,13 @@ public class BoardGameView implements GameView {
             var cardNode = wrapCard(new CardView(c));
             cardNode.setOnMouseClicked(event -> {
                 // Inserisci qui la logica da eseguire al click
+                if (!controller.hasSelectedCell()) {
+                    showWarning("Seleziona prima una cella");
+                    return;
+                }
                 controller.addChosenCharacterCard(c, CardRow.LOWER);
-                System.out.println("Cliccata carta Character: " + c);
+
+                refreshSelectionUI();
             });
             bottomRow.getChildren().add(cardNode);
         });
@@ -644,10 +634,6 @@ public class BoardGameView implements GameView {
         // Aggiunta carte Event con evento click
         row.getEvents().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
-            cardNode.setOnMouseClicked(event -> {
-                // Inserisci qui la logica da eseguire al click
-                System.out.println("Cliccata carta Event: " + c);
-            });
             bottomRow.getChildren().add(cardNode);
         });
 
@@ -1065,6 +1051,58 @@ public class BoardGameView implements GameView {
         overlay.getChildren().add(l);
 
         return overlay;
+    }
+
+
+    private void showWarning(String msg) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setHeaderText(null);
+        alert.setContentText(msg);
+        alert.show();
+    }
+
+    private void refreshSelectionUI() {
+
+
+        List<CardId> selected = controller.getSelectedCards();
+
+        upperRow.getChildren().forEach(node -> {
+            CardView card = (CardView) ((StackPane)node).getChildren().get(0);
+
+            if (selected.contains(card.getCardId())) {
+                node.setStyle("-fx-border-color: gold; -fx-border-width: 2;");
+            } else {
+                node.setStyle("");
+            }
+        });
+
+        bottomRow.getChildren().forEach(node -> {
+            CardView card = (CardView) ((StackPane)node).getChildren().get(0);
+
+            if (selected.contains(card.getCardId())) {
+                node.setStyle("-fx-border-color: gold; -fx-border-width: 2;");
+            } else {
+                node.setStyle("");
+            }
+        });
+    }
+
+    private void updateSelectedCellStyle() {
+
+        int selected = controller.getSelectedPosition();
+
+        for (StackPane cell : biddingCellsUI) {
+
+            int pos = (int) cell.getUserData();
+
+            if (pos == selected) {
+                cell.setStyle(
+                        "-fx-effect: dropshadow(three-pass-box, rgba(0,255,0,0.9), 20, 0.6, 0, 0);"
+                );
+            } else {
+                cell.setStyle("");
+            }
+        }
     }
 
 

@@ -155,9 +155,7 @@ public class GuiContext extends ClientSessionContext {
     }
 
     public void setTotem(Totem totem) {
-        Platform.runLater(() ->
-                this.totemProperty.set(totem)
-        );
+        this.totemProperty.set(totem);
     }
 
     // =========================

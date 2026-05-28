@@ -5,7 +5,6 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 
 public class CardView extends StackPane {
-
     private final CardId cardId;
 
     public CardView(CardId cardId) {
