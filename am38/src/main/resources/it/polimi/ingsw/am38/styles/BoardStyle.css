@@ -1,0 +1,196 @@
+.confirm-button {
+    -fx-background-color: linear-gradient(#6a2b18, #1d0703);
+    -fx-text-fill: #e8bf82;
+    -fx-background-radius: 15;
+}
+
+.header-title {
+    -fx-text-fill: #e8bf82;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.header-round {
+    -fx-text-fill: #e8bf82;
+    -fx-font-size: 14px;
+}
+
+.header-box {
+    -fx-spacing: 3;
+}
+
+.header-container {
+    -fx-padding: 10;
+}
+
+.header-title {
+    -fx-text-fill: #e8bf82;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.header-round {
+    -fx-text-fill: #e8bf82;
+    -fx-font-size: 14px;
+}
+
+.header-box {
+    -fx-spacing: 3;
+}
+
+.header-container {
+    -fx-padding: 10;
+}
+
+.help-button {
+    -fx-background-color: gold;
+    -fx-text-fill: black;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20;
+    -fx-pref-width: 35px;
+    -fx-pref-height: 35px;
+}
+
+.player-card {
+    -fx-background-color: rgba(255,255,255,0.05);
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(255,200,120,0.3);
+    -fx-border-radius: 10;
+    -fx-padding: 8;
+}
+
+.player-name {
+    -fx-text-fill: #e8bf82;
+    -fx-font-weight: bold;
+}
+
+.attribute-label {
+    -fx-text-fill: #e8bf82;
+}
+
+/* attributi specifici */
+.attribute-shaman {
+    -fx-text-fill: #cfaefc;
+}
+
+.attribute-builder {
+    -fx-text-fill: #a5d6a7;
+}
+
+/* scroll hand */
+.hand-scroll {
+    -fx-background: transparent;
+    -fx-background-color: transparent;
+}
+
+.stat-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.stat-food {
+    -fx-text-fill: #ffb74d;
+}
+
+.stat-prestige {
+    -fx-text-fill: #f5d98b;
+}
+
+.stat-characters {
+    -fx-text-fill: #80cbc4;
+}
+
+.exit-button {
+    -fx-background-color: linear-gradient(#8b2e1a, #2d0b05);
+    -fx-text-fill: #f5d98b;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20;
+    -fx-border-color: rgba(255,200,120,0.6);
+    -fx-border-radius: 20;
+    -fx-pref-width: 35px;
+    -fx-pref-height: 35px;
+}
+
+/* Hover effect (consigliato) */
+.exit-button:hover {
+    -fx-background-color: linear-gradient(#a83a22, #3a0e07);
+}
+
+/* Overlay scuro */
+.overlay {
+    -fx-background-color: rgba(0,0,0,0.75);
+}
+
+/* Box dialog */
+.dialog {
+    -fx-background-color: #1a0d07;
+    -fx-background-radius: 15;
+    -fx-border-color: rgba(255,200,120,0.6);
+    -fx-border-radius: 15;
+    -fx-padding: 25;
+    -fx-spacing: 15;
+    -fx-max-width: 300;
+}
+
+/* Testi */
+.dialog-title {
+    -fx-text-fill: #e8bf82;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.dialog-text {
+    -fx-text-fill: #e8bf82;
+}
+
+.dialog-warning {
+    -fx-text-fill: #ffb74d;
+}
+
+/* Bottoni */
+.dialog-button {
+    -fx-background-radius: 10;
+    -fx-padding: 6 15;
+}
+
+.dialog-button-confirm {
+    -fx-background-color: linear-gradient(#6a2b18, #1d0703);
+    -fx-text-fill: #e8bf82;
+}
+
+.dialog-button-cancel {
+    -fx-background-color: rgba(255,255,255,0.1);
+    -fx-text-fill: #e8bf82;
+}
+
+/* Hover 👀 */
+.dialog-button-confirm:hover {
+    -fx-background-color: linear-gradient(#7a3320, #2a0a04);
+}
+
+.dialog-button-cancel:hover {
+    -fx-background-color: rgba(255,255,255,0.2);
+}
+
+.loading-overlay {
+    -fx-background-color: rgba(0,0,0,0.6);
+}
+
+.loading-label {
+    -fx-text-fill: white;
+    -fx-font-size: 18px;
+}
+
+.card-container-selected {
+    -fx-border-color: gold;
+    -fx-border-width: 2;
+}
+
+.help-overlay {
+    -fx-background-color: rgba(0,0,0,0.7);
+}
+
+.help-container {
+    -fx-spacing: 20;
+    -fx-alignment: center;
+}
