@@ -104,7 +104,7 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
 
             System.out.println(ctx.getGameState().getCurrentRound());
 
-            if (ctx.getGameState().getCurrentRound().equals(10)) {
+            if (ctx.getGameState().getCurrentRound() == 10) {
                 ctx.setState(END_GAME);
             } else {
                 ctx.setState(CHOOSE_ACTION);
@@ -128,7 +128,7 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
 
         @Override
         public boolean isAutomatic(){
-            return false;
+            return true;
         }
     },
 
