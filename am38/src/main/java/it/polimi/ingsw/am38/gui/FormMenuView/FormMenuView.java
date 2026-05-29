@@ -42,7 +42,7 @@ public class FormMenuView implements GameView {
 
         // Sfondo
         ImageView background = new ImageView(new Image(
-                getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoScelta.jpg")
+                getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoScelta1.jpeg")
         ));
         background.setPreserveRatio(false);
         background.fitWidthProperty().bind(root.widthProperty());
