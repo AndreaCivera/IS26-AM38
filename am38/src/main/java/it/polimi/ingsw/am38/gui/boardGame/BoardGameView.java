@@ -57,17 +57,12 @@ public class BoardGameView implements GameView {
 
         this.controller = controller;
 
-
-
-        // Overlay
         helpOverlay = createHelpOverlay();
         loadingOverlay = createLoadingOverlay();
 
-        // Setup layout principale
         BorderPane layout = setupLayout();
         bindView();
 
-        // ✅ Ordine di aggiunta al root
         root.getChildren().addAll(
                 //createParticles(),
                 layout,
@@ -75,148 +70,59 @@ public class BoardGameView implements GameView {
                 loadingOverlay
         );
 
-        // Background
-        root.setStyle("-fx-background-color: black;");
 
         layout.setPadding(new Insets(20));
 
-        /*
-        root.addEventFilter(MouseEvent.MOUSE_CLICKED, e -> {
 
-            Node target = (Node) e.getTarget();
+        root.getStylesheets().add(getClass().getResource(
+                "/it/polimi/ingsw/am38/styles/BoardGameStyle.css"
+        ).toExternalForm());
 
-            // ✅ ignora click sui controlli UI
-            if (isInteractive(target)) {
-                return;
-            }
 
-            resetAllCells();
-        });
 
-        */
     }
 
-    private boolean isInteractive(Node node) {
+    private VBox createConteinerRows(){
 
-        System.out.println("hello1 " + node);
-        while (node != null) {
+        upperRow.setAlignment(Pos.CENTER);
+        bottomRow.setAlignment(Pos.CENTER);
+        biddingTrail.setAlignment(Pos.CENTER);
+        biddingRow.getChildren().addAll(orderPathColumn, biddingTrail);
 
-            if (node instanceof Button ||
-                    node instanceof ScrollPane ||
-                    node instanceof Label) {
-                System.out.println("hello");
-                return true;
-            }
+         return new VBox(10, upperRow, biddingRow, bottomRow);
+    }
 
-            if (node == playersWrapper) {
-                return true;
-            }
+    private HBox createConfirmConteiner(){
 
-            node = node.getParent();
-        }
+        Button confirm = new Button("CONFERMA");
+        confirm.setOnAction(
+                event ->  controller.handleConfirm()
+        );
+        confirm.getStyleClass().add("confirmButton");
 
-        return false;
+
+        HBox confirmConteiner = new HBox(confirm);
+        confirmConteiner.getStyleClass().add("confirmConteiner");
+        return confirmConteiner;
+    }
+
+    private VBox createCenterBorderPaneConteiner(){
+        VBox conteinerRows = createConteinerRows();
+        conteinerRows.getStyleClass().add("conteinerRows");
+        HBox confirmContainer = createConfirmConteiner();
+        HBox labelStateConteiner = createLabelStateConteiner();
+        VBox centerBorderPane = new VBox(10, conteinerRows, confirmContainer, labelStateConteiner);
+        centerBorderPane.getStyleClass().add("centerBorderPane");
+        return centerBorderPane;
     }
 
     private BorderPane setupLayout() {
 
 
         BorderPane layout = new BorderPane();
-        //---parte a sinistra, ma concettualmente al centro del BorderPane in questa architettura---
 
-        // righe dentro il boardConteiner
-        upperRow.setAlignment(Pos.CENTER);
-        bottomRow.setAlignment(Pos.CENTER);
-
-        biddingTrail.setAlignment(Pos.CENTER);
-        biddingRow.getChildren().addAll(orderPathColumn, biddingTrail);
-
-
-        VBox conteinerRows = new VBox(10, upperRow, biddingRow, bottomRow);
-        conteinerRows.setAlignment(Pos.CENTER);
-        conteinerRows.setPadding(new Insets(10));
-
-        conteinerRows.setMaxWidth(850);
-        conteinerRows.setPrefWidth(850);
-        conteinerRows.setMaxHeight(500);
-        conteinerRows.setPrefHeight(500);
-
-        conteinerRows.setStyle("""
-            -fx-background-color: rgba(255,255,255,0.05);
-            -fx-background-radius: 18;
-            -fx-border-color: rgba(255,200,120,0.6);
-            -fx-border-width: 2;
-            -fx-border-radius: 18;
-        """);
-
-        Button confirm = new Button("CONFERMA");
-        confirm.setStyle("""
-        -fx-background-color: linear-gradient(#6a2b18, #1d0703);
-        -fx-text-fill: #e8bf82;
-        -fx-cursor: hand;
-        -fx-background-radius: 20;
-        -fx-border-radius: 30px;
-        -fx-pref-width: 120px;
-        -fx-min-height: 40px;
-        """);
-        confirm.setOnAction(
-                event ->  controller.handleConfirm()
-        );
-        confirm.setOnMouseEntered(e -> {
-            confirm.setScaleX(1.1);
-            confirm.setScaleY(1.1);
-        });
-
-        confirm.setOnMouseExited(e -> {
-            confirm.setScaleX(1.0);
-            confirm.setScaleY(1.0);
-        });
-
-        //confirmConteiner
-        HBox confirmContainer = new HBox(confirm);
-        confirmContainer.setAlignment(Pos.CENTER);
-
-
-
-        //LabelState conteiner
-        HBox labelContainer = new HBox();
-        labelContainer.setPrefHeight(100);
-
-        Label labelState = new Label();
-        labelState.setStyle(
-                        "-fx-text-fill: white;" +
-                        "-fx-padding: 6px 14px;" +
-                        "-fx-background-radius: 15px;" +
-                        "-fx-font: bold 22px Montserrat;"
-        );
-        labelContainer.setAlignment(Pos.BOTTOM_LEFT);
-
-        labelContainer.getChildren().addAll(labelState);
-        labelState.textProperty().bind(Bindings.createStringBinding(() -> {
-            GuiState currentState = controller.getGuiPropertyState().get();
-
-            if (currentState == null) {
-                return "Nessuno stato";
-            }
-
-            return switch (currentState) {
-                case WAITING_FOR_SERVER -> "In attesa della risposta del server...";
-                case WAITING_TURN -> "Attendi il tuo turno";
-                case CHOOSING_POSITION ->"Scegli e conferma la posizione del totem";
-                case CHOOSING_CARD -> "Scegli e conferma le carte";
-                default -> currentState.toString();
-            };
-        }, controller.getGuiPropertyState()));
-
-
-
-        VBox leftBorderPane = new VBox(10, conteinerRows, confirmContainer, labelContainer);
-        leftBorderPane.setAlignment(Pos.CENTER);
-
-        layout.setCenter(leftBorderPane);   //lo metto al centro del BorderPane, la parte a sinistra non c'è in questa architettura
-
-
-
+        //---parte a sinistra, ma concettualmente al centro del BorderPane---
+        layout.setCenter(createCenterBorderPaneConteiner());   //lo metto al centro del BorderPane, la parte a sinistra non c'è in questa architettura
 
 
         //--------TOP BORDERPANE-------------
@@ -235,9 +141,6 @@ public class BoardGameView implements GameView {
         HBox.setHgrow(topButtons, Priority.ALWAYS);
 
         layout.setTop(topBorderPane);  // Metto in alto del BorderPane round e nome gioco
-
-
-
 
         // parte a destra
         playersPanel = createPlayersPanel();
@@ -258,6 +161,36 @@ public class BoardGameView implements GameView {
         layout.setRight(playersWrapper);    //la metto a destra del BorderPane
 
         return layout;
+    }
+
+
+    private HBox createLabelStateConteiner(){
+        Label labelState = new Label();
+
+        labelState.getStyleClass().add("labelState");
+        labelState.textProperty().bind(Bindings.createStringBinding(() -> {
+            GuiState currentState = controller.getGuiPropertyState().get();
+
+            if (currentState == null) {
+                return "Nessuno stato";
+            }
+
+            return switch (currentState) {
+                case WAITING_FOR_SERVER -> "In attesa della risposta del server...";
+                case WAITING_TURN -> "Attendi il tuo turno";
+                case CHOOSING_POSITION ->"Scegli e conferma la posizione del totem";
+                case CHOOSING_CARD -> "Scegli e conferma le carte";
+                default -> currentState.toString();
+            };
+        }, controller.getGuiPropertyState()));
+
+        HBox labelContainer = new HBox();
+        labelContainer.getStyleClass().add("labelContainer");
+        labelContainer.getChildren().addAll(labelState);
+
+
+
+        return labelContainer;
     }
 
 

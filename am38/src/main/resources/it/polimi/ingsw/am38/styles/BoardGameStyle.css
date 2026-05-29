@@ -1,0 +1,62 @@
+.root{
+    -fx-background-color: black;
+}
+
+.conteinerRows {
+    /* Spaziatura interna ed esterna dei figli */
+    -fx-spacing: 10;
+    -fx-alignment: center;
+    -fx-padding: 10;
+
+    /* Dimensioni fisse/massime */
+    -fx-pref-width: 850;
+    -fx-max-width: 850;
+    -fx-pref-height: 500;
+    -fx-max-height: 500;
+
+    /* Sfondo e Bordi (dal tuo vecchio inline style) */
+    -fx-background-color: rgba(255, 255, 255, 0.05);
+    -fx-background-radius: 18;
+    -fx-border-color: rgba(255, 200, 120, 0.6);
+    -fx-border-width: 2;
+    -fx-border-radius: 18;
+}
+
+
+.confirmButton{
+    -fx-background-color: linear-gradient(#6a2b18, #1d0703);
+    -fx-text-fill: #e8bf82;
+    -fx-cursor: hand;
+    -fx-background-radius: 20;
+    -fx-border-radius: 30px;
+    -fx-pref-width: 120px;
+    -fx-min-height: 40px;
+
+    -fx-scale-x: 1.0;
+    -fx-scale-y: 1.0;
+}
+
+.confirmButton:hover {
+    -fx-scale-x: 1.1;
+    -fx-scale-y: 1.1;
+}
+
+.labelState{
+    -fx-text-fill: white;
+    -fx-padding: 6px 14px;
+    -fx-background-radius: 15px;
+    -fx-font: bold 22px Montserrat;
+}
+
+.labelConteiner{
+    -fx-alignment: bottom-left;
+    -fx-pref-height: 100;
+}
+
+.confirmConteiner{
+    -fx-alignment: center;
+}
+
+.centerBorderPane{
+    -fx-alignment: center;
+}
