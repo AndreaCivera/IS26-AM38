@@ -888,7 +888,7 @@ public class BoardGameView implements GameView {
         });
 
     }
-    
+
     @Override
     public Parent getRoot() {
         return root;
