@@ -113,8 +113,8 @@ public class MockGameStateFactory {
 
         List<VirtualBiddingCell> cells = new ArrayList<>();
 
-        cells.add(new VirtualBiddingCell(0, 1, 0, 1, t1));
-        cells.add(new VirtualBiddingCell(1, 2, 1, 2, null));
+        cells.add(new VirtualBiddingCell(0, 1, 0, 1, null));
+        cells.add(new VirtualBiddingCell(1, 2, 1, 2, t1));
         cells.add(new VirtualBiddingCell(2, 1, 1, 3, t2));
         cells.add(new VirtualBiddingCell(3, 0, 1, 0, null));
         cells.add(new VirtualBiddingCell(4, 2, 0, 2, null));

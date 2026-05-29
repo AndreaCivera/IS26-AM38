@@ -11,6 +11,8 @@ import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.effect.DropShadow;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.util.Duration;
@@ -62,9 +64,23 @@ public class CreateLobbyView implements GameView {
         buttons.setAlignment(Pos.CENTER);
 
         card.getChildren().addAll(title, tfNumero, tfGameName, errorLabel, buttons);
-        root.getChildren().add(card);
+
+
+
+        ImageView background = new ImageView(new Image(
+                getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoLobby1.png")
+        ));
+        background.setPreserveRatio(false);
+        background.fitWidthProperty().bind(root.widthProperty());
+        background.fitHeightProperty().bind(root.heightProperty());
+
+        root.getChildren().addAll(background,card);
+
+
 
         playIntro(card);
+
+
     }
 
     private TextField createField(String placeholder) {
@@ -79,28 +95,6 @@ public class CreateLobbyView implements GameView {
     private Button createButton(String text) {
         Button b = new Button(text);
         b.getStyleClass().add("btn-create");
-
-        ScaleTransition hover = new ScaleTransition(Duration.millis(120), b);
-        DropShadow glow = new DropShadow(15, Color.web("#ffd79e"));
-
-        b.setOnMouseEntered(e -> {
-            b.setEffect(glow);
-            hover.setFromX(b.getScaleX());
-            hover.setFromY(b.getScaleY());
-            hover.setToX(1.05); // Animazione più raffinata
-            hover.setToY(1.05);
-            hover.playFromStart();
-        });
-
-        b.setOnMouseExited(e -> {
-            b.setEffect(null);
-            hover.setFromX(b.getScaleX());
-            hover.setFromY(b.getScaleY());
-            hover.setToX(1.0);
-            hover.setToY(1.0);
-            hover.playFromStart();
-        });
-
         return b;
     }
 

@@ -1,14 +1,17 @@
 package it.polimi.ingsw.am38.gui.boardGame;
 
 import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
+import it.polimi.ingsw.am38.client.view.cli.input.CardRow;
 import it.polimi.ingsw.am38.client.view.cli.rendering.PlayerStats;
 import it.polimi.ingsw.am38.client.view.cli.rendering.PlayerStatsExtractor;
 import it.polimi.ingsw.am38.gui.CardView;
 import it.polimi.ingsw.am38.gui.GameView;
+import it.polimi.ingsw.am38.gui.GuiState;
 import it.polimi.ingsw.am38.gui.observablemodel.*;
 import it.polimi.ingsw.am38.model.card.CardId;
 import it.polimi.ingsw.am38.model.card.characters.CharacterType;
 import javafx.animation.*;
+import javafx.beans.binding.Bindings;
 import javafx.collections.ListChangeListener;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -38,10 +41,9 @@ public class BoardGameView implements GameView {
     private final VBox orderPathColumn = new VBox(10);
 
     private StackPane loadingOverlay;
-
+    private StackPane helpOverlay;
 
     private final List<StackPane> biddingCellsUI = new ArrayList<>();
-
 
     private final BoardGameController controller;
 
@@ -52,231 +54,174 @@ public class BoardGameView implements GameView {
     private final Random random = new Random();
 
     public BoardGameView(BoardGameController controller) {
+
         this.controller = controller;
 
-        BorderPane layout = new BorderPane();
-
-        // Overlay
-        StackPane helpOverlay = createHelpOverlay();
+        helpOverlay = createHelpOverlay();
         loadingOverlay = createLoadingOverlay();
 
-        // Bottoni
-        Button helpButton = createHelpButton(helpOverlay);
-        Button exitButton = createExitButton();
-
-        // ✅ Container per affiancare ? e ✖
-        HBox topButtons = new HBox(10, helpButton, exitButton);
-        topButtons.setMaxWidth(Region.USE_PREF_SIZE);
-        topButtons.setMaxHeight(Region.USE_PREF_SIZE);
-        topButtons.setPickOnBounds(false); // Ignora i click nelle aree vuote tra i bottoni
-
-        StackPane.setAlignment(topButtons, Pos.TOP_RIGHT);
-        StackPane.setMargin(topButtons, new Insets(15));
-
-        // Setup layout principale
-        setupLayout(layout);
+        BorderPane layout = setupLayout();
         bindView();
 
-        // ✅ Ordine di aggiunta al root
         root.getChildren().addAll(
-                createParticles(),
+                //createParticles(),
                 layout,
-                //toggle,
                 helpOverlay,
-                loadingOverlay,
-                topButtons
+                loadingOverlay
         );
 
-        // Background
-        root.setStyle("-fx-background-color: black;");
 
         layout.setPadding(new Insets(20));
 
-        /*
-        root.addEventFilter(MouseEvent.MOUSE_CLICKED, e -> {
 
-            Node target = (Node) e.getTarget();
+        root.getStylesheets().add(getClass().getResource(
+                "/it/polimi/ingsw/am38/styles/BoardGameStyle.css"
+        ).toExternalForm());
 
-            // ✅ ignora click sui controlli UI
-            if (isInteractive(target)) {
-                return;
-            }
 
-            resetAllCells();
-        });
 
-        */
     }
 
-    private boolean isInteractive(Node node) {
 
-        System.out.println("hello1 " + node);
-        while (node != null) {
+    private BorderPane setupLayout() {
 
-            if (node instanceof Button ||
-                    node instanceof ScrollPane ||
-                    node instanceof Label) {
-                System.out.println("hello");
-                return true;
-            }
+        BorderPane layout = new BorderPane();
 
-            if (node == playersWrapper) {
-                return true;
-            }
+        //-------------CENTER BORDERPANE-------------
+        layout.setCenter(createCenterBorderPaneConteiner());   //lo metto al centro del BorderPane, la parte a sinistra non c'è in questa architettura
 
-            node = node.getParent();
-        }
+        //-------------TOP BORDERPANE-------------
+        layout.setTop(createTopBorderPane());  // Metto in alto del BorderPane round e nome gioco
 
-        return false;
+        //-------------RIGHT BORDERPANE-------------
+        layout.setRight(createRightBorderPane());    //la metto a destra del BorderPane
+
+        return layout;
     }
 
-    // =========================
-    // ✅ LAYOUT
-    // =========================
-    private void setupLayout(BorderPane layout) {
 
-        //---parte a sinistra, ma concettualmente al centro del BorderPane in questa architettura---
+
+    private VBox createConteinerRows(){
 
         upperRow.setAlignment(Pos.CENTER);
-        upperRow.setStyle("-fx-background-color: white;");
         bottomRow.setAlignment(Pos.CENTER);
         biddingTrail.setAlignment(Pos.CENTER);
-
         biddingRow.getChildren().addAll(orderPathColumn, biddingTrail);
 
-        // ✅ TABLE PIÙ COMPATTA
-        VBox table = new VBox(12, upperRow, biddingRow, bottomRow);
-        table.setAlignment(Pos.CENTER);
-
-        StackPane boardContainer = new StackPane(table);
-
-        // ✅ padding meno verticale
-        boardContainer.setPadding(new Insets(12, 20, 12, 20)); // ✅ 20 → ridotto
-
-        boardContainer.setMaxWidth(850);
-        boardContainer.setPrefWidth(850);
-        boardContainer.setMaxHeight(500);
-        boardContainer.setPrefHeight(500);
-
-        //Stackpane board stile
-        boardContainer.setStyle("""
-        -fx-background-color: rgba(255,255,255,0.05);
-        -fx-background-radius: 18;
-        -fx-border-color: rgba(255,200,120,0.6);
-        -fx-border-width: 2;
-        -fx-border-radius: 18;
-    """);
-
-        // ✅ avvicina carte alle celle
-        //upperRow.setTranslateY(10);   // ✅ AGGIUNTO
-        //bottomRow.setTranslateY(-10); // ✅ AGGIUNTO
-
-        // ✅ BOTTONE
-        Button confirm = new Button("CONFERMA");
-        confirm.setStyle("""
-        -fx-background-color: linear-gradient(#6a2b18, #1d0703);
-        -fx-text-fill: #e8bf82;
-        -fx-background-radius: 15;
-        """);
-
-        // contenitore a sinistra
-        VBox center = new VBox(12, boardContainer, confirm); // ✅ 15 → 12
-        center.setAlignment(Pos.CENTER);
-
-        layout.setCenter(center);   //lo metto al centro del BorderPane, la parte a sinistra non c'è in questa architettura
-
-
-
-        //TOP BORDERPANE
-        HBox header = createHeader();
-        HBox topButtons  = new HBox(12);
-
-
-        layout.setTop(createHeader());  // Metto in alto del BorderPane round e nome gioco
-
-
-
-        // parte a destra
-        playersPanel = createPlayersPanel();
-
-        ScrollPane scroll = new ScrollPane(playersPanel);
-        scroll.setFitToWidth(true);
-        scroll.setPannable(true);
-
-        scroll.setStyle("""
-            -fx-background: transparent;
-            -fx-background-color: transparent;
-        """);
-        playersWrapper = new StackPane(scroll);
-        playersWrapper.setPrefWidth(500);
-        playersWrapper.setMaxWidth(600);
-
-        BorderPane.setMargin(playersWrapper, new Insets(0, 30, 0, 0));
-
-        layout.setRight(playersWrapper);    //la metto a destra del BorderPane
-
+         return new VBox(10, upperRow, biddingRow, bottomRow);
     }
 
-    // =========================
-    // ✅ HEADER
-    // =========================
+    private HBox createConfirmConteiner(){
+
+        Button confirm = new Button("CONFERMA");
+        confirm.setOnAction(
+                event ->  controller.handleConfirm()
+        );
+        confirm.getStyleClass().add("confirmButton");
+
+
+        HBox confirmConteiner = new HBox(confirm);
+        confirmConteiner.getStyleClass().add("confirmConteiner");
+        return confirmConteiner;
+    }
+    private StackPane createRightBorderPane(){
+        playersWrapper = new StackPane(createScrollConteiner());
+        playersWrapper.getStyleClass().add("playersWrapper");
+        BorderPane.setMargin(playersWrapper, new Insets(0, 30, 0, 0));
+        return playersWrapper;
+    }
+
+    private ScrollPane createScrollConteiner(){
+        playersPanel = createPlayersPanel();
+        ScrollPane scroll = new ScrollPane(playersPanel);
+        scroll.getStyleClass().add("scrollPaneConteiner");
+        return scroll;
+    }
+
+
+    private HBox createLabelStateConteiner(){
+        Label labelState = new Label();
+
+        labelState.getStyleClass().add("labelState");
+        labelState.textProperty().bind(Bindings.createStringBinding(() -> {
+            GuiState currentState = controller.getGuiPropertyState().get();
+
+            if (currentState == null) {
+                return "Nessuno stato";
+            }
+
+            return switch (currentState) {
+                case WAITING_FOR_SERVER -> "In attesa della risposta del server...";
+                case WAITING_TURN -> "Attendi il tuo turno";
+                case CHOOSING_POSITION ->"Scegli e conferma la posizione del totem";
+                case CHOOSING_CARD -> "Scegli e conferma le carte";
+                default -> currentState.toString();
+            };
+        }, controller.getGuiPropertyState()));
+
+        HBox labelContainer = new HBox();
+        labelContainer.getStyleClass().add("labelContainer");
+        labelContainer.getChildren().addAll(labelState);
+
+        return labelContainer;
+    }
+
+
     private HBox createHeader() {
 
         Label title = new Label("Game : "+ controller.getGameState().getGameName());
+        title.getStyleClass().add("title");
         Label round = new Label("Round: " + controller.getCurrentRound());
-
-        title.setStyle("-fx-text-fill:#e8bf82; -fx-font-size:20; -fx-font-weight:bold;");
-        round.setStyle("-fx-text-fill:#e8bf82; -fx-font-size:14;");
+        round.getStyleClass().add("round");
 
         VBox box = new VBox(3, title, round);
-
         HBox header = new HBox(box);
         header.setPadding(new Insets(10));
 
-
-        header.setStyle("-fx-background-color: green");
         return header;
     }
 
-    // =========================
-    // ✅ PLAYER PANEL
-    // =========================
+    private VBox createCenterBorderPaneConteiner(){
+        VBox conteinerRows = createConteinerRows();
+        conteinerRows.getStyleClass().add("conteinerRows");
+        HBox confirmContainer = createConfirmConteiner();
+        HBox labelStateConteiner = createLabelStateConteiner();
+        VBox centerBorderPane = new VBox(10, conteinerRows, confirmContainer, labelStateConteiner);
+        centerBorderPane.getStyleClass().add("centerBorderPane");
+        return centerBorderPane;
+    }
+
+    private HBox createTopButtons(){
+        Button helpButton = createHelpButton();
+        Button exitButton = createExitButton();
+        HBox topButtons  = new HBox(helpButton, exitButton);
+        topButtons.setPickOnBounds(false);
+        topButtons.getStyleClass().add("topButtons");
+        return topButtons;
+    }
+
+    private HBox createTopBorderPane(){
+        HBox header = createHeader();
+        HBox topButtons  = createTopButtons();
+        HBox topBorderPane = new HBox(header, topButtons);
+        HBox.setHgrow(topButtons, Priority.ALWAYS);
+        return topBorderPane;
+    }
+
     private VBox createPlayersPanel() {
 
         VBox panel = new VBox(10);
-        panel.setPadding(new Insets(12));
-
-        panel.setStyle("""
-            -fx-background-color: rgba(0,0,0,0.75);
-            -fx-border-color: gold;
-            -fx-text-fill: #e8bf82; 
-        """);
-
-
+        panel.getStyleClass().add("panel");
         panel.getChildren().add(new Label("PLAYERS"));
-
         rebuildPlayers(panel);
 
         return panel;
     }
 
-    private Button createHelpButton(StackPane helpOverlay) {
+    private Button createHelpButton() {
 
         Button help = new Button("?");
-
-        help.setStyle("""
-        -fx-background-color: gold;
-        -fx-text-fill: black;
-        -fx-font-weight: bold;
-        -fx-background-radius: 20;
-        -fx-pref-width: 35;
-        -fx-pref-height: 35;
-    """);
-
-        StackPane.setAlignment(help, Pos.TOP_RIGHT);
-        StackPane.setMargin(help, new Insets(15));
-
-        // ✅ CLICK → mostra overlay
+        help.getStyleClass().add("helpButton");
         help.setOnAction(e -> helpOverlay.setVisible(true));
 
         return help;
@@ -291,21 +236,13 @@ public class BoardGameView implements GameView {
 
         for (PlayerHandObservable p : controller.getGameState().getPlayerHands()) {
 
-            VBox card = new VBox(6);
-            card.setPadding(new Insets(8));
+            VBox card = new VBox();
             card.setMaxWidth(Double.MAX_VALUE);
-
-            card.setStyle("""
-            -fx-background-color: rgba(255,255,255,0.05);
-            -fx-background-radius: 10;
-            -fx-border-color: rgba(255,200,120,0.3);
-            -fx-border-radius: 10;
-        """);
+            card.getStyleClass().add("card");
 
             // ✅ TOTEM
             ImageView totem = createTotemImage(p.getTotem());
 
-            // ✅ ✅ BUG FIX 1: NAME MANCANTE
             Label name = new Label(p.getTotem().getPlayerName());
             name.setStyle("-fx-text-fill: #e8bf82; -fx-font-weight: bold;");
 
@@ -316,13 +253,9 @@ public class BoardGameView implements GameView {
             Label score = createStatLabel("⭐", "Prestige", stats.prestige, "#f5d98b");
             Label chars = createStatLabel("👥", "Characters", stats.totalCharacters, "#80cbc4");
 
-            // ✅ HEADER
             HBox header = new HBox(8, totem, name);
             header.setAlignment(Pos.CENTER_LEFT);
 
-            // =========================
-            // ✅ ATTRIBUTI
-            // =========================
             VBox attributesBox = new VBox(2);
 
             if (stats.shamanStars > 0) {
@@ -337,9 +270,7 @@ public class BoardGameView implements GameView {
                 attributesBox.getChildren().add(b);
             }
 
-            // =========================
             // ✅ PERSONAGGI
-            // =========================
             VBox characterBox = new VBox(2);
 
             stats.characters.forEach((type, count) -> {
@@ -350,9 +281,7 @@ public class BoardGameView implements GameView {
                 }
             });
 
-            // =========================
             // ✅ CARTE IN MANO
-            // =========================
             HBox hand = new HBox(5);
             hand.setAlignment(Pos.CENTER_LEFT);
 
@@ -427,14 +356,11 @@ public class BoardGameView implements GameView {
         };
     }
 
-
-    // =========================
     // ✅ CELLE
-    // =========================
     private void rebuildBiddingTrail() {
 
         biddingTrail.getChildren().clear();
-        biddingCellsUI.clear(); // ✅ reset lista UI
+        biddingCellsUI.clear();
 
         for (var cell : controller.getGameState()
                 .getBiddingTrail()
@@ -442,14 +368,10 @@ public class BoardGameView implements GameView {
 
             StackPane s = new StackPane();
 
-            // =========================
             // ✅ FRONT
-            // =========================
             ImageView front = createCellImage(mapCell(cell.getPosition()));
 
-            // =========================
             // ✅ BACK
-            // =========================
             ImageView back = new ImageView(
                     new Image(getClass().getResourceAsStream(
                             "/it/polimi/ingsw/am38/tokens/cell_"
@@ -460,30 +382,40 @@ public class BoardGameView implements GameView {
             back.setPreserveRatio(true);
             back.setVisible(false);
 
-            // =========================
             // ✅ STACK
-            // =========================
             s.getChildren().addAll(back, front);
 
-            // =========================
             // ✅ TOTEM (se presente)
-            // =========================
             if (cell.getTotem() != null) {
                 ImageView t = createTotemImage(cell.getTotem());
                 t.setTranslateY(-30);
                 s.getChildren().add(t);
+
+                if(cell.getTotem().compare(controller.getMyTotem())){
+                    controller.setMaxLowerCards(cell.getNumOfCardsFromBottomRow());
+                    controller.setMaxUpperCards(cell.getNumOfCardsFromUpperRow());
+                }
             }
 
-            // =========================
-            // ✅ CLICK → FLIP
-            // =========================
             s.setOnMouseClicked(e -> {
-                e.consume(); // ✅ blocca click globale
 
-                resetAllCells(); // gira tutte front
+                controller.setSelectedPosition(cell.getPosition());
+                controller.setMaxLowerCards(cell.getNumOfCardsFromBottomRow());
+                controller.setMaxUpperCards(cell.getNumOfCardsFromUpperRow());
 
-                flipCell(s); // gira questa
             });
+
+            s.disableProperty().bind(
+                    controller.getGuiPropertyState()
+                            .isNotEqualTo(GuiState.CHOOSING_POSITION)
+            );
+
+
+            s.styleProperty().bind(
+                    Bindings.when( controller.selectedPositionProperty().isEqualTo(cell.getPosition()) )
+                            .then("-fx-effect: dropshadow(three-pass-box, rgba(0,255,0,0.8), 15, 0.5, 0, 0);")
+                            .otherwise("")
+            );
 
             addHoverAnimation(s);
 
@@ -492,49 +424,7 @@ public class BoardGameView implements GameView {
         }
     }
 
-    private void flipCell(StackPane cell) {
-
-        ImageView back = (ImageView) cell.getChildren().get(0);
-        ImageView front = (ImageView) cell.getChildren().get(1);
-
-        ScaleTransition shrink = new ScaleTransition(Duration.millis(120), cell);
-        shrink.setToX(0);
-
-        ScaleTransition expand = new ScaleTransition(Duration.millis(120), cell);
-        expand.setToX(1);
-
-        shrink.setOnFinished(e -> {
-
-            boolean showFront = front.isVisible();
-
-            front.setVisible(!showFront);
-            back.setVisible(showFront);
-
-            expand.play();
-        });
-
-        shrink.play();
-    }
-
-    private void resetAllCells() {
-
-        for (StackPane cell : biddingCellsUI) {
-
-            if (cell.getChildren().size() < 2) continue;
-
-            ImageView back = (ImageView) cell.getChildren().get(0);
-            ImageView front = (ImageView) cell.getChildren().get(1);
-
-            if (!front.isVisible()) {
-                flipBack(cell);
-            }
-        }
-    }
-
-
-    // =========================
     // ✅ ROWS
-    // =========================
     private void rebuildUpperRow() {
 
         upperRow.getChildren().clear();
@@ -548,9 +438,19 @@ public class BoardGameView implements GameView {
         row.getBuildings().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
             cardNode.setOnMouseClicked(event -> {
-                // Inserisci qui la logica da eseguire al click
-                System.out.println("Cliccata carta Building: " + c);
+
+                if (!controller.hasSelectedCell()) {
+                    showWarning("Seleziona prima una cella");
+                    return;
+                }
+                controller.addChosenBuildingCard(c, CardRow.UPPER);
+
+                refreshSelectionUI();
             });
+            cardNode.disableProperty().bind(
+                    controller.getGuiPropertyState()
+                            .isNotEqualTo(GuiState.CHOOSING_POSITION)
+            );
 
             upperRow.getChildren().add(cardNode);
         });
@@ -559,37 +459,33 @@ public class BoardGameView implements GameView {
         row.getCharacters().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
             cardNode.setOnMouseClicked(event -> {
-                // Inserisci qui la logica da eseguire al click
-                System.out.println("Cliccata carta Character: " + c);
+                if (!controller.hasSelectedCell()) {
+                    showWarning("Seleziona prima una cella");
+                    return;
+                }
+
+                controller.addChosenCharacterCard(c, CardRow.UPPER);
+
+                refreshSelectionUI();
             });
+            cardNode.disableProperty().bind(
+                    controller.getGuiPropertyState()
+                            .isNotEqualTo(GuiState.CHOOSING_POSITION)
+            );
             upperRow.getChildren().add(cardNode);
         });
 
         // Aggiunta carte Event con evento click
         row.getEvents().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
-            cardNode.setOnMouseClicked(event -> {
-                // Inserisci qui la logica da eseguire al click
-                System.out.println("Cliccata carta Event: " + c);
-            });
             upperRow.getChildren().add(cardNode);
+            cardNode.disableProperty().bind(
+                    controller.getGuiPropertyState()
+                            .isNotEqualTo(GuiState.CHOOSING_POSITION)
+            );
         });
 
-        /*
-
-        row.getBuildings()
-                .forEach(c -> upperRow.getChildren().add(wrapCard(new CardView(c))));
-
-        row.getCharacters()
-                .forEach(c -> upperRow.getChildren().add(wrapCard(new CardView(c))));
-
-        row.getEvents()
-                .forEach(c -> upperRow.getChildren().add(wrapCard(new CardView(c))));
-
-         */
-
     }
-
 
     private void rebuildBottomRow() {
 
@@ -604,9 +500,18 @@ public class BoardGameView implements GameView {
         row.getBuildings().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
             cardNode.setOnMouseClicked(event -> {
-                // Inserisci qui la logica da eseguire al click
-                System.out.println("Cliccata carta Building: " + c);
+                if (!controller.hasSelectedCell()) {
+                    showWarning("Seleziona prima una cella");
+                    return;
+                }
+                controller.addChosenBuildingCard(c, CardRow.LOWER);
+
+                refreshSelectionUI();
             });
+            cardNode.disableProperty().bind(
+                    controller.getGuiPropertyState()
+                            .isNotEqualTo(GuiState.CHOOSING_POSITION)
+            );
             bottomRow.getChildren().add(cardNode);
         });
 
@@ -615,108 +520,42 @@ public class BoardGameView implements GameView {
             var cardNode = wrapCard(new CardView(c));
             cardNode.setOnMouseClicked(event -> {
                 // Inserisci qui la logica da eseguire al click
-                System.out.println("Cliccata carta Character: " + c);
+                if (!controller.hasSelectedCell()) {
+                    showWarning("Seleziona prima una cella");
+                    return;
+                }
+                controller.addChosenCharacterCard(c, CardRow.LOWER);
+
+                refreshSelectionUI();
             });
+            cardNode.disableProperty().bind(
+                    controller.getGuiPropertyState()
+                            .isNotEqualTo(GuiState.CHOOSING_POSITION)
+            );
             bottomRow.getChildren().add(cardNode);
         });
 
         // Aggiunta carte Event con evento click
         row.getEvents().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
-            cardNode.setOnMouseClicked(event -> {
-                // Inserisci qui la logica da eseguire al click
-                System.out.println("Cliccata carta Event: " + c);
-            });
             bottomRow.getChildren().add(cardNode);
+            cardNode.disableProperty().bind(
+                    controller.getGuiPropertyState()
+                            .isNotEqualTo(GuiState.CHOOSING_POSITION)
+            );
         });
-
-        /*
-        row.getBuildings()
-                .forEach(c -> bottomRow.getChildren().add(wrapCard(new CardView(c))));
-
-        row.getCharacters()
-                .forEach(c -> bottomRow.getChildren().add(wrapCard(new CardView(c))));
-
-        row.getEvents()
-                .forEach(c -> bottomRow.getChildren().add(wrapCard(new CardView(c))));
-
-
-        */
     }
 
     private StackPane wrapCard(CardView card) {
         StackPane wrapper = new StackPane(card);
         wrapper.setPadding(new Insets(5));
         card.setPrefWidth(90);
-        wrapper.setStyle("-fx-background-color: yellow;");
 
         addHoverAnimation(wrapper);
         return wrapper;
     }
 
-    // =========================
-    // ✅ TOGGLE
-    // =========================
-    private Button createToggleButton() {
-
-        Button t = new Button("◀");
-        StackPane.setAlignment(t, Pos.CENTER_RIGHT);
-
-        t.setOnAction(e -> {
-            double x = playersOpen ? 210 : 0;
-
-            TranslateTransition tt = new TranslateTransition(Duration.millis(200), playersWrapper);
-
-            tt.setToX(x);
-            tt.play();
-
-            playersOpen = !playersOpen;
-            t.setText(playersOpen ? "◀" : "▶");
-        });
-
-        return t;
-    }
-
-    // =========================
-    // ✅ PARTICLES
-    // =========================
-    private Pane createParticles() {
-
-        Pane layer = new Pane();
-        layer.setMouseTransparent(true);
-
-        Timeline t = new Timeline(
-                new KeyFrame(Duration.millis(60), e -> spawnParticle(layer))
-        );
-
-        t.setCycleCount(Animation.INDEFINITE);
-        t.play();
-
-        return layer;
-    }
-
-    private void spawnParticle(Pane layer) {
-
-        Circle p = new Circle(2, Color.ORANGE);
-        p.setLayoutX(random.nextDouble() * 1000);
-        p.setLayoutY(600);
-
-        layer.getChildren().add(p);
-
-        TranslateTransition move = new TranslateTransition(Duration.seconds(2), p);
-        move.setByY(-180);
-
-        FadeTransition fade = new FadeTransition(Duration.seconds(2), p);
-        fade.setToValue(0);
-
-        move.setOnFinished(e -> layer.getChildren().remove(p));
-
-        new ParallelTransition(move, fade).play();
-    }
-
-    // =========================
     // ✅ UTILS
-    // =========================
     private ImageView createCellImage(String c) {
 
         Image img = new Image(getClass().getResourceAsStream(
@@ -924,8 +763,6 @@ public class BoardGameView implements GameView {
         expand.setToX(1);
 
         shrink.setOnFinished(e -> {
-
-            // ✅ inverti (torna front)
             front.setVisible(true);
             back.setVisible(false);
 
@@ -938,21 +775,7 @@ public class BoardGameView implements GameView {
     private Button createExitButton() {
 
         Button exit = new Button("✖");
-
-        exit.setStyle("""
-            -fx-background-color: linear-gradient(#8b2e1a, #2d0b05);
-            -fx-text-fill: #f5d98b;
-            -fx-font-weight: bold;
-            -fx-background-radius: 20;
-            -fx-border-color: rgba(255,200,120,0.6);
-            -fx-border-radius: 20;
-            -fx-pref-width: 35;
-            -fx-pref-height: 35;
-        """);
-
-        StackPane.setAlignment(exit, Pos.TOP_LEFT);
-        StackPane.setMargin(exit, new Insets(15));
-
+        exit.getStyleClass().add("exitButton");
         exit.setOnAction(e -> onExitClicked());
 
         return exit;
@@ -965,18 +788,9 @@ public class BoardGameView implements GameView {
         overlay.setStyle("-fx-background-color: rgba(0,0,0,0.75);");
 
         // Box centrale
-        VBox dialog = new VBox(15);
-        dialog.setAlignment(Pos.CENTER);
-        dialog.setPadding(new Insets(25));
-
+        VBox dialog = new VBox();
+        dialog.getStyleClass().add("exitDialog");
         dialog.setMaxWidth(300);
-
-        dialog.setStyle("""
-        -fx-background-color: #1a0d07;
-        -fx-background-radius: 15;
-        -fx-border-color: rgba(255,200,120,0.6);
-        -fx-border-radius: 15;
-    """);
 
         // Testo
         Label title = new Label("CONFERMA USCITA");
@@ -990,21 +804,9 @@ public class BoardGameView implements GameView {
 
         // Bottoni stile gioco
         Button yes = new Button("SÌ");
+        yes.getStyleClass().add("yesButton");
         Button no = new Button("NO");
-
-        yes.setStyle("""
-        -fx-background-color: linear-gradient(#6a2b18, #1d0703);
-        -fx-text-fill: #e8bf82;
-        -fx-background-radius: 10;
-        -fx-padding: 6 15;
-    """);
-
-        no.setStyle("""
-        -fx-background-color: rgba(255,255,255,0.1);
-        -fx-text-fill: #e8bf82;
-        -fx-background-radius: 10;
-        -fx-padding: 6 15;
-    """);
+        no.getStyleClass().add("noButton");
 
         HBox buttons = new HBox(10, yes, no);
         buttons.setAlignment(Pos.CENTER);
@@ -1052,6 +854,40 @@ public class BoardGameView implements GameView {
         return overlay;
     }
 
+
+    private void showWarning(String msg) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setHeaderText(null);
+        alert.setContentText(msg);
+        alert.show();
+    }
+
+    private void refreshSelectionUI() {
+
+
+        List<CardId> selected = controller.getSelectedCards();
+
+        upperRow.getChildren().forEach(node -> {
+            CardView card = (CardView) ((StackPane) node).getChildren().get(0);
+
+            if (selected.contains(card.getCardId())) {
+                node.setStyle("-fx-border-color: gold; -fx-border-width: 2;");
+            } else {
+                node.setStyle("");
+            }
+        });
+
+        bottomRow.getChildren().forEach(node -> {
+            CardView card = (CardView) ((StackPane) node).getChildren().get(0);
+
+            if (selected.contains(card.getCardId())) {
+                node.setStyle("-fx-border-color: gold; -fx-border-width: 2;");
+            } else {
+                node.setStyle("");
+            }
+        });
+
+    }
 
     @Override
     public Parent getRoot() {

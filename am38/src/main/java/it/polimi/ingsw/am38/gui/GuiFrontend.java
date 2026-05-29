@@ -2,10 +2,12 @@ package it.polimi.ingsw.am38.gui;
 
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.client.view.ClientFrontend;
+import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.virtualmodel.*;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.exceptions.GuiFrontendInputException;
 import it.polimi.ingsw.am38.gui.observablemodel.TotemObservable;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.model.card.CardId;
@@ -16,6 +18,7 @@ import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
 
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -58,28 +61,86 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onSetPosition(VirtualTotem totem, Integer position) {
+
+        VirtualGameState gameState = guiContext.getVirtualGameState();
+        GuiState state = GuiState.WAITING_TURN; // default
+
+        List<VirtualTotem> order = gameState.getTotemsOrder();
+
+        if (order != null && !order.isEmpty()) {
+
+            VirtualTotem current = order.get(0);
+
+            if (current.compare(guiContext.getTotem())) {
+                state = GuiState.CHOOSING_POSITION;
+            }
+
+        } else if (gameState.getBiddingTrail() != null &&
+                gameState.getBiddingTrail().getBiddingCells() != null) {
+
+            List<VirtualTotem> newOrder = new LinkedList<>();
+
+            for (VirtualBiddingCell cell : gameState.getBiddingTrail().getBiddingCells()) {
+                if (cell.getTotem() != null) {
+                    newOrder.add(cell.getTotem());
+                }
+            }
+
+            if (!newOrder.isEmpty()) {
+                VirtualTotem first = newOrder.get(0);
+
+                if (first.compare(guiContext.getTotem())) {
+                    state = GuiState.CHOOSING_CARD;
+                }
+            }
+        }
+
+        GuiState finalState = state;
+
         runFx(() -> {
-            guiContext.getGameStateObservable()
-                    .getBiddingTrail()
-                    .getBiddingCells()
-                    .stream()
-                    .filter(cell -> cell.getPosition() == position)
-                    .findFirst()
-                    .ifPresent(cell -> cell.setTotem(new TotemObservable(totem)));
+            guiContext.setState(finalState);
+
+            if (guiContext.getGameStateObservable() != null &&
+                    guiContext.getGameStateObservable().getBiddingTrail() != null &&
+                    guiContext.getGameStateObservable().getBiddingTrail().getBiddingCells() != null) {
+
+                guiContext.getGameStateObservable()
+                        .getBiddingTrail()
+                        .getBiddingCells()
+                        .stream()
+                        .filter(cell -> cell.getPosition() == position)
+                        .findFirst()
+                        .ifPresent(cell -> cell.setTotem(new TotemObservable(totem)));
+            }
         });
     }
 
     @Override
     public void onRoundEnded(Integer roundNumber) {
+
+        GuiState state;
+        if (
+                guiContext
+                        .getVirtualGameState()
+                        .getTotemsOrder()
+                        .getFirst()
+                        .compare(guiContext.getTotem())
+        ) {
+
+            state = GuiState.CHOOSING_POSITION;
+
+        } else {
+
+            state = GuiState.WAITING_TURN;
+        }
         runFx(() -> {
+            guiContext.setState(state);
 
             guiContext.setRoundNumber(roundNumber);
 
-            // ✅ costruisci ORDER PATH
             guiContext.getGameStateObservable()
                     .buildOrderPathFromBidding();
 
-            // ✅ svuota bidding trail
             guiContext.getGameStateObservable()
                     .getBiddingTrail()
                     .clearTrail();
@@ -105,7 +166,26 @@ public class GuiFrontend implements ClientFrontend {
     public void onStartGame(VirtualGameState gameState) {
         guiContext.setVirtualGameState(gameState);
 
+        GuiState state;
+        List<VirtualTotem> order = gameState.getTotemsOrder();
+
+        if (order == null || order.isEmpty()) {
+            state = GuiState.WAITING_TURN;
+            throw new GuiFrontendInputException("The order is null or empty");
+        }
+
+        VirtualTotem firstTotem = order.get(0);
+
+        if (firstTotem.compare(guiContext.getTotem())) {
+
+            state = GuiState.CHOOSING_POSITION;
+
+        } else {
+            state = GuiState.WAITING_TURN;
+        }
+
         runFx(() -> {
+            guiContext.setState(state);
             guiContext.getGameStateObservable().setModel(gameState);
             guiRouter.navigateTo(Screen.BOARD_GAME);
         });
@@ -115,11 +195,7 @@ public class GuiFrontend implements ClientFrontend {
     public void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
 
         runFx(() -> {
-
-            // ✅ aggiorna observable map
             guiContext.setLobbyPlayersState(playerInLobby);
-
-            // ✅ entra in lobby SOLO la prima volta
             if (guiRouter.getCurrentScreen() == null ||
                     guiRouter.getCurrentScreen() != Screen.LOBBY_DETAILS) {
 
@@ -127,9 +203,6 @@ public class GuiFrontend implements ClientFrontend {
             }
         });
     }
-
-
-
 
     @Override
     public void onPlayerReconnected(VirtualTotem totem) {
@@ -160,10 +233,39 @@ public class GuiFrontend implements ClientFrontend {
     }
 
     @Override
-    public void onChooseCard(VirtualTotem totem, List<CardId> cards,
-                             Integer newFoodPoint, Integer newPrestigePoint) {
+    public void onChooseCard(VirtualTotem totem,
+                             List<CardId> cards,
+                             Integer newFoodPoint,
+                             Integer newPrestigePoint) {
+
+        List<VirtualTotem> order =
+                guiContext.getVirtualGameState().getTotemsOrder();
+
+        GuiState state = GuiState.WAITING_TURN; // default sicuro
+
+        if (order != null && !order.isEmpty()) {
+
+            VirtualTotem current = order.get(0);
+
+            if (current.compare(guiContext.getTotem())) {
+
+                state = GuiState.CHOOSING_CARD;
+
+            } else {
+
+                state = GuiState.WAITING_TURN;
+            }
+
+        } else {
+
+            state = GuiState.WAITING_TURN;
+        }
+
+        GuiState finalState = state;
 
         runFx(() -> {
+
+            guiContext.setState(finalState);
 
             VirtualPlayerHand hand = guiContext.getVirtualGameState()
                     .getPlayerHands()
@@ -172,8 +274,10 @@ public class GuiFrontend implements ClientFrontend {
                     .findFirst()
                     .orElse(null);
 
-            guiContext.getGameStateObservable()
-                    .updateSinglePlayerHand(hand);
+            if (hand != null) {
+                guiContext.getGameStateObservable()
+                        .updateSinglePlayerHand(hand);
+            }
         });
     }
 
@@ -213,11 +317,8 @@ public class GuiFrontend implements ClientFrontend {
     public void onNewPlayerState(PlayerState playerState, VirtualTotem totem) {
 
         runFx(() -> {
-
-            // ✅ aggiorna SOLO il player (ObservableMap → UI aggiorna automaticamente)
             guiContext.updatePlayerState(totem, playerState);
 
-            // ✅ ready personale
             if (guiContext.isMyTotem(totem)) {
                 guiContext.setReady(playerState == PlayerState.READY_TO_PLAY);
             }

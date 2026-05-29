@@ -17,11 +17,12 @@ import java.util.Map;
 
 public class GuiContext extends ClientSessionContext {
 
-    // =========================
-    // ✅ NEW: SOURCE OF TRUTH
-    // =========================
     private final ObjectProperty<GameStateObservable> gameStateObservable =
             new SimpleObjectProperty<>(new GameStateObservable());
+
+
+
+    private final ObjectProperty<GuiState> guiStateObjectProperty = new SimpleObjectProperty<>();
 
     private final ObjectProperty<Totem> totemProperty = new SimpleObjectProperty<>();
     private final StringProperty gameNameProperty = new SimpleStringProperty();
@@ -79,6 +80,9 @@ public class GuiContext extends ClientSessionContext {
     public StringProperty gameNameProperty() { return gameNameProperty; }
     public BooleanProperty runningProperty() { return runningProperty; }
     public IntegerProperty positionProperty() { return positionProperty; }
+    public ObjectProperty<GuiState> getGuiStateProperty(){
+        return guiStateObjectProperty;
+    }
     public IntegerProperty roundNumberProperty() { return roundNumberProperty; }
 
     public BooleanProperty readyProperty() { return readyProperty; }
@@ -92,10 +96,8 @@ public class GuiContext extends ClientSessionContext {
         super.setVirtualGameState(virtualGameState);
 
         if (Platform.isFxApplicationThread()) {
-            // ✅ siamo già nel thread JavaFX → set immediato
             getGameStateObservable().setModel(virtualGameState);
         } else {
-            // ✅ siamo nel thread rete → runLater
             Platform.runLater(() ->
                     getGameStateObservable().setModel(virtualGameState)
             );
@@ -156,9 +158,7 @@ public class GuiContext extends ClientSessionContext {
     }
 
     public void setTotem(Totem totem) {
-        Platform.runLater(() ->
-                this.totemProperty.set(totem)
-        );
+        this.totemProperty.set(totem);
     }
 
     // =========================
@@ -190,4 +190,15 @@ public class GuiContext extends ClientSessionContext {
         });
     }
 
+    public GuiState getGuiStateObjectProperty() {
+        return guiStateObjectProperty.get();
+    }
+
+    public GuiState getGuiState() {
+        return guiStateObjectProperty.get();
+    }
+
+    public void setState(GuiState guiState) {
+        guiStateObjectProperty.set(guiState);
+    }
 }
