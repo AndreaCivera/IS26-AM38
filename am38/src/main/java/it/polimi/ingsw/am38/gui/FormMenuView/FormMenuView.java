@@ -7,12 +7,15 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 import javafx.util.Duration;
 
 import java.util.Random;
@@ -21,13 +24,25 @@ public class FormMenuView implements GameView {
 
     private final StackPane root;
 
+    private static final String FONT_PATH =
+            "/it/polimi/ingsw/am38/fonts/primitive.ttf";
+
+    // Percorso della tua immagine del bottone
+    private static final String BUTTON_IMAGE_PATH =
+            "/it/polimi/ingsw/am38/images/button.png";
+
+    private String primitiveFontFamily = "Georgia";
+
+
     public FormMenuView(FormMenuController controller) {
 
         root = new StackPane();
 
+        loadPrimitiveFont();
+
         // Sfondo
         ImageView background = new ImageView(new Image(
-                getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/menu.jpg")
+                getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoScelta.jpg")
         ));
         background.setPreserveRatio(false);
         background.fitWidthProperty().bind(root.widthProperty());
@@ -49,22 +64,18 @@ public class FormMenuView implements GameView {
         menuBox.setPadding(new Insets(40, 35, 40, 35));
 
         // Creazione Bottoni
-        Button btnCreate = createButton("CREATE LOBBY");
-        btnCreate.setOnAction(e -> controller.handleCreateLobby());
+        Button btnCreate = createImageButton("CREATE LOBBY", () -> controller.handleCreateLobby() );
 
-        Button btnJoin = createButton("JOIN LOBBY");
-        btnJoin.setOnAction(e -> controller.handleJoinLobby());
+        Button btnJoin = createImageButton("JOIN LOBBY", () -> controller.handleJoinLobby());
 
-        Button btnGet = createButton("GET GAMES");
-        btnGet.setOnAction(e -> controller.handleGetGames());
+        Button btnGet = createImageButton("GET GAMES", () -> controller.handleGetGames());
 
-        Button btnBack = createButton("BACK");
-        btnBack.setOnAction(e -> controller.handleMenu());
+        Button btnBack = createImageButton("BACK", () -> controller.handleMenu());
 
         menuBox.getChildren().addAll(btnCreate, btnJoin, btnGet, btnBack);
 
         // Composizione Scena
-        root.getChildren().addAll(background, overlay, particlesLayer, menuBox);
+        root.getChildren().addAll(background,/* overlay,*/ particlesLayer, menuBox);
 
         root.getStylesheets().add(getClass().getResource(
                 "/it/polimi/ingsw/am38/styles/FormMenuStyle.css"
@@ -72,6 +83,58 @@ public class FormMenuView implements GameView {
 
         playIntro(menuBox);
     }
+
+    // ---------------- FONT ----------------
+    private void loadPrimitiveFont() {
+        try (java.io.InputStream stream = getClass().getResourceAsStream(FONT_PATH)) {
+            if (stream != null) {
+                Font font = Font.loadFont(stream, 18);
+                if (font != null) {
+                    primitiveFontFamily = font.getFamily();
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private Button createImageButton(String text, Runnable action) {
+        Button btn = new Button(text);
+
+        // Impostazioni Testo
+        btn.setFont(Font.font(primitiveFontFamily, FontWeight.BOLD, 18));
+        btn.setTextFill(Color.WHITE); // Mettiamo il testo bianco per farlo risaltare
+
+        try {
+            // Carica l'immagine
+            Image img = new Image(getClass().getResourceAsStream(BUTTON_IMAGE_PATH));
+            ImageView imgView = new ImageView(img);
+
+            imgView.setPreserveRatio(true);
+
+            imgView.setFitWidth(300);
+            // Inserisce l'immagine nel bottone
+            btn.setGraphic(imgView);
+
+            // Forza il testo ad apparire SOPRA l'immagine (e non di lato)
+            btn.setContentDisplay(ContentDisplay.CENTER);
+
+        } catch (Exception e) {
+            System.err.println("Immagine del bottone non trovata: " + BUTTON_IMAGE_PATH);
+        }
+
+        // Togliamo lo sfondo grigio di default di JavaFX via codice e azzeriamo il padding interno
+        btn.setStyle("-fx-background-color: transparent; -fx-padding: 0;");
+
+        // Aggiungiamo la classe CSS per gestire gli effetti hover
+        btn.getStyleClass().add("image-button");
+
+        // Imposta l'azione al click
+        btn.setOnAction(e -> action.run());
+
+        return btn;
+    }
+
+
+
 
     private Button createButton(String text) {
         Button button = new Button(text);
@@ -122,7 +185,7 @@ public class FormMenuView implements GameView {
             for (int i = 0; i < 12; i++) {
 
                 Circle totem = new Circle(6 + random.nextInt(8));
-                totem.setFill(Color.rgb(196, 154, 108, 0.20));
+                totem.setFill(Color.rgb(160, 32, 240, 0.2));
 
                 totem.setLayoutX(random.nextDouble() * screenWidth);
                 totem.setLayoutY(random.nextDouble() * screenHeight);

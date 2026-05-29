@@ -115,7 +115,7 @@ public class MainMenuView implements GameView {
                         "/it/polimi/ingsw/am38/backgrounds/sfondoMenu.png")
                 )
         );
-        bg.setPreserveRatio(true);
+        bg.setPreserveRatio(false);
         bg.fitWidthProperty().bind(root.widthProperty());
         bg.fitHeightProperty().bind(root.heightProperty());
         return bg;
@@ -167,7 +167,7 @@ public class MainMenuView implements GameView {
             layer.getChildren().remove(0);
         }
 
-        double baseX = layer.getWidth() * 0.695;
+        double baseX = layer.getWidth() * 0.712;
         double baseY = layer.getHeight() * 0.9;
 
         Circle p = new Circle(2 + random.nextDouble() * 3);
