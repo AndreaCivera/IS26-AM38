@@ -207,21 +207,12 @@ public class BoardGameView implements GameView {
         HBox.setHgrow(topButtons, Priority.ALWAYS);
         return topBorderPane;
     }
-    
+
     private VBox createPlayersPanel() {
 
         VBox panel = new VBox(10);
-        panel.setPadding(new Insets(12));
-
-        panel.setStyle("""
-            -fx-background-color: rgba(0,0,0,0.75);
-            -fx-border-color: gold;
-            -fx-text-fill: #e8bf82; 
-        """);
-
-
+        panel.getStyleClass().add("panel");
         panel.getChildren().add(new Label("PLAYERS"));
-
         rebuildPlayers(panel);
 
         return panel;
@@ -230,17 +221,7 @@ public class BoardGameView implements GameView {
     private Button createHelpButton() {
 
         Button help = new Button("?");
-
-        help.setStyle("""
-        -fx-background-color: gold;
-        -fx-text-fill: black;
-        -fx-font-weight: bold;
-        -fx-background-radius: 20;
-        -fx-pref-width: 35;
-        -fx-pref-height: 35;
-    """);
-
-        // ✅ CLICK → mostra overlay
+        help.getStyleClass().add("helpButton");
         help.setOnAction(e -> helpOverlay.setVisible(true));
 
         return help;
@@ -255,16 +236,9 @@ public class BoardGameView implements GameView {
 
         for (PlayerHandObservable p : controller.getGameState().getPlayerHands()) {
 
-            VBox card = new VBox(6);
-            card.setPadding(new Insets(8));
+            VBox card = new VBox();
             card.setMaxWidth(Double.MAX_VALUE);
-
-            card.setStyle("""
-            -fx-background-color: rgba(255,255,255,0.05);
-            -fx-background-radius: 10;
-            -fx-border-color: rgba(255,200,120,0.3);
-            -fx-border-radius: 10;
-        """);
+            card.getStyleClass().add("card");
 
             // ✅ TOTEM
             ImageView totem = createTotemImage(p.getTotem());
@@ -279,13 +253,9 @@ public class BoardGameView implements GameView {
             Label score = createStatLabel("⭐", "Prestige", stats.prestige, "#f5d98b");
             Label chars = createStatLabel("👥", "Characters", stats.totalCharacters, "#80cbc4");
 
-            // ✅ HEADER
             HBox header = new HBox(8, totem, name);
             header.setAlignment(Pos.CENTER_LEFT);
 
-            // =========================
-            // ✅ ATTRIBUTI
-            // =========================
             VBox attributesBox = new VBox(2);
 
             if (stats.shamanStars > 0) {
@@ -300,9 +270,7 @@ public class BoardGameView implements GameView {
                 attributesBox.getChildren().add(b);
             }
 
-            // =========================
             // ✅ PERSONAGGI
-            // =========================
             VBox characterBox = new VBox(2);
 
             stats.characters.forEach((type, count) -> {
@@ -313,9 +281,7 @@ public class BoardGameView implements GameView {
                 }
             });
 
-            // =========================
             // ✅ CARTE IN MANO
-            // =========================
             HBox hand = new HBox(5);
             hand.setAlignment(Pos.CENTER_LEFT);
 
@@ -390,10 +356,7 @@ public class BoardGameView implements GameView {
         };
     }
 
-
-    // =========================
     // ✅ CELLE
-    // =========================
     private void rebuildBiddingTrail() {
 
         biddingTrail.getChildren().clear();
@@ -405,14 +368,10 @@ public class BoardGameView implements GameView {
 
             StackPane s = new StackPane();
 
-            // =========================
             // ✅ FRONT
-            // =========================
             ImageView front = createCellImage(mapCell(cell.getPosition()));
 
-            // =========================
             // ✅ BACK
-            // =========================
             ImageView back = new ImageView(
                     new Image(getClass().getResourceAsStream(
                             "/it/polimi/ingsw/am38/tokens/cell_"
@@ -423,14 +382,10 @@ public class BoardGameView implements GameView {
             back.setPreserveRatio(true);
             back.setVisible(false);
 
-            // =========================
             // ✅ STACK
-            // =========================
             s.getChildren().addAll(back, front);
 
-            // =========================
             // ✅ TOTEM (se presente)
-            // =========================
             if (cell.getTotem() != null) {
                 ImageView t = createTotemImage(cell.getTotem());
                 t.setTranslateY(-30);
@@ -450,8 +405,6 @@ public class BoardGameView implements GameView {
 
             });
 
-
-
             s.disableProperty().bind(
                     controller.getGuiPropertyState()
                             .isNotEqualTo(GuiState.CHOOSING_POSITION)
@@ -464,10 +417,6 @@ public class BoardGameView implements GameView {
                             .otherwise("")
             );
 
-
-
-
-
             addHoverAnimation(s);
 
             biddingTrail.getChildren().add(s);
@@ -475,10 +424,7 @@ public class BoardGameView implements GameView {
         }
     }
 
-
-    // =========================
     // ✅ ROWS
-    // =========================
     private void rebuildUpperRow() {
 
         upperRow.getChildren().clear();
@@ -497,8 +443,6 @@ public class BoardGameView implements GameView {
                     showWarning("Seleziona prima una cella");
                     return;
                 }
-
-
                 controller.addChosenBuildingCard(c, CardRow.UPPER);
 
                 refreshSelectionUI();
@@ -542,7 +486,6 @@ public class BoardGameView implements GameView {
         });
 
     }
-
 
     private void rebuildBottomRow() {
 
@@ -612,9 +555,7 @@ public class BoardGameView implements GameView {
         return wrapper;
     }
 
-    // =========================
     // ✅ UTILS
-    // =========================
     private ImageView createCellImage(String c) {
 
         Image img = new Image(getClass().getResourceAsStream(
@@ -834,21 +775,7 @@ public class BoardGameView implements GameView {
     private Button createExitButton() {
 
         Button exit = new Button("✖");
-
-        exit.setStyle("""
-            -fx-background-color: linear-gradient(#8b2e1a, #2d0b05);
-            -fx-text-fill: #f5d98b;
-            -fx-font-weight: bold;
-            -fx-background-radius: 20;
-            -fx-border-color: rgba(255,200,120,0.6);
-            -fx-border-radius: 20;
-            -fx-pref-width: 35;
-            -fx-pref-height: 35;
-        """);
-
-
-
-
+        exit.getStyleClass().add("exitButton");
         exit.setOnAction(e -> onExitClicked());
 
         return exit;
@@ -861,18 +788,9 @@ public class BoardGameView implements GameView {
         overlay.setStyle("-fx-background-color: rgba(0,0,0,0.75);");
 
         // Box centrale
-        VBox dialog = new VBox(15);
-        dialog.setAlignment(Pos.CENTER);
-        dialog.setPadding(new Insets(25));
-
+        VBox dialog = new VBox();
+        dialog.getStyleClass().add("exitDialog");
         dialog.setMaxWidth(300);
-
-        dialog.setStyle("""
-        -fx-background-color: #1a0d07;
-        -fx-background-radius: 15;
-        -fx-border-color: rgba(255,200,120,0.6);
-        -fx-border-radius: 15;
-    """);
 
         // Testo
         Label title = new Label("CONFERMA USCITA");
@@ -886,21 +804,9 @@ public class BoardGameView implements GameView {
 
         // Bottoni stile gioco
         Button yes = new Button("SÌ");
+        yes.getStyleClass().add("yesButton");
         Button no = new Button("NO");
-
-        yes.setStyle("""
-        -fx-background-color: linear-gradient(#6a2b18, #1d0703);
-        -fx-text-fill: #e8bf82;
-        -fx-background-radius: 10;
-        -fx-padding: 6 15;
-    """);
-
-        no.setStyle("""
-        -fx-background-color: rgba(255,255,255,0.1);
-        -fx-text-fill: #e8bf82;
-        -fx-background-radius: 10;
-        -fx-padding: 6 15;
-    """);
+        no.getStyleClass().add("noButton");
 
         HBox buttons = new HBox(10, yes, no);
         buttons.setAlignment(Pos.CENTER);
@@ -982,8 +888,7 @@ public class BoardGameView implements GameView {
         });
 
     }
-
-
+    
     @Override
     public Parent getRoot() {
         return root;

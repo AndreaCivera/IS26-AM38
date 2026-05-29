@@ -98,3 +98,71 @@
     -fx-text-fill:#e8bf82;
     -fx-font-size:14;
 }
+
+.panel {
+    -fx-padding: 12;
+    -fx-spacing: 10;
+    -fx-background-color: rgba(0, 0, 0, 0.75);
+    -fx-border-color: gold;
+    -fx-text-fill: #e8bf82;
+}
+
+.helpButton{
+    -fx-background-color: gold;
+    -fx-text-fill: black;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20;
+    -fx-pref-width: 35;
+    -fx-pref-height: 35;
+}
+
+.card {
+    /* Spaziatura tra i nodi figli (il '6' del costruttore VBox) */
+    -fx-spacing: 6;
+
+    /* Spaziatura interna (padding) */
+    -fx-padding: 8;
+
+    /* Sfondo semitrasparente e angoli arrotondati */
+    -fx-background-color: rgba(255, 255, 255, 0.05);
+    -fx-background-radius: 10;
+
+    /* Bordo semitrasparente (arancione/oro soft) e angoli arrotondati */
+    -fx-border-color: rgba(255, 200, 120, 0.3);
+    -fx-border-radius: 10;
+}
+
+.exitButton {
+    -fx-background-color: linear-gradient(#8b2e1a, #2d0b05);
+    -fx-text-fill: #f5d98b;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20;
+    -fx-border-color: rgba(255,200,120,0.6);
+    -fx-border-radius: 20;
+    -fx-pref-width: 35;
+    -fx-pref-height: 35;
+}
+
+.exitDialog {
+    -fx-spacing: 15;
+    -fx-padding: 25;
+    -fx-alignment: center;
+    -fx-background-color: #1a0d07;
+    -fx-background-radius: 15;
+    -fx-border-color: rgba(255, 200, 120, 0.6);
+    -fx-border-radius: 15;
+}
+
+.yesButton{
+    -fx-background-color: linear-gradient(#6a2b18, #1d0703);
+    -fx-text-fill: #e8bf82;
+    -fx-background-radius: 10;
+    -fx-padding: 6 15;
+}
+
+.noButton{
+    -fx-background-color: rgba(255,255,255,0.1);
+    -fx-text-fill: #e8bf82;
+    -fx-background-radius: 10;
+    -fx-padding: 6 15;
+}
