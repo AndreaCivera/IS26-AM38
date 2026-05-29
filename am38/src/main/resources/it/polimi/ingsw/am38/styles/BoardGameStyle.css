@@ -60,3 +60,41 @@
 .centerBorderPane{
     -fx-alignment: center;
 }
+
+.topButtons{
+    -fx-spacing: 10;
+    -fx-alignment: top-right;
+    -fx-max-width: infinity;
+}
+
+.scrollPaneConteiner{
+    /* Proprietà di comportamento spostate nel CSS */
+    -fx-fit-to-width: true;
+    -fx-pannable: true;
+
+    /* Sfondo trasparente sul container principale */
+    -fx-background: transparent;
+    -fx-background-color: transparent;
+}
+.scrollPaneConteiner .viewport {
+    -fx-background-color: transparent;
+}
+.scrollPaneConteiner .edge {
+    -fx-background-color: transparent;
+}
+
+.playersWrapper {
+    /* Ordine: Alto Destra Basso Sinistra */
+    -fx-border-pane-margin: 0px 30px 0px 0px;
+}
+
+.title{
+    -fx-text-fill:#e8bf82;
+    -fx-font-size:20;
+    -fx-font-weight:bold;
+}
+
+.round{
+    -fx-text-fill:#e8bf82;
+    -fx-font-size:14;
+}

@@ -82,6 +82,25 @@ public class BoardGameView implements GameView {
 
     }
 
+
+    private BorderPane setupLayout() {
+
+        BorderPane layout = new BorderPane();
+
+        //-------------CENTER BORDERPANE-------------
+        layout.setCenter(createCenterBorderPaneConteiner());   //lo metto al centro del BorderPane, la parte a sinistra non c'è in questa architettura
+
+        //-------------TOP BORDERPANE-------------
+        layout.setTop(createTopBorderPane());  // Metto in alto del BorderPane round e nome gioco
+
+        //-------------RIGHT BORDERPANE-------------
+        layout.setRight(createRightBorderPane());    //la metto a destra del BorderPane
+
+        return layout;
+    }
+
+
+
     private VBox createConteinerRows(){
 
         upperRow.setAlignment(Pos.CENTER);
@@ -105,62 +124,18 @@ public class BoardGameView implements GameView {
         confirmConteiner.getStyleClass().add("confirmConteiner");
         return confirmConteiner;
     }
-
-    private VBox createCenterBorderPaneConteiner(){
-        VBox conteinerRows = createConteinerRows();
-        conteinerRows.getStyleClass().add("conteinerRows");
-        HBox confirmContainer = createConfirmConteiner();
-        HBox labelStateConteiner = createLabelStateConteiner();
-        VBox centerBorderPane = new VBox(10, conteinerRows, confirmContainer, labelStateConteiner);
-        centerBorderPane.getStyleClass().add("centerBorderPane");
-        return centerBorderPane;
+    private StackPane createRightBorderPane(){
+        playersWrapper = new StackPane(createScrollConteiner());
+        playersWrapper.getStyleClass().add("playersWrapper");
+        BorderPane.setMargin(playersWrapper, new Insets(0, 30, 0, 0));
+        return playersWrapper;
     }
 
-    private BorderPane setupLayout() {
-
-
-        BorderPane layout = new BorderPane();
-
-        //---parte a sinistra, ma concettualmente al centro del BorderPane---
-        layout.setCenter(createCenterBorderPaneConteiner());   //lo metto al centro del BorderPane, la parte a sinistra non c'è in questa architettura
-
-
-        //--------TOP BORDERPANE-------------
-        HBox header = createHeader();
-
-        Button helpButton = createHelpButton();
-        Button exitButton = createExitButton();
-        HBox topButtons  = new HBox(10, helpButton, exitButton);
-
-        topButtons.setMaxWidth(Double.MAX_VALUE);
-        topButtons.setAlignment(Pos.TOP_RIGHT);
-        topButtons.setPickOnBounds(false);
-
-        HBox topBorderPane = new HBox();
-        topBorderPane.getChildren().addAll(header, topButtons);
-        HBox.setHgrow(topButtons, Priority.ALWAYS);
-
-        layout.setTop(topBorderPane);  // Metto in alto del BorderPane round e nome gioco
-
-        // parte a destra
+    private ScrollPane createScrollConteiner(){
         playersPanel = createPlayersPanel();
-
         ScrollPane scroll = new ScrollPane(playersPanel);
-        scroll.setFitToWidth(true);
-        scroll.setPannable(true);
-
-        scroll.setStyle("""
-            -fx-background: transparent;
-            -fx-background-color: transparent;
-        """);
-
-        playersWrapper = new StackPane(scroll);
-
-        BorderPane.setMargin(playersWrapper, new Insets(0, 30, 0, 0));
-
-        layout.setRight(playersWrapper);    //la metto a destra del BorderPane
-
-        return layout;
+        scroll.getStyleClass().add("scrollPaneConteiner");
+        return scroll;
     }
 
 
@@ -188,8 +163,6 @@ public class BoardGameView implements GameView {
         labelContainer.getStyleClass().add("labelContainer");
         labelContainer.getChildren().addAll(labelState);
 
-
-
         return labelContainer;
     }
 
@@ -197,23 +170,44 @@ public class BoardGameView implements GameView {
     private HBox createHeader() {
 
         Label title = new Label("Game : "+ controller.getGameState().getGameName());
+        title.getStyleClass().add("title");
         Label round = new Label("Round: " + controller.getCurrentRound());
-
-        title.setStyle("-fx-text-fill:#e8bf82; -fx-font-size:20; -fx-font-weight:bold;");
-        round.setStyle("-fx-text-fill:#e8bf82; -fx-font-size:14;");
+        round.getStyleClass().add("round");
 
         VBox box = new VBox(3, title, round);
-
         HBox header = new HBox(box);
         header.setPadding(new Insets(10));
-
 
         return header;
     }
 
-    // =========================
-    // ✅ PLAYER PANEL
-    // =========================
+    private VBox createCenterBorderPaneConteiner(){
+        VBox conteinerRows = createConteinerRows();
+        conteinerRows.getStyleClass().add("conteinerRows");
+        HBox confirmContainer = createConfirmConteiner();
+        HBox labelStateConteiner = createLabelStateConteiner();
+        VBox centerBorderPane = new VBox(10, conteinerRows, confirmContainer, labelStateConteiner);
+        centerBorderPane.getStyleClass().add("centerBorderPane");
+        return centerBorderPane;
+    }
+
+    private HBox createTopButtons(){
+        Button helpButton = createHelpButton();
+        Button exitButton = createExitButton();
+        HBox topButtons  = new HBox(helpButton, exitButton);
+        topButtons.setPickOnBounds(false);
+        topButtons.getStyleClass().add("topButtons");
+        return topButtons;
+    }
+
+    private HBox createTopBorderPane(){
+        HBox header = createHeader();
+        HBox topButtons  = createTopButtons();
+        HBox topBorderPane = new HBox(header, topButtons);
+        HBox.setHgrow(topButtons, Priority.ALWAYS);
+        return topBorderPane;
+    }
+    
     private VBox createPlayersPanel() {
 
         VBox panel = new VBox(10);
