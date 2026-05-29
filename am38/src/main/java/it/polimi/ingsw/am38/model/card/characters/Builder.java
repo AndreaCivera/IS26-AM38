@@ -20,8 +20,8 @@ public class Builder extends Characters {
         Map<String, Object> attributes = super.buildAttributesMap();
 
         attributes.put("CharacterType", CharacterType.BUILDER);
-        attributes.put("buildingDiscountPoints",buildingDiscountPoints.getValue());
-        attributes.put("prestigePointBonus",prestigePointBonus.getValue());
+        attributes.put("buildingDiscountPoints", buildingDiscountPoints.getValue());
+        attributes.put("prestigePointBonus", prestigePointBonus.getValue());
 
         return attributes;
     }
@@ -34,12 +34,13 @@ public class Builder extends Characters {
         scoringTable.incrementCharacters(CharacterType.BUILDER);
 
         Integer current = modifierTable.get(ModifierKey.BUILDERDISCOUNT);
-        modifierTable.put(ModifierKey.BUILDERDISCOUNT, current + buildingDiscountPoints.getValue());
+        modifierTable.put(
+                ModifierKey.BUILDERDISCOUNT,
+                current + buildingDiscountPoints.getValue()
+        );
 
-        PrestigePoint temp = modifierTable.get(ModifierKey.BUILDERSENDGAMEBONUS);
-        temp.add(prestigePointBonus);
-        modifierTable.put(ModifierKey.BUILDERSENDGAMEBONUS, temp);
-
-        scoringTable.addPrestigePoints(prestigePointBonus);
+        PrestigePoint currentEndGameBonus = modifierTable.get(ModifierKey.BUILDERSENDGAMEBONUS);
+        currentEndGameBonus.add(prestigePointBonus);
+        modifierTable.put(ModifierKey.BUILDERSENDGAMEBONUS, currentEndGameBonus);
     }
 }

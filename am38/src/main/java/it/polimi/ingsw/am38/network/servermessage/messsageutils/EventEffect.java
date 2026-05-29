@@ -4,7 +4,9 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
 
-public class EventEffect {
+import java.io.Serializable;
+
+public class EventEffect implements Serializable {
 
     private final TotemDTO totem;
     private final Integer newPrestigePoint;

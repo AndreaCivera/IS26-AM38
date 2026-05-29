@@ -106,7 +106,7 @@ public class CardSelectionResolver {
 
             int buildingCost = CardId.getBuildingFoodCost(selected);
 
-            if (playerFood - totalDiscountBuilding < buildingCost) {
+            if (playerFood + totalDiscountBuilding < buildingCost) {
                 throw new IllegalArgumentException("Not enough food to pick this building");
             }
 
@@ -201,7 +201,6 @@ public class CardSelectionResolver {
 
         VirtualCardOnBoard board = state.getCardOnBoard();
 
-        return countSelectableUpper(board) > 0 ||
-                countSelectableBottom(board) > 0;
+        return countSelectableUpper(board) > 0 || countSelectableBottom(board) > 0;
     }
 }

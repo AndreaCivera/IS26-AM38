@@ -55,12 +55,11 @@ public class PlayerTurnObserver {
                 return false;
             }
 
-            if (building.getRequiredFood().getValue() >
-                    player.getScoringTable().getFoodPoints().getValue() - player.getModifierTable().get(ModifierKey.BUILDERDISCOUNT)) {
+            if (building.getRequiredFood().getValue() > player.getScoringTable().getFoodPoints().getValue()
+                    + player.getModifierTable().get(ModifierKey.BUILDERDISCOUNT)) {
                 return false;
             }
         }
-
         return true;
     }
 
@@ -197,8 +196,6 @@ public class PlayerTurnObserver {
                 scoringTable.addFoodPoints(new FoodPoint(5));
             }
         }
-
-
 
     }
 

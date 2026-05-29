@@ -168,8 +168,7 @@ public class CliController {
                         return;
                     }
 
-                    CardSelection selection =
-                            cardSelectionResolver.resolveCardSelection(pick.row(), pick.index());
+                    CardSelection selection = cardSelectionResolver.resolveCardSelection(pick.row(), pick.index());
 
                     selectedCharacters.addAll(selection.selectedCharacters());
                     selectedBuildings.addAll(selection.selectedBuildings());
