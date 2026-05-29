@@ -8,7 +8,6 @@ public enum Screen {
     JOIN_LOBBY,
     GET_GAMES,
     SETTINGS,
-    SHAMAN_DELIRIUM,
     CREDITS,
     LOADING,
     BOARD_GAME,

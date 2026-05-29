@@ -16,20 +16,18 @@ public class DebugBoardApp extends Application {
 
         GuiContext context = new GuiContext();
 
-
-        context.setState(GuiState.CHOOSING_CARD);
+        context.setState(GuiState.CHOOSING_POSITION);
 
         context.setTotem(new Totem("Mario", ColorType.WHITE));
-
 
         context.setVirtualGameState(MockGameStateFactory.createWithTotems());
 
         GuiRouter router = new GuiRouter(stage, context);
 
-
+        // ✅ evita crash se il controller chiama la connection
         router.init(new MockConnection());
 
-
+        // ✅ vai diretto alla board
         router.navigateTo(Screen.BOARD_GAME);
     }
 

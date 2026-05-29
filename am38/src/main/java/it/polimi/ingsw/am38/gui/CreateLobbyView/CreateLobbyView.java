@@ -50,17 +50,15 @@ public class CreateLobbyView implements GameView {
         // Bottoni
         Button confirm = createButton("Confirm");
         Button back = createButton("Back");
-        Button menu = createButton("Main Menu");
 
         confirm.setOnAction(e ->
                 controller.handleCreateGame(tfNumero.getText(), tfGameName.getText())
         );
         back.setOnAction(e -> controller.handleMenuForm());
-        menu.setOnAction(e -> controller.handleBackToMenu());
 
 
         // Contenitore bottoni
-        HBox buttons = new HBox(15, confirm, back, menu);
+        HBox buttons = new HBox(15, confirm, back);
         buttons.setAlignment(Pos.CENTER);
 
         card.getChildren().addAll(title, tfNumero, tfGameName, errorLabel, buttons);
@@ -79,7 +77,6 @@ public class CreateLobbyView implements GameView {
 
 
         playIntro(card);
-
 
     }
 

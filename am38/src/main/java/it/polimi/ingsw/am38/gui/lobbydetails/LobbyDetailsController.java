@@ -18,33 +18,25 @@ public class LobbyDetailsController {
         this.server = router.getConnectionToServer();
     }
 
-    // ✅ UTILITY
     public boolean isMe(VirtualTotem vt) {
         return context.isMyTotem(vt);
     }
 
-    // ✅ READY → SOLO INVIO AL SERVER
     public void onPlayerReady() {
         server.readyToPlay();
+        server.showPlayersInLobby();
+
     }
 
-    // ❌ RIMUOVERE refresh manuale
-    public void onPlayerLobbyListRequest() {
-        // NO-OP oppure lasci solo per debug
-        // server.showPlayersInLobby();
-    }
-
-    // ✅ JOIN → SOLO INVIO
     public void onJoinLobby(String name, ColorType color) {
         server.addPlayer(color, name);
+        server.showPlayersInLobby();
     }
 
-    // ✅ LEAVE
     public void onQuitLobby(){
         server.disconnectFromPlay();
     }
 
-    // ✅ ACCESSO CONTEXT
     public GuiContext getContext() {
         return context;
     }

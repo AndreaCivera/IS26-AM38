@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.gui.FormMenuView;
 
+import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.gui.GuiRouter;
 import it.polimi.ingsw.am38.gui.ViewFactory;
 import javafx.scene.Parent;

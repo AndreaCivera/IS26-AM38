@@ -1,27 +1,24 @@
 package it.polimi.ingsw.am38.gui.FormMenuView;
 
+import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.gui.GuiRouter;
 import it.polimi.ingsw.am38.gui.Screen;
 
 public class FormMenuController {
 
     private final GuiRouter router;
+    private final IConnectionToServer server;
 
     public FormMenuController(GuiRouter router) {
         this.router = router;
-    }
-
-    public void handleCreateLobby() {
-        router.navigateTo(Screen.CREATE_LOBBY);
+        this.server = router.getConnectionToServer();
     }
 
     public void handleJoinLobby() {
         router.navigateTo(Screen.JOIN_LOBBY);
+        server.showPlayersInLobby();
     }
 
-    public void handleGetGames() {
-        router.navigateTo(Screen.GET_GAMES);
-    }
 
     public void handleMenu(){
         router.navigateTo(Screen.MAIN_MENU);

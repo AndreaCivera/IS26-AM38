@@ -99,9 +99,19 @@ public class GuiFrontend implements ClientFrontend {
 
         runFx(() -> {
             guiContext.setState(finalState);
-            guiContext.getGameStateObservable()
-                    .getBiddingTrail()
-                    .updateFromModel(guiContext.getVirtualGameState().getBiddingTrail());
+
+            if (guiContext.getGameStateObservable() != null &&
+                    guiContext.getGameStateObservable().getBiddingTrail() != null &&
+                    guiContext.getGameStateObservable().getBiddingTrail().getBiddingCells() != null) {
+
+                guiContext.getGameStateObservable()
+                        .getBiddingTrail()
+                        .getBiddingCells()
+                        .stream()
+                        .filter(cell -> cell.getPosition() == position)
+                        .findFirst()
+                        .ifPresent(cell -> cell.setTotem(new TotemObservable(totem)));
+            }
         });
     }
 
@@ -253,20 +263,35 @@ public class GuiFrontend implements ClientFrontend {
 
         GuiState finalState = state;
 
+        guiContext.setState(finalState);
+
+        VirtualGameState virtualGameState = guiContext.getVirtualGameState();
+
+        if (virtualGameState == null) {
+            return;
+        }
+
+        VirtualPlayerHand hand = virtualGameState
+                .getPlayerHands()
+                .stream()
+                .filter(h -> h.getTotem().equals(totem))
+                .findFirst()
+                .orElse(null);
+
         runFx(() -> {
-
-            guiContext.setState(finalState);
-
-            VirtualPlayerHand hand = guiContext.getVirtualGameState()
-                    .getPlayerHands()
-                    .stream()
-                    .filter(h -> h.getTotem().equals(totem))
-                    .findFirst()
-                    .orElse(null);
 
             if (hand != null) {
                 guiContext.getGameStateObservable()
                         .updateSinglePlayerHand(hand);
+            }
+
+            if (guiContext.getGameStateObservable() != null &&
+                    guiContext.getGameStateObservable().getCardOnBoard() != null &&
+                    virtualGameState.getCardOnBoard() != null) {
+
+                guiContext.getGameStateObservable()
+                        .getCardOnBoard()
+                        .updateFromModel(virtualGameState.getCardOnBoard());
             }
         });
     }

@@ -54,10 +54,9 @@ public class MainMenuView implements GameView {
 
         // Usiamo il nuovo metodo d'appoggio per creare i bottoni con l'immagine
         Button playBtn = createImageButton("PLAY", () -> controller.handlePlay());
-        Button settingsBtn = createImageButton("SETTINGS", () -> controller.handleSettings());
         Button creditsBtn = createImageButton("CREDITS", () -> controller.handleCredits());
 
-        btnBox.getChildren().addAll(playBtn, settingsBtn, creditsBtn);
+        btnBox.getChildren().addAll(playBtn, creditsBtn);
 
         root.getChildren().addAll(background,/* light,*/ particles, btnBox);
 

@@ -29,8 +29,8 @@ public class BoardGameController {
     // =========================
     private final Deque<SelectedCard> selectedQueue = new ArrayDeque<>();
 
-    private int maxUpperCards = 1;
-    private int maxLowerCards = 1;
+    private int maxUpperCards = 0;
+    private int maxLowerCards = 0;
 
     private IntegerProperty selectedPosition = new SimpleIntegerProperty(-1);
 
@@ -118,12 +118,10 @@ public class BoardGameController {
     // ✅ API PER VIEW
     // =========================
     public void addChosenBuildingCard(CardId cardId, CardRow row) {
-        System.out.println("[GUI] Carta edificio selezionata: " + cardId + " dalla riga " + row);
         addToQueue(cardId, row);
     }
 
     public void addChosenCharacterCard(CardId cardId, CardRow row) {
-        System.out.println("[GUI] Carta personaggio selezionata: " + cardId + " dalla riga " + row);
         addToQueue(cardId, row);
     }
 
@@ -137,16 +135,14 @@ public class BoardGameController {
 
         for (SelectedCard c : selectedQueue) {
 
+            // 👉 qui devi distinguere tipo carta
+            // se hai metodo tipo: isBuilding()
             if (isBuilding(c.getCardId())) {
                 buildings.add(new CardDTO(c.getCardId()));
             } else {
                 characters.add(new CardDTO(c.getCardId()));
             }
         }
-
-        System.out.println("[GUI] Chiamata a connectionToServer.chooseCard(...)");
-        System.out.println("[GUI] Carte personaggio inviate: " + characters);
-        System.out.println("[GUI] Carte edificio inviate: " + buildings);
 
         server.chooseCard(characters, buildings);
     }
@@ -182,27 +178,19 @@ public class BoardGameController {
     // =========================
     public void handleConfirm() {
 
-        GuiState currentState = guiContext.getGuiState();
-
-        System.out.println("[GUI] Confirm premuto. Stato corrente = " + currentState);
-        System.out.println("[GUI] Carte selezionate prima dell'invio = " + getSelectedCards());
-
-        if (currentState == GuiState.CHOOSING_POSITION) {
-            int position = selectedPosition.get();
-
-            System.out.println("[GUI] Chiamata a connectionToServer.setPosition(" + position + ")");
-            server.setPosition(position);
+        if (guiContext.getGuiState() == GuiState.CHOOSING_POSITION) {
+            server.setPosition(selectedPosition.get());
         }
 
-        if (currentState == GuiState.CHOOSING_CARD) {
-            System.out.println("[GUI] Chiamata a connectionToServer.chooseCard(...)");
+        if (guiContext.getGuiState() == GuiState.CHOOSING_CARD) {
             sendSelectedCards();
         }
 
         guiContext.setState(GuiState.WAITING_FOR_SERVER);
 
+        // reset totale
         selectedQueue.clear();
-        selectedPosition.set(-1);
+        selectedPosition = new SimpleIntegerProperty();
     }
 
     public void handleExitGame() {

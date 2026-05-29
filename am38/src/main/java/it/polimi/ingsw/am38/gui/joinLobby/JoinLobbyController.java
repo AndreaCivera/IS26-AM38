@@ -33,6 +33,7 @@ public class JoinLobbyController {
     public void handleSelectGame(GameParameters game) {
         Platform.runLater(() -> server.selectLobbyGame(game.gameName()));
         router.navigateTo(Screen.LOADING);
+        refreshLobby();
     }
 
     public void handleBack() {

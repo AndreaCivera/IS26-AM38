@@ -21,10 +21,6 @@ public class CreateLobbyController {
         router.navigateTo(Screen.FORM_MENU);
     }
 
-    public void handleBackToMenu() {
-        router.navigateTo(Screen.MAIN_MENU);
-    }
-
     public void handleCreateGame(String numeroText, String gameName) {
 
         if (numeroText == null || numeroText.isBlank()

@@ -64,15 +64,12 @@ public class FormMenuView implements GameView {
         menuBox.setPadding(new Insets(40, 35, 40, 35));
 
         // Creazione Bottoni
-        Button btnCreate = createImageButton("CREATE LOBBY", () -> controller.handleCreateLobby() );
 
         Button btnJoin = createImageButton("JOIN LOBBY", () -> controller.handleJoinLobby());
 
-        Button btnGet = createImageButton("GET GAMES", () -> controller.handleGetGames());
-
         Button btnBack = createImageButton("BACK", () -> controller.handleMenu());
 
-        menuBox.getChildren().addAll(btnCreate, btnJoin, btnGet, btnBack);
+        menuBox.getChildren().addAll( btnJoin, btnBack);
 
         // Composizione Scena
         root.getChildren().addAll(background,/* overlay,*/ particlesLayer, menuBox);
@@ -131,41 +128,6 @@ public class FormMenuView implements GameView {
         btn.setOnAction(e -> action.run());
 
         return btn;
-    }
-
-
-
-
-    private Button createButton(String text) {
-        Button button = new Button(text);
-        button.getStyleClass().add("button");
-        button.setMaxWidth(Double.MAX_VALUE); // Permette al bottone di riempire la larghezza del menu-box
-
-        // Bagliore extra all'hover (coerente con i colori dorati del CSS)
-        DropShadow glow = new DropShadow(15, Color.web("#ffd79e"));
-
-        // Animazione di zoom fluida
-        ScaleTransition scale = new ScaleTransition(Duration.millis(120), button);
-
-        button.setOnMouseEntered(e -> {
-            button.setEffect(glow);
-            scale.setFromX(button.getScaleX());
-            scale.setFromY(button.getScaleY());
-            scale.setToX(1.04);
-            scale.setToY(1.04);
-            scale.playFromStart();
-        });
-
-        button.setOnMouseExited(e -> {
-            button.setEffect(null); // Ritorna all'effetto DropShadow di default del CSS
-            scale.setFromX(button.getScaleX());
-            scale.setFromY(button.getScaleY());
-            scale.setToX(1.0);
-            scale.setToY(1.0);
-            scale.playFromStart();
-        });
-
-        return button;
     }
 
     private Pane createFloatingTotems() {
