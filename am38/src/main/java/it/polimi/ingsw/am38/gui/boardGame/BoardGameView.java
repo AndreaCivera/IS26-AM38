@@ -980,10 +980,42 @@ public class BoardGameView implements GameView {
 
 
     private void showWarning(String msg) {
-        Alert alert = new Alert(Alert.AlertType.WARNING);
-        alert.setHeaderText(null);
-        alert.setContentText(msg);
-        alert.show();
+
+        StackPane overlay = new StackPane();
+        overlay.getStyleClass().add("overlay");
+
+        VBox dialog = new VBox(15);
+        dialog.getStyleClass().add("warningDialog");
+        dialog.setMaxWidth(320);
+
+        Label title = new Label("ATTENZIONE");
+        title.getStyleClass().add("warningTitle");
+
+        Label text = new Label(msg);
+        text.getStyleClass().add("warningText");
+        text.setWrapText(true);
+
+        Button ok = new Button("OK");
+        ok.getStyleClass().add("confirmButton");
+
+        ok.setOnAction(e -> root.getChildren().remove(overlay));
+
+        dialog.setAlignment(Pos.CENTER);
+        dialog.getChildren().addAll(title, text, ok);
+
+        overlay.getChildren().add(dialog);
+        overlay.setMouseTransparent(false);
+
+        root.getChildren().add(overlay);
+
+        // animazione (opzionale ma consigliata)
+        dialog.setScaleX(0.8);
+        dialog.setScaleY(0.8);
+
+        ScaleTransition anim = new ScaleTransition(Duration.millis(150), dialog);
+        anim.setToX(1);
+        anim.setToY(1);
+        anim.play();
     }
 
     private void refreshSelectionUI() {

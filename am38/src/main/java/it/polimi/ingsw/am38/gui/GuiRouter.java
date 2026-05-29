@@ -9,9 +9,17 @@ import it.polimi.ingsw.am38.gui.boardGame.BoardGameFactory;
 import it.polimi.ingsw.am38.gui.joinLobby.JoinLobbyFactory;
 import it.polimi.ingsw.am38.gui.loadingMenu.LoadingFactory;
 import it.polimi.ingsw.am38.gui.lobbydetails.LobbyDetailsFactory;
+import javafx.animation.ScaleTransition;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.util.Duration;
+
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -61,15 +69,16 @@ public class GuiRouter {
 
     public void navigateTo(Screen screen) {
 
-        // vedo se c'è una factory che crea la view
         ViewFactory factory = factories.get(screen);
         if (factory == null) {
             System.err.println("This " + screen + " is not registered to the routes");
             return;
         }
 
-        // creo la view con la factory passando il router
-        Parent root = factory.createView(this);
+        Parent viewRoot = factory.createView(this);
+
+        // ✅ ROOT WRAPPER (IMPORTANTISSIMO)
+        StackPane root = new StackPane(viewRoot);
 
         if (scene == null) {
             scene = new Scene(root, 500, 500);
@@ -80,6 +89,12 @@ public class GuiRouter {
         }
 
         this.currentScreen = screen;
+    }
+
+    public StackPane getRoot() {
+        if (scene == null) return null;
+
+        return (StackPane) scene.getRoot();
     }
 
     public void init(IConnectionToServer connectionToServer) {
@@ -94,5 +109,46 @@ public class GuiRouter {
 
     public Screen getCurrentScreen() {
         return currentScreen;
+    }
+
+    public void showOverlayDialog(String title, String message, String type) {
+
+        StackPane root = getRoot();
+        if (root == null) return;
+
+        StackPane overlay = new StackPane();
+        overlay.getStylesheets().add("/it/polimi/ingsw/am38/styles/DisplayMessage.css\n");
+        overlay.getStyleClass().add("overlay");
+
+        VBox dialog = new VBox(15);
+        dialog.getStyleClass().addAll("dialog", type);
+        dialog.setMaxWidth(320);
+        dialog.setAlignment(Pos.CENTER);
+
+        Label titleLabel = new Label(title);
+        titleLabel.getStyleClass().add("dialogTitle");
+
+        Label textLabel = new Label(message);
+        textLabel.getStyleClass().add("dialogText");
+        textLabel.setWrapText(true);
+
+        Button ok = new Button("OK");
+        ok.getStyleClass().add("confirmButton");
+
+        ok.setOnAction(e -> root.getChildren().remove(overlay));
+
+        dialog.getChildren().addAll(titleLabel, textLabel, ok);
+        overlay.getChildren().add(dialog);
+
+        root.getChildren().add(overlay);
+
+        // ✅ animazione
+        dialog.setScaleX(0.85);
+        dialog.setScaleY(0.85);
+
+        ScaleTransition st = new ScaleTransition(Duration.millis(150), dialog);
+        st.setToX(1);
+        st.setToY(1);
+        st.play();
     }
 }

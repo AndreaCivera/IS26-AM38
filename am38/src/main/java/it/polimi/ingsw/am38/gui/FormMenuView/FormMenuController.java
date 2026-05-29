@@ -16,7 +16,6 @@ public class FormMenuController {
 
     public void handleJoinLobby() {
         router.navigateTo(Screen.JOIN_LOBBY);
-        server.showPlayersInLobby();
     }
 
 

@@ -370,28 +370,24 @@ public class GuiFrontend implements ClientFrontend {
     // ALERT
     // ==========================================
 
+
     private void showErrorAlert(String title, String content) {
-        Platform.runLater(() -> {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle(title);
-            alert.setHeaderText(null);
-            alert.setContentText(content);
-            alert.showAndWait();
-        });
+        runFx(() ->
+                guiRouter.showOverlayDialog(title, content, "errorDialog")
+        );
     }
 
     private void showInfoAlert(String title, String content) {
-        Platform.runLater(() -> {
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle(title);
-            alert.setHeaderText(null);
-            alert.setContentText(content);
-            alert.show();
-        });
+        runFx(() ->
+                guiRouter.showOverlayDialog(title, content, "infoDialog")
+        );
     }
 
     @Override
     public void onResetAfterDisconnection(){
         guiRouter.navigateTo(Screen.MAIN_MENU);
     }
+
+
+
 }
