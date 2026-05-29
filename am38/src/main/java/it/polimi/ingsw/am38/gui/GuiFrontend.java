@@ -99,19 +99,9 @@ public class GuiFrontend implements ClientFrontend {
 
         runFx(() -> {
             guiContext.setState(finalState);
-
-            if (guiContext.getGameStateObservable() != null &&
-                    guiContext.getGameStateObservable().getBiddingTrail() != null &&
-                    guiContext.getGameStateObservable().getBiddingTrail().getBiddingCells() != null) {
-
-                guiContext.getGameStateObservable()
-                        .getBiddingTrail()
-                        .getBiddingCells()
-                        .stream()
-                        .filter(cell -> cell.getPosition() == position)
-                        .findFirst()
-                        .ifPresent(cell -> cell.setTotem(new TotemObservable(totem)));
-            }
+            guiContext.getGameStateObservable()
+                    .getBiddingTrail()
+                    .updateFromModel(guiContext.getVirtualGameState().getBiddingTrail());
         });
     }
 

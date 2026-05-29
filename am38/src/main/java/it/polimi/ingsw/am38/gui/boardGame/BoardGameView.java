@@ -127,7 +127,12 @@ public class BoardGameView implements GameView {
 
         playersPanel = createPlayersPanel();
 
+
+
         ScrollPane scroll = new ScrollPane(playersPanel);
+
+        scroll.setFitToWidth(true);
+
         scroll.getStyleClass().add("scrollPaneConteiner");
 
         return scroll;
@@ -154,6 +159,11 @@ public class BoardGameView implements GameView {
                 default -> currentState.toString();
             };
         }, controller.getGuiPropertyState()));
+
+
+
+
+
 
         HBox labelContainer = new HBox();
         labelContainer.getStyleClass().add("labelContainer");
@@ -359,64 +369,113 @@ public class BoardGameView implements GameView {
         biddingTrail.getChildren().clear();
         biddingCellsUI.clear();
 
-        for (var cell : controller.getGameState()
+        if (controller.getGameState() == null ||
+                controller.getGameState().getBiddingTrail() == null ||
+                controller.getGameState().getBiddingTrail().getBiddingCells() == null) {
+            return;
+        }
+
+        for (BiddingCellObservable cell : controller.getGameState()
                 .getBiddingTrail()
                 .getBiddingCells()) {
 
-            StackPane s = new StackPane();
+            StackPane cellNode = createBiddingCell(cell);
 
-            ImageView front = createCellImage(mapCell(cell.getPosition()));
+            biddingTrail.getChildren().add(cellNode);
+            biddingCellsUI.add(cellNode);
+        }
+    }
 
-            ImageView back = new ImageView(
-                    new Image(getClass().getResourceAsStream(
-                            "/it/polimi/ingsw/am38/tokens/cell_"
-                                    + mapCell(cell.getPosition()) + "_back.png"
-                    ))
-            );
+    private StackPane createBiddingCell(BiddingCellObservable cell) {
 
-            back.setFitWidth(115);
-            back.setPreserveRatio(true);
-            back.setVisible(false);
+        StackPane s = new StackPane();
 
-            s.getChildren().addAll(back, front);
+        ImageView front = createCellImage(mapCell(cell.getPosition()));
 
-            if (cell.getTotem() != null) {
-                ImageView t = createTotemImage(cell.getTotem());
-                t.setTranslateY(-30);
-                s.getChildren().add(t);
+        ImageView back = new ImageView(
+                new Image(getClass().getResourceAsStream(
+                        "/it/polimi/ingsw/am38/tokens/cell_"
+                                + mapCell(cell.getPosition())
+                                + "_back.png"
+                ))
+        );
 
-                if (cell.getTotem().compare(controller.getMyTotem())) {
-                    controller.setMaxLowerCards(cell.getNumOfCardsFromBottomRow());
-                    controller.setMaxUpperCards(cell.getNumOfCardsFromUpperRow());
-                }
+        back.setFitWidth(115);
+        back.setPreserveRatio(true);
+        back.setVisible(false);
+
+        StackPane totemLayer = new StackPane();
+        totemLayer.setMouseTransparent(true);
+
+        s.getChildren().addAll(back, front, totemLayer);
+
+        Runnable refreshTotem = () -> {
+
+            totemLayer.getChildren().clear();
+
+            TotemObservable currentTotem = cell.getTotem();
+
+            if (currentTotem == null) {
+                return;
             }
 
-            s.setOnMouseClicked(e -> {
-                System.out.println("[VIEW] Click su cella posizione: " + cell.getPosition());
-                System.out.println("[VIEW] Max upper dalla cella: " + cell.getNumOfCardsFromUpperRow());
-                System.out.println("[VIEW] Max lower dalla cella: " + cell.getNumOfCardsFromBottomRow());
+            ImageView totemView = createTotemImage(currentTotem);
+            totemView.setTranslateY(-30);
 
-                controller.setSelectedPosition(cell.getPosition());
+            totemLayer.getChildren().add(totemView);
+
+            if (currentTotem.compare(controller.getMyTotem())) {
                 controller.setMaxLowerCards(cell.getNumOfCardsFromBottomRow());
                 controller.setMaxUpperCards(cell.getNumOfCardsFromUpperRow());
-            });
+            }
+        };
 
-            s.disableProperty().bind(
-                    controller.getGuiPropertyState()
-                            .isNotEqualTo(GuiState.CHOOSING_POSITION)
-            );
+        /*
+         * Disegna il totem già presente quando la cella viene creata.
+         */
+        refreshTotem.run();
 
-            s.styleProperty().bind(
-                    Bindings.when(controller.selectedPositionProperty().isEqualTo(cell.getPosition()))
-                            .then("-fx-effect: dropshadow(three-pass-box, rgba(0,255,0,0.8), 15, 0.5, 0, 0);")
-                            .otherwise("")
-            );
+        /*
+         * Binding/listener sul totem della cella.
+         * Quando cambia cell.totemProperty(), si aggiorna solo questa cella.
+         */
+        cell.totemProperty().addListener((obs, oldTotem, newTotem) -> {
+            refreshTotem.run();
+        });
 
-            addHoverAnimation(s);
+        s.setOnMouseClicked(e -> {
 
-            biddingTrail.getChildren().add(s);
-            biddingCellsUI.add(s);
-        }
+            System.out.println("[VIEW] Click su cella posizione: " + cell.getPosition());
+            System.out.println("[VIEW] Max upper dalla cella: " + cell.getNumOfCardsFromUpperRow());
+            System.out.println("[VIEW] Max lower dalla cella: " + cell.getNumOfCardsFromBottomRow());
+
+            if (cell.getTotem() != null) {
+                showWarning("Questa posizione è già occupata");
+                return;
+            }
+
+            controller.setSelectedPosition(cell.getPosition());
+            controller.setMaxLowerCards(cell.getNumOfCardsFromBottomRow());
+            controller.setMaxUpperCards(cell.getNumOfCardsFromUpperRow());
+        });
+
+        s.disableProperty().bind(
+                controller.getGuiPropertyState()
+                        .isNotEqualTo(GuiState.CHOOSING_POSITION)
+        );
+
+        s.styleProperty().bind(
+                Bindings.when(
+                                controller.selectedPositionProperty()
+                                        .isEqualTo(cell.getPosition())
+                        )
+                        .then("-fx-effect: dropshadow(three-pass-box, rgba(0,255,0,0.8), 15, 0.5, 0, 0);")
+                        .otherwise("")
+        );
+
+        addHoverAnimation(s);
+
+        return s;
     }
 
     private void rebuildUpperRow() {

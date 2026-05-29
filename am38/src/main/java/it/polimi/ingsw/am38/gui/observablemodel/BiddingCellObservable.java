@@ -142,11 +142,7 @@ public class BiddingCellObservable {
         setFoodGains(model.getFoodGains());
 
         if (model.getTotem() != null) {
-            if (getTotem() == null) {
-                setTotem(new TotemObservable(model.getTotem()));
-            } else {
-                getTotem().updateFromModel(model.getTotem());
-            }
+            setTotem(new TotemObservable(model.getTotem()));
         } else {
             setTotem(null);
         }
