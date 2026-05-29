@@ -624,9 +624,10 @@ public class BoardGameView implements GameView {
 
         var state = controller.getGameState();
 
-        state.getPlayerHands().addListener((ListChangeListener<PlayerHandObservable>) c ->
-                rebuildPlayers(playersPanel)
-        );
+        state.getPlayerHands().addListener((ListChangeListener<PlayerHandObservable>) change -> {
+            rebuildPlayers(playersPanel);
+            bindPlayersListeners(state);
+        });
 
         state.getCardOnBoard().upperRowProperty().addListener((obs, o, n) -> rebuildUpperRow());
         state.getCardOnBoard().bottomRowProperty().addListener((obs, o, n) -> rebuildBottomRow());
@@ -659,6 +660,8 @@ public class BoardGameView implements GameView {
                 );
 
         bindCardRowsListeners(controller.getGameState());
+        bindPlayersListeners(controller.getGameState());
+
         rebuildUpperRow();
         rebuildBottomRow();
         rebuildBiddingTrail();
@@ -697,6 +700,46 @@ public class BoardGameView implements GameView {
         }
     }
 
+    private void bindScoringTableListener(ScoringTableObservable scoringTable) {
+
+        if (scoringTable == null) {
+            return;
+        }
+
+        scoringTable.foodPointsProperty().addListener(
+                (obs, oldValue, newValue) -> rebuildPlayers(playersPanel)
+        );
+
+        scoringTable.prestigePointsProperty().addListener(
+                (obs, oldValue, newValue) -> rebuildPlayers(playersPanel)
+        );
+    }
+
+    private void bindPlayersListeners(GameStateObservable state) {
+
+        if (state == null || state.getPlayerHands() == null) {
+            return;
+        }
+
+        for (PlayerHandObservable hand : state.getPlayerHands()) {
+
+            hand.getPlayerCards().addListener(
+                    (ListChangeListener<CardId>) change -> rebuildPlayers(playersPanel)
+            );
+
+            hand.scoringTableProperty().addListener(
+                    (obs, oldValue, newValue) -> rebuildPlayers(playersPanel)
+            );
+
+            hand.totemProperty().addListener(
+                    (obs, oldValue, newValue) -> rebuildPlayers(playersPanel)
+            );
+
+            if (hand.getScoringTable() != null) {
+                bindScoringTableListener(hand.getScoringTable());
+            }
+        }
+    }
     // TODO
     private void addHoverAnimation(Node node) {
 

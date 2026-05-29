@@ -263,8 +263,6 @@ public class GuiFrontend implements ClientFrontend {
 
         GuiState finalState = state;
 
-        guiContext.setState(finalState);
-
         VirtualGameState virtualGameState = guiContext.getVirtualGameState();
 
         if (virtualGameState == null) {
@@ -279,6 +277,8 @@ public class GuiFrontend implements ClientFrontend {
                 .orElse(null);
 
         runFx(() -> {
+
+            guiContext.setState(finalState);
 
             if (hand != null) {
                 guiContext.getGameStateObservable()
