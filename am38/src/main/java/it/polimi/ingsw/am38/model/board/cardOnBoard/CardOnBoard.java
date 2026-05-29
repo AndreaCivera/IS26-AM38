@@ -1,19 +1,19 @@
 package it.polimi.ingsw.am38.model.board.cardOnBoard;
 
+import it.polimi.ingsw.am38.exceptions.NoValidActionException;
+import it.polimi.ingsw.am38.exceptions.NoValidEraException;
 import it.polimi.ingsw.am38.model.board.biddingTrail.Action;
 import it.polimi.ingsw.am38.model.board.deck.Deck;
 import it.polimi.ingsw.am38.model.board.deck.DeckType;
 import it.polimi.ingsw.am38.model.card.Card;
 import it.polimi.ingsw.am38.model.card.buildings.Building;
-import it.polimi.ingsw.am38.model.card.events.Event;
-import it.polimi.ingsw.am38.exceptions.NoValidActionException;
-import it.polimi.ingsw.am38.exceptions.NoValidEraException;
-import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.model.card.characters.Characters;
-
+import it.polimi.ingsw.am38.model.card.events.Event;
+import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class CardOnBoard implements ICardOnBoard, ICardVisitor {
 
@@ -24,59 +24,69 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
     private Integer numOfPlayers;
 
     public CardOnBoard() {
-        this.cardFromBottomRow = new BottomRow();
         this.cardFromUpperRow = new UpperRow();
+        this.cardFromBottomRow = new BottomRow();
+    }
+
+    @Override
+    public void init(GameConfiguration config) {
+        Objects.requireNonNull(config, "Game configuration cannot be null");
+
+        this.playDeck = new Deck(1, config.getNumOfPlayer(), DeckType.PLAYDECK);
+        this.buildingDeck = new Deck(1, config.getNumOfPlayer(), DeckType.BUILDINGDECK);
+        this.numOfPlayers = config.getNumOfPlayer();
+
+        playDeck.shuffle();
+        buildingDeck.shuffle();
+
+        initTable();
     }
 
     private void initTable() {
-        /*
-        pesco una carda dal playDeck, vedo di che tipo è e se è Character la metto nella BottomRow, se è Event
-        la metto nella UpperRow. Quando nella BottomRow ho un numero di carte pari a numOfPlayer + 1 esco dal while
-        e chiamo la funizone refillUpperRow() e infine aggiungo tutte le building dell'era nella lista di UpperRow
-         */
-
-        while (cardFromBottomRow.getCharacters().size() < (numOfPlayers + 1)) {
-            try {
-                Card drawnCard = playDeck.drawCard();
-
-                if (drawnCard instanceof Characters c) {
-                    cardFromBottomRow.addCard(c);
-                } else {
-                    drawnCard.acceptCardParser(this);
-                }
-
-            } catch (NoValidEraException e) {
-                throw new IllegalStateException(
-                        "Not enough cards to initialize the board correctly",
-                        e
-                );
-            }
-        }
-
+        fillBottomRowWithInitialCharacters();
         refillUpperRow();
         refillBuildingsUpperRow();
     }
 
+    private void fillBottomRowWithInitialCharacters() {
+        int requiredBottomCharacters = numOfPlayers + 1;
+
+        while (cardFromBottomRow.getCharacters().size() < requiredBottomCharacters) {
+            Card drawnCard = drawPlayCardOrFail("Not enough cards to initialize the board correctly");
+
+            if (drawnCard instanceof Characters character) {
+                cardFromBottomRow.addCard(character);
+            } else {
+                drawnCard.acceptCardParser(this);
+            }
+        }
+    }
+
+    private Card drawPlayCardOrFail(String errorMessage) {
+        try {
+            return playDeck.drawCard();
+        } catch (NoValidEraException e) {
+            throw new IllegalStateException(errorMessage, e);
+        }
+    }
 
     private void refillBuildingsUpperRow() {
-        while (buildingDeck.size() != 0) {
+        while (buildingDeck.size() > 0) {
             buildingDeck.drawCard().acceptCardParser(this);
         }
     }
 
     public void refillUpperRow() {
-        while (upperRowTribeCardsCount() < (numOfPlayers + 4)) {
+        int requiredUpperTribeCards = numOfPlayers + 4;
+
+        while (upperRowTribeCardsCount() < requiredUpperTribeCards) {
             try {
                 Card drawnCard = playDeck.drawCard();
-
-                // durante il refill, characters ed events vanno nella upper row
                 drawnCard.acceptCardParser(this);
-
             } catch (NoValidEraException e) {
-                boolean changedEra = advanceEra();
+                boolean eraAdvanced = advanceEra();
 
-                // ✅ nessuna nuova era disponibile: stop refill
-                if (!changedEra) {
+                if (!eraAdvanced) {
                     return;
                 }
             }
@@ -86,7 +96,6 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
     private boolean advanceEra() {
         int currentEra = playDeck.getConfig().getEra();
 
-        // ✅ se sono già nell’ultima era, non posso avanzare
         if (currentEra >= 3) {
             return false;
         }
@@ -96,41 +105,46 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
 
         int newEra = playDeck.getConfig().getEra();
 
-        // ✅ all’inizio dell’Era III si scartano prima le building della bottom row
         if (newEra == 3) {
             discardBottomBuildings();
         }
 
-        // ✅ le building che erano nella upper row scendono nella bottom row
-        moveBuildingUpperToBottom();
-
-        // ✅ le building della nuova era entrano nella upper row
+        moveBuildingsUpperToBottom();
         refillBuildingsUpperRow();
 
         return true;
     }
 
-
-    public void moveBuildingUpperToBottom(){
-        for(Building b : cardFromUpperRow.getBuildings()){
-            cardFromBottomRow.addCard(b);
-        }
-        cardFromUpperRow.getBuildings().clear();
+    @Override
+    public void setForNextRound() {
+        discardBottomTribeCards();
+        moveTribeCardsUpperToBottom();
+        refillUpperRow();
     }
 
-    //move characters and events to bottom
-    private void moveUpperToBottomRow(){
-        for(Characters c : cardFromUpperRow.getCharacters()){
-            cardFromBottomRow.addCard(c);
-        }
+    private void discardBottomTribeCards() {
+        cardFromBottomRow.getCharacters().clear();
+        cardFromBottomRow.getEvents().clear();
+    }
+
+    private void discardBottomBuildings() {
+        cardFromBottomRow.getBuildings().clear();
+    }
+
+    private void moveTribeCardsUpperToBottom() {
+        cardFromBottomRow.getCharacters().addAll(cardFromUpperRow.getCharacters());
+        cardFromBottomRow.getEvents().addAll(cardFromUpperRow.getEvents());
+
         cardFromUpperRow.getCharacters().clear();
-        for(Event e : cardFromUpperRow.getEvents()){
-            cardFromBottomRow.addCard(e);
-        }
         cardFromUpperRow.getEvents().clear();
     }
 
-    public List<Card> showUpperRow(){
+    private void moveBuildingsUpperToBottom() {
+        cardFromBottomRow.getBuildings().addAll(cardFromUpperRow.getBuildings());
+        cardFromUpperRow.getBuildings().clear();
+    }
+
+    public List<Card> showUpperRow() {
         List<Card> cards = new ArrayList<>();
         cards.addAll(cardFromUpperRow.getCharacters());
         cards.addAll(cardFromUpperRow.getEvents());
@@ -138,7 +152,7 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
         return cards;
     }
 
-    public List<Card> showBottomRow(){
+    public List<Card> showBottomRow() {
         List<Card> cards = new ArrayList<>();
         cards.addAll(cardFromBottomRow.getCharacters());
         cards.addAll(cardFromBottomRow.getEvents());
@@ -147,39 +161,180 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
     }
 
     private int upperRowTribeCardsCount() {
-        return cardFromUpperRow.getCharacters().size() + cardFromUpperRow.getEvents().size();
+        return cardFromUpperRow.getCharacters().size()
+                + cardFromUpperRow.getEvents().size();
     }
-
-    private void discardBottomBuildings() {
-        cardFromBottomRow.getBuildings().clear();
-    }
-
-
 
     @Override
-    public void init(GameConfiguration config) {
+    public void drawSetOfCard(Action action,
+                              List<Characters> selectedCharacters,
+                              List<Building> selectedBuildings)
+            throws NoValidActionException {
 
-        playDeck = new Deck(1, config.getNumOfPlayer(), DeckType.PLAYDECK);
-        buildingDeck = new Deck(1, config.getNumOfPlayer(), DeckType.BUILDINGDECK);
+        Objects.requireNonNull(action, "Action cannot be null");
 
-        playDeck.shuffle();
-        buildingDeck.shuffle();
+        List<Card> selectedCards = mergeSelectedCards(selectedCharacters, selectedBuildings);
 
-        this.numOfPlayers = config.getNumOfPlayer();
-        initTable();
+        int requiredUpper = action.getNumOfCardsFromUpperRow();
+        int requiredBottom = action.getNumOfCardsFromBottomRow();
 
+        int availableUpper = countSelectableUpperCards();
+        int availableBottom = countSelectableBottomCards();
+
+        int expectedUpper = Math.min(requiredUpper, availableUpper);
+        int expectedBottom = Math.min(requiredBottom, availableBottom);
+
+        validatePass(selectedCards, expectedUpper, expectedBottom);
+
+        SelectedCardsByRow selectedByRow = classifySelectedCardsByRow(selectedCards);
+
+        validateSelectedAmount(
+                selectedByRow,
+                expectedUpper,
+                expectedBottom
+        );
+
+        removeSelectedCards(selectedByRow);
     }
 
+    private List<Card> mergeSelectedCards(List<Characters> selectedCharacters,
+                                          List<Building> selectedBuildings) {
+        List<Card> selectedCards = new ArrayList<>();
+
+        if (selectedCharacters != null) {
+            selectedCards.addAll(selectedCharacters);
+        }
+
+        if (selectedBuildings != null) {
+            selectedCards.addAll(selectedBuildings);
+        }
+
+        return selectedCards;
+    }
+
+    private int countSelectableUpperCards() {
+        return cardFromUpperRow.getCharacters().size()
+                + cardFromUpperRow.getBuildings().size();
+    }
+
+    private int countSelectableBottomCards() {
+        return cardFromBottomRow.getCharacters().size()
+                + cardFromBottomRow.getBuildings().size();
+    }
+
+    private void validatePass(List<Card> selectedCards,
+                              int expectedUpper,
+                              int expectedBottom)
+            throws NoValidActionException {
+
+        boolean playerPasses = selectedCards.isEmpty();
+        boolean noCardsCanBePicked = expectedUpper == 0 && expectedBottom == 0;
+
+        if (playerPasses && noCardsCanBePicked) {
+            return;
+        }
+
+        if (playerPasses) {
+            throw new NoValidActionException("You must pick at least one available card");
+        }
+    }
+
+    private SelectedCardsByRow classifySelectedCardsByRow(List<Card> selectedCards)
+            throws NoValidActionException {
+
+        SelectedCardsByRow result = new SelectedCardsByRow();
+
+        for (Card card : selectedCards) {
+            if (card instanceof Event) {
+                throw new NoValidActionException("Events cannot be picked");
+            }
+
+            boolean inUpper = isSelectableCardInUpperRow(card);
+            boolean inBottom = isSelectableCardInBottomRow(card);
+
+            if (inUpper && inBottom) {
+                throw new NoValidActionException("Selected card position is ambiguous");
+            }
+
+            if (inUpper) {
+                result.upperCards().add(card);
+            } else if (inBottom) {
+                result.bottomCards().add(card);
+            } else {
+                throw new NoValidActionException("Selected card is not available on the board");
+            }
+        }
+
+        return result;
+    }
+
+    private boolean isSelectableCardInUpperRow(Card card) {
+        return cardFromUpperRow.getCharacters().contains(card)
+                || cardFromUpperRow.getBuildings().contains(card);
+    }
+
+    private boolean isSelectableCardInBottomRow(Card card) {
+        return cardFromBottomRow.getCharacters().contains(card)
+                || cardFromBottomRow.getBuildings().contains(card);
+    }
+
+    private void validateSelectedAmount(SelectedCardsByRow selectedByRow,
+                                        int expectedUpper,
+                                        int expectedBottom)
+            throws NoValidActionException {
+
+        int selectedUpper = selectedByRow.upperCards().size();
+        int selectedBottom = selectedByRow.bottomCards().size();
+
+        if (selectedUpper != expectedUpper || selectedBottom != expectedBottom) {
+            throw new NoValidActionException(
+                    "Invalid selection: expected "
+                            + expectedUpper + " card(s) from upper row and "
+                            + expectedBottom + " card(s) from bottom row, but got "
+                            + selectedUpper + " from upper row and "
+                            + selectedBottom + " from bottom row"
+            );
+        }
+    }
+
+    private void removeSelectedCards(SelectedCardsByRow selectedByRow) {
+        for (Card card : selectedByRow.upperCards()) {
+            removeFromUpperRow(card);
+        }
+
+        for (Card card : selectedByRow.bottomCards()) {
+            removeFromBottomRow(card);
+        }
+    }
+
+    private void removeFromUpperRow(Card card) {
+        cardFromUpperRow.getCharacters().remove(card);
+        cardFromUpperRow.getBuildings().remove(card);
+    }
+
+    private void removeFromBottomRow(Card card) {
+        cardFromBottomRow.getCharacters().remove(card);
+        cardFromBottomRow.getBuildings().remove(card);
+    }
 
     @Override
-    public void setForNextRound() {
+    public void addCard(Characters characters) {
+        cardFromUpperRow.addCard(characters);
+    }
 
-        cardFromBottomRow.getCharacters().clear();
-        cardFromBottomRow.getEvents().clear();
+    @Override
+    public void addCard(Event event) {
+        cardFromUpperRow.addCard(event);
+    }
 
-        moveUpperToBottomRow();
-        refillUpperRow();
+    @Override
+    public void addCard(Building building) {
+        cardFromUpperRow.addCard(building);
+    }
 
+    @Override
+    public List<Event> getEvents() {
+        return cardFromBottomRow.getEvents();
     }
 
     public UpperRow getUpperRow() {
@@ -202,127 +357,12 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
         return numOfPlayers;
     }
 
-    @Override
-    public void drawSetOfCard(Action action,
-                              List<Characters> selectedCharacters,
-                              List<Building> selectedBuildings)
-            throws NoValidActionException {
-
-        List<Characters> safeCharacters =
-                (selectedCharacters == null) ? new ArrayList<>() : new ArrayList<>(selectedCharacters);
-
-        List<Building> safeBuildings =
-                (selectedBuildings == null) ? new ArrayList<>() : new ArrayList<>(selectedBuildings);
-
-        int requiredUpper = action.getNumOfCardsFromUpperRow();
-        int requiredBottom = action.getNumOfCardsFromBottomRow();
-
-        int upperAvailable =
-                cardFromUpperRow.getCharacters().size() +
-                        cardFromUpperRow.getBuildings().size();
-
-        int bottomAvailable =
-                cardFromBottomRow.getCharacters().size() +
-                        cardFromBottomRow.getBuildings().size();
-
-        boolean boardHasEnoughCards =
-                upperAvailable >= requiredUpper &&
-                        bottomAvailable >= requiredBottom;
-
-        if (!boardHasEnoughCards) {
-            boolean playerPasses =
-                    safeCharacters.isEmpty() && safeBuildings.isEmpty();
-
-            if (playerPasses) {
-                return; // il giocatore passa il turno
-            }
-
-            throw new NoValidActionException("Scemo pesca meglio");
+    private record SelectedCardsByRow(
+            List<Card> upperCards,
+            List<Card> bottomCards
+    ) {
+        private SelectedCardsByRow() {
+            this(new ArrayList<>(), new ArrayList<>());
         }
-
-        int validatedUpper = 0;
-        int validatedBottom = 0;
-
-        List<Characters> remainingCharacters = new ArrayList<>(safeCharacters);
-        List<Building> remainingBuildings = new ArrayList<>(safeBuildings);
-
-        List<Characters> upperCharactersToRemove = new ArrayList<>();
-        List<Building> upperBuildingsToRemove = new ArrayList<>();
-        List<Characters> bottomCharactersToRemove = new ArrayList<>();
-        List<Building> bottomBuildingsToRemove = new ArrayList<>();
-
-        // prima provo a soddisfare la upper
-        for (Characters c : safeCharacters) {
-            if (validatedUpper < requiredUpper &&
-                    cardFromUpperRow.getCharacters().contains(c)) {
-                upperCharactersToRemove.add(c);
-                remainingCharacters.remove(c);
-                validatedUpper++;
-            }
-        }
-
-        for (Building b : safeBuildings) {
-            if (validatedUpper < requiredUpper &&
-                    cardFromUpperRow.getBuildings().contains(b)) {
-                upperBuildingsToRemove.add(b);
-                remainingBuildings.remove(b);
-                validatedUpper++;
-            }
-        }
-
-        // poi provo a soddisfare la bottom con quello che resta
-        for (Characters c : remainingCharacters) {
-            if (validatedBottom < requiredBottom &&
-                    cardFromBottomRow.getCharacters().contains(c)) {
-                bottomCharactersToRemove.add(c);
-                validatedBottom++;
-            }
-        }
-
-        for (Building b : remainingBuildings) {
-            if (validatedBottom < requiredBottom &&
-                    cardFromBottomRow.getBuildings().contains(b)) {
-                bottomBuildingsToRemove.add(b);
-                validatedBottom++;
-            }
-        }
-
-        // =========================
-        // 4. SELEZIONE NON VALIDA
-        // =========================
-        if (validatedUpper != requiredUpper || validatedBottom != requiredBottom) {
-            throw new NoValidActionException("Scemo pesca meglio");
-        }
-
-        // =========================
-        // 5. ESECUZIONE REALE
-        // =========================
-        cardFromUpperRow.getCharacters().removeAll(upperCharactersToRemove);
-        cardFromUpperRow.getBuildings().removeAll(upperBuildingsToRemove);
-
-        cardFromBottomRow.getCharacters().removeAll(bottomCharactersToRemove);
-        cardFromBottomRow.getBuildings().removeAll(bottomBuildingsToRemove);
     }
-
-
-    @Override
-    public void addCard(Characters characters) {
-        cardFromUpperRow.addCard(characters);
-    }
-
-    @Override
-    public void addCard(Event event) {
-        cardFromUpperRow.addCard(event);
-    }
-
-    @Override
-    public void addCard(Building building) {
-        cardFromUpperRow.addCard(building);
-    }
-
-    @Override
-    public List<Event> getEvents() {
-        return cardFromBottomRow.getEvents();
-    }
-
 }
