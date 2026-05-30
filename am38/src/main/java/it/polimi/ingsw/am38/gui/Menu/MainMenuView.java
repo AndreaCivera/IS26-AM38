@@ -114,9 +114,10 @@ public class MainMenuView implements GameView {
                         "/it/polimi/ingsw/am38/backgrounds/sfondoMenu.png")
                 )
         );
-        bg.setPreserveRatio(false);
-        bg.fitWidthProperty().bind(root.widthProperty());
-        bg.fitHeightProperty().bind(root.heightProperty());
+        bg.setStyle("""
+           background-size: contain;
+           background-position: center;
+        """);
         return bg;
     }
 

@@ -6,34 +6,33 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.*;
 
 import java.util.List;
 
 public class JoinLobbyView implements GameView {
 
-    private final BorderPane root;
+    private final StackPane root;
     private final VBox listBox;
     private final JoinLobbyController controller;
 
     public JoinLobbyView(JoinLobbyController controller) {
+
         this.controller = controller;
-        this.root = new BorderPane();
+        this.root = new StackPane();
+        BorderPane borderPane = new BorderPane();
 
         // Caricamento del file CSS esterno
-        String cssPath = getClass().getResource("/it/polimi/ingsw/am38/styles/Lobby.css").toExternalForm();
+        String cssPath = getClass().getResource("/it/polimi/ingsw/am38/styles/JoinLobbyStyle.css").toExternalForm();
         this.root.getStylesheets().add(cssPath);
-
-        // Assegnazione della classe base al container principale
-        this.root.getStyleClass().add("lobby-root");
 
         // --- TITOLO ---
         Label title = new Label("Available Games");
         title.getStyleClass().add("lobby-title");
         BorderPane.setAlignment(title, Pos.CENTER);
-        root.setTop(title);
+        borderPane.setTop(title);
 
         // ✅ FORM CREAZIONE LOBBY
         VBox createForm = createLobbyForm();
@@ -48,10 +47,11 @@ public class JoinLobbyView implements GameView {
         scrollPane.getStyleClass().add("lobby-scroll-pane");
 
         // ✅ layout centrale: form + lista
-        VBox centerContent = new VBox(20, createForm, scrollPane);
+        VBox centerContent = new VBox(25, title, createForm, scrollPane);
         centerContent.setAlignment(Pos.TOP_CENTER);
+        VBox.setMargin(title, new Insets(10, 0, 35, 0)); // 35px di spazio trasparente sotto al titolo
 
-        root.setCenter(centerContent);
+        borderPane.setCenter(centerContent);
 
         // --- BOTTONI DI SISTEMA (Bottom) ---
         Button refresh = new Button("Refresh List");
@@ -69,10 +69,41 @@ public class JoinLobbyView implements GameView {
         VBox bottom = new VBox(12, refresh, back);
         bottom.setAlignment(Pos.CENTER);
         bottom.setPadding(new Insets(20, 0, 0, 0));
-        root.setBottom(bottom);
+        borderPane.setBottom(bottom);
 
         // Collegamento reattivo al Model tramite il controller
         controller.availableGamesObservable().subscribe(this::updateLobbyList);
+
+        setBackgroundImage();
+        root.getChildren().add(borderPane);
+
+    }
+
+    private void setBackgroundImage() {
+        Image bgImage = new Image(
+                getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoLobby2.png")
+        );
+
+        // Imposta le dimensioni in modo che l'immagine copra tutto lo spazio
+        // mantenendo le proporzioni (tagliando le parti eccedenti se necessario)
+        BackgroundSize backgroundSize = new BackgroundSize(
+                BackgroundSize.AUTO,
+                BackgroundSize.AUTO,
+                false,
+                false,
+                true,  // contain = true se vuoi che l'immagine stia tutta dentro
+                true   // cover = true se vuoi che l'immagine riempia tutto lo spazio
+        );
+
+        BackgroundImage backgroundImage = new BackgroundImage(
+                bgImage,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundPosition.CENTER,
+                backgroundSize
+        );
+
+        root.setBackground(new Background(backgroundImage));
     }
 
     // ✅ FORM CREAZIONE LOBBY
@@ -83,16 +114,10 @@ public class JoinLobbyView implements GameView {
         card.setPadding(new Insets(20));
         card.setMaxWidth(320);
 
-        card.setStyle(
-                "-fx-background-color: linear-gradient(to bottom, #f5e6c8, #e8d3a5);" +
-                        "-fx-background-radius: 15;" +
-                        "-fx-border-color: #8b5e3c;" +
-                        "-fx-border-width: 2;" +
-                        "-fx-border-radius: 15;"
-        );
+        card.getStyleClass().add("lobby-card");
 
         Label title = new Label("Create Lobby");
-        title.getStyleClass().add("lobby-title");
+        title.getStyleClass().add("lobby-form-title");
 
         TextField tfPlayers = createStyledField("Players (2-4)");
         TextField tfName = createStyledField("Game name");
@@ -119,13 +144,7 @@ public class JoinLobbyView implements GameView {
         TextField tf = new TextField();
         tf.setPromptText(placeholder);
 
-        tf.setStyle(
-                "-fx-background-color: rgba(255,255,255,0.8);" +
-                        "-fx-background-radius: 10;" +
-                        "-fx-border-radius: 10;" +
-                        "-fx-border-color: #8b5e3c;" +
-                        "-fx-padding: 6;"
-        );
+        tf.getStyleClass().add("lobby-textfield");
 
         return tf;
     }
