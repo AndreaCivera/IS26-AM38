@@ -72,13 +72,41 @@ public class FormMenuView implements GameView {
         menuBox.getChildren().addAll( btnJoin, btnBack);
 
         // Composizione Scena
-        root.getChildren().addAll(background,/* overlay,*/ particlesLayer, menuBox);
+        setBackgroundImage();
+        root.getChildren().addAll(/*background, overlay,*/ particlesLayer, menuBox);
 
         root.getStylesheets().add(getClass().getResource(
                 "/it/polimi/ingsw/am38/styles/FormMenuStyle.css"
         ).toExternalForm());
 
         playIntro(menuBox);
+    }
+
+    private void setBackgroundImage() {
+        Image bgImage = new Image(
+                getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoScelta1.jpeg")
+        );
+
+        // Imposta le dimensioni in modo che l'immagine copra tutto lo spazio
+        // mantenendo le proporzioni (tagliando le parti eccedenti se necessario)
+        BackgroundSize backgroundSize = new BackgroundSize(
+                BackgroundSize.AUTO,
+                BackgroundSize.AUTO,
+                false,
+                false,
+                true,  // contain = true se vuoi che l'immagine stia tutta dentro
+                true   // cover = true se vuoi che l'immagine riempia tutto lo spazio
+        );
+
+        BackgroundImage backgroundImage = new BackgroundImage(
+                bgImage,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundPosition.CENTER,
+                backgroundSize
+        );
+
+        root.setBackground(new Background(backgroundImage));
     }
 
     // ---------------- FONT ----------------
