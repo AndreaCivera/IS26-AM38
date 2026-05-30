@@ -84,7 +84,7 @@ public class FormMenuView implements GameView {
 
     private void setBackgroundImage() {
         Image bgImage = new Image(
-                getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoScelta1.jpeg")
+                getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoScelta2.png")
         );
 
         // Imposta le dimensioni in modo che l'immagine copra tutto lo spazio
