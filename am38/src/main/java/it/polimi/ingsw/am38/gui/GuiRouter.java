@@ -1,7 +1,6 @@
 package it.polimi.ingsw.am38.gui;
 
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
-import it.polimi.ingsw.am38.gui.CreateLobbyView.CreateLobbyFactory;
 import it.polimi.ingsw.am38.gui.Credits.CreditsFactory;
 import it.polimi.ingsw.am38.gui.FormMenuView.FormMenuFactory;
 import it.polimi.ingsw.am38.gui.Menu.MainMenuFactory;
@@ -53,7 +52,6 @@ public class GuiRouter {
         factories.put(Screen.MAIN_MENU, new MainMenuFactory());
         factories.put(Screen.CREDITS, new CreditsFactory());
         factories.put(Screen.FORM_MENU, new FormMenuFactory());
-        factories.put(Screen.CREATE_LOBBY, new CreateLobbyFactory());
         factories.put(Screen.LOADING, new LoadingFactory());
 
 
