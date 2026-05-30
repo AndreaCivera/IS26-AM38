@@ -117,7 +117,7 @@ public class GuiRouter {
         if (root == null) return;
 
         StackPane overlay = new StackPane();
-        overlay.getStylesheets().add("/it/polimi/ingsw/am38/styles/DisplayMessage.css\n");
+
         overlay.getStyleClass().add("overlay");
 
         VBox dialog = new VBox(15);

@@ -213,3 +213,37 @@
 .warningDialog .button:hover {
     -fx-background-color: #ffc97a;
 }
+
+/* 🔥 FIX GLOBALE BACKGROUND */
+.border-pane,
+.hbox,
+.vbox,
+.stack-pane,
+.anchor-pane,
+.region {
+    -fx-background-color: transparent;
+}
+
+.overlay {
+    -fx-background-color: rgba(0,0,0,0.7);
+}
+
+.dialog {
+    -fx-background-radius: 20;
+    -fx-padding: 20;
+    -fx-spacing: 10;
+}
+
+.errorDialog {
+    -fx-background-color: #2b1e1e;
+    -fx-border-color: #ff6b6b;
+    -fx-border-width: 2;
+    -fx-border-radius: 20;
+}
+
+.infoDialog {
+    -fx-background-color: #1e2a2b;
+    -fx-border-color: #80cbc4;
+    -fx-border-width: 2;
+    -fx-border-radius: 20;
+}

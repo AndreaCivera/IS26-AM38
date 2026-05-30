@@ -223,12 +223,6 @@ public class GuiFrontend implements ClientFrontend {
     public void onEventApplied(List<EventEffect> events, CardId cardId) {
         runFx(() -> {
 
-            guiContext.getGameStateObservable()
-                    .getCardOnBoard()
-                    .removeCard(cardId);
-
-            guiContext.getGameStateObservable()
-                    .updateFromModel(guiContext.getVirtualGameState());
         });
     }
 
@@ -351,7 +345,31 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onGameException(GameException gameException) {
-        showErrorAlert("Errore di Gioco", gameException.getMessage());
+        runFx(() ->
+        {
+            showErrorAlert("Errore di gioco", gameException.getErrorType().name().toUpperCase() + " :  " + gameException.getMessage() );
+            switch (gameException.getErrorType()) {
+
+                case NO_ACTION_ALLOWED ->{}
+
+                case NO_VALID_DRAWN_CARD, NOT_ENOUGH_FOOD_FOR_BUILDING -> {
+                    guiContext.setState(GuiState.CHOOSING_CARD);
+                }
+
+                case NO_CURRENT_PLAYER -> {
+                    guiContext.setState(GuiState.WAITING_TURN);
+                }
+
+                case NO_VALID_POSITION -> {
+                    guiContext.setState(GuiState.CHOOSING_POSITION);
+                }
+
+                default -> {
+                    System.err.println("Errore non gestito: " + gameException.getErrorType());
+                }
+            }
+        });
+
     }
 
     @Override
@@ -362,8 +380,27 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onConnectionError(ConnectionErrorType errorType) {
-        showErrorAlert("Errore di Connessione",
-                "Errore: " + errorType);
+        runFx(() -> {
+            showErrorAlert("Errore di Connessione",
+                    "Errore: " + errorType);
+
+            switch (errorType) {
+
+                case PLAYER_ALREADY_CONNECTED,
+                     PLAYER_PARAMETERS_ALREADY_CHOSEN,
+                     PLAYER_NOT_IN_GAME ->
+
+                        guiContext.setState(GuiState.LOBBY);
+
+                case LOBBY_FULL,
+                     PLAYER_REQUEST_FAILED_SERVER_SIDE,
+                     GAME_LOBBY_NOT_FOUND ->
+
+                        guiContext.setState(GuiState.MAIN_MENU);
+            }
+
+        });
+
     }
 
     // ==========================================

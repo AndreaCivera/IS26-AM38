@@ -341,7 +341,9 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     @Override
     public void notifyEndGame() {
         ScoringResults results = endGameEnabler.applyEndGameScoring();
-        view.updateEndGame(DTOMapper.getDTO(results));
+        view.updateEndGame(DTOMapper.getDTO(results, this));
+
+        endGameEnabler.applyDatabaseScoring();
     }
 
     // =========================

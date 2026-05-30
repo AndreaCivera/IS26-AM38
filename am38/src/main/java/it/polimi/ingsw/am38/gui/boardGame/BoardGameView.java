@@ -63,6 +63,10 @@ public class BoardGameView implements GameView {
         BorderPane layout = setupLayout();
         bindView();
 
+
+        root.setStyle("-fx-background-color: #000000;");
+
+
         root.getChildren().addAll(
                 //createParticles(),
                 layout,

@@ -134,9 +134,6 @@ public class BoardGameController {
         List<CardDTO> buildings = new ArrayList<>();
 
         for (SelectedCard c : selectedQueue) {
-
-            // 👉 qui devi distinguere tipo carta
-            // se hai metodo tipo: isBuilding()
             if (isBuilding(c.getCardId())) {
                 buildings.add(new CardDTO(c.getCardId()));
             } else {
@@ -147,7 +144,6 @@ public class BoardGameController {
         server.chooseCard(characters, buildings);
     }
 
-    // ⚠️ IMPLEMENTA in base al tuo model
     private boolean isBuilding(CardId cardId) {
         return CardId.isBuilding(cardId);
     }

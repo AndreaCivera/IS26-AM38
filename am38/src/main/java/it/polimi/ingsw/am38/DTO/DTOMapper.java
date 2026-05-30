@@ -94,11 +94,12 @@ public class DTOMapper {
                 );
     }
 
-    public static ScoringResultsDTO getDTO(ScoringResults scoringResults) {
+    public static ScoringResultsDTO getDTO(ScoringResults scoringResults, GameState gameState) {
         return
                 new ScoringResultsDTO(
                         scoringResults.getWinners(),
-                        scoringResults.getOrder()
+                        scoringResults.getOrder(),
+                        getPointDTO(gameState)
                 );
     }
 
