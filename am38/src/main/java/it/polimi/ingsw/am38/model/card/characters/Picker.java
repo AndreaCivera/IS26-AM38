@@ -14,13 +14,4 @@ public class Picker extends Characters {
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
         playerHand.getScoringTable().incrementCharacters(CharacterType.PICKER);
     }
-
-    @Override
-    protected Map<String, Object> buildAttributesMap() {
-        Map<String, Object> attributes = super.buildAttributesMap();
-
-        attributes.put("CharacterType", CharacterType.PICKER);
-
-        return attributes;
-    }
 }

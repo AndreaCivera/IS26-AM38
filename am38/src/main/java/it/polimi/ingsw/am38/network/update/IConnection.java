@@ -27,6 +27,7 @@ public interface IConnection {
     void updateScoringDatabase(List<GameResultEntry> leaderBoard);
     void updateError(GameException error);
     void updateError(ConnectionException error);
+    void updatePlayerWaitingForReconnecting();
 
     void updatePlayerReconnected(TotemDTO totemDTO);
     void updatePlayerDisconnected(TotemDTO totemDTO, GamePhase currentGamePhase);

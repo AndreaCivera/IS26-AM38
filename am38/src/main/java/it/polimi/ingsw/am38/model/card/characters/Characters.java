@@ -15,14 +15,6 @@ public abstract class Characters extends Card {
 
     public abstract void onDrawFromCardOnBoard(PlayerHand playerHand);
 
-    protected Map<String, Object> buildAttributesMap() {
-        Map<String, Object> attributes = super.buildAttributesMap();
-
-        attributes.put("CardType", "CharacterCard");
-
-        return attributes;
-    }
-
     @Override
     public void acceptCardParser(ICardVisitor visitor) {
         visitor.addCard(this);

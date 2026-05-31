@@ -22,6 +22,7 @@ import it.polimi.ingsw.am38.network.server.LobbyGameManager;
 import it.polimi.ingsw.am38.network.server.RmiClientHandler;
 import it.polimi.ingsw.am38.network.server.SocketClientHandler;
 import it.polimi.ingsw.am38.network.servermessage.ErrorConnectionMessage;
+import it.polimi.ingsw.am38.network.update.IConnection;
 import it.polimi.ingsw.am38.network.update.RMIConnection;
 import it.polimi.ingsw.am38.network.update.TCPConnection;
 import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;
@@ -76,7 +77,7 @@ public class LobbyGame implements Runnable {
         registerHandler(ConnectSocketPlayer.class, this::connectLobby);
         registerHandler(ConnectRmiPlayer.class, this::connectLobby);
         registerHandler(PingEvent.class, this::playerConnectionAlive);
-        registerHandler(PlayerDisconnected.class,this::hancleDisconnection);
+        registerHandler(PlayerDisconnected.class,this::handleDisconnection);
         registerHandler(PlayerReconnected.class, this::handleReconnetion);
     }
 
@@ -256,7 +257,7 @@ public class LobbyGame implements Runnable {
         messageReceiver.handle(e);
     }
 
-    private void hancleDisconnection(PlayerDisconnected playerDisconnected) {
+    private void handleDisconnection(PlayerDisconnected playerDisconnected) {
        messageReceiver.handle(playerDisconnected);
     }
 
@@ -308,6 +309,7 @@ public class LobbyGame implements Runnable {
             addGameEvent(new PlayerDisconnected(totem));
         } else {
             sessionManager.removePlayer(totem);
+            System.out.println("[WARN] Player disconnected");
             connectionBroadcaster.updatePlayerDisconnected(new TotemDTO(totem), GamePhase.IN_LOBBY);
         }
 
@@ -330,8 +332,30 @@ public class LobbyGame implements Runnable {
         // rimuovi dal manager
         lobbyGameManager.removeLobby(gameParameters);
     }
+    public void onSocketPlayerReconnected(
+            Totem totem,
+            SocketClientHandler socketClientHandler
+    ) throws ConnectionException {
 
-    public void onPlayerReconnected(Totem totem) throws ConnectionException {
+        TCPConnection newConnection = new TCPConnection(
+                socketClientHandler.getSocket(),
+                socketClientHandler.getOut()
+        );
+
+        onPlayerReconnected(totem, newConnection);
+    }
+
+    public void onRmiPlayerReconnected(
+            Totem totem,
+            Callback callback
+    ) throws ConnectionException {
+
+        RMIConnection newConnection = new RMIConnection(callback);
+
+        onPlayerReconnected(totem, newConnection);
+    }
+
+    public void onPlayerReconnected(Totem totem, IConnection newConnection) throws ConnectionException {
         PlayerSession session = sessionManager.getPlayerSession(totem);
 
         if (session == null) {
@@ -341,26 +365,67 @@ public class LobbyGame implements Runnable {
             );
         }
 
+        boolean shouldNotifyTurnMachine = false;
+
         synchronized (session) {
-            if (!session.isDisconnected()) {
+
+            /*
+             * Caso normale:
+             * - disconnected == true  -> player era disconnesso e ora rientra
+             *
+             * Caso tollerato:
+             * - disconnected == false && reconnectionPending == true
+             *   significa che aveva già fatto reconnect tecnico ma non è ancora stato attivato.
+             *   In questo caso aggiorniamo comunque la connessione.
+             *
+             * Caso NON valido:
+             * - disconnected == false && reconnectionPending == false
+             *   significa che il player è già attivo.
+             */
+            if (!session.isDisconnected() && !session.isReconnectionPending()) {
                 throw new ConnectionException(
                         "Player already connected",
                         ConnectionErrorType.RECONNECTION_FAILED
                 );
             }
 
-            session.setDisconnected(false);
-            session.markClientAlive();
-
             if (gameStarted) {
-                session.setPlayerState(PlayerState.IN_GAME);
-                addGameEvent(new PlayerReconnected(totem));
+                boolean wasAlreadyPending = session.isReconnectionPending();
+
+                /*
+                 * Reconnect tecnico:
+                 * - aggiorna la connessione
+                 * - disconnected = false
+                 * - reconnectionPending = true
+                 * - PlayerState = WAITING_RECONNECTION
+                 *
+                 * Il player NON riceve ancora broadcast normali.
+                 */
+                session.beginReconnectionPending(newConnection);
+
+                /*
+                 * Evita di mettere duplicati nella queue se il player
+                 * fa reconnect più volte mentre è già pending.
+                 */
+                shouldNotifyTurnMachine = !wasAlreadyPending;
+
             } else {
+                /*
+                 * Se la partita non è iniziata, puoi riattivarlo subito in lobby.
+                 */
+                session.setConnection(newConnection);
+                session.setDisconnected(false);
+                session.setReconnectionPending(false);
                 session.setPlayerState(PlayerState.WAITING_FOR_PLAY);
+                session.markClientAlive();
             }
         }
 
-        System.out.println("[RECONNECT] Player reconnected: " + totem.getPlayerName());
+        if (shouldNotifyTurnMachine) {
+            addGameEvent(new PlayerReconnected(totem));
+        }
+
+        newConnection.updatePlayerWaitingForReconnecting();
     }
 
     public SessionManager getSessionManager() {

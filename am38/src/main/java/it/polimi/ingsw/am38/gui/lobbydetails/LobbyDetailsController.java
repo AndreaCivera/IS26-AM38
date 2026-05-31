@@ -4,6 +4,7 @@ import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.gui.GuiContext;
 import it.polimi.ingsw.am38.gui.GuiRouter;
+import it.polimi.ingsw.am38.gui.GuiState;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 
 public class LobbyDetailsController {
@@ -25,7 +26,6 @@ public class LobbyDetailsController {
     public void onPlayerReady() {
         server.readyToPlay();
         server.showPlayersInLobby();
-
     }
 
     public void onJoinLobby(String name, ColorType color) {
@@ -34,7 +34,12 @@ public class LobbyDetailsController {
     }
 
     public void onQuitLobby(){
+        context.setState(GuiState.WAITING_FOR_SERVER);
         server.disconnectFromPlay();
+    }
+
+    public void onPLayersInLobby() {
+        server.showPlayersInLobby();
     }
 
     public GuiContext getContext() {

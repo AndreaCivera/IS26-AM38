@@ -11,6 +11,7 @@ import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.game.LobbyGame;
 import it.polimi.ingsw.am38.network.game.gamevent.event.*;
 import it.polimi.ingsw.am38.DTO.CardDTO;
+import it.polimi.ingsw.am38.network.update.RMIConnection;
 
 import java.rmi.RemoteException;
 import java.util.List;
@@ -169,12 +170,38 @@ public class RmiClientHandler implements ClientToServer {
 
         LobbyGame lobby = lobbyGameManager.getGameById(gameId);
 
+        Callback currentCallback;
+
+        synchronized (lock) {
+            currentCallback = this.callback;
+        }
+
+        if (currentCallback == null) {
+            throw new ConnectionException(
+                    "Reconnection failed: missing RMI callback",
+                    ConnectionErrorType.RECONNECTION_FAILED
+            );
+        }
+
+        RMIConnection newConnection = new RMIConnection(currentCallback);
+
+        /*
+         * La LobbyGame:
+         * - sostituisce la vecchia connessione RMI
+         * - mette disconnected = false
+         * - mette reconnectionPending = true
+         * - NON riattiva subito il player nei broadcast
+         */
+        lobby.onPlayerReconnected(totem, newConnection);
+
         synchronized (lock) {
             this.totem = totem;
             this.lobbyGame = lobby;
         }
 
-        lobby.onPlayerReconnected(totem);
+        System.out.println("[RMI RECONNECT] "
+                + totem.getPlayerName()
+                + " technically reconnected, waiting activation");
     }
 
     // =========================

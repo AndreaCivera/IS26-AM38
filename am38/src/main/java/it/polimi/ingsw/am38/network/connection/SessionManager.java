@@ -1,11 +1,11 @@
 package it.polimi.ingsw.am38.network.connection;
 
 import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
+import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.update.IConnection;
-import it.polimi.ingsw.am38.DTO.TotemDTO;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -18,8 +18,24 @@ public class SessionManager {
         this.sessions = new ConcurrentHashMap<>();
     }
 
+    /*
+     * IMPORTANTE:
+     * Questo metodo deve dire se il player può realmente partecipare al gioco.
+     *
+     * Quindi deve essere false se:
+     * - sessione assente
+     * - player disconnected
+     * - player in reconnectionPending
+     * - connessione chiusa/null
+     */
     public boolean isConnected(Totem totemId) {
-        return sessions.containsKey(totemId);
+        PlayerSession session = sessions.get(totemId);
+
+        if (session == null) {
+            return false;
+        }
+
+        return session.canReceiveGameUpdates();
     }
 
     public int size() {
@@ -27,12 +43,21 @@ public class SessionManager {
     }
 
     public PlayerSession getPlayerSession(Totem totemId) {
+        if (totemId == null) {
+            return null;
+        }
+
         return sessions.get(totemId);
     }
 
     public IConnection getConnection(Totem totemId) {
-        PlayerSession s = sessions.get(totemId);
-        return (s != null) ? s.getConnection() : null;
+        PlayerSession session = getPlayerSession(totemId);
+
+        if (session == null) {
+            return null;
+        }
+
+        return session.getConnection();
     }
 
     public Collection<PlayerSession> getAllSessions() {
@@ -44,11 +69,20 @@ public class SessionManager {
     }
 
     public void addPlayer(Totem totemId, PlayerSession session) {
+        if (totemId == null || session == null) {
+            return;
+        }
+
         sessions.put(totemId, session);
     }
 
     public void removePlayer(Totem totemId) {
+        if (totemId == null) {
+            return;
+        }
+
         PlayerSession removed = sessions.remove(totemId);
+
         if (removed != null) {
             removed.closeSession();
         }
@@ -58,7 +92,14 @@ public class SessionManager {
         List<Totem> snapshot = new ArrayList<>(sessions.keySet());
 
         for (Totem t : snapshot) {
-            if (t.getColor().equals(colorType) || t.getPlayerName().equals(playerName)) {
+            if (t == null) {
+                continue;
+            }
+
+            boolean sameColor = t.getColor().equals(colorType);
+            boolean sameName = t.getPlayerName().equals(playerName);
+
+            if (sameColor || sameName) {
                 return true;
             }
         }
@@ -72,29 +113,38 @@ public class SessionManager {
 
     public Integer readyToStartPlayers() {
         return (int) sessions.values().stream()
+                .filter(Objects::nonNull)
                 .filter(s -> !s.isDisconnected())
                 .filter(s -> s.getPlayerState() == PlayerState.READY_TO_PLAY)
                 .count();
     }
 
     public void setPlayerState(Totem totemId, PlayerState playerState) {
-        PlayerSession s = sessions.get(totemId);
-        if (s != null && !s.isDisconnected()) {
-            s.setPlayerState(playerState);
+        PlayerSession session = getPlayerSession(totemId);
+
+        if (session == null || playerState == null) {
+            return;
+        }
+
+        if (!session.isDisconnected()) {
+            session.setPlayerState(playerState);
         }
     }
 
     public void setAllInGame() {
         List<PlayerSession> snapshot = new ArrayList<>(sessions.values());
 
-        for (PlayerSession s : snapshot) {
-            if (!s.isDisconnected()) {
-                s.setPlayerState(PlayerState.IN_GAME);
-                s.markClientAlive();
+        for (PlayerSession session : snapshot) {
+            if (session == null) {
+                continue;
+            }
+
+            if (!session.isDisconnected()) {
+                session.setPlayerState(PlayerState.IN_GAME);
+                session.markClientAlive();
             }
         }
     }
-
 
     public List<PlayerInLobbyDTO> getPlayerStateMap() {
         List<PlayerInLobbyDTO> list = new ArrayList<>();
@@ -103,29 +153,62 @@ public class SessionManager {
                 new ArrayList<>(sessions.entrySet());
 
         for (Map.Entry<Totem, PlayerSession> entry : snapshot) {
+            Totem totem = entry.getKey();
             PlayerSession session = entry.getValue();
 
-            if (session != null) {
-                list.add(new PlayerInLobbyDTO(
-                        new TotemDTO(entry.getKey()),
-                        session.getPlayerState()
-                ));
+            if (totem == null || session == null) {
+                continue;
             }
+
+            list.add(new PlayerInLobbyDTO(
+                    new TotemDTO(totem),
+                    session.getPlayerState()
+            ));
         }
+
         return list;
     }
 
+    /*
+     * Usato quando un player perde la connessione.
+     *
+     * Attenzione:
+     * questo chiude la connessione corrente.
+     * Quindi va chiamato solo se sei sicuro che la connessione morta
+     * sia davvero quella attiva.
+     *
+     * Per socket vecchie dopo reconnect usa:
+     * LobbyGame.onSocketPlayerDisconnected(...)
+     */
     public void makePlayerDisconnected(Totem totemId) {
-        PlayerSession s = sessions.get(totemId);
-        s.closeSession();
+        PlayerSession session = getPlayerSession(totemId);
+
+        if (session == null) {
+            return;
+        }
+
+        session.closeSession();
     }
 
+    /*
+     * La lobby è viva se esiste almeno una sessione recuperabile.
+     *
+     * Nota:
+     * reconnectionPending normalmente ha disconnected == false,
+     * quindi il primo controllo già basta.
+     * Il secondo controllo lo lascio per chiarezza e robustezza.
+     */
     public Boolean isLobbyAlive() {
-        for (PlayerSession s : sessions.values()) {
-            if (!s.isDisconnected()) {
+        for (PlayerSession session : sessions.values()) {
+            if (session == null) {
+                continue;
+            }
+
+            if (!session.isDisconnected() || session.isReconnectionPending()) {
                 return true;
             }
         }
+
         return false;
     }
 }

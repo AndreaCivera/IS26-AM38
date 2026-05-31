@@ -27,6 +27,7 @@ public interface Callback extends Remote {
     void updateEventApplied(List<EventEffect> eventApplied, CardDTO event) throws RemoteException;
     void updatePlayerReconnected(TotemDTO totemDTO) throws RemoteException;
     void updatePlayerDisconnected(TotemDTO totemDTO, GamePhase gamePhase) throws RemoteException;
+    void onReconnectionWaiting() throws RemoteException;
 
     void onSendGameParameters(List<GameParameters> gameParameters) throws  RemoteException;
     void updateAcceptedConnection(Totem totem) throws RemoteException;

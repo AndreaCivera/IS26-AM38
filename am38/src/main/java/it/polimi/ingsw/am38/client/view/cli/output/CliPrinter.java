@@ -38,6 +38,11 @@ public class CliPrinter implements UIUpdater {
     }
 
     @Override
+    public void onReconnectionWaiting() {
+        CLIConsole.println("Server accepted reconnection wait for new turn update...");
+    }
+
+    @Override
     public void onConnectionException(ConnectionErrorType errorType) {
 
         CLIConsole.println("Connection error: " + errorType);

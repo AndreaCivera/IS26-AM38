@@ -50,17 +50,6 @@ public class Starvation extends Event{
     }
 
     @Override
-    protected Map<String, Object> buildAttributesMap() {
-        Map<String, Object> attributes = super.buildAttributesMap();
-
-        attributes.put("EventType", EventType.STARVATION);
-
-        attributes.put("prestigePointMalus", prestigePointMalus.getValue());
-
-        return attributes;
-    }
-
-    @Override
     public List<BuildingOnEventEffect> chooseBuildingOnEventObserver(IBuildingEventParserVisitor visitor) {
         return visitor.selectBuildingOnEvent(this);
     }

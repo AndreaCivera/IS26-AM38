@@ -25,14 +25,4 @@ public class Hunter extends Characters {
             scoringTable.addFoodPoints(new FoodPoint(1));
         }
     }
-
-    @Override
-    protected Map<String, Object> buildAttributesMap() {
-        Map<String, Object> attributes = super.buildAttributesMap();
-
-        attributes.put("CharacterType", CharacterType.HUNTER);
-        attributes.put("immediateFoodGain",immediateFoodGain);
-
-        return attributes;
-    }
 }

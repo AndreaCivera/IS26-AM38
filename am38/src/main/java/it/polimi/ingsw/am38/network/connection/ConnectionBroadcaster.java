@@ -17,10 +17,6 @@ import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import it.polimi.ingsw.am38.network.update.IConnection;
 import it.polimi.ingsw.am38.model.API.IVirtualView;
 
-import java.io.IOException;
-import java.io.PrintWriter;
-import java.net.Socket;
-import java.rmi.RemoteException;
 import java.util.List;
 
 public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
@@ -35,14 +31,15 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
     private void broadcast(ConnectionAction action) {
         for (PlayerSession session : sessionManager.getAllSessions()) {
 
-            if (session == null || session.isDisconnected()) {
+            if (session == null) {
                 continue;
             }
-            IConnection conn = session.getConnection();
 
-            if (conn == null || conn.isClosed()) {
+            if (!session.canReceiveGameUpdates()) {
                 continue;
             }
+
+            IConnection conn = session.getConnection();
 
             try {
                 action.execute(conn);
@@ -109,24 +106,6 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
         connection.updateError(connectionException);
     }
 
-    public void updateFailedAddPlayer(SocketClientHandler socketClientHandler) {
-        ConnectionException exception = new ConnectionException("Player parameters not valid", ConnectionErrorType.PLAYER_PARAMETERS_ALREADY_CHOSEN);
-        Socket socket = socketClientHandler.getSocket();
-        try{
-            String json = objectMapper.writeValueAsString(new ErrorConnectionMessage(exception));
-            PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
-        }
-        catch (JsonProcessingException e){
-            System.out.println("Errore convertir json: " + e.getMessage());
-        } catch (IOException e) {
-            System.out.println("Errore IO json: " + e.getMessage());
-        }
-    }
-
-    public void updateFailedAddPlayer(Callback callback) throws RemoteException {
-        callback.onError(new ConnectionException("Player parameters not valid", ConnectionErrorType.PLAYER_PARAMETERS_ALREADY_CHOSEN));
-    }
-
     public void updateNewPlayer(Totem totem){
         for(PlayerSession session : sessionManager.getAllSessions()){
             if (session.getTotem() == null) {
@@ -175,6 +154,34 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
         broadcast(conn -> {
             conn.updateScoringDatabase(scoringResults);
         });
+    }
+
+    @Override
+    public void activateReconnectedPlayer(Totem totem) {
+        if (totem == null) {
+            return;
+        }
+
+        PlayerSession session = sessionManager.getPlayerSession(totem);
+
+        if (session == null) {
+            System.out.println("[RECONNECT WARN] Session not found for player: "
+                    + totem.getPlayerName());
+            return;
+        }
+
+        synchronized (session) {
+            if (session.isDisconnected()) {
+                System.out.println("[RECONNECT WARN] Cannot activate disconnected player: "
+                        + totem.getPlayerName());
+                return;
+            }
+
+            session.activateAfterReconnection();
+
+        }
+
+        updatePlayerReconnected(new TotemDTO( totem));
     }
 }
 

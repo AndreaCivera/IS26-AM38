@@ -20,6 +20,8 @@ public class GuiContext extends ClientSessionContext {
     private final ObjectProperty<GameStateObservable> gameStateObservable =
             new SimpleObjectProperty<>(new GameStateObservable());
 
+    private final BooleanProperty waitingReconnectionProperty =
+            new SimpleBooleanProperty(false);
 
 
     private final ObjectProperty<GuiState> guiStateObjectProperty = new SimpleObjectProperty<>();
@@ -196,6 +198,20 @@ public class GuiContext extends ClientSessionContext {
 
     public GuiState getGuiState() {
         return guiStateObjectProperty.get();
+    }
+
+    public BooleanProperty waitingReconnectionProperty() {
+        return waitingReconnectionProperty;
+    }
+
+    public boolean isWaitingReconnection() {
+        return waitingReconnectionProperty.get();
+    }
+
+    public void setWaitingReconnection(boolean waiting) {
+        Platform.runLater(() ->
+                this.waitingReconnectionProperty.set(waiting)
+        );
     }
 
     public void setState(GuiState guiState) {

@@ -57,16 +57,6 @@ public abstract class Building extends Card {
 
     public abstract void addBuildingOnPlay(IBuildingOnPlayVisitor visitor);
 
-    @Override
-    protected Map<String, Object> buildAttributesMap(){
-        Map<String, Object> attributes = super.buildAttributesMap();
-        attributes.put("CardType", "Building");
-        attributes.put("PrestigePointBonus", prestigePointBonus.getValue());
-        attributes.put("RequiredFood", requiredFood.getValue());
-        attributes.put("EffectName", effectName);
-        return attributes;
-    }
-
     public FoodPoint getRequiredFood() {
         return requiredFood;
     }

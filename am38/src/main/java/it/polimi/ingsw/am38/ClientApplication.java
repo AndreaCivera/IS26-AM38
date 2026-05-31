@@ -49,7 +49,7 @@ public class ClientApplication {
                     break;
 
                 } catch (Exception e) {
-
+                    e.printStackTrace();
                     System.out.println("\nConnection failed.");
                     System.out.println("Please try again.\n");
                 }

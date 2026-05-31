@@ -22,20 +22,33 @@ public class SocketListener implements Runnable {
     @Override
     public void run() {
         try {
-            while (true) {
-                String msg;
-                while((msg = in.readLine()) != null){
-                    try{
-                        ServerMessage serverMessage = mapper.readValue(msg, ServerMessage.class);
-                        handler.enqueue(serverMessage);
-                    } catch (JsonProcessingException e) {
-                        e.printStackTrace();
-                        System.out.println("Errore nella conversione del formato dei messaggi server");
-                    }
+            String msg;
+
+            while ((msg = in.readLine()) != null) {
+                try {
+                    ServerMessage serverMessage = mapper.readValue(msg, ServerMessage.class);
+                    handler.enqueue(serverMessage);
+
+                } catch (JsonProcessingException e) {
+                    System.out.println("[WARN] Invalid message received");
                 }
             }
+
+            System.out.println("[INFO] Server disconnected");
+
+        } catch (java.net.SocketException e) {
+            if ("Socket closed".equals(e.getMessage())) {
+                System.out.println("[INFO] Connection closed");
+            } else {
+                System.out.println("[ERROR] Socket problem: " + e.getMessage());
+            }
         } catch (Exception e) {
-            System.out.println("Connessione Socket persa");
+            System.out.println("[ERROR] Unexpected error: " + e.getMessage());
+            e.printStackTrace();
+        } finally {
+            try {
+                in.close();
+            } catch (Exception ignored) {}
         }
     }
 }

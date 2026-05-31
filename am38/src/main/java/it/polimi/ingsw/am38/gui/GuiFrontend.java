@@ -2,7 +2,6 @@ package it.polimi.ingsw.am38.gui;
 
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.client.view.ClientFrontend;
-import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.virtualmodel.*;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
@@ -16,7 +15,6 @@ import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import javafx.application.Platform;
-import javafx.scene.control.Alert;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -32,9 +30,6 @@ public class GuiFrontend implements ClientFrontend {
         this.guiContext = guiRouter.getGuiContext();
     }
 
-    // =============================
-    // UTILITY FX THREAD
-    // =============================
     private void runFx(Runnable action) {
         if (Platform.isFxApplicationThread()) {
             action.run();
@@ -43,10 +38,6 @@ public class GuiFrontend implements ClientFrontend {
         }
     }
 
-    // ==========================================
-    // 1. CAMBI DI SCENA
-    // ==========================================
-
     @Override
     public void onConnectionToLobby(List<GameParameters> gameParameters) {
         runFx(() -> {
@@ -54,10 +45,6 @@ public class GuiFrontend implements ClientFrontend {
             guiRouter.navigateTo(Screen.JOIN_LOBBY);
         });
     }
-
-    // ==========================================
-    // 2. UPDATE MODEL (🔥 IMPORTANTI)
-    // ==========================================
 
     @Override
     public void onSetPosition(VirtualTotem totem, Integer position) {
@@ -307,7 +294,7 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onDatabaseScoring(List<GameResultEntry> scoringResults) {
-        // opzionale
+
     }
 
     @Override
@@ -364,9 +351,7 @@ public class GuiFrontend implements ClientFrontend {
                     guiContext.setState(GuiState.CHOOSING_POSITION);
                 }
 
-                default -> {
-                    System.err.println("Errore non gestito: " + gameException.getErrorType());
-                }
+                default -> System.err.println("Errore non gestito: " + gameException.getErrorType());
             }
         });
 
@@ -422,9 +407,17 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onResetAfterDisconnection(){
-        guiRouter.navigateTo(Screen.MAIN_MENU);
+        runFx(() -> {
+            guiContext.setState(GuiState.MAIN_MENU);
+            guiRouter.navigateTo(Screen.MAIN_MENU);
+        });
     }
 
-
-
+    @Override
+    public void onReconnectionWaiting() {
+        runFx(() -> {
+                guiContext.setState(GuiState.WAITING_FOR_SERVER);
+                guiRouter.showOverlayDialog("Reconnection message", "Waiting for reconnection to server", "infoDialog");
+        });
+    }
 }

@@ -7,7 +7,6 @@ import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 
 import java.util.List;
@@ -22,20 +21,32 @@ public class JoinLobbyView implements GameView {
 
         this.controller = controller;
         this.root = new StackPane();
+
         BorderPane borderPane = new BorderPane();
 
-        // Caricamento del file CSS esterno
-        String cssPath = getClass().getResource("/it/polimi/ingsw/am38/styles/JoinLobbyStyle.css").toExternalForm();
+        String cssPath = getClass()
+                .getResource("/it/polimi/ingsw/am38/styles/JoinLobbyStyle.css")
+                .toExternalForm();
+
         this.root.getStylesheets().add(cssPath);
 
         // --- TITOLO ---
         Label title = new Label("Available Games");
         title.getStyleClass().add("lobby-title");
         BorderPane.setAlignment(title, Pos.CENTER);
-        borderPane.setTop(title);
 
-        // ✅ FORM CREAZIONE LOBBY
+        // --- FORM CREAZIONE LOBBY ---
         VBox createForm = createLobbyForm();
+
+        // --- FORM RICONNESSIONE ---
+        VBox reconnectForm = createReconnectForm();
+
+        /*
+         * Le due form sono affiancate.
+         */
+        HBox formsBox = new HBox(30, createForm, reconnectForm);
+        formsBox.setAlignment(Pos.CENTER);
+        formsBox.setPadding(new Insets(0, 0, 10, 0));
 
         // --- LISTA LOBBY SCROLLABILE ---
         listBox = new VBox(15);
@@ -46,14 +57,14 @@ public class JoinLobbyView implements GameView {
         scrollPane.setFitToWidth(true);
         scrollPane.getStyleClass().add("lobby-scroll-pane");
 
-        // ✅ layout centrale: form + lista
-        VBox centerContent = new VBox(25, title, createForm, scrollPane);
+        // --- LAYOUT CENTRALE ---
+        VBox centerContent = new VBox(25, title, formsBox, scrollPane);
         centerContent.setAlignment(Pos.TOP_CENTER);
-        VBox.setMargin(title, new Insets(10, 0, 35, 0)); // 35px di spazio trasparente sotto al titolo
+        VBox.setMargin(title, new Insets(10, 0, 20, 0));
 
         borderPane.setCenter(centerContent);
 
-        // --- BOTTONI DI SISTEMA (Bottom) ---
+        // --- BOTTONI DI SISTEMA ---
         Button refresh = new Button("Refresh List");
         refresh.setPrefWidth(180);
         refresh.setMinHeight(42);
@@ -71,12 +82,10 @@ public class JoinLobbyView implements GameView {
         bottom.setPadding(new Insets(20, 0, 0, 0));
         borderPane.setBottom(bottom);
 
-        // Collegamento reattivo al Model tramite il controller
         controller.availableGamesObservable().subscribe(this::updateLobbyList);
 
         setBackgroundImage();
         root.getChildren().add(borderPane);
-
     }
 
     private void setBackgroundImage() {
@@ -84,15 +93,13 @@ public class JoinLobbyView implements GameView {
                 getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoLobby2.png")
         );
 
-        // Imposta le dimensioni in modo che l'immagine copra tutto lo spazio
-        // mantenendo le proporzioni (tagliando le parti eccedenti se necessario)
         BackgroundSize backgroundSize = new BackgroundSize(
                 BackgroundSize.AUTO,
                 BackgroundSize.AUTO,
                 false,
                 false,
-                true,  // contain = true se vuoi che l'immagine stia tutta dentro
-                true   // cover = true se vuoi che l'immagine riempia tutto lo spazio
+                true,
+                true
         );
 
         BackgroundImage backgroundImage = new BackgroundImage(
@@ -106,14 +113,17 @@ public class JoinLobbyView implements GameView {
         root.setBackground(new Background(backgroundImage));
     }
 
-    // ✅ FORM CREAZIONE LOBBY
+    // =========================
+    // FORM CREAZIONE LOBBY
+    // =========================
+
     private VBox createLobbyForm() {
 
         VBox card = new VBox(12);
         card.setAlignment(Pos.CENTER);
         card.setPadding(new Insets(20));
+        card.setPrefWidth(320);
         card.setMaxWidth(320);
-
         card.getStyleClass().add("lobby-card");
 
         Label title = new Label("Create Lobby");
@@ -138,12 +148,86 @@ public class JoinLobbyView implements GameView {
 
         return card;
     }
-    
+
+    // =========================
+    // FORM RICONNESSIONE
+    // =========================
+
+    private VBox createReconnectForm() {
+
+        VBox card = new VBox(12);
+        card.setAlignment(Pos.TOP_CENTER);
+        card.setPadding(new Insets(20));
+        card.setPrefWidth(320);
+        card.setMinWidth(320);
+        card.setMaxWidth(320);
+        card.setPrefHeight(260);
+        card.setMaxHeight(260);
+
+        card.getStyleClass().add("lobby-card");
+
+        Label title = new Label("Reconnect");
+        title.getStyleClass().add("lobby-form-title");
+
+        TextField tfGameId = createStyledField("Game name");
+        TextField tfPlayerName = createStyledField("Player name");
+
+        Label infoLabel = new Label(
+                "Fill in game name, player name and color to reconnect a specific session.\n" +
+                        "Or leave all fields empty and click Reconnect to use the last saved session."
+        );
+
+        infoLabel.setWrapText(true);
+        infoLabel.setMaxWidth(250);
+        infoLabel.setMinHeight(Region.USE_PREF_SIZE);
+        infoLabel.setMaxHeight(45);
+        infoLabel.getStyleClass().add("reconnect-info-label");
+
+        Label errorLabel = new Label();
+        errorLabel.setWrapText(true);
+        errorLabel.setMaxWidth(250);
+        errorLabel.setMaxHeight(40);
+        errorLabel.getStyleClass().add("reconnect-error-label");
+
+        Button reconnectButton = new Button("Reconnect");
+        reconnectButton.setPrefWidth(160);
+        reconnectButton.setMinHeight(42);
+        reconnectButton.getStyleClass().add("btn-create");
+
+        reconnectButton.setOnAction(e -> {
+            String gameId = tfGameId.getText();
+            String playerName = tfPlayerName.getText();
+
+            if (isBlank(gameId) || isBlank(playerName)) {
+                errorLabel.setText("Insert game name, player name and color.");
+                return;
+            }
+
+            errorLabel.setText("");
+            controller.handleReconnect(gameId.trim(), playerName.trim());
+        });
+
+        card.getChildren().addAll(
+                title,
+                tfGameId,
+                tfPlayerName,
+                infoLabel,
+                errorLabel,
+                reconnectButton
+        );
+
+        return card;
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
+    }
+
     private TextField createStyledField(String placeholder) {
 
         TextField tf = new TextField();
         tf.setPromptText(placeholder);
-
+        tf.setPrefWidth(250);
         tf.getStyleClass().add("lobby-textfield");
 
         return tf;
@@ -165,8 +249,8 @@ public class JoinLobbyView implements GameView {
             lobbyRow.setPadding(new Insets(15, 25, 15, 25));
             lobbyRow.getStyleClass().add("lobby-row");
 
-            // Informazioni testuali
             VBox infoBox = new VBox(5);
+
             Label nameLabel = new Label("Room: " + game.gameName());
             nameLabel.getStyleClass().add("lobby-name-label");
 
@@ -175,7 +259,6 @@ public class JoinLobbyView implements GameView {
 
             infoBox.getChildren().addAll(nameLabel, playersLabel);
 
-            // Bottone d'ingresso
             Button joinButton = new Button("Enter");
             joinButton.setPrefWidth(110);
             joinButton.setMinHeight(38);
@@ -183,7 +266,8 @@ public class JoinLobbyView implements GameView {
 
             joinButton.setOnAction(e -> controller.handleSelectGame(game));
 
-            HBox.setHgrow(infoBox, javafx.scene.layout.Priority.ALWAYS);
+            HBox.setHgrow(infoBox, Priority.ALWAYS);
+
             lobbyRow.getChildren().addAll(infoBox, joinButton);
             listBox.getChildren().add(lobbyRow);
         }

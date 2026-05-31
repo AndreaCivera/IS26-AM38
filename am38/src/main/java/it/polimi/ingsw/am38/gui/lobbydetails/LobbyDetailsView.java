@@ -2,52 +2,76 @@ package it.polimi.ingsw.am38.gui.lobbydetails;
 
 import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.gui.GameView;
+import it.polimi.ingsw.am38.gui.GuiState;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.network.message.PlayerState;
-import javafx.animation.*;
+import javafx.animation.FadeTransition;
+import javafx.animation.ParallelTransition;
+import javafx.animation.ScaleTransition;
+import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
+import javafx.beans.binding.BooleanBinding;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.collections.MapChangeListener;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
-import javafx.scene.control.*;
-import javafx.scene.layout.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.ProgressIndicator;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.util.Duration;
-import javafx.collections.MapChangeListener;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class LobbyDetailsView implements GameView {
 
-    private final BorderPane root;
+    private final StackPane root;
+    private final BorderPane content;
     private final VBox playersBox;
     private final LobbyDetailsController controller;
 
-    // ✅ cache per animazioni
+    private final BooleanProperty joinedProperty = new SimpleBooleanProperty(false);
+
+    private StackPane loadingOverlay;
+
+    // Cache per animazioni
     private Map<VirtualTotem, PlayerState> lastState = new HashMap<>();
 
     public LobbyDetailsView(LobbyDetailsController controller) {
         this.controller = controller;
-        this.root = new BorderPane();
 
-        root.getStyleClass().add("lobby-root");
+        this.root = new StackPane();
+        this.content = new BorderPane();
+
+        content.getStyleClass().add("lobby-root");
+        root.getChildren().add(content);
 
         // =========================
-        // ✅ TITLE
+        // TITLE
         // =========================
         Label title = new Label("Lobby");
         title.getStyleClass().add("lobby-title");
+
         BorderPane.setAlignment(title, Pos.CENTER);
-        root.setTop(title);
+        content.setTop(title);
 
         // =========================
-        // ✅ JOIN FORM
+        // JOIN FORM
         // =========================
         VBox joinForm = createJoinForm();
 
         // =========================
-        // ✅ PLAYERS LIST
+        // PLAYERS LIST
         // =========================
         playersBox = new VBox(12);
         playersBox.setAlignment(Pos.TOP_CENTER);
@@ -58,42 +82,39 @@ public class LobbyDetailsView implements GameView {
 
         VBox center = new VBox(20, joinForm, scroll);
         center.setAlignment(Pos.TOP_CENTER);
-        root.setCenter(center);
+
+        content.setCenter(center);
 
         // =========================
-        // ✅ BUTTONS
+        // BUTTONS
         // =========================
-        root.setBottom(createBottomButtons());
+        content.setBottom(createBottomButtons());
 
-        // ✅ LISTENER ObservableMap (CORRETTO ✅)
+        // =========================
+        // LISTENER LOBBY PLAYERS
+        // =========================
         controller.getContext().getLobbyPlayersState()
-                .addListener((MapChangeListener<VirtualTotem, PlayerState>) change ->
-                        updatePlayers(controller.getContext().getLobbyPlayersState())
-                );
-
-        // ✅ iniziale
-        updatePlayers(controller.getContext().getLobbyPlayersState());
-
-        controller.getContext().getLobbyPlayersState()
-                .addListener((javafx.collections.MapChangeListener<VirtualTotem, PlayerState>) change -> {
+                .addListener((MapChangeListener<VirtualTotem, PlayerState>) change -> {
 
                     if (change.wasAdded() && !change.wasRemoved()) {
-
                         VirtualTotem newPlayer = change.getKey();
 
-                        // ✅ evita notifica per te stesso
                         if (!controller.isMe(newPlayer)) {
-
                             showJoinNotification(newPlayer);
                         }
                     }
 
                     updatePlayers(controller.getContext().getLobbyPlayersState());
                 });
+
+        // Update iniziale
+        updatePlayers(controller.getContext().getLobbyPlayersState());
+
+        controller.onPLayersInLobby();
     }
 
     // =========================
-    // ✅ JOIN FORM
+    // JOIN FORM
     // =========================
     private VBox createJoinForm() {
 
@@ -116,6 +137,10 @@ public class LobbyDetailsView implements GameView {
 
         Button join = new Button("Join");
 
+        join.disableProperty().bind(
+                joinedProperty.or(waitingForServerBinding())
+        );
+
         join.setOnAction(e -> {
 
             if (name.getText().isBlank() || color.getValue() == null) {
@@ -124,13 +149,64 @@ public class LobbyDetailsView implements GameView {
             }
 
             controller.onJoinLobby(name.getText(), color.getValue());
-            join.setDisable(true);
+            joinedProperty.set(true);
+
+
+            /*
+             * Se vuoi disabilitare il Join anche dopo averlo premuto,
+             * è meglio usare un altro binding/property.
+             * Ma NON puoi fare join.setDisable(true) se disableProperty è già bindata.
+             */
         });
 
         card.getChildren().addAll(title, name, color, error, join);
+
         return card;
     }
 
+    // =========================
+    // LOADING OVERLAY
+    // =========================
+    private void showLoadingOverlay(String message) {
+
+        if (loadingOverlay != null) {
+            return;
+        }
+
+        ProgressIndicator spinner = new ProgressIndicator();
+        spinner.setMaxSize(80, 80);
+
+        Label label = new Label(message);
+        label.setStyle(
+                "-fx-text-fill: white;" +
+                        "-fx-font-size: 18px;" +
+                        "-fx-font-weight: bold;"
+        );
+
+        VBox box = new VBox(20, spinner, label);
+        box.setAlignment(Pos.CENTER);
+
+        loadingOverlay = new StackPane(box);
+        loadingOverlay.setAlignment(Pos.CENTER);
+        loadingOverlay.setStyle(
+                "-fx-background-color: rgba(0, 0, 0, 0.65);"
+        );
+
+        // Blocca i click sulla schermata sotto
+        loadingOverlay.setPickOnBounds(true);
+        loadingOverlay.setMouseTransparent(false);
+
+        root.getChildren().add(loadingOverlay);
+
+        FadeTransition fade = new FadeTransition(Duration.millis(200), loadingOverlay);
+        fade.setFromValue(0);
+        fade.setToValue(1);
+        fade.play();
+    }
+
+    // =========================
+    // JOIN NOTIFICATION
+    // =========================
     private void showJoinNotification(VirtualTotem vt) {
 
         Label toast = new Label(vt.getPlayerName() + " joined the lobby");
@@ -142,6 +218,7 @@ public class LobbyDetailsView implements GameView {
         );
 
         root.getChildren().add(toast);
+
         StackPane.setAlignment(toast, Pos.TOP_RIGHT);
         StackPane.setMargin(toast, new Insets(20));
 
@@ -154,23 +231,33 @@ public class LobbyDetailsView implements GameView {
     }
 
     // =========================
-    // ✅ BUTTONS
+    // BUTTONS
     // =========================
     private VBox createBottomButtons() {
+
+        BooleanBinding waitingForServer = waitingForServerBinding();
 
         Button ready = new Button("Confirm Ready");
 
         ready.setOnAction(e -> controller.onPlayerReady());
 
-        // ✅ disable quando server conferma
-        ready.disableProperty().bind(controller.getContext().readyProperty());
+        ready.disableProperty().bind(
+                controller.getContext().readyProperty()
+                        .or(waitingForServer)
+        );
 
         controller.getContext().readyProperty().addListener((obs, oldVal, newVal) -> {
             ready.setText(newVal ? "Ready ✅" : "Confirm Ready");
         });
 
         Button leave = new Button("Leave Lobby");
-        leave.setOnAction(e -> controller.onQuitLobby());
+
+        leave.disableProperty().bind(waitingForServer);
+
+        leave.setOnAction(e -> {
+            showLoadingOverlay("Leaving lobby...");
+            controller.onQuitLobby();
+        });
 
         VBox box = new VBox(10, ready, leave);
         box.setAlignment(Pos.CENTER);
@@ -180,13 +267,15 @@ public class LobbyDetailsView implements GameView {
     }
 
     // =========================
-    // ✅ UPDATE PLAYERS (CORE)
+    // UPDATE PLAYERS
     // =========================
     private void updatePlayers(Map<VirtualTotem, PlayerState> map) {
 
         Platform.runLater(() -> {
 
-            if (map == null) return;
+            if (map == null) {
+                return;
+            }
 
             playersBox.getChildren().clear();
 
@@ -197,7 +286,8 @@ public class LobbyDetailsView implements GameView {
 
             map.entrySet().stream()
                     .sorted((a, b) ->
-                            a.getKey().getPlayerName()
+                            a.getKey()
+                                    .getPlayerName()
                                     .compareToIgnoreCase(b.getKey().getPlayerName()))
                     .forEach(entry -> {
 
@@ -207,12 +297,12 @@ public class LobbyDetailsView implements GameView {
                         HBox row = buildPlayerRow(vt, state);
                         playersBox.getChildren().add(row);
 
-                        // ✅ JOIN animation
+                        // Animazione join
                         if (!lastState.containsKey(vt)) {
                             animateJoin(row);
                         }
 
-                        // ✅ READY animation
+                        // Animazione ready
                         if (lastState.containsKey(vt)
                                 && lastState.get(vt) != state
                                 && state == PlayerState.READY_TO_PLAY) {
@@ -221,13 +311,12 @@ public class LobbyDetailsView implements GameView {
                         }
                     });
 
-            // ✅ aggiorna cache
             lastState = new HashMap<>(map);
         });
     }
 
     // =========================
-    // ✅ BUILD ROW
+    // BUILD PLAYER ROW
     // =========================
     private HBox buildPlayerRow(VirtualTotem vt, PlayerState state) {
 
@@ -259,9 +348,8 @@ public class LobbyDetailsView implements GameView {
     }
 
     // =========================
-    // ✅ ANIMAZIONI
+    // ANIMATIONS
     // =========================
-
     private void animateJoin(Node node) {
 
         node.setOpacity(0);
@@ -285,6 +373,13 @@ public class LobbyDetailsView implements GameView {
         pulse.setCycleCount(2);
         pulse.play();
     }
+
+    private BooleanBinding waitingForServerBinding() {
+        return controller.getContext()
+                .getGuiStateProperty()
+                .isEqualTo(GuiState.WAITING_FOR_SERVER);
+    }
+
 
     @Override
     public Parent getRoot() {

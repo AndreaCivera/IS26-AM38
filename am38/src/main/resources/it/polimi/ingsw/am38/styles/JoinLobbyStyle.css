@@ -183,3 +183,53 @@
     -fx-background-color: rgba(255, 255, 255, 0.25);
     -fx-border-color: #e8b953;
 }
+
+/* --- LABEL INFORMATIVA NEL FORM DI RICONNESSIONE --- */
+.reconnect-info-label {
+    -fx-font-size: 12px;
+    -fx-font-style: italic;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-text-alignment: center;
+    -fx-alignment: center;
+    -fx-padding: 4 6 4 6;
+    -fx-effect: dropshadow(one-pass-box, rgba(0, 0, 0, 0.8), 2, 0, 0, 1);
+}
+
+/* --- LABEL ERRORE NEL FORM DI RICONNESSIONE / CREAZIONE --- */
+.form-error-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ff5b5b;
+    -fx-text-alignment: center;
+    -fx-alignment: center;
+    -fx-padding: 2 4 2 4;
+}
+
+/* --- COMBOBOX DEL FORM RICONNESSIONE --- */
+.lobby-combobox {
+    -fx-background-color: rgba(255, 255, 255, 0.15);
+    -fx-prompt-text-fill: #aaaaaa;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: #8c2a26;
+    -fx-padding: 4;
+}
+
+.lobby-combobox:focused {
+    -fx-background-color: rgba(255, 255, 255, 0.25);
+    -fx-border-color: #e8b953;
+}
+
+.lobby-combobox .list-cell {
+    -fx-text-fill: white;
+    -fx-background-color: transparent;
+}
+
+.lobby-combobox .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.lobby-combobox .arrow {
+    -fx-background-color: white;
+}
