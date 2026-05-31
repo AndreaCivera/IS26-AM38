@@ -2,7 +2,6 @@ package it.polimi.ingsw.am38.gui;
 
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.client.view.ClientFrontend;
-import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.virtualmodel.*;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
@@ -16,7 +15,6 @@ import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import javafx.application.Platform;
-import javafx.scene.control.Alert;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -32,9 +30,6 @@ public class GuiFrontend implements ClientFrontend {
         this.guiContext = guiRouter.getGuiContext();
     }
 
-    // =============================
-    // UTILITY FX THREAD
-    // =============================
     private void runFx(Runnable action) {
         if (Platform.isFxApplicationThread()) {
             action.run();
@@ -43,10 +38,6 @@ public class GuiFrontend implements ClientFrontend {
         }
     }
 
-    // ==========================================
-    // 1. CAMBI DI SCENA
-    // ==========================================
-
     @Override
     public void onConnectionToLobby(List<GameParameters> gameParameters) {
         runFx(() -> {
@@ -54,10 +45,6 @@ public class GuiFrontend implements ClientFrontend {
             guiRouter.navigateTo(Screen.JOIN_LOBBY);
         });
     }
-
-    // ==========================================
-    // 2. UPDATE MODEL (🔥 IMPORTANTI)
-    // ==========================================
 
     @Override
     public void onSetPosition(VirtualTotem totem, Integer position) {
@@ -223,12 +210,6 @@ public class GuiFrontend implements ClientFrontend {
     public void onEventApplied(List<EventEffect> events, CardId cardId) {
         runFx(() -> {
 
-            guiContext.getGameStateObservable()
-                    .getCardOnBoard()
-                    .removeCard(cardId);
-
-            guiContext.getGameStateObservable()
-                    .updateFromModel(guiContext.getVirtualGameState());
         });
     }
 
@@ -263,20 +244,35 @@ public class GuiFrontend implements ClientFrontend {
 
         GuiState finalState = state;
 
+        VirtualGameState virtualGameState = guiContext.getVirtualGameState();
+
+        if (virtualGameState == null) {
+            return;
+        }
+
+        VirtualPlayerHand hand = virtualGameState
+                .getPlayerHands()
+                .stream()
+                .filter(h -> h.getTotem().equals(totem))
+                .findFirst()
+                .orElse(null);
+
         runFx(() -> {
 
             guiContext.setState(finalState);
 
-            VirtualPlayerHand hand = guiContext.getVirtualGameState()
-                    .getPlayerHands()
-                    .stream()
-                    .filter(h -> h.getTotem().equals(totem))
-                    .findFirst()
-                    .orElse(null);
-
             if (hand != null) {
                 guiContext.getGameStateObservable()
                         .updateSinglePlayerHand(hand);
+            }
+
+            if (guiContext.getGameStateObservable() != null &&
+                    guiContext.getGameStateObservable().getCardOnBoard() != null &&
+                    virtualGameState.getCardOnBoard() != null) {
+
+                guiContext.getGameStateObservable()
+                        .getCardOnBoard()
+                        .updateFromModel(virtualGameState.getCardOnBoard());
             }
         });
     }
@@ -298,7 +294,7 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onDatabaseScoring(List<GameResultEntry> scoringResults) {
-        // opzionale
+
     }
 
     @Override
@@ -336,7 +332,29 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onGameException(GameException gameException) {
-        showErrorAlert("Errore di Gioco", gameException.getMessage());
+        runFx(() ->
+        {
+            showErrorAlert("Errore di gioco", gameException.getErrorType().name().toUpperCase() + " :  " + gameException.getMessage() );
+            switch (gameException.getErrorType()) {
+
+                case NO_ACTION_ALLOWED ->{}
+
+                case NO_VALID_DRAWN_CARD, NOT_ENOUGH_FOOD_FOR_BUILDING -> {
+                    guiContext.setState(GuiState.CHOOSING_CARD);
+                }
+
+                case NO_CURRENT_PLAYER -> {
+                    guiContext.setState(GuiState.WAITING_TURN);
+                }
+
+                case NO_VALID_POSITION -> {
+                    guiContext.setState(GuiState.CHOOSING_POSITION);
+                }
+
+                default -> System.err.println("Errore non gestito: " + gameException.getErrorType());
+            }
+        });
+
     }
 
     @Override
@@ -347,36 +365,59 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onConnectionError(ConnectionErrorType errorType) {
-        showErrorAlert("Errore di Connessione",
-                "Errore: " + errorType);
+        runFx(() -> {
+            showErrorAlert("Errore di Connessione",
+                    "Errore: " + errorType);
+
+            switch (errorType) {
+
+                case PLAYER_ALREADY_CONNECTED,
+                     PLAYER_PARAMETERS_ALREADY_CHOSEN,
+                     PLAYER_NOT_IN_GAME ->
+
+                        guiContext.setState(GuiState.LOBBY);
+
+                case LOBBY_FULL,
+                     PLAYER_REQUEST_FAILED_SERVER_SIDE,
+                     GAME_LOBBY_NOT_FOUND ->
+
+                        guiContext.setState(GuiState.MAIN_MENU);
+            }
+
+        });
+
     }
 
     // ==========================================
     // ALERT
     // ==========================================
 
+
     private void showErrorAlert(String title, String content) {
-        Platform.runLater(() -> {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle(title);
-            alert.setHeaderText(null);
-            alert.setContentText(content);
-            alert.showAndWait();
-        });
+        runFx(() ->
+                guiRouter.showOverlayDialog(title, content, "errorDialog")
+        );
     }
 
     private void showInfoAlert(String title, String content) {
-        Platform.runLater(() -> {
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle(title);
-            alert.setHeaderText(null);
-            alert.setContentText(content);
-            alert.show();
-        });
+        runFx(() ->
+                guiRouter.showOverlayDialog(title, content, "infoDialog")
+        );
     }
 
     @Override
     public void onResetAfterDisconnection(){
-        guiRouter.navigateTo(Screen.MAIN_MENU);
+        runFx(() -> {
+            guiContext.setState(GuiState.MAIN_MENU);
+            guiRouter.navigateTo(Screen.MAIN_MENU);
+        });
+    }
+
+    @Override
+    public void onReconnectionWaiting() {
+        runFx(() -> {
+                guiContext.setState(GuiState.WAITING_FOR_SERVER);
+                guiRouter.showOverlayDialog("Reconnection message", "Waiting for reconnection to server", "infoDialog");
+        });
     }
 }

@@ -26,14 +26,4 @@ public class Shaman extends Characters {
         Integer currentStars = modifierTable.get(ModifierKey.SHAMANSTARS);
         modifierTable.put(ModifierKey.SHAMANSTARS, currentStars + religionStar);
     }
-
-    @Override
-    protected Map<String, Object> buildAttributesMap() {
-        Map<String, Object> attributes = super.buildAttributesMap();
-
-        attributes.put("CharacterType", CharacterType.SHAMAN);
-        attributes.put("religionStar", religionStar);
-
-        return attributes;
-    }
 }

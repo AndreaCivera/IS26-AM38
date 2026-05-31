@@ -11,6 +11,7 @@ import it.polimi.ingsw.am38.network.servermessage.*;
 import it.polimi.ingsw.am38.network.servermessage.ServerUpdateMapper;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 
+import javax.imageio.spi.ServiceRegistry;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.net.Socket;
@@ -116,6 +117,15 @@ public class TCPConnection implements IConnection {
     public void updateError(ConnectionException error) {
         ErrorConnectionMessage errorConnectionMessage = new ErrorConnectionMessage(error);
         String json = ServerUpdateMapper.convertServerMessage(errorConnectionMessage);
+        out.println(json);
+        out.flush();
+    }
+
+    @Override
+    public void updatePlayerWaitingForReconnecting() {
+        ReconnectionWaitingUpdate msg = new ReconnectionWaitingUpdate();
+        String json = ServerUpdateMapper.convertServerMessage(msg);
+
         out.println(json);
         out.flush();
     }

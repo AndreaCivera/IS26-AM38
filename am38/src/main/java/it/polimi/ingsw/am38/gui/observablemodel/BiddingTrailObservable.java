@@ -12,7 +12,13 @@ public class BiddingTrailObservable {
     // PROPERTIES
     // =========================
     private final ObservableList<BiddingCellObservable> biddingCells =
-            FXCollections.observableArrayList();
+            FXCollections.observableArrayList(cell -> new javafx.beans.Observable[]{
+                    cell.totemProperty(),
+                    cell.positionProperty(),
+                    cell.numOfCardsFromUpperRowProperty(),
+                    cell.numOfCardsFromBottomRowProperty(),
+                    cell.foodGainsProperty()
+            });
 
     // =========================
     // COSTRUTTORI

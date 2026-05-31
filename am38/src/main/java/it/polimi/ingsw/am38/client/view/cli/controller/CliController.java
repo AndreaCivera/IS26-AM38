@@ -286,6 +286,10 @@ public class CliController {
         CLIConsole.println("Reconnecting to game "
                 + token.getGameId() + " as "
                 + token.getPlayerName());
+
+        CLIConsole.println("In attesa della riconnessione del server... "
+                + "Verrai riconnesso durante la fase di set position "
+                + "come ultimo giocatore.");
     }
 
     private void handleReconnection(ReconnectCommand cmd) {
@@ -351,4 +355,6 @@ public class CliController {
         cliContext.setState(CliState.WAITING_SERVER);
         connectionToServer.disconnectFromPlay();
     }
+
+
 }

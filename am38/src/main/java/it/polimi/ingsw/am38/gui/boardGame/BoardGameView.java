@@ -63,6 +63,10 @@ public class BoardGameView implements GameView {
         BorderPane layout = setupLayout();
         bindView();
 
+
+        root.setStyle("-fx-background-color: #000000;");
+
+
         root.getChildren().addAll(
                 //createParticles(),
                 layout,
@@ -134,6 +138,9 @@ public class BoardGameView implements GameView {
     private ScrollPane createScrollConteiner(){
         playersPanel = createPlayersPanel();
         ScrollPane scroll = new ScrollPane(playersPanel);
+
+        scroll.setFitToWidth(true);
+
         scroll.getStyleClass().add("scrollPaneConteiner");
         return scroll;
     }
@@ -362,67 +369,99 @@ public class BoardGameView implements GameView {
         biddingTrail.getChildren().clear();
         biddingCellsUI.clear();
 
-        for (var cell : controller.getGameState()
+        for (BiddingCellObservable cell : controller.getGameState()
                 .getBiddingTrail()
                 .getBiddingCells()) {
 
-            StackPane s = new StackPane();
+            StackPane cellNode = createBiddingCell(cell);
 
-            // ✅ FRONT
-            ImageView front = createCellImage(mapCell(cell.getPosition()));
-
-            // ✅ BACK
-            ImageView back = new ImageView(
-                    new Image(getClass().getResourceAsStream(
-                            "/it/polimi/ingsw/am38/tokens/cell_"
-                                    + mapCell(cell.getPosition()) + "_back.png"
-                    )));
-
-            back.setFitWidth(115);
-            back.setPreserveRatio(true);
-            back.setVisible(false);
-
-            // ✅ STACK
-            s.getChildren().addAll(back, front);
-
-            // ✅ TOTEM (se presente)
-            if (cell.getTotem() != null) {
-                ImageView t = createTotemImage(cell.getTotem());
-                t.setTranslateY(-30);
-                s.getChildren().add(t);
-
-                if(cell.getTotem().compare(controller.getMyTotem())){
-                    controller.setMaxLowerCards(cell.getNumOfCardsFromBottomRow());
-                    controller.setMaxUpperCards(cell.getNumOfCardsFromUpperRow());
-                }
-            }
-
-            s.setOnMouseClicked(e -> {
-
-                controller.setSelectedPosition(cell.getPosition());
-                controller.setMaxLowerCards(cell.getNumOfCardsFromBottomRow());
-                controller.setMaxUpperCards(cell.getNumOfCardsFromUpperRow());
-
-            });
-
-            s.disableProperty().bind(
-                    controller.getGuiPropertyState()
-                            .isNotEqualTo(GuiState.CHOOSING_POSITION)
-            );
-
-
-            s.styleProperty().bind(
-                    Bindings.when( controller.selectedPositionProperty().isEqualTo(cell.getPosition()) )
-                            .then("-fx-effect: dropshadow(three-pass-box, rgba(0,255,0,0.8), 15, 0.5, 0, 0);")
-                            .otherwise("")
-            );
-
-            addHoverAnimation(s);
-
-            biddingTrail.getChildren().add(s);
-            biddingCellsUI.add(s);
+            biddingTrail.getChildren().add(cellNode);
+            biddingCellsUI.add(cellNode);
         }
     }
+
+    private StackPane createBiddingCell(BiddingCellObservable cell) {
+        StackPane s = new StackPane();
+
+        ImageView front = createCellImage(mapCell(cell.getPosition()));
+
+        ImageView back = new ImageView(
+                new Image(getClass().getResourceAsStream(
+                        "/it/polimi/ingsw/am38/tokens/cell_"
+                                + mapCell(cell.getPosition()) + "_back.png"
+                ))
+        );
+
+        back.setFitWidth(115);
+        back.setPreserveRatio(true);
+        back.setVisible(false);
+
+        StackPane totemLayer = new StackPane();
+        totemLayer.setMouseTransparent(true);
+
+        s.getChildren().addAll(back, front, totemLayer);
+
+        Runnable refreshTotem = () -> {
+
+            totemLayer.getChildren().clear();
+
+            TotemObservable currentTotem = cell.getTotem();
+
+            if (currentTotem == null) {
+                return;
+            }
+
+            ImageView totemView = createTotemImage(currentTotem);
+            totemView.setTranslateY(-30);
+
+            totemLayer.getChildren().add(totemView);
+
+            if (currentTotem.compare(controller.getMyTotem())) {
+                controller.setMaxLowerCards(cell.getNumOfCardsFromBottomRow());
+                controller.setMaxUpperCards(cell.getNumOfCardsFromUpperRow());
+            }
+        };
+
+        refreshTotem.run();
+
+        cell.totemProperty().addListener((obs, oldTotem, newTotem) -> {
+            refreshTotem.run();
+        });
+
+        s.setOnMouseClicked(e -> {
+
+            if (cell.getTotem() != null) {
+                showWarning("Questa posizione è già occupata");
+                return;
+            }
+
+            controller.setSelectedPosition(cell.getPosition());
+            controller.setMaxLowerCards(cell.getNumOfCardsFromBottomRow());
+            controller.setMaxUpperCards(cell.getNumOfCardsFromUpperRow());
+        });
+
+        s.disableProperty().bind(
+                controller.getGuiPropertyState()
+                        .isNotEqualTo(GuiState.CHOOSING_POSITION)
+        );
+
+        s.styleProperty().bind(
+                Bindings.when(
+                                controller.selectedPositionProperty()
+                                        .isEqualTo(cell.getPosition())
+                        )
+                        .then("-fx-effect: dropshadow(three-pass-box, rgba(0,255,0,0.8), 15, 0.5, 0, 0);")
+                        .otherwise("")
+        );
+
+        addHoverAnimation(s);
+
+        return s;
+    }
+
+    StackPane s = new StackPane();
+
+
 
     // ✅ ROWS
     private void rebuildUpperRow() {
@@ -449,7 +488,7 @@ public class BoardGameView implements GameView {
             });
             cardNode.disableProperty().bind(
                     controller.getGuiPropertyState()
-                            .isNotEqualTo(GuiState.CHOOSING_POSITION)
+                            .isNotEqualTo(GuiState.CHOOSING_CARD)
             );
 
             upperRow.getChildren().add(cardNode);
@@ -470,7 +509,7 @@ public class BoardGameView implements GameView {
             });
             cardNode.disableProperty().bind(
                     controller.getGuiPropertyState()
-                            .isNotEqualTo(GuiState.CHOOSING_POSITION)
+                            .isNotEqualTo(GuiState.CHOOSING_CARD)
             );
             upperRow.getChildren().add(cardNode);
         });
@@ -481,7 +520,7 @@ public class BoardGameView implements GameView {
             upperRow.getChildren().add(cardNode);
             cardNode.disableProperty().bind(
                     controller.getGuiPropertyState()
-                            .isNotEqualTo(GuiState.CHOOSING_POSITION)
+                            .isNotEqualTo(GuiState.CHOOSING_CARD)
             );
         });
 
@@ -510,7 +549,7 @@ public class BoardGameView implements GameView {
             });
             cardNode.disableProperty().bind(
                     controller.getGuiPropertyState()
-                            .isNotEqualTo(GuiState.CHOOSING_POSITION)
+                            .isNotEqualTo(GuiState.CHOOSING_CARD)
             );
             bottomRow.getChildren().add(cardNode);
         });
@@ -530,7 +569,7 @@ public class BoardGameView implements GameView {
             });
             cardNode.disableProperty().bind(
                     controller.getGuiPropertyState()
-                            .isNotEqualTo(GuiState.CHOOSING_POSITION)
+                            .isNotEqualTo(GuiState.CHOOSING_CARD)
             );
             bottomRow.getChildren().add(cardNode);
         });
@@ -541,7 +580,7 @@ public class BoardGameView implements GameView {
             bottomRow.getChildren().add(cardNode);
             cardNode.disableProperty().bind(
                     controller.getGuiPropertyState()
-                            .isNotEqualTo(GuiState.CHOOSING_POSITION)
+                            .isNotEqualTo(GuiState.CHOOSING_CARD)
             );
         });
     }
@@ -589,15 +628,32 @@ public class BoardGameView implements GameView {
 
         var state = controller.getGameState();
 
-        state.getPlayerHands().addListener((ListChangeListener<PlayerHandObservable>) c ->
-                rebuildPlayers(playersPanel)
-        );
+        state.getPlayerHands().addListener((ListChangeListener<PlayerHandObservable>) change -> {
+            rebuildPlayers(playersPanel);
+            bindPlayersListeners(state);
+        });
 
         state.getCardOnBoard().upperRowProperty().addListener((obs, o, n) -> rebuildUpperRow());
         state.getCardOnBoard().bottomRowProperty().addListener((obs, o, n) -> rebuildBottomRow());
 
         state.getBiddingTrail().getBiddingCells().addListener(
-                (ListChangeListener<BiddingCellObservable>) c -> rebuildBiddingTrail()
+                (ListChangeListener<BiddingCellObservable>) change -> {
+                    boolean shouldRebuild = false;
+
+                    while (change.next()) {
+                        if (change.wasAdded()
+                                || change.wasRemoved()
+                                || change.wasReplaced()
+                                || change.wasUpdated()
+                                || change.wasPermutated()) {
+                            shouldRebuild = true;
+                        }
+                    }
+
+                    if (shouldRebuild) {
+                        rebuildBiddingTrail();
+                    }
+                }
         );
 
         controller.getGameState()
@@ -607,12 +663,87 @@ public class BoardGameView implements GameView {
                         rebuildOrderPath()
                 );
 
+        bindCardRowsListeners(controller.getGameState());
+        bindPlayersListeners(controller.getGameState());
+
         rebuildUpperRow();
         rebuildBottomRow();
         rebuildBiddingTrail();
         rebuildOrderPath();
     }
 
+    private void bindCardRowsListeners(GameStateObservable state) {
+
+        if (state == null ||
+                state.getCardOnBoard() == null) {
+            return;
+        }
+
+        if (state.getCardOnBoard().getUpperRow() != null) {
+
+            state.getCardOnBoard().getUpperRow().getBuildings()
+                    .addListener((ListChangeListener<CardId>) c -> rebuildUpperRow());
+
+            state.getCardOnBoard().getUpperRow().getCharacters()
+                    .addListener((ListChangeListener<CardId>) c -> rebuildUpperRow());
+
+            state.getCardOnBoard().getUpperRow().getEvents()
+                    .addListener((ListChangeListener<CardId>) c -> rebuildUpperRow());
+        }
+
+        if (state.getCardOnBoard().getBottomRow() != null) {
+
+            state.getCardOnBoard().getBottomRow().getBuildings()
+                    .addListener((ListChangeListener<CardId>) c -> rebuildBottomRow());
+
+            state.getCardOnBoard().getBottomRow().getCharacters()
+                    .addListener((ListChangeListener<CardId>) c -> rebuildBottomRow());
+
+            state.getCardOnBoard().getBottomRow().getEvents()
+                    .addListener((ListChangeListener<CardId>) c -> rebuildBottomRow());
+        }
+    }
+
+    private void bindScoringTableListener(ScoringTableObservable scoringTable) {
+
+        if (scoringTable == null) {
+            return;
+        }
+
+        scoringTable.foodPointsProperty().addListener(
+                (obs, oldValue, newValue) -> rebuildPlayers(playersPanel)
+        );
+
+        scoringTable.prestigePointsProperty().addListener(
+                (obs, oldValue, newValue) -> rebuildPlayers(playersPanel)
+        );
+    }
+
+    private void bindPlayersListeners(GameStateObservable state) {
+
+        if (state == null || state.getPlayerHands() == null) {
+            return;
+        }
+
+        for (PlayerHandObservable hand : state.getPlayerHands()) {
+
+            hand.getPlayerCards().addListener(
+                    (ListChangeListener<CardId>) change -> rebuildPlayers(playersPanel)
+            );
+
+            hand.scoringTableProperty().addListener(
+                    (obs, oldValue, newValue) -> rebuildPlayers(playersPanel)
+            );
+
+            hand.totemProperty().addListener(
+                    (obs, oldValue, newValue) -> rebuildPlayers(playersPanel)
+            );
+
+            if (hand.getScoringTable() != null) {
+                bindScoringTableListener(hand.getScoringTable());
+            }
+        }
+    }
     // TODO
     private void addHoverAnimation(Node node) {
 
@@ -695,14 +826,11 @@ public class BoardGameView implements GameView {
 
         orderPathColumn.getChildren().clear();
 
-        // ✅ wrapper cella (UGUALE alle altre)
         StackPane cell = new StackPane();
 
-        // ✅ immagine
         ImageView cellImg = createOrderCellImage();
         cell.getChildren().add(cellImg);
 
-        // ✅ contenuto (totem)
         VBox content = new VBox(5);
         content.setAlignment(Pos.CENTER);
 
@@ -856,10 +984,42 @@ public class BoardGameView implements GameView {
 
 
     private void showWarning(String msg) {
-        Alert alert = new Alert(Alert.AlertType.WARNING);
-        alert.setHeaderText(null);
-        alert.setContentText(msg);
-        alert.show();
+
+        StackPane overlay = new StackPane();
+        overlay.getStyleClass().add("overlay");
+
+        VBox dialog = new VBox(15);
+        dialog.getStyleClass().add("warningDialog");
+        dialog.setMaxWidth(320);
+
+        Label title = new Label("ATTENZIONE");
+        title.getStyleClass().add("warningTitle");
+
+        Label text = new Label(msg);
+        text.getStyleClass().add("warningText");
+        text.setWrapText(true);
+
+        Button ok = new Button("OK");
+        ok.getStyleClass().add("confirmButton");
+
+        ok.setOnAction(e -> root.getChildren().remove(overlay));
+
+        dialog.setAlignment(Pos.CENTER);
+        dialog.getChildren().addAll(title, text, ok);
+
+        overlay.getChildren().add(dialog);
+        overlay.setMouseTransparent(false);
+
+        root.getChildren().add(overlay);
+
+        // animazione (opzionale ma consigliata)
+        dialog.setScaleX(0.8);
+        dialog.setScaleY(0.8);
+
+        ScaleTransition anim = new ScaleTransition(Duration.millis(150), dialog);
+        anim.setToX(1);
+        anim.setToY(1);
+        anim.play();
     }
 
     private void refreshSelectionUI() {

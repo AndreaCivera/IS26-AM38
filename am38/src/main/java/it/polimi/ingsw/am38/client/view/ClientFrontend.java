@@ -53,4 +53,6 @@ public interface ClientFrontend {
     void onPlayerReconnected(VirtualTotem totem);
 
     void onResetAfterDisconnection();
+
+    void onReconnectionWaiting();
 }

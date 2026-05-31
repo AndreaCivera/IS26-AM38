@@ -9,6 +9,7 @@ import it.polimi.ingsw.am38.exceptions.NoValidGameStartCallException;
 import it.polimi.ingsw.am38.model.gamestate.GameState;
 import it.polimi.ingsw.am38.model.API.IVirtualView;
 
+import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -17,7 +18,12 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
     private IControllerToTurnMachineState state;
     private final IVirtualView virtualView;
     private GameState gameState;
-    private List<Totem> playerReconnected;
+
+    /*
+     * Player tecnicamente riconnessi, ma non ancora riattivati nel gioco.
+     * Verranno riattivati solo quando si entra in una nuova CHOOSE_ACTION.
+     */
+    private final List<Totem> playerReconnected;
 
     public TurnMachine(IVirtualView virtualView) {
         this.virtualView = virtualView;
@@ -30,6 +36,19 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
 
         while (state.isAutomatic()) {
             state.transitionToNextState(this);
+        }
+
+        /*
+         * Punto fondamentale:
+         * i player pending vengono riconnessi SOLO quando si entra
+         * in una nuova fase CHOOSE_ACTION.
+         *
+         * Se un player si riconnette mentre siamo già in CHOOSE_ACTION,
+         * viene aggiunto ai pending ma NON viene flushato subito.
+         * Verrà flushato alla CHOOSE_ACTION successiva.
+         */
+        if (state == TurnMachineState.CHOOSE_ACTION) {
+            flushPendingReconnections();
         }
     }
 
@@ -65,7 +84,11 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
     }
 
     @Override
-    public void chooseCard(List<Characters> selectedCharacters,List<Building> selectedBuildings,Totem totem) {
+    public void chooseCard(
+            List<Characters> selectedCharacters,
+            List<Building> selectedBuildings,
+            Totem totem
+    ) {
         try {
             state.chooseCard(this, selectedCharacters, selectedBuildings, totem);
         } catch (GameException e) {
@@ -75,6 +98,9 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
 
     @Override
     public void playerDisconnected(Totem totem) {
+        if (gameState == null || totem == null) {
+            return;
+        }
 
         GamePhase currentGamePhase;
 
@@ -83,7 +109,13 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
         } else if (state == TurnMachineState.CHOOSE_ACTION) {
             currentGamePhase = GamePhase.POSITION;
         } else {
-            throw new RuntimeException("Wrong TurnMachineState for reconnection");
+            /*
+             * Meglio non lanciare RuntimeException qui.
+             * Una disconnessione durante uno stato automatico rischia
+             * di distruggere tutta la lobby.
+             */
+            System.out.println("[DISCONNECT WARN] Disconnection ignored in state: " + state);
+            return;
         }
 
         gameState.notifyDisconnectedPlayer(totem, currentGamePhase);
@@ -95,6 +127,31 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
 
     @Override
     public void playerReconnetected(Totem totem) {
-        playerReconnected.add(totem);
+        if (totem == null || gameState == null) {
+            return;
+        }
+
+        /*
+         * Non riconnettere subito.
+         *
+         * Anche se siamo in CHOOSE_ACTION, il player deve essere riconnesso
+         * alla CHOOSE_ACTION successiva, quindi va solo messo in pending.
+         */
+        if (!playerReconnected.contains(totem)) {
+            playerReconnected.add(totem);
+        }
+    }
+
+    private void flushPendingReconnections() {
+        if (gameState == null || playerReconnected.isEmpty()) {
+            return;
+        }
+
+        List<Totem> pendingCopy = new ArrayList<>(playerReconnected);
+        playerReconnected.clear();
+
+        for (Totem totem : pendingCopy) {
+            gameState.notifyReconnection(totem);
+        }
     }
 }

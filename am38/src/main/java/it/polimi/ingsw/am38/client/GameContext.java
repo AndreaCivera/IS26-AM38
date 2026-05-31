@@ -318,6 +318,11 @@ public class GameContext implements IView {
         frontend.onPlayerDisconnected(totem, gamePhase);
     }
 
+    @Override
+    public void onReconnectionWaiting() {
+        frontend.onReconnectionWaiting();
+    }
+
     public void onResetAfterDisconnection() {
         this.virtualGameState = null;
         this.currentRoundNumber = 0;
@@ -327,5 +332,6 @@ public class GameContext implements IView {
         sessionContext.setTotem(null);
         frontend.onResetAfterDisconnection();
     }
+
 
 }

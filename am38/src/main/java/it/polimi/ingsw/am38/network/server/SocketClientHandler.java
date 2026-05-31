@@ -5,7 +5,6 @@ import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
-import it.polimi.ingsw.am38.network.connection.PlayerSession;
 import it.polimi.ingsw.am38.network.game.LobbyGame;
 import it.polimi.ingsw.am38.network.game.gamevent.event.*;
 import it.polimi.ingsw.am38.network.message.*;
@@ -160,21 +159,18 @@ public class SocketClientHandler implements Runnable {
     private void handleReconnection(ReconnectMessage message) {
         try {
             LobbyGame lobby = lobbyGameManager.getGameById(message.getGameId());
+            Totem reconnectingTotem = message.getTotem();
+
+            TCPConnection newConnection = new TCPConnection(socket, out);
+
+            lobby.onPlayerReconnected(reconnectingTotem, newConnection);
 
             this.lobbyGame = lobby;
-            this.totem = message.getTotem();
+            this.totem = reconnectingTotem;
 
-            lobby.onPlayerReconnected(message.getTotem());
-
-            PlayerSession session = lobby
-                    .getSessionManager()
-                    .getPlayerSession(message.getTotem());
-
-            if (session != null) {
-                session.setConnection(new TCPConnection(socket, out));
-            }
-
-            System.out.println("[RECONNECT] " + totem.getPlayerName() + " reconnected");
+            System.out.println("[RECONNECT] "
+                    + reconnectingTotem.getPlayerName()
+                    + " technically reconnected, waiting activation");
 
         } catch (ConnectionException e) {
             handleConnectionError(e);
@@ -277,7 +273,6 @@ public class SocketClientHandler implements Runnable {
         totem = null;
         ServerMessage serverMessage = new QuitFromLobbyUpdate();
         out.println(ServerUpdateMapper.convertServerMessage(serverMessage));
-
     }
 
     public Socket getSocket() {

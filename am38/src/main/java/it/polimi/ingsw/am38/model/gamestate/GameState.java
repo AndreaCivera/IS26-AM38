@@ -303,10 +303,15 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
     @Override
     public void notifyReconnection(Totem totem) {
+        if (totem == null) {
+            return;
+        }
+
         if (!playerOrder.contains(totem)) {
             playerOrder.add(totem);
         }
-        view.updatePlayerReconnected(new TotemDTO(totem));
+
+        view.activateReconnectedPlayer(totem);
     }
 
     // =========================
@@ -316,7 +321,9 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     @Override
     public void notifyEndGame() {
         ScoringResults results = endGameEnabler.applyEndGameScoring();
-        view.updateEndGame(DTOMapper.getDTO(results));
+        view.updateEndGame(DTOMapper.getDTO(results, this));
+
+        endGameEnabler.applyDatabaseScoring();
     }
 
     // =========================

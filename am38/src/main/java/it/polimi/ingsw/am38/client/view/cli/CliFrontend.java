@@ -456,4 +456,10 @@ public class CliFrontend implements ClientFrontend {
         outPrinter.onResetAfterDisconnection();
     }
 
+    @Override
+    public void onReconnectionWaiting() {
+        cliContext.setState(CliState.WAITING_SERVER);
+        outPrinter.onReconnectionWaiting();
+    }
+
 }

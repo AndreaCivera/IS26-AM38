@@ -223,4 +223,15 @@ public class RMIConnection implements IConnection {
         });
     }
 
+    @Override
+    public void updatePlayerWaitingForReconnecting(){
+        safeCall(() ->{
+            try{
+                callback.onReconnectionWaiting();
+            }
+            catch (RemoteException e){
+                throw new RuntimeException(e);
+            }
+        });
+    }
 }

@@ -18,6 +18,8 @@ import java.util.Map;
 public interface UIUpdater {
     void onStartGame(VirtualGameState gameState);
 
+    void onReconnectionWaiting();
+
     void onConnectionServerFailed();
 
     void onConnectionException(ConnectionErrorType connectionException);

@@ -18,15 +18,6 @@ public abstract class Event extends Card {
     public abstract void apply(List<PlayerHand> players, List<BuildingOnEventEffect> buildings);
 
     @Override
-    protected Map<String, Object> buildAttributesMap() {
-        Map<String, Object> attributes = super.buildAttributesMap();
-
-        attributes.put("CardType", "Event");
-
-        return attributes;
-    }
-
-    @Override
     public void acceptCardParser(ICardVisitor visitor) {
         visitor.addCard((Event) this);
     }

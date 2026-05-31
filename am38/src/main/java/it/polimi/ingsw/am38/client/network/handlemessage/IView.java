@@ -52,5 +52,7 @@ public interface IView {
 
     void onPlayerDisconnected(VirtualTotem totem, GamePhase gamePhase);
 
+    void onReconnectionWaiting();
+
     void onResetAfterDisconnection();
 }

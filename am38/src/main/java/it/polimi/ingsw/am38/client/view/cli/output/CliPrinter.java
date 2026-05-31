@@ -1,6 +1,8 @@
 package it.polimi.ingsw.am38.client.view.cli.output;
 
+import it.polimi.ingsw.am38.DTO.PlayerPointDTO;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
+import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.view.cli.console.CLIConsole;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
@@ -33,6 +35,11 @@ public class CliPrinter implements UIUpdater {
     @Override
     public void onStartGame(VirtualGameState gameState) {
         CLIConsole.println("Game started: " + safeGameName(gameState));
+    }
+
+    @Override
+    public void onReconnectionWaiting() {
+        CLIConsole.println("Server accepted reconnection wait for new turn update...");
     }
 
     @Override
@@ -123,8 +130,37 @@ public class CliPrinter implements UIUpdater {
     @Override
     public void onEndGame(ScoringResultsDTO scoringResults) {
         CLIConsole.println("Game ended.");
-        CLIConsole.println("Winner(s): " + scoringResults.winners());
-        CLIConsole.println("Ranking: " + scoringResults.order());
+
+        CLIConsole.println("Winner(s): " +
+                scoringResults.winners().stream()
+                        .map(TotemDTO::getPlayerName)
+                        .toList()
+        );
+
+        CLIConsole.println("Final scores:");
+
+        scoringResults.order().forEach(totem -> {
+            Integer score = scoringResults.playerPointDTOS().stream()
+                    .filter(playerPoint -> sameTotem(playerPoint.totem(), totem))
+                    .map(PlayerPointDTO::newPrestigePoint)
+                    .findFirst()
+                    .orElse(0);
+
+            CLIConsole.println("- " + totem.getPlayerName() + ": " + score + " PP");
+        });
+
+        CLIConsole.println("Ranking: " +
+                scoringResults.order().stream()
+                        .map(TotemDTO::getPlayerName)
+                        .toList()
+        );
+    }
+
+    private boolean sameTotem(TotemDTO a, TotemDTO b) {
+        return a != null
+                && b != null
+                && a.getColorType() != null
+                && a.getColorType().equals(b.getColorType());
     }
 
     @Override

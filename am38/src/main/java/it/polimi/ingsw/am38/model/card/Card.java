@@ -21,23 +21,17 @@ public abstract class Card{
         return cardId;
     }
 
-    protected Map<String, Object> buildAttributesMap(){
-        Map<String, Object> attributes = new LinkedHashMap<>();
-        attributes.put("Era", era);
-        return attributes;
-    }
-
     //Logical equality between cards: same class and same identifying attributes
     public final boolean equals(Object object) {
         if(this == object) return true;
         if(object == null || getClass() != object.getClass()) return false;
         Card other = (Card) object;
-        return Objects.equals(this.buildAttributesMap(), other.buildAttributesMap());
+        return Objects.equals(this.cardId, other.cardId);
     }
 
     @Override
     public final int hashCode() {
-        return Objects.hash(getClass(), buildAttributesMap());
+        return Objects.hash(CardId.class, this.cardId);
     }
 
     public abstract void acceptCardParser(ICardVisitor visitor);

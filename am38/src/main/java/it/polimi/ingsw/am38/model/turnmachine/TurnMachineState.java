@@ -29,8 +29,6 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
     CHOOSE_ACTION {
         @Override
         public void setPosition(ITurnMachineNextStateSetter ctx, Totem totem, Integer position) {
-            reconnectPlayers(ctx.getPendingTotems(), ctx);
-
             ctx.getGameState().notifySetPosition(totem, position);
 
             if (!ctx.getGameState().validRemainingPlayer()) {
@@ -38,23 +36,13 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
             }
         }
 
-        private void reconnectPlayers(List<Totem> totems, ITurnMachineNextStateSetter ctx) {
-            if (totems == null || totems.isEmpty()) return;
-
-            for (Totem totem : totems) {
-                ctx.getGameState().notifyReconnection(totem);
-            }
-            totems.clear();
-        }
-
         @Override
         public void transitionToNextState(ITurnMachineNextStateSetter ctx) {
             ctx.setState(PLAYER_TURN);
         }
 
-
         @Override
-        public boolean isAutomatic(){
+        public boolean isAutomatic() {
             return false;
         }
     },
@@ -102,11 +90,17 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
         public void transitionToNextState(ITurnMachineNextStateSetter ctx) {
             ctx.getGameState().notifyEndRound();
 
-            System.out.println(ctx.getGameState().getCurrentRound());
-
             if (ctx.getGameState().getCurrentRound() == 10) {
                 ctx.setState(END_GAME);
             } else {
+
+                if(!ctx.getPendingTotems().isEmpty()){
+                    for(Totem totem : ctx.getPendingTotems()){
+                        ctx.getGameState().notifyReconnection(totem);
+                    }
+                }
+
+                ctx.getPendingTotems().clear();
                 ctx.setState(CHOOSE_ACTION);
             }
         }

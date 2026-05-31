@@ -134,9 +134,6 @@ public class BoardGameController {
         List<CardDTO> buildings = new ArrayList<>();
 
         for (SelectedCard c : selectedQueue) {
-
-            // 👉 qui devi distinguere tipo carta
-            // se hai metodo tipo: isBuilding()
             if (isBuilding(c.getCardId())) {
                 buildings.add(new CardDTO(c.getCardId()));
             } else {
@@ -147,7 +144,6 @@ public class BoardGameController {
         server.chooseCard(characters, buildings);
     }
 
-    // ⚠️ IMPLEMENTA in base al tuo model
     private boolean isBuilding(CardId cardId) {
         return CardId.isBuilding(cardId);
     }
@@ -178,8 +174,6 @@ public class BoardGameController {
     // =========================
     public void handleConfirm() {
 
-        guiContext.setState(GuiState.WAITING_FOR_SERVER);
-
         if (guiContext.getGuiState() == GuiState.CHOOSING_POSITION) {
             server.setPosition(selectedPosition.get());
         }
@@ -187,6 +181,8 @@ public class BoardGameController {
         if (guiContext.getGuiState() == GuiState.CHOOSING_CARD) {
             sendSelectedCards();
         }
+
+        guiContext.setState(GuiState.WAITING_FOR_SERVER);
 
         // reset totale
         selectedQueue.clear();

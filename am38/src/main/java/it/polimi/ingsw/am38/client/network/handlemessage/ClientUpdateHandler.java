@@ -32,6 +32,7 @@ public class ClientUpdateHandler implements Runnable {
         this.heartbeatManager = heartbeatManager;
         this.messageMethodMap = new HashMap<>();
 
+        register(PlayerReconnectedUpdate.class, this::handle);
         register(NewPlayerConnectedUpdate.class, this::handle);
         register(GameLobbyListUpdate.class, this::handle);
         register(ChooseCardUpdate.class, this::handle);
@@ -48,9 +49,9 @@ public class ClientUpdateHandler implements Runnable {
         register(Pong.class, this::handle);
         register(EventEffectUpdate.class, this::handle);
         register(DatabaseScoringUpdate.class,this::handle);
-        register(PlayerReconnectedUpdate.class, this::handle);
         register(PlayerDisconnectedUpdate.class, this::handle);
         register(QuitFromLobbyUpdate.class, this::handle);
+        register(ReconnectionWaitingUpdate.class, this::handle);
     }
 
     private <T extends ServerMessage> void register(Class<T> clazz, HandleUpdateMessageMethod<T> handler) {
@@ -114,6 +115,11 @@ public class ClientUpdateHandler implements Runnable {
     private void handle(AcceptedConnectionUpdate update) {
         heartbeatManager.start();
         view.onAcceptedConnection(update.getTotem());
+    }
+
+    private void handle(ReconnectionWaitingUpdate update){
+        heartbeatManager.start();
+        view.onReconnectionWaiting();
     }
 
     private void handle(StartGameUpdate update) {

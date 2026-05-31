@@ -14,13 +14,4 @@ public class Artist extends Characters {
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
         playerHand.getScoringTable().incrementCharacters(CharacterType.ARTIST);
     }
-
-    @Override
-    protected Map<String, Object> buildAttributesMap() {
-        Map<String, Object> attributes = super.buildAttributesMap();
-
-        attributes.put("CharacterType", CharacterType.ARTIST);
-
-        return attributes;
-    }
 }

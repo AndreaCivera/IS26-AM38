@@ -1,0 +1,235 @@
+/* --- TITOLO PRINCIPALE DELLA SCHERMATA --- */
+.lobby-title {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-background-color: black; /* Il riquadro nero */
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-width: 2;
+    -fx-padding: 10 30 10 30;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.7), 8, 0, 0, 4);
+}
+
+/* --- TITOLO DENTRO IL FORM DI CREAZIONE --- */
+.lobby-form-title {
+    -fx-font-size: 20px; /* Più piccolo rispetto al principale */
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffffff; /* Bianco gesso per contrastare con la card scura */
+    -fx-padding: 0 0 10 0;
+
+    /* Un'ombra leggera sul testo per migliorarne la leggibilità */
+    -fx-effect: dropshadow(one-pass-box, rgba(0, 0, 0, 0.8), 3, 0, 0, 1);
+}
+
+/* --- SCROLLPANE E BARRA DI SCORRIMENTO --- */
+.lobby-scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+}
+.lobby-scroll-pane .viewport {
+    -fx-background-color: transparent;
+}
+.lobby-scroll-pane .thumb {
+    -fx-background-color: rgba(161, 50, 43, 0.7); /* Rosso ruggine semi-trasparente */
+    -fx-background-radius: 5;
+}
+
+/* --- RIGHE DELLA LISTA (Sfondo semi-trasparente per vedere la roccia) --- */
+.lobby-row {
+    -fx-background-color: rgba(30, 30, 35, 0.8); /* Grigio roccia scuro traslucido */
+    -fx-background-radius: 15;
+    -fx-border-color: #8c2a26; /* Rosso ruggine per il bordo */
+    -fx-border-width: 2;
+    -fx-border-radius: 15;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.6), 10, 0, 0, 4);
+}
+
+.lobby-row:hover {
+    -fx-background-color: rgba(45, 45, 50, 0.9);
+    -fx-border-color: #e8b953; /* Diventa ocra al passaggio del mouse */
+    -fx-scale-x: 1.015;
+    -fx-scale-y: 1.015;
+    -fx-effect: dropshadow(three-pass-box, rgba(232, 185, 83, 0.25), 12, 0, 0, 0);
+}
+
+/* TESTI RIGHE */
+.lobby-name-label {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffffff; /* Bianco gesso */
+}
+
+.lobby-players-label {
+    -fx-font-size: 14px;
+    -fx-text-fill: #cccccc;
+}
+
+.no-games-label {
+    -fx-font-size: 18px;
+    -fx-font-style: italic;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 40;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.6), 4, 0, 0, 2);
+}
+
+/* --- BOTTONI GENERALI --- */
+.button {
+    -fx-cursor: hand;
+}
+
+/* BOTTONE "ENTER" (Rosso Ruggine) */
+.btn-join {
+    -fx-background-color: linear-gradient(to bottom, #a1322b, #731e18);
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-background-radius: 10;
+    -fx-border-color: #4a110d;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.5), 6, 0, 0, 2);
+}
+
+.btn-join:hover {
+    -fx-background-color: linear-gradient(to bottom, #bf3f36, #8c2720);
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+    -fx-effect: dropshadow(three-pass-box, rgba(161, 50, 43, 0.5), 10, 0, 0, 4);
+}
+
+.btn-join:pressed {
+    -fx-background-color: linear-gradient(to bottom, #591612, #3b0e0b);
+    -fx-scale-x: 0.97;
+    -fx-scale-y: 0.97;
+}
+
+/* BOTTONE "CREATE" (Giallo Ocra) - Sostituisce il verde per abbinarsi all'immagine */
+.btn-create {
+    -fx-background-color: linear-gradient(to bottom, #d69c3a, #ad7a26);
+    -fx-text-fill: #2b1f0d; /* Testo scuro per alto contrasto */
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-background-radius: 10;
+    -fx-border-color: #5c4114;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.4), 6, 0, 0, 2);
+}
+
+.btn-create:hover {
+    -fx-background-color: linear-gradient(to bottom, #edb047, #c78d2e);
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+    -fx-effect: dropshadow(three-pass-box, rgba(214, 156, 58, 0.5), 10, 0, 0, 4);
+}
+
+.btn-create:pressed {
+    -fx-background-color: linear-gradient(to bottom, #8a6019, #5e410f);
+    -fx-scale-x: 0.97;
+    -fx-scale-y: 0.97;
+}
+
+/* BOTTONI DI SISTEMA (Bottom) - Colore "Roccia" per non distrarre */
+.btn-system {
+    -fx-background-color: rgba(40, 43, 45, 0.85); /* Grigio scuro trasparente */
+    -fx-text-fill: #e8b953;
+    -fx-font-weight: bold;
+    -fx-font-size: 15px;
+    -fx-background-radius: 12;
+    -fx-border-color: #8c2a26;
+    -fx-border-radius: 12;
+    -fx-border-width: 1.5;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.5), 5, 0, 0, 2);
+}
+
+.btn-system:hover {
+    -fx-background-color: rgba(161, 50, 43, 0.9); /* Diventa rosso al passaggio */
+    -fx-text-fill: white;
+    -fx-border-color: #e8b953;
+    -fx-scale-x: 1.04;
+    -fx-scale-y: 1.04;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.5), 8, 0, 0, 4);
+}
+
+.btn-system:pressed {
+    -fx-background-color: rgba(20, 20, 25, 0.9);
+    -fx-scale-x: 0.96;
+    -fx-scale-y: 0.96;
+}
+
+/* --- CLASSI PER IL FORM DI CREAZIONE (DA AGGIUNGERE AL TUO CODICE JAVA) --- */
+.lobby-card {
+    -fx-background-color: rgba(30, 30, 35, 0.85);
+    -fx-background-radius: 15;
+    -fx-border-color: #8c2a26; /* Bordo ocra */
+    -fx-border-width: 2;
+    -fx-border-radius: 15;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.7), 10, 0, 0, 4);
+}
+
+.lobby-textfield {
+    -fx-background-color: rgba(255, 255, 255, 0.15); /* Scuro ma scrivibile */
+    -fx-text-fill: white;
+    -fx-prompt-text-fill: #aaaaaa;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: #8c2a26;
+    -fx-padding: 8;
+}
+
+.lobby-textfield:focused {
+    -fx-background-color: rgba(255, 255, 255, 0.25);
+    -fx-border-color: #e8b953;
+}
+
+/* --- LABEL INFORMATIVA NEL FORM DI RICONNESSIONE --- */
+.reconnect-info-label {
+    -fx-font-size: 12px;
+    -fx-font-style: italic;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-text-alignment: center;
+    -fx-alignment: center;
+    -fx-padding: 4 6 4 6;
+    -fx-effect: dropshadow(one-pass-box, rgba(0, 0, 0, 0.8), 2, 0, 0, 1);
+}
+
+/* --- LABEL ERRORE NEL FORM DI RICONNESSIONE / CREAZIONE --- */
+.form-error-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ff5b5b;
+    -fx-text-alignment: center;
+    -fx-alignment: center;
+    -fx-padding: 2 4 2 4;
+}
+
+/* --- COMBOBOX DEL FORM RICONNESSIONE --- */
+.lobby-combobox {
+    -fx-background-color: rgba(255, 255, 255, 0.15);
+    -fx-prompt-text-fill: #aaaaaa;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: #8c2a26;
+    -fx-padding: 4;
+}
+
+.lobby-combobox:focused {
+    -fx-background-color: rgba(255, 255, 255, 0.25);
+    -fx-border-color: #e8b953;
+}
+
+.lobby-combobox .list-cell {
+    -fx-text-fill: white;
+    -fx-background-color: transparent;
+}
+
+.lobby-combobox .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.lobby-combobox .arrow {
+    -fx-background-color: white;
+}

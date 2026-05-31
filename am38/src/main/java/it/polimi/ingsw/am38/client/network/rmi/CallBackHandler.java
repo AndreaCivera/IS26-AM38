@@ -137,4 +137,9 @@ public class CallBackHandler extends UnicastRemoteObject implements Callback {
         queue.enqueue(new QuitFromLobbyUpdate());
     }
 
+    @Override
+    public void onReconnectionWaiting(){
+        queue.enqueue(new ReconnectionWaitingUpdate());
+    }
+
 }

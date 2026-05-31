@@ -16,17 +16,6 @@ public class Builder extends Characters {
     }
 
     @Override
-    protected Map<String, Object> buildAttributesMap() {
-        Map<String, Object> attributes = super.buildAttributesMap();
-
-        attributes.put("CharacterType", CharacterType.BUILDER);
-        attributes.put("buildingDiscountPoints", buildingDiscountPoints.getValue());
-        attributes.put("prestigePointBonus", prestigePointBonus.getValue());
-
-        return attributes;
-    }
-
-    @Override
     public void onDrawFromCardOnBoard(PlayerHand playerHand) {
         ScoringTable scoringTable = playerHand.getScoringTable();
         ModifierTable modifierTable = playerHand.getModifierTable();

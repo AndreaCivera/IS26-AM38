@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.model.API;
 import it.polimi.ingsw.am38.DTO.*;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 
@@ -19,4 +20,5 @@ public interface IVirtualView {
     void updatePlayerReconnected(TotemDTO totemDTO);
     void updateEventApplied(List<EventEffect> eventEffects, CardDTO event);
     void updateDatabaseScoring(List<GameResultEntry> scoringResults);
+    void activateReconnectedPlayer(Totem totem);
 }

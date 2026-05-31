@@ -11,9 +11,7 @@ import javafx.scene.control.ContentDisplay;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.Pane;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Ellipse;
@@ -54,12 +52,12 @@ public class MainMenuView implements GameView {
 
         // Usiamo il nuovo metodo d'appoggio per creare i bottoni con l'immagine
         Button playBtn = createImageButton("PLAY", () -> controller.handlePlay());
-        Button settingsBtn = createImageButton("SETTINGS", () -> controller.handleSettings());
         Button creditsBtn = createImageButton("CREDITS", () -> controller.handleCredits());
 
-        btnBox.getChildren().addAll(playBtn, settingsBtn, creditsBtn);
+        btnBox.getChildren().addAll(playBtn, creditsBtn);
 
-        root.getChildren().addAll(background,/* light,*/ particles, btnBox);
+        setBackgroundImage();
+        root.getChildren().addAll(/* background,light,*/ particles, btnBox);
 
         root.getStylesheets().add(getClass().getResource(
                 "/it/polimi/ingsw/am38/styles/MainMenuStyle.css"
@@ -68,6 +66,35 @@ public class MainMenuView implements GameView {
         // Applica l'effetto dopo che il Costruttore ha mostrato la view
         Platform.runLater(() -> playIntro(btnBox));
     }
+
+    private void setBackgroundImage() {
+        Image bgImage = new Image(
+                getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoMenu.png")
+        );
+
+        // Imposta le dimensioni in modo che l'immagine copra tutto lo spazio
+        // mantenendo le proporzioni (tagliando le parti eccedenti se necessario)
+        BackgroundSize backgroundSize = new BackgroundSize(
+                BackgroundSize.AUTO,
+                BackgroundSize.AUTO,
+                false,
+                false,
+                true,  // contain = true se vuoi che l'immagine stia tutta dentro
+                true   // cover = true se vuoi che l'immagine riempia tutto lo spazio
+        );
+
+        BackgroundImage backgroundImage = new BackgroundImage(
+                bgImage,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundPosition.CENTER,
+                backgroundSize
+        );
+
+        root.setBackground(new Background(backgroundImage));
+    }
+
+
 
     /**
      * Metodo d'appoggio per creare un bottone con immagine di sfondo fissa.
@@ -115,9 +142,10 @@ public class MainMenuView implements GameView {
                         "/it/polimi/ingsw/am38/backgrounds/sfondoMenu.png")
                 )
         );
-        bg.setPreserveRatio(false);
-        bg.fitWidthProperty().bind(root.widthProperty());
-        bg.fitHeightProperty().bind(root.heightProperty());
+        bg.setStyle("""
+           background-size: contain;
+           background-position: center;
+        """);
         return bg;
     }
 

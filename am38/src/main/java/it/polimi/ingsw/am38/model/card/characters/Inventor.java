@@ -24,14 +24,4 @@ public class Inventor extends Characters {
         scoringTable.incrementCharacters(CharacterType.INVENTOR);
         scoringTable.incrementInventions(inventionSymbol);
     }
-
-    @Override
-    protected Map<String, Object> buildAttributesMap() {
-        Map<String, Object> attributes = super.buildAttributesMap();
-
-        attributes.put("CharacterType", CharacterType.INVENTOR);
-        attributes.put("inventionSymbol",inventionSymbol);
-
-        return attributes;
-    }
 }
