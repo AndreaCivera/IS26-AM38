@@ -183,7 +183,7 @@ public class TCPConnection implements IConnection {
 
     @Override
     public void updatePlayerActivated(GameStateDTO gameStateDTO, Totem totem){
-        ReconnectionWaitingUpdate update = new ReconnectionWaitingUpdate();
+        ReconnectionAcceptedUpdate update = new ReconnectionAcceptedUpdate(totem, gameStateDTO);
         String json = ServerUpdateMapper.convertServerMessage(update);
         out.println(json);
         out.flush();
