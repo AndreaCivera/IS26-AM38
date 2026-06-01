@@ -31,6 +31,7 @@ public interface IConnection {
 
     void updatePlayerReconnected(TotemDTO totemDTO);
     void updatePlayerDisconnected(TotemDTO totemDTO, GamePhase currentGamePhase);
+    void updatePlayerActivated(GameStateDTO gameStateDTO, Totem totem);
 
     Boolean isClosed();
     void close();

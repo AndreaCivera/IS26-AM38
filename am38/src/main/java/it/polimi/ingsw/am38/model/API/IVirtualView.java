@@ -17,8 +17,6 @@ public interface IVirtualView {
     void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList, Integer newFoodPoints, Integer newPrestigePoints);
     void updateGameException(GameException gameException);
     void updatePlayerDisconnected(TotemDTO totemDTO, GamePhase gamePhase);
-    void updatePlayerReconnected(TotemDTO totemDTO);
     void updateEventApplied(List<EventEffect> eventEffects, CardDTO event);
-    void updateDatabaseScoring(List<GameResultEntry> scoringResults);
-    void activateReconnectedPlayer(Totem totem);
+    void activateReconnectedPlayer(Totem totem, GameStateDTO gameStateDTO);
 }

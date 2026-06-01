@@ -300,6 +300,11 @@ class EventObserverTest {
         }
 
         @Override
+        public void activateReconnectedPlayer(Totem totem, GameStateDTO gameStateDTO) {
+
+        }
+
+        @Override
         public void updateStartGame(GameStateDTO gameStateDTO) {
         }
 
@@ -330,12 +335,5 @@ class EventObserverTest {
         public void updatePlayerDisconnected(TotemDTO totemDTO, GamePhase gamePhase) {
         }
 
-        @Override
-        public void updatePlayerReconnected(TotemDTO totemDTO) {
-        }
-
-        @Override
-        public void updateDatabaseScoring(List<GameResultEntry> scoringResults) {
-        }
     }
 }

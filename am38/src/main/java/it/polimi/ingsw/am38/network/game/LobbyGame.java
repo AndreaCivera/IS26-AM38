@@ -332,28 +332,6 @@ public class LobbyGame implements Runnable {
         // rimuovi dal manager
         lobbyGameManager.removeLobby(gameParameters);
     }
-    public void onSocketPlayerReconnected(
-            Totem totem,
-            SocketClientHandler socketClientHandler
-    ) throws ConnectionException {
-
-        TCPConnection newConnection = new TCPConnection(
-                socketClientHandler.getSocket(),
-                socketClientHandler.getOut()
-        );
-
-        onPlayerReconnected(totem, newConnection);
-    }
-
-    public void onRmiPlayerReconnected(
-            Totem totem,
-            Callback callback
-    ) throws ConnectionException {
-
-        RMIConnection newConnection = new RMIConnection(callback);
-
-        onPlayerReconnected(totem, newConnection);
-    }
 
     public void onPlayerReconnected(Totem totem, IConnection newConnection) throws ConnectionException {
         PlayerSession session = sessionManager.getPlayerSession(totem);
@@ -368,20 +346,6 @@ public class LobbyGame implements Runnable {
         boolean shouldNotifyTurnMachine = false;
 
         synchronized (session) {
-
-            /*
-             * Caso normale:
-             * - disconnected == true  -> player era disconnesso e ora rientra
-             *
-             * Caso tollerato:
-             * - disconnected == false && reconnectionPending == true
-             *   significa che aveva già fatto reconnect tecnico ma non è ancora stato attivato.
-             *   In questo caso aggiorniamo comunque la connessione.
-             *
-             * Caso NON valido:
-             * - disconnected == false && reconnectionPending == false
-             *   significa che il player è già attivo.
-             */
             if (!session.isDisconnected() && !session.isReconnectionPending()) {
                 throw new ConnectionException(
                         "Player already connected",
@@ -392,27 +356,11 @@ public class LobbyGame implements Runnable {
             if (gameStarted) {
                 boolean wasAlreadyPending = session.isReconnectionPending();
 
-                /*
-                 * Reconnect tecnico:
-                 * - aggiorna la connessione
-                 * - disconnected = false
-                 * - reconnectionPending = true
-                 * - PlayerState = WAITING_RECONNECTION
-                 *
-                 * Il player NON riceve ancora broadcast normali.
-                 */
                 session.beginReconnectionPending(newConnection);
 
-                /*
-                 * Evita di mettere duplicati nella queue se il player
-                 * fa reconnect più volte mentre è già pending.
-                 */
                 shouldNotifyTurnMachine = !wasAlreadyPending;
 
             } else {
-                /*
-                 * Se la partita non è iniziata, puoi riattivarlo subito in lobby.
-                 */
                 session.setConnection(newConnection);
                 session.setDisconnected(false);
                 session.setReconnectionPending(false);

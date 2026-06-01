@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.client.view.cli;
 
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
+import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.view.ClientFrontend;
 import it.polimi.ingsw.am38.client.view.cli.output.CliPrinter;
@@ -452,8 +453,64 @@ public class CliFrontend implements ClientFrontend {
     @Override
     public void onResetAfterDisconnection() {
         cliContext.setState(CliState.MAIN_MENU);
-
         outPrinter.onResetAfterDisconnection();
+    }
+
+    @Override
+    public void onPlayerReconnectionAccepted(Totem reconnectedTotem, VirtualGameState gameState) {
+        cliContext.setVirtualGameState(gameState);
+
+        outPrinter.onPlayerReconnected(DTOVirtualMapper.convertTo(new TotemDTO(reconnectedTotem)));
+
+        List<VirtualTotem> order = gameState.getTotemsOrder();
+
+        if (order == null || order.isEmpty()) {
+
+            cliContext.setState(CliState.WAITING_TURN);
+            return;
+        }
+
+        System.out.println("\nTurn order:");
+
+        for (int i = 0; i < order.size(); i++) {
+
+            VirtualTotem totem = order.get(i);
+
+            StringBuilder line = new StringBuilder();
+
+            line.append(i + 1)
+                    .append(") ")
+                    .append(totem.getPlayerName());
+
+            if (totem.compare(cliContext.getTotem())) {
+                line.append(" (you)");
+            }
+
+            if (i == 0) {
+                line.append(" [first]");
+            }
+
+            System.out.println(line);
+        }
+
+        VirtualTotem firstTotem = order.get(0);
+
+        if (firstTotem.compare(cliContext.getTotem())) {
+
+            System.out.println(
+                    "\nYou are the first player. Choose your starting position."
+            );
+
+            cliContext.setState(CliState.CHOOSING_POSITION);
+
+        } else {
+
+            System.out.println(
+                    "\nWaiting for other players to choose their position."
+            );
+
+            cliContext.setState(CliState.WAITING_TURN);
+        }
     }
 
     @Override

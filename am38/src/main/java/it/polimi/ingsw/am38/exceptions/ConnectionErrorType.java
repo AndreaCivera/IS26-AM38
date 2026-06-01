@@ -8,5 +8,6 @@ public enum ConnectionErrorType {
     LOBBY_FULL,
     GAME_LOBBY_NOT_FOUND,
     RECONNECTION_FAILED,
-    QUIT_INVALID
+    QUIT_INVALID,
+    DB_CONNECTION_FAILURE
 }

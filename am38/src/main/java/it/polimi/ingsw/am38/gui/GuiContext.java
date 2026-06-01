@@ -164,7 +164,7 @@ public class GuiContext extends ClientSessionContext {
     }
 
     // =========================
-    // ✅ UTILITY
+    // UTILITY
     // =========================
     public boolean isMyTotem(VirtualTotem vt) {
         if (vt == null || getTotem() == null) return false;

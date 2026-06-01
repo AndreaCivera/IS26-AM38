@@ -294,7 +294,7 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onDatabaseScoring(List<GameResultEntry> scoringResults) {
-
+        //Todo
     }
 
     @Override
@@ -411,6 +411,11 @@ public class GuiFrontend implements ClientFrontend {
             guiContext.setState(GuiState.MAIN_MENU);
             guiRouter.navigateTo(Screen.MAIN_MENU);
         });
+    }
+
+    @Override
+    public void onPlayerReconnectionAccepted(Totem totem, VirtualGameState gameState) {
+
     }
 
     @Override

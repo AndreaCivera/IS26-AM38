@@ -28,7 +28,6 @@ public class GameResultEntry {
         this.playedAt = (playedAt != null) ? playedAt : LocalDateTime.now();
     }
 
-    // ✅ Costruttore "normale" (come avevi prima)
     public GameResultEntry(String nickname, int score, int numPlayers) {
         this.nickname = nickname;
         this.score = score;

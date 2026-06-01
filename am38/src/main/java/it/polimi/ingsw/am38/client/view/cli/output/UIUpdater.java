@@ -53,4 +53,6 @@ public interface UIUpdater {
     void onDatabaseScoring(List<GameResultEntry> scoringResults);
 
     void onResetAfterDisconnection();
+
+    void onBackToMenu();
 }

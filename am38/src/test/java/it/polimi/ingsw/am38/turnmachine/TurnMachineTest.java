@@ -55,16 +55,15 @@ public class TurnMachineTest {
         @Override
         public void updatePlayerDisconnected(TotemDTO t, GamePhase gamePhase) {}
 
-        @Override
-        public void updatePlayerReconnected(TotemDTO t) {
-            reconnectionCalled = true;
-        }
 
         @Override
         public void updateEventApplied(List<EventEffect> e, CardDTO c) {}
 
         @Override
-        public void updateDatabaseScoring(List<GameResultEntry> scoringResults) {}
+        public void activateReconnectedPlayer(Totem totem, GameStateDTO gameStateDTO) {
+
+        }
+
     }
 
     /**

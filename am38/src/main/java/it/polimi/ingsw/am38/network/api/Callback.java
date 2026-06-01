@@ -37,4 +37,5 @@ public interface Callback extends Remote {
     void onError(GameException error)throws RemoteException;
     void onError(ConnectionException error) throws RemoteException;
     void onQuitGame() throws RemoteException;
+    void onPlayerActivated(Totem totem, GameStateDTO gameStateDTO) throws RemoteException;
 }

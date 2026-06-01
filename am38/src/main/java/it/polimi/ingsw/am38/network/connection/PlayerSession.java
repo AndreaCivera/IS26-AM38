@@ -251,6 +251,8 @@ public class PlayerSession {
             return;
         }
 
+        System.out.println("Activating Player");
+
         this.reconnectionPending = false;
         this.playerState = PlayerState.IN_GAME;
 

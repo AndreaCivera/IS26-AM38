@@ -22,7 +22,6 @@ import java.util.List;
 public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
 
     private final SessionManager sessionManager;
-    private final ObjectMapper objectMapper = new ObjectMapper();
 
     public ConnectionBroadcaster(SessionManager sessionManager) {
         this.sessionManager = sessionManager;
@@ -136,11 +135,32 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
         });
     }
 
-    @Override
-    public void updatePlayerReconnected(TotemDTO totemDTO) {
-        broadcast(conn -> {
-            conn.updatePlayerReconnected(totemDTO);
-        });
+    private void updatePlayerReconnected(Totem totem, GameStateDTO gameStateDTO) {
+        for (PlayerSession session : sessionManager.getAllSessions()) {
+
+            if (session == null) {
+                continue;
+            }
+
+            if (!session.canReceiveGameUpdates()) {
+                continue;
+            }
+
+            IConnection conn = session.getConnection();
+
+            try {
+                if(session.getTotem().equals(totem)) {
+                    conn.updatePlayerActivated(gameStateDTO, totem);
+                }
+                else{
+                    conn.updatePlayerReconnected(new  TotemDTO(totem));
+                }
+                session.markServerCallSuccess();
+            } catch (Exception e) {
+                System.out.println("[Broadcast ERROR] " + e.getMessage());
+                session.setDisconnected(true);
+            }
+        }
     }
 
     @Override
@@ -150,15 +170,9 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
     }
 
     @Override
-    public void updateDatabaseScoring(List<GameResultEntry> scoringResults) {
-        broadcast(conn -> {
-            conn.updateScoringDatabase(scoringResults);
-        });
-    }
-
-    @Override
-    public void activateReconnectedPlayer(Totem totem) {
+    public void activateReconnectedPlayer(Totem totem, GameStateDTO gameStateDTO) {
         if (totem == null) {
+            System.out.println(totem);
             return;
         }
 
@@ -181,7 +195,7 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
 
         }
 
-        updatePlayerReconnected(new TotemDTO( totem));
+        updatePlayerReconnected(totem, gameStateDTO);
     }
 }
 

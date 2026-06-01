@@ -31,6 +31,11 @@ public class CommandParser {
             case "me", "player", "tribe" -> parsePlayer(tokens);
             case "position", "pos" -> parsePosition(tokens);
             case "pick" -> parsePick(tokens);
+
+            case "menu", "back", "mainmenu" -> parseBackMenu(tokens);
+
+            case "scoring", "dbscore", "ranking", "leaderboard" -> parseDBScoring(tokens);
+
             case "quit", "exit", "q" -> parseQuit(tokens);
             case "reconnect", "rec" -> parseReconnect(tokens);
             case "disconnect", "d" -> parseDisconnect(tokens);
@@ -220,6 +225,34 @@ public class CommandParser {
             return new InvalidCommand("Usage: disconnect");
         }
         return new DisconnectCommand();
+    }
+
+    private ParsedCommand parseDBScoring(String[] tokens) {
+        if (tokens.length != 2) {
+            return new InvalidCommand("Usage: scoring <numOfPlayers>");
+        }
+
+        int numOfPlayers;
+
+        try {
+            numOfPlayers = Integer.parseInt(tokens[1]);
+        } catch (NumberFormatException e) {
+            return new InvalidCommand("Invalid number of players: " + tokens[1]);
+        }
+
+        if (numOfPlayers < 2 || numOfPlayers > 5) {
+            return new InvalidCommand("The number of players must be between 2 and 5");
+        }
+
+        return new DBScoringCommand(numOfPlayers);
+    }
+
+    private ParsedCommand parseBackMenu(String[] tokens) {
+        if (tokens.length != 1) {
+            return new InvalidCommand("Usage: menu");
+        }
+
+        return new BackMenuCommand();
     }
 }
 

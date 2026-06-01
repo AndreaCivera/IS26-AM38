@@ -234,4 +234,15 @@ public class RMIConnection implements IConnection {
             }
         });
     }
+
+    @Override
+    public void updatePlayerActivated(GameStateDTO gameStateDTO, Totem totem){
+        safeCall(() -> {
+            try {
+                callback.onPlayerActivated(totem, gameStateDTO);
+            } catch (RemoteException e) {
+                throw new RuntimeException(e);
+            }
+        });
+    }
 }

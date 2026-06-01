@@ -30,4 +30,6 @@ public interface IConnectionToServer extends PingAction {
     void showPlayersInLobby();
 
     void disconnectFromPlay();
+
+    void showLeaderBoard(Integer numOfPlayer);
 }

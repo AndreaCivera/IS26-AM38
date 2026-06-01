@@ -134,6 +134,9 @@ public class TCPConnection implements IConnection {
     public void updatePlayerReconnected(TotemDTO totemDTO) {
         PlayerReconnectedUpdate playerReconnectedUpdate = new PlayerReconnectedUpdate(totemDTO);
         String json = ServerUpdateMapper.convertServerMessage(playerReconnectedUpdate);
+
+        System.out.println(json);
+
         out.println(json);
         out.flush();
     }
@@ -174,6 +177,14 @@ public class TCPConnection implements IConnection {
     public void updatePong(){
         Pong pong = new Pong();
         String json = ServerUpdateMapper.convertServerMessage(pong);
+        out.println(json);
+        out.flush();
+    }
+
+    @Override
+    public void updatePlayerActivated(GameStateDTO gameStateDTO, Totem totem){
+        ReconnectionWaitingUpdate update = new ReconnectionWaitingUpdate();
+        String json = ServerUpdateMapper.convertServerMessage(update);
         out.println(json);
         out.flush();
     }

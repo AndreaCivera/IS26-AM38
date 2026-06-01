@@ -189,7 +189,17 @@ public class RMIConnectionHandler implements IConnectionToServer {
         } catch (Exception e) {
             handleException(e);
         }
-
     }
 
+    @Override
+    public void showLeaderBoard(Integer numOfPlayer){
+        try {
+            safeRun(() -> {
+                server.handleDBScoring(numOfPlayer);
+                return null;
+            });
+        } catch (Exception e) {
+            handleException(e);
+        }
+    }
 }

@@ -103,7 +103,12 @@ public class SocketConnectionHandler implements IConnectionToServer {
 
     @Override
     public void disconnectFromPlay(){
-    send(new QuitFromGameMessage());
+        send(new QuitFromGameMessage());
+    }
+
+    @Override
+    public void showLeaderBoard(Integer numOfPlayer){
+        send(new DBScoringMessage(numOfPlayer));
     }
 
 }

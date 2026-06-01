@@ -9,9 +9,9 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public class ClientSessionContext implements ClientStateView {
 
-    private final AtomicReference<VirtualGameState> virtualGameState = new AtomicReference<>();
-    private final AtomicReference<Totem> totem = new AtomicReference<>();
-    private final AtomicReference<String> gameName = new AtomicReference<>();
+    private AtomicReference<VirtualGameState> virtualGameState = new AtomicReference<>();
+    private AtomicReference<Totem> totem = new AtomicReference<>();
+    private AtomicReference<String> gameName = new AtomicReference<>();
     private final AtomicBoolean running = new AtomicBoolean(true);
 
     public Totem getTotem() {
@@ -52,5 +52,11 @@ public class ClientSessionContext implements ClientStateView {
 
     public void setRunning(boolean running) {
         this.running.set(running);
+    }
+
+    public void refreshContext(){
+        totem = new AtomicReference<>();
+        virtualGameState = new AtomicReference<>();
+        gameName = new AtomicReference<>();
     }
 }

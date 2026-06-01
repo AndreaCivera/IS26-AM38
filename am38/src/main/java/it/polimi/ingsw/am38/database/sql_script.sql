@@ -17,7 +17,7 @@ INSERT INTO game_results (nickname, score, num_players) VALUES
 ('Marco', 150, 2),
 ('Tom', 25, 4),
 ('Giulia', 69, 3),
-('Tony', 99, 2),
+('Tony Pitony', 99, 2),
 ('Silviona', 66, 5),
 ('Davide', 37, 3),
 ('SirCivus', 90, 4),

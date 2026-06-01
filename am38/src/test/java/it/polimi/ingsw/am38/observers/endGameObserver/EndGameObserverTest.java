@@ -128,16 +128,14 @@ class EndGameObserverTest {
         public void updatePlayerDisconnected(TotemDTO totemDTO, GamePhase gamePhase) {
         }
 
-        @Override
-        public void updatePlayerReconnected(TotemDTO totemDTO) {
-        }
 
         @Override
         public void updateEventApplied(List<EventEffect> eventEffects, CardDTO event) {
         }
 
         @Override
-        public void updateDatabaseScoring(List<GameResultEntry> scoringResults) {
+        public void activateReconnectedPlayer(Totem totem, GameStateDTO gameStateDTO) {
+
         }
     }
 }

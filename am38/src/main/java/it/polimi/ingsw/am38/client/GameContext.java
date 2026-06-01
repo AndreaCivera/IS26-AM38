@@ -271,7 +271,28 @@ public class GameContext implements IView {
 
     @Override
     public void onPlayerReconnected(VirtualTotem totem) {
-        playerReconnected.add(totem);
+        virtualGameState.getTotemsOrder().add(totem);
+        frontend.onPlayerReconnected(totem);
+    }
+
+    @Override
+    public void onPlayerReconnectionAccepted(Totem totem,  VirtualGameState virtualGameState) {
+        this.virtualGameState = virtualGameState;
+        this.sessionContext.setTotem(totem);
+        this.sessionContext.setVirtualGameState(virtualGameState);
+
+        if (virtualGameState.getPlayerHands() != null) {
+            virtualGameState.setTotemsOrder(
+                    new LinkedList<>(
+                            virtualGameState.getPlayerHands()
+                                    .stream()
+                                    .map(VirtualPlayerHand::getTotem)
+                                    .toList()
+                    )
+            );
+        }
+
+        frontend.onPlayerReconnectionAccepted(totem,virtualGameState);
     }
 
     @Override

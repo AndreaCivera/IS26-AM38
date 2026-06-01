@@ -77,16 +77,15 @@ class GameStateTest {
             disconnectedCalled = true;
         }
 
-        @Override
-        public void updatePlayerReconnected(TotemDTO t) {
-            reconnectedCalled = true;
-        }
 
         @Override
         public void updateEventApplied(List<EventEffect> e, CardDTO c) {}
 
         @Override
-        public void updateDatabaseScoring(List<GameResultEntry> scoringResults) {}
+        public void activateReconnectedPlayer(Totem totem, GameStateDTO gameStateDTO) {
+
+        }
+
     }
 
     // =========================

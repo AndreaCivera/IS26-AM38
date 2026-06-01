@@ -99,26 +99,33 @@ public class CliController {
         handlers.put(ReconnectLastCommand.class, cmd -> handleReconnectLast());
 
         handlers.put(DisconnectCommand.class, cmd -> handleDisconnect());
+
+        handlers.put(BackMenuCommand.class, cmd -> {handleBackToMenu((BackMenuCommand) cmd);});
+
+        handlers.put(DBScoringCommand.class, cmd -> handleDBScoring((DBScoringCommand) cmd));
     }
 
     private void showHelp() {
         CLIConsole.println("""
-                help                                    show this help
-                games                                   show available games
-                create game <gameName> <numOfPlayers>   create a new game
-                select game <gameName>                  select a game to join
-                colors                                  show available colors
-                join <playerName> <color>               join a game
-                ready                                   mark yourself as ready
-                players                                 show other players in lobby
-                board                                   show board
-                player <playerName>                     show a player's tribe
-                position <cell>                         choose a BiddingTrail cell
-                pick <upper/lower> <n>                  pick a card
-                quit                                    exit
-                reconnect                               reconnect to game
-                disconnect                              disconnect from game and return to lobby
-                """);
+            help                                      show this help
+            games                                     show available games
+            create game <gameName> <numOfPlayers>     create a new game
+            select game <gameName>                    select a game to join
+            colors                                    show available colors
+            join <playerName> <color>                 join a game
+            ready                                     mark yourself as ready
+            players                                   show other players in lobby
+            board                                     show board
+            player <playerName>                       show a player's tribe
+            position <cell>                           choose a BiddingTrail cell
+            pick <upper/lower> <n>                    pick a card
+            scoring <numOfPlayers>                    show database leaderboard filtered by number of players
+            menu                                      return to main menu when allowed
+            quit                                      exit current game
+            reconnect                                 reconnect to last saved game
+            reconnect <gameName> <playerName>         reconnect to a specific saved game
+            disconnect                                disconnect from game and return to lobby
+            """);
     }
 
     private void handlePlaceTotem(PlaceTotemCommand cmd) {
@@ -356,5 +363,51 @@ public class CliController {
         connectionToServer.disconnectFromPlay();
     }
 
+    private void handleDBScoring(DBScoringCommand dbScoringCommand) {
+        if (cliContext.getState() != CliState.MAIN_MENU &&
+                cliContext.getState() != CliState.GAME_OVER) {
+            CLIConsole.error("You cannot request database scoring when you are in game.");
+            return;
+        }
 
+        if (dbScoringCommand.getNumOfPlayer() < 2 ||
+                dbScoringCommand.getNumOfPlayer() > 5) {
+            CLIConsole.error("No valid number of player given.");
+            return;
+        }
+
+        cliContext.setState(CliState.WAITING_SERVER);
+        connectionToServer.showLeaderBoard(dbScoringCommand.getNumOfPlayer());
+    }
+
+    private void handleBackToMenu(BackMenuCommand cmd) {
+        switch (cliContext.getState()) {
+
+            case GAME_OVER -> {
+                cliContext.setState(CliState.WAITING_SERVER);
+
+                if (cliContext.getVirtualGameState() == null) {
+                    CLIConsole.error("Game state not available.");
+                    return;
+                }
+
+                connectionToServer.showLeaderBoard(
+                        cliContext.getVirtualGameState().getPlayerHands().size()
+                );
+
+                cliContext.refreshContext();
+            }
+
+            case LOBBY, START_GAME -> {
+                cliContext.setState(CliState.WAITING_SERVER);
+                connectionToServer.disconnectFromPlay();
+
+                cliContext.refreshContext();
+            }
+
+            default -> {
+                CLIConsole.error("You cannot go back to menu now.");
+            }
+        }
+    }
 }

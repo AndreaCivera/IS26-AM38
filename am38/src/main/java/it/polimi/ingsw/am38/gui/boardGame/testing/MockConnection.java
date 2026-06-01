@@ -76,4 +76,9 @@ public class MockConnection implements IConnectionToServer {
     public void disconnectFromPlay() {
         System.out.println("[MOCK] disconnectFromPlay");
     }
+
+    @Override
+    public void showLeaderBoard(Integer numOfPlayer){
+
+    }
 }

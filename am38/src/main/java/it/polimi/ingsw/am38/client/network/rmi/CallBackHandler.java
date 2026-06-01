@@ -142,4 +142,8 @@ public class CallBackHandler extends UnicastRemoteObject implements Callback {
         queue.enqueue(new ReconnectionWaitingUpdate());
     }
 
+    @Override
+    public void onPlayerActivated(Totem totem, GameStateDTO gameStateDTO){
+        queue.enqueue(new ReconnectionAcceptedUpdate(totem, gameStateDTO));
+    }
 }

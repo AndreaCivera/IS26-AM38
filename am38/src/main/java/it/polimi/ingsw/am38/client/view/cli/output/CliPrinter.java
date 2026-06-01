@@ -154,6 +154,8 @@ public class CliPrinter implements UIUpdater {
                         .map(TotemDTO::getPlayerName)
                         .toList()
         );
+
+        CLIConsole.println("type menu to return to the main menu");
     }
 
     private boolean sameTotem(TotemDTO a, TotemDTO b) {
@@ -317,5 +319,10 @@ public class CliPrinter implements UIUpdater {
     @Override
     public void onResetAfterDisconnection(){
         CLIConsole.println("You've been disconnected from game");
+    }
+
+    @Override
+    public void onBackToMenu(){
+        CLIConsole.println("");
     }
 }

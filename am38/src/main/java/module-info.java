@@ -31,6 +31,7 @@ module it.polimi.ingsw.am38 {
     exports it.polimi.ingsw.am38.model.card;
     exports it.polimi.ingsw.am38.model.turnmachine;
     exports it.polimi.ingsw.am38.model.board.playerHand;
+    exports it.polimi.ingsw.am38.database;
 
     opens it.polimi.ingsw.am38.gui to javafx.fxml;
     opens it.polimi.ingsw.am38.gui.lobbydetails to javafx.fxml;
@@ -54,4 +55,5 @@ module it.polimi.ingsw.am38 {
     opens it.polimi.ingsw.am38.client.network.handlemessage to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.client.network.reconnection to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.client.network.ping to com.fasterxml.jackson.databind;
+    opens it.polimi.ingsw.am38.database to com.fasterxml.jackson.databind;
 }

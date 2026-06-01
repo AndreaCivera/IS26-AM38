@@ -1,6 +1,9 @@
 package it.polimi.ingsw.am38.network.server;
 
 import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
+import it.polimi.ingsw.am38.database.ConnectionDBHandler;
+import it.polimi.ingsw.am38.database.GameResultDAO;
+import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
@@ -11,9 +14,16 @@ import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.game.LobbyGame;
 import it.polimi.ingsw.am38.network.game.gamevent.event.*;
 import it.polimi.ingsw.am38.DTO.CardDTO;
+import it.polimi.ingsw.am38.network.message.DBScoringMessage;
+import it.polimi.ingsw.am38.network.servermessage.DatabaseScoringUpdate;
+import it.polimi.ingsw.am38.network.servermessage.ErrorConnectionMessage;
+import it.polimi.ingsw.am38.network.servermessage.ServerMessage;
+import it.polimi.ingsw.am38.network.servermessage.ServerUpdateMapper;
 import it.polimi.ingsw.am38.network.update.RMIConnection;
 
 import java.rmi.RemoteException;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.List;
 
 public class RmiClientHandler implements ClientToServer {
@@ -275,6 +285,23 @@ public class RmiClientHandler implements ClientToServer {
         safeCallback(() ->
                 callback.onQuitGame()
         );
+    }
+
+    public void handleDBScoring(Integer numOfPlayer){
+        GameResultDAO gameResultDAO;
+
+        try{
+            Connection connection = new ConnectionDBHandler().getConnection();
+            gameResultDAO = new GameResultDAO(connection);
+            List<GameResultEntry> gameResultEntries = gameResultDAO.getLeaderboard(numOfPlayer);
+            safeCallback(() -> callback.onScoringDatabase(gameResultEntries));
+        } catch (SQLException e) {
+            handleConnectionError(new ConnectionException("DB connection failed", ConnectionErrorType.DB_CONNECTION_FAILURE));
+        }
+    }
+
+    private void handleConnectionError(ConnectionException e) {
+        safeCallback(() -> callback.onError(e));
     }
 
 }

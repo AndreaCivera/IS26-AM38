@@ -14,7 +14,6 @@ public class ScoringResults {
         this.players = players;
     }
 
-    // ✅ ASC comparator
     private static final Comparator<PlayerHand> COMPARATOR =
             Comparator.comparingInt((PlayerHand p) ->
                             p.getScoringTable().getPrestigePoints().getValue())
@@ -32,7 +31,6 @@ public class ScoringResults {
         return scoringMap;
     }
 
-    // ✅ ordine crescente (come vuole il test)
     public List<TotemDTO> getOrder() {
         return players.stream()
                 .sorted(COMPARATOR)
@@ -44,8 +42,8 @@ public class ScoringResults {
     public List<TotemDTO> getWinners() {
 
         PlayerHand best = players.stream()
-                .max(COMPARATOR) // ✅ corretto
-                .orElseThrow(() -> new IllegalArgumentException("Lista vuota"));
+                .max(COMPARATOR)
+                .orElseThrow(() -> new IllegalArgumentException("Empty list"));
 
         return players.stream()
                 .filter(p -> COMPARATOR.compare(p, best) == 0)
@@ -57,8 +55,8 @@ public class ScoringResults {
     public Map<Totem, Integer> getBestResults() {
 
         PlayerHand best = players.stream()
-                .max(COMPARATOR) // ✅ corretto
-                .orElseThrow(() -> new IllegalArgumentException("Lista vuota"));
+                .max(COMPARATOR)
+                .orElseThrow(() -> new IllegalArgumentException("Empty list"));
 
         Map<Totem, Integer> bestResults = new HashMap<>();
 

@@ -311,7 +311,8 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
             playerOrder.add(totem);
         }
 
-        view.activateReconnectedPlayer(totem);
+
+        view.activateReconnectedPlayer(totem, DTOMapper.getDTO(this));
     }
 
     // =========================
@@ -322,8 +323,6 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     public void notifyEndGame() {
         ScoringResults results = endGameEnabler.applyEndGameScoring();
         view.updateEndGame(DTOMapper.getDTO(results, this));
-
-        endGameEnabler.applyDatabaseScoring();
     }
 
     // =========================

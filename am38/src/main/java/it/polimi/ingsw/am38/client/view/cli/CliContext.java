@@ -7,7 +7,7 @@ import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class CliContext {
-    private final ClientSessionContext sessionContext;
+    private ClientSessionContext sessionContext;
     private final AtomicReference<CliState> state;
 
     public CliContext(CliState initialState, ClientSessionContext sessionContext) {
@@ -53,5 +53,9 @@ public class CliContext {
 
     public void setVirtualGameState(VirtualGameState virtualGameState) {
         sessionContext.setVirtualGameState(virtualGameState);
+    }
+
+    public void refreshContext(){
+        sessionContext.refreshContext();
     }
 }

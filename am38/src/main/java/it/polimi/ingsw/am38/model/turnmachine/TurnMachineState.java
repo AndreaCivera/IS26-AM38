@@ -93,7 +93,6 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
             if (ctx.getGameState().getCurrentRound() == 10) {
                 ctx.setState(END_GAME);
             } else {
-
                 if(!ctx.getPendingTotems().isEmpty()){
                     for(Totem totem : ctx.getPendingTotems()){
                         ctx.getGameState().notifyReconnection(totem);

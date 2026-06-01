@@ -52,6 +52,7 @@ public class ClientUpdateHandler implements Runnable {
         register(PlayerDisconnectedUpdate.class, this::handle);
         register(QuitFromLobbyUpdate.class, this::handle);
         register(ReconnectionWaitingUpdate.class, this::handle);
+        register(ReconnectionAcceptedUpdate.class, this::handle);
     }
 
     private <T extends ServerMessage> void register(Class<T> clazz, HandleUpdateMessageMethod<T> handler) {
@@ -193,6 +194,11 @@ public class ClientUpdateHandler implements Runnable {
     private void handle(PlayerDisconnectedUpdate update) {
         VirtualTotem totem = DTOVirtualMapper.convertTo(update.getTotem());
         view.onPlayerDisconnected(totem, update.getGamePhase());
+    }
+
+    private void handle(ReconnectionAcceptedUpdate update) {
+        VirtualGameState gameState = DTOVirtualMapper.convertTo(update.getGameStateDTO());
+        view.onPlayerReconnectionAccepted(update.getTotem(), gameState);
     }
 
     public void stop() {

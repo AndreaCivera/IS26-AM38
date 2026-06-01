@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
 @JsonSubTypes({
         @JsonSubTypes.Type(value = NewPlayerConnectedUpdate.class, name = "NEW_PLAYER_CONNECTED"),
+        @JsonSubTypes.Type(value = DatabaseScoringUpdate.class, name = "DB_SCORING" ),
         @JsonSubTypes.Type(value = NewPlayerStateUpdate.class, name = "NEW_PLAYER_STATE"),
         @JsonSubTypes.Type(value = RoundEndedUpdate.class, name = "ROUND_ENDED"),
         @JsonSubTypes.Type(value = EndGameScoringUpdate.class, name = "END_GAME_SCORING"),

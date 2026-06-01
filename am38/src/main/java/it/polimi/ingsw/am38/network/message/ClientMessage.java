@@ -19,11 +19,9 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = ShowGameLobbyMessage.class, name = "SHOW_GAME_LOBBY"),
         @JsonSubTypes.Type(value = ShowPlayerInLobbyMessage.class, name = "SHOW_PLAYER_IN_LOBBY"),
         @JsonSubTypes.Type(value = ReconnectMessage.class, name = "RECONNECT"),
-        @JsonSubTypes.Type(
-                value = AddNewGameLobbyMessage.class,
-                name = "ADD_NEW_GAME_LOBBY"
-        ),
-        @JsonSubTypes.Type(value = QuitFromGameMessage.class, name = "QUIT")
+        @JsonSubTypes.Type(value = AddNewGameLobbyMessage.class, name = "ADD_NEW_GAME_LOBBY"),
+        @JsonSubTypes.Type(value = QuitFromGameMessage.class, name = "QUIT"),
+        @JsonSubTypes.Type(value = DBScoringMessage.class, name = "DATABASE")
 
 })
 

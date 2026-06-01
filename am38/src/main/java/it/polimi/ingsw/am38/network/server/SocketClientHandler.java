@@ -2,6 +2,8 @@ package it.polimi.ingsw.am38.network.server;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
+import it.polimi.ingsw.am38.database.ConnectionDBHandler;
+import it.polimi.ingsw.am38.database.GameResultDAO;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
@@ -16,6 +18,8 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.net.SocketException;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -88,6 +92,7 @@ public class SocketClientHandler implements Runnable {
         handleMap.put(ShowPlayerInLobbyMessage.class, (HandleClientTCPMessageMethod<ShowPlayerInLobbyMessage>) this::handleShowPlayerInLobby);
         handleMap.put(ReconnectMessage.class, (HandleClientTCPMessageMethod<ReconnectMessage>) this::handleReconnection);
         handleMap.put(QuitFromGameMessage.class, (HandleClientTCPMessageMethod<QuitFromGameMessage>) this::handleQuit);
+        handleMap.put(DBScoringMessage.class, (HandleClientTCPMessageMethod<DBScoringMessage>) this::handleDBScoring );
     }
 
     private void handleAddPlayer(AddPlayerMessage msg) {
@@ -275,6 +280,20 @@ public class SocketClientHandler implements Runnable {
         out.println(ServerUpdateMapper.convertServerMessage(serverMessage));
     }
 
+    private void handleDBScoring(DBScoringMessage message) {
+        GameResultDAO gameResultDAO;
+
+        try{
+
+            Connection connection = new ConnectionDBHandler().getConnection();
+            gameResultDAO = new GameResultDAO(connection);
+            ServerMessage serverMessage = new DatabaseScoringUpdate(gameResultDAO.getLeaderboard(message.getNumOfPlayer()));
+            out.println(ServerUpdateMapper.convertServerMessage(serverMessage));
+
+        } catch (SQLException e) {
+            handleConnectionError(new ConnectionException("DB connection failed", ConnectionErrorType.DB_CONNECTION_FAILURE));
+        }
+    }
     public Socket getSocket() {
         return socket;
     }

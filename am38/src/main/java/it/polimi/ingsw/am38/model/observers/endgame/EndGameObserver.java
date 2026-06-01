@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.model.observers.endgame;
 
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.model.card.buildings.Building;
 import it.polimi.ingsw.am38.model.board.playerHand.ModifierKey;
 import it.polimi.ingsw.am38.model.board.playerHand.PlayerHand;
@@ -13,9 +14,11 @@ import it.polimi.ingsw.am38.model.API.IVirtualView;
 import it.polimi.ingsw.am38.model.observers.endgame.scoringresults.ScoringResults;
 import it.polimi.ingsw.am38.model.card.characters.Invention;
 
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class EndGameObserver {
     private final List<Building> buildingOnEndGameEffect;
@@ -29,7 +32,7 @@ public class EndGameObserver {
             this.gameResultDAO = new GameResultDAO(new ConnectionDBHandler().getConnection());
         }
         catch(Exception e){
-            System.out.println("Error in connecting to database, no connection inizialized");
+            System.out.println("Error in connecting to database, no connection initialized");
         }
 
         this.buildingOnEndGameEffect = new ArrayList<Building>();
@@ -78,17 +81,36 @@ public class EndGameObserver {
             player.getScoringTable().addPrestigePoints(finalBonusPrestigePoint);
         }
 
-        return new ScoringResults(players);
+        ScoringResults scoringResults = new ScoringResults(players);
+
+        saveResultDB(scoringResults);
+
+        return scoringResults;
     }
 
-    public void applyDatabaseScoring(){
-        try{
-            List<GameResultEntry> scoringResults = gameResultDAO.getLeaderboard(players.size());
-            iView.updateDatabaseScoring(scoringResults);
+    private void saveResultDB(ScoringResults scoringResults) {
+
+        try (Connection conn = new ConnectionDBHandler().getConnection()) {
+
+            GameResultDAO dao = new GameResultDAO(conn);
+            Map<Totem, Integer> scoring = scoringResults.getBestResults();
+
+            for (Map.Entry<Totem, Integer> entry : scoring.entrySet()) {
+                GameResultEntry gameResultEntry = new GameResultEntry(
+                        entry.getKey().getPlayerName(),
+                        entry.getValue(),
+                        scoring.size()
+                );
+
+                dao.save(gameResultEntry);
+            }
+
         } catch (SQLException e) {
-            System.out.println("Error acquiring leaderboard");
+            System.out.println("Error in saving results to database");
+            e.printStackTrace();
         }
     }
+
 
     public void addPlayerListener(PlayerHand player){
         players.add(player);

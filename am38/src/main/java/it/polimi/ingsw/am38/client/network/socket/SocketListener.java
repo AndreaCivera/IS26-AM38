@@ -2,6 +2,8 @@ package it.polimi.ingsw.am38.client.network.socket;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import it.polimi.ingsw.am38.client.network.handlemessage.MessageServerQueue;
 import it.polimi.ingsw.am38.network.servermessage.ServerMessage;
 
@@ -11,7 +13,11 @@ public class SocketListener implements Runnable {
 
     private final BufferedReader in;
     private final MessageServerQueue handler;
-    private final ObjectMapper mapper = new ObjectMapper();
+
+    private static final ObjectMapper objectMapper = new ObjectMapper()
+            .registerModule(new JavaTimeModule())
+            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+
 
     public SocketListener(BufferedReader in,
                           MessageServerQueue handler) {
@@ -26,10 +32,11 @@ public class SocketListener implements Runnable {
 
             while ((msg = in.readLine()) != null) {
                 try {
-                    ServerMessage serverMessage = mapper.readValue(msg, ServerMessage.class);
+                    ServerMessage serverMessage = objectMapper.readValue(msg, ServerMessage.class);
                     handler.enqueue(serverMessage);
 
                 } catch (JsonProcessingException e) {
+                    e.printStackTrace();
                     System.out.println("[WARN] Invalid message received");
                 }
             }
