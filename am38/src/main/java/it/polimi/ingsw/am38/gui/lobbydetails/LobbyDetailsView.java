@@ -24,10 +24,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.image.Image;
+import javafx.scene.layout.*;
 import javafx.util.Duration;
 
 import java.util.HashMap;
@@ -39,7 +37,6 @@ public class LobbyDetailsView implements GameView {
     private final BorderPane content;
     private final VBox playersBox;
     private final LobbyDetailsController controller;
-
     private final BooleanProperty joinedProperty = new SimpleBooleanProperty(false);
 
     private StackPane loadingOverlay;
@@ -48,31 +45,25 @@ public class LobbyDetailsView implements GameView {
     private Map<VirtualTotem, PlayerState> lastState = new HashMap<>();
 
     public LobbyDetailsView(LobbyDetailsController controller) {
-        this.controller = controller;
 
+        this.controller = controller;
         this.root = new StackPane();
         this.content = new BorderPane();
 
         content.getStyleClass().add("lobby-root");
         root.getChildren().add(content);
 
-        // =========================
-        // TITLE
-        // =========================
+        // TITLE - top borderpane
         Label title = new Label("Lobby");
         title.getStyleClass().add("lobby-title");
 
         BorderPane.setAlignment(title, Pos.CENTER);
         content.setTop(title);
 
-        // =========================
         // JOIN FORM
-        // =========================
         VBox joinForm = createJoinForm();
 
-        // =========================
         // PLAYERS LIST
-        // =========================
         playersBox = new VBox(12);
         playersBox.setAlignment(Pos.TOP_CENTER);
         playersBox.setPadding(new Insets(20));
@@ -85,14 +76,10 @@ public class LobbyDetailsView implements GameView {
 
         content.setCenter(center);
 
-        // =========================
         // BUTTONS
-        // =========================
         content.setBottom(createBottomButtons());
 
-        // =========================
         // LISTENER LOBBY PLAYERS
-        // =========================
         controller.getContext().getLobbyPlayersState()
                 .addListener((MapChangeListener<VirtualTotem, PlayerState>) change -> {
 
@@ -111,11 +98,48 @@ public class LobbyDetailsView implements GameView {
         updatePlayers(controller.getContext().getLobbyPlayersState());
 
         controller.onPLayersInLobby();
+
+
+        root.getStylesheets().add(getClass().getResource(
+                "/it/polimi/ingsw/am38/styles/LobbyDetails.css"
+        ).toExternalForm());
+
+        setBackgroundImage();
+
     }
 
-    // =========================
+
+
+    private void setBackgroundImage() {
+        Image bgImage = new Image(
+                getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoLobby.png")
+        );
+
+        // Imposta le dimensioni in modo che l'immagine copra tutto lo spazio
+        // mantenendo le proporzioni (tagliando le parti eccedenti se necessario)
+        BackgroundSize backgroundSize = new BackgroundSize(
+                BackgroundSize.AUTO,
+                BackgroundSize.AUTO,
+                false,
+                false,
+                true,  // contain = true se vuoi che l'immagine stia tutta dentro
+                true   // cover = true se vuoi che l'immagine riempia tutto lo spazio
+        );
+
+        BackgroundImage backgroundImage = new BackgroundImage(
+                bgImage,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundPosition.CENTER,
+                backgroundSize
+        );
+
+        root.setBackground(new Background(backgroundImage));
+    }
+
+
+
     // JOIN FORM
-    // =========================
     private VBox createJoinForm() {
 
         VBox card = new VBox(10);
@@ -164,9 +188,7 @@ public class LobbyDetailsView implements GameView {
         return card;
     }
 
-    // =========================
     // LOADING OVERLAY
-    // =========================
     private void showLoadingOverlay(String message) {
 
         if (loadingOverlay != null) {
@@ -204,9 +226,7 @@ public class LobbyDetailsView implements GameView {
         fade.play();
     }
 
-    // =========================
     // JOIN NOTIFICATION
-    // =========================
     private void showJoinNotification(VirtualTotem vt) {
 
         Label toast = new Label(vt.getPlayerName() + " joined the lobby");
@@ -230,9 +250,9 @@ public class LobbyDetailsView implements GameView {
         ft.play();
     }
 
-    // =========================
+
+
     // BUTTONS
-    // =========================
     private VBox createBottomButtons() {
 
         BooleanBinding waitingForServer = waitingForServerBinding();
@@ -266,9 +286,7 @@ public class LobbyDetailsView implements GameView {
         return box;
     }
 
-    // =========================
     // UPDATE PLAYERS
-    // =========================
     private void updatePlayers(Map<VirtualTotem, PlayerState> map) {
 
         Platform.runLater(() -> {
@@ -280,7 +298,9 @@ public class LobbyDetailsView implements GameView {
             playersBox.getChildren().clear();
 
             if (map.isEmpty()) {
-                playersBox.getChildren().add(new Label("Waiting for players..."));
+                Label waitingForPlayers = new Label("Waiting for players...");
+                waitingForPlayers.setStyle("-fx-text-fill: black;");
+                playersBox.getChildren().add(waitingForPlayers);
                 return;
             }
 
@@ -315,9 +335,7 @@ public class LobbyDetailsView implements GameView {
         });
     }
 
-    // =========================
     // BUILD PLAYER ROW
-    // =========================
     private HBox buildPlayerRow(VirtualTotem vt, PlayerState state) {
 
         HBox row = new HBox(20);
@@ -329,6 +347,7 @@ public class LobbyDetailsView implements GameView {
 
         if (controller.isMe(vt)) {
             name.setText(name.getText() + " (YOU)");
+            row.setStyle("-fx-border-color: #d4a373; -fx-border-width: 3px;");
         }
 
         Label color = new Label("Color: " + vt.getColorType());
@@ -347,9 +366,7 @@ public class LobbyDetailsView implements GameView {
         return row;
     }
 
-    // =========================
     // ANIMATIONS
-    // =========================
     private void animateJoin(Node node) {
 
         node.setOpacity(0);
