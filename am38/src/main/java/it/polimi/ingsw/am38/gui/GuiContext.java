@@ -2,8 +2,10 @@ package it.polimi.ingsw.am38.gui;
 
 import it.polimi.ingsw.am38.client.view.ClientSessionContext;
 import it.polimi.ingsw.am38.client.virtualmodel.*;
+import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.gui.observablemodel.*;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
+import it.polimi.ingsw.am38.model.observers.endgame.scoringresults.ScoringResults;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import javafx.application.Platform;
@@ -23,6 +25,8 @@ public class GuiContext extends ClientSessionContext {
     private final BooleanProperty waitingReconnectionProperty =
             new SimpleBooleanProperty(false);
 
+    private final ObservableList<GameResultEntry> scoringResultsObservable =
+            FXCollections.observableArrayList();
 
     private final ObjectProperty<GuiState> guiStateObjectProperty = new SimpleObjectProperty<>();
 
@@ -76,6 +80,10 @@ public class GuiContext extends ClientSessionContext {
         return getGameStateObservable().getTotemsOrder();
     }
 
+    public ObservableList<GameResultEntry> getScoringResultsObservable() {
+        return scoringResultsObservable;
+    }
+
     // =========================
     // ✅ SETTER BASE
     // =========================
@@ -115,6 +123,18 @@ public class GuiContext extends ClientSessionContext {
     // =========================
     // ALTRI SETTER
     // =========================
+
+    public void setScoringResultsContext(List<GameResultEntry> scoringResults){
+        System.out.println("[DEBUG - Context] setScoringResultsContext chiamato! Dati ricevuti: " + (scoringResults != null ? scoringResults.size() : "NULL"));
+        Platform.runLater(() -> {
+            this.scoringResultsObservable.clear();
+            if (scoringResults != null) {
+                this.scoringResultsObservable.addAll(scoringResults);
+            }
+            System.out.println("[DEBUG - Context] ObservableList aggiornata. Nuovo size: " + this.scoringResultsObservable.size());
+        });
+    }
+
     public void setRoundNumber(Integer roundNumber) {
         Platform.runLater(() ->
                 this.roundNumberProperty.set(roundNumber != null ? roundNumber : 0)

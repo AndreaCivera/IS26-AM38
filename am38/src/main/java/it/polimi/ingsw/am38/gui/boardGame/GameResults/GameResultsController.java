@@ -1,52 +1,45 @@
 package it.polimi.ingsw.am38.gui.boardGame.GameResults;
 
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
+import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.gui.GuiRouter;
 import it.polimi.ingsw.am38.gui.Screen;
-
-import java.util.ArrayList;
-import java.util.List;
+import javafx.collections.ObservableList;
 
 public class GameResultsController {
 
-    private GuiRouter router;
-    private IConnectionToServer server;
+    private final GuiRouter router;
+    private final IConnectionToServer server;
 
     public GameResultsController(GuiRouter router) {
-
+        System.out.println("[DEBUG - Controller] Inizializzazione di GameResultsController");
         this.router = router;
         this.server = router.getConnectionToServer();
-
-
     }
 
     public void handleBack() {
+        System.out.println("[DEBUG - Controller] Click su pulsante Back, navigo verso FORM_MENU");
         router.navigateTo(Screen.FORM_MENU);
     }
 
-    public void handleChoice(String choice) {
-        int numPlayers = 3; //lo ricavo da choice in qualche modo
-        server.showLeaderBoard(numPlayers);
+    /**
+     * Invia la richiesta asincrona al server per ottenere la classifica
+     */
+    public void handleChoice(Integer numPlayers) {
+        System.out.println("[DEBUG - Controller] Richiedo al server la leaderboard per " + numPlayers + " giocatori...");
+        if (server != null) {
+            server.showLeaderBoard(numPlayers);
+            System.out.println("[DEBUG - Controller] Messaggio inviato al server con successo.");
+        } else {
+            System.err.println("[DEBUG - Controller] ERRORE: Il riferimento al server è NULL!");
+        }
     }
 
-    public List<List<String>> getParameters(){
-
-        // qualcosa tipo
-        // List<String> parameters = guiContext.getScoringBoardParameters();
-        List<List<String>> parameters = List.of(
-                List.of("Marco", "150", "2"),
-                List.of("Tom", "25", "4"),
-                List.of("Giulia", "69", "3"),
-                List.of("Tony Pitony", "99", "2"),
-                List.of("Silviona", "66", "5"),
-                List.of("Davide", "37", "3"),
-                List.of("SirCivus", "90", "4"),
-                List.of("CollegaAurora", "100", "2")
-        );
-
-
-        return parameters;
+    /**
+     * Ritorna il riferimento alla lista osservabile presente nel GuiContext
+     */
+    public ObservableList<GameResultEntry> getScoringResults() {
+        System.out.println("[DEBUG - Controller] Recupero l'ObservableList dal GuiContext");
+        return router.getGuiContext().getScoringResultsObservable();
     }
-
-
 }

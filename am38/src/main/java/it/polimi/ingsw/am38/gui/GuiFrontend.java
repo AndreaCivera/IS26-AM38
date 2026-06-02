@@ -299,7 +299,14 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onDatabaseScoring(List<GameResultEntry> scoringResults) {
-        //Todo
+        runFx(() -> {
+
+                System.out.println("[DEBUG - Network] Ricevuti " + scoringResults.size() + " elementi dal server!");
+
+                // QUESTO È IL PASSAGGIO MANCANTE: devi aggiornare il contesto grafico
+                guiContext.setScoringResultsContext(scoringResults);
+
+        });
     }
 
     @Override
