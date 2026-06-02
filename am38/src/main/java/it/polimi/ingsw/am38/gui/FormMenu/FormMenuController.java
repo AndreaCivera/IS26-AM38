@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.gui.FormMenuView;
+package it.polimi.ingsw.am38.gui.FormMenu;
 
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.gui.GuiRouter;
@@ -22,5 +22,8 @@ public class FormMenuController {
     public void handleMenu(){
         router.navigateTo(Screen.MAIN_MENU);
     }
+
+
+    public void handleResults(){ router.navigateTo(Screen.SCOREBOARD);}
 
 }

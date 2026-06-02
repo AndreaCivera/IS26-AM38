@@ -1,8 +1,9 @@
 package it.polimi.ingsw.am38.gui.joinLobby;
 
-import it.polimi.ingsw.am38.gui.*;
-import it.polimi.ingsw.am38.gui.FormMenuView.FormMenuController;
-import it.polimi.ingsw.am38.gui.FormMenuView.FormMenuView;
+import it.polimi.ingsw.am38.gui.GameView;
+import it.polimi.ingsw.am38.gui.GuiContext;
+import it.polimi.ingsw.am38.gui.GuiRouter;
+import it.polimi.ingsw.am38.gui.ViewFactory;
 import javafx.scene.Parent;
 
 public class JoinLobbyFactory implements ViewFactory {

@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.gui.FormMenuView;
+package it.polimi.ingsw.am38.gui.FormMenu;
 
 import it.polimi.ingsw.am38.gui.GameView;
 import javafx.animation.*;
@@ -8,7 +8,6 @@ import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
-import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
@@ -70,15 +69,15 @@ public class FormMenuView implements GameView {
         VBox menuBox = new VBox(22); // Spaziatura leggermente aumentata per respirare
         menuBox.getStyleClass().add("menu-box");
         menuBox.setAlignment(Pos.CENTER);
-        menuBox.setPadding(new Insets(40, 35, 40, 35));
+        menuBox.setPadding(new Insets(100, 35, 40, 35));
 
         // Creazione Bottoni
 
         Button btnJoin = createImageButton("JOIN LOBBY", () -> controller.handleJoinLobby());
-
+        Button btnResults = createImageButton("RESULTS", () -> controller.handleResults());
         Button btnBack = createImageButton("BACK", () -> controller.handleMenu());
 
-        menuBox.getChildren().addAll( btnJoin, btnBack);
+        menuBox.getChildren().addAll( btnJoin, btnResults, btnBack);
 
         // Composizione Scena
         setBackgroundImage();

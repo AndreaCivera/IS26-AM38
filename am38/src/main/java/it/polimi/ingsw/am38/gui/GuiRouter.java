@@ -2,9 +2,10 @@ package it.polimi.ingsw.am38.gui;
 
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.gui.Credits.CreditsFactory;
-import it.polimi.ingsw.am38.gui.FormMenuView.FormMenuFactory;
+import it.polimi.ingsw.am38.gui.FormMenu.FormMenuFactory;
 import it.polimi.ingsw.am38.gui.Menu.MainMenuFactory;
 import it.polimi.ingsw.am38.gui.boardGame.BoardGameFactory;
+import it.polimi.ingsw.am38.gui.boardGame.GameResults.GameResultsFactory;
 import it.polimi.ingsw.am38.gui.joinLobby.JoinLobbyFactory;
 import it.polimi.ingsw.am38.gui.loadingMenu.LoadingFactory;
 import it.polimi.ingsw.am38.gui.lobbydetails.LobbyDetailsFactory;
@@ -31,8 +32,6 @@ public class GuiRouter {
 
 
     private Screen currentScreen = null;
-
-
     private GameView currentView;
 
     // every View is built by a ViewFactory
@@ -55,8 +54,7 @@ public class GuiRouter {
         factories.put(Screen.CREDITS, new CreditsFactory());
         factories.put(Screen.FORM_MENU, new FormMenuFactory());
         factories.put(Screen.LOADING, new LoadingFactory());
-
-
+        factories.put(Screen.SCOREBOARD, new GameResultsFactory());
 
         // factories che hanno bisogno di un virtualModel
         factories.put(Screen.BOARD_GAME, new BoardGameFactory(guiContext) );
@@ -122,6 +120,10 @@ public class GuiRouter {
         return currentScreen;
     }
 
+
+
+    // da eliminare
+    // guiRouter è un concetto che cambia scena, non le crea
     public void showOverlayDialog(String title, String message, String type) {
 
         StackPane root = getRoot();

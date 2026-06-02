@@ -1,6 +1,5 @@
-package it.polimi.ingsw.am38.gui.FormMenuView;
+package it.polimi.ingsw.am38.gui.FormMenu;
 
-import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.gui.GameView;
 import it.polimi.ingsw.am38.gui.GuiRouter;
 import it.polimi.ingsw.am38.gui.ViewFactory;
