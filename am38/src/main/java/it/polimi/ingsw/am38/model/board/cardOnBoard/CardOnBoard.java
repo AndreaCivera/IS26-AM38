@@ -116,7 +116,6 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
         return true;
     }
 
-    @Override
     public void setForNextRound() {
         discardBottomTribeCards();
         moveTribeCardsUpperToBottom();

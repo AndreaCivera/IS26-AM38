@@ -206,6 +206,7 @@ public class ClientUpdateHandler implements Runnable {
     }
 
     private void handle(QuitFromLobbyUpdate update){
+        heartbeatManager.stop();
         view.onResetAfterDisconnection();
     }
 }

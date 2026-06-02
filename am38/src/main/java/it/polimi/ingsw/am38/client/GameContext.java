@@ -143,6 +143,7 @@ public class GameContext implements IView {
             list.add(totem);
         }
     }
+
     @Override
     public void onEndGame(ScoringResultsDTO scoringResults) {
         frontend.onEndGame(
@@ -315,7 +316,7 @@ public class GameContext implements IView {
         this.sessionContext.setTotem(totem);
         this.sessionContext.setVirtualGameState(virtualGameState);
 
-        rebuildOrderFromBiddingTrailForReconnection(totem, virtualGameState);
+        playerReconnected.add(new VirtualTotem(totem.getColor(), totem.getPlayerName()));
 
         frontend.onPlayerReconnectionAccepted(totem, virtualGameState);
     }

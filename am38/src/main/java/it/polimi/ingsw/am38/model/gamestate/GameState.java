@@ -37,12 +37,15 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     private CardOnBoard cardOnBoard;
     private String gameName;
 
+
     private final EventObserver eventEnabler;
     private final EndGameObserver endGameEnabler;
     private final PlayerTurnObserver playerTurnEnabler;
     private final NextRoundObserver nextRoundEnabler;
 
     private List<Totem> playerOrder;
+
+    private List<Totem> playerReconnected;
 
     private Totem extraCardPlayer;
     private boolean extraTurnActive;
@@ -62,6 +65,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         this.playerTurnEnabler = new PlayerTurnObserver(this);
 
         this.playerOrder = new ArrayList<>();
+        this.playerReconnected = new LinkedList<>();
 
         this.extraCardPlayer = null;
         this.extraTurnActive = false;
@@ -288,6 +292,12 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     @Override
     public void notifyEndRound() {
         playerOrder = biddingTrail.getTotemsOrder();
+        if(!playerReconnected.isEmpty()) {
+            playerOrder.addAll(playerReconnected);
+            playerReconnected.clear();
+        }
+
+        System.out.println(playerOrder.size());
         nextRoundEnabler.applySetForNextRound();
         GameStateEndRoundDTO gameStateEndRoundDTO = DTOMapper.getEndRoundDTO(this);
         view.updateRoundEnded(gameStateEndRoundDTO,
@@ -303,15 +313,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
     @Override
     public void notifyReconnection(Totem totem) {
-        if (totem == null) {
-            return;
-        }
-
-        if (!playerOrder.contains(totem)) {
-            playerOrder.add(totem);
-        }
-
-
+        playerReconnected.add(totem);
         view.activateReconnectedPlayer(totem, DTOMapper.getDTO(this));
     }
 

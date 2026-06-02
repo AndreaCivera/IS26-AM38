@@ -183,7 +183,7 @@ public class PlayerSession {
 
         try {
             if (connection != null && !connection.isClosed()) {
-                connection.close();
+                connection = null;
             }
         } catch (Exception e) {
             System.out.println("[SESSION] Error closing connection for "

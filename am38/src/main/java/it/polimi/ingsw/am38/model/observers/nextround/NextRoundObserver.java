@@ -4,8 +4,8 @@ import it.polimi.ingsw.am38.model.board.biddingTrail.BiddingTrail;
 import it.polimi.ingsw.am38.model.board.cardOnBoard.CardOnBoard;
 
 public class NextRoundObserver {
-    INextRoundListener biddingTrail;
-    INextRoundListener cardOnBoard;
+    private BiddingTrail biddingTrail;
+    private CardOnBoard cardOnBoard;
 
     Integer currentRound;
 

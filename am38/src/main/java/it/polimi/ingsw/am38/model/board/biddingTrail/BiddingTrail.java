@@ -99,7 +99,6 @@ public class BiddingTrail implements IBiddingTrail{
         return orderedTotems;
     }
 
-    @Override
     public void setForNextRound(){
         //Pulisco il tracciato
         for(BiddingCell cell : biddingCells){
