@@ -22,7 +22,6 @@ public class GameResultsView implements GameView {
     private final GameResultsController controller;
     private final StackPane content;
 
-    // NUOVO: Contenitore fisso che ospiterà la tabella dei risultati sotto il form
     private final VBox resultsPlaceholder;
 
     public GameResultsView(GameResultsController controller) {
@@ -51,7 +50,6 @@ public class GameResultsView implements GameView {
 
         VBox backBtnBox = createBtnBackBox();
 
-        // MODIFICATO: Inseriamo il placeholder nella VBox principale tra il form e il pulsante back
         selectionBox.getChildren().addAll(labelBox, formBox, resultsPlaceholder, backBtnBox);
         selectionBox.setSpacing(10);
         selectionBox.setAlignment(Pos.TOP_CENTER);
