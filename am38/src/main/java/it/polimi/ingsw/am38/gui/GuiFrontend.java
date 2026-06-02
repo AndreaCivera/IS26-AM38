@@ -2,6 +2,7 @@ package it.polimi.ingsw.am38.gui;
 
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.client.view.ClientFrontend;
+import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.virtualmodel.*;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
@@ -199,7 +200,7 @@ public class GuiFrontend implements ClientFrontend {
                     .updateFromModel(guiContext.getVirtualGameState());
 
             showInfoAlert("Riconnessione",
-                    totem.getPlayerName() + " si è riconnesso!");
+                    totem.getPlayerName() + " si è riconnesso! Sarà l'ultimo ad eseguire la prossima mossa");
         });
     }
 
@@ -260,6 +261,10 @@ public class GuiFrontend implements ClientFrontend {
 
         runFx(() -> {
 
+            if(virtualGameState.getTotemsOrder().size() == virtualGameState.getPlayerHands().size()) {
+                guiContext.getGameStateObservable().clearOrderPath();
+            }
+
             guiContext.setState(finalState);
 
             if (hand != null) {
@@ -300,13 +305,44 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onPlayerDisconnected(VirtualTotem totem, GamePhase gamePhase) {
+
+
         runFx(() -> {
+            if (gamePhase == GamePhase.IN_LOBBY) {
+                showInfoAlert("Disconesione", "Il player "+ totem.getPlayerName()+ " si è disconnesso dalla lobby.");
+                return;
+            }
+
+            VirtualGameState gameState = guiContext.getVirtualGameState();
+            List<VirtualTotem> order = gameState.getTotemsOrder();
+
+            if (order == null || order.isEmpty()) {
+                showInfoAlert("Disconesione", "Il player "+ totem.getPlayerName()+" si è disconnesso dalla partita. Aspetta il turno di un altro giocatore.");
+                guiContext.setState(GuiState.WAITING_TURN);
+                return;
+            }
+
+            VirtualTotem current = order.get(0);
+
+            if (current.compare(guiContext.getTotem())) {
+
+                if (gamePhase == GamePhase.POSITION) {
+                    showInfoAlert("Disconesione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Adesso tocca scegliere a te la posizione.");
+                    guiContext.setState(GuiState.CHOOSING_POSITION);
+                } else {
+                    showInfoAlert("Disconesione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Adesso tocca a te scegliere le carte.");
+                    guiContext.setState(GuiState.CHOOSING_CARD);
+                }
+
+            } else {
+
+                showInfoAlert("Disconesione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Aspetta il turno di un altro giocatore");
+                guiContext.setState(GuiState.WAITING_TURN);
+            }
 
             guiContext.getGameStateObservable()
-                    .updateFromModel(guiContext.getVirtualGameState());
-
-            showInfoAlert("Disconnessione",
-                    totem.getPlayerName() + " si è disconnesso.");
+                    .getBiddingTrail()
+                    .updateFromModel(gameState.getBiddingTrail());
         });
     }
 
@@ -374,15 +410,17 @@ public class GuiFrontend implements ClientFrontend {
 
                 case PLAYER_ALREADY_CONNECTED,
                      PLAYER_PARAMETERS_ALREADY_CHOSEN,
-                     PLAYER_NOT_IN_GAME ->
-
-                        guiContext.setState(GuiState.LOBBY);
+                     PLAYER_NOT_IN_GAME -> {
+                    guiContext.setState(GuiState.LOBBY);
+                    guiRouter.navigateTo(Screen.LOBBY_DETAILS);
+                }
 
                 case LOBBY_FULL,
                      PLAYER_REQUEST_FAILED_SERVER_SIDE,
-                     GAME_LOBBY_NOT_FOUND ->
-
-                        guiContext.setState(GuiState.MAIN_MENU);
+                     GAME_LOBBY_NOT_FOUND -> {
+                    guiContext.setState(GuiState.MAIN_MENU);
+                    guiRouter.navigateTo(Screen.MAIN_MENU);
+                }
             }
 
         });
@@ -417,6 +455,42 @@ public class GuiFrontend implements ClientFrontend {
     @Override
     public void onPlayerReconnectionAccepted(Totem totem, VirtualGameState gameState) {
 
+        if (totem == null || gameState == null) {
+            return;
+        }
+
+        GuiState nextState = GuiState.WAITING_TURN;
+
+        List<VirtualTotem> order = gameState.getTotemsOrder();
+
+        if (order != null && !order.isEmpty()) {
+            VirtualTotem currentTotem = order.get(0);
+
+            if (currentTotem.compare(totem)) {
+                nextState = GuiState.CHOOSING_POSITION;
+            }
+        }
+
+        GuiState finalNextState = nextState;
+
+        runFx(() -> {
+            guiContext.setTotem(totem);
+            guiContext.setVirtualGameState(gameState);
+            guiContext.setState(finalNextState);
+
+            if (guiContext.getGameStateObservable() != null) {
+                guiContext.getGameStateObservable().setModel(gameState);
+            }
+
+            guiRouter.navigateTo(Screen.BOARD_GAME);
+
+            showInfoAlert(
+                    "Riconnessione riuscita",
+                    finalNextState == GuiState.CHOOSING_POSITION
+                            ? "Sei rientrato nella partita. È il tuo turno: scegli la posizione."
+                            : "Sei rientrato nella partita. Attendi il tuo turno."
+            );
+        });
     }
 
     @Override

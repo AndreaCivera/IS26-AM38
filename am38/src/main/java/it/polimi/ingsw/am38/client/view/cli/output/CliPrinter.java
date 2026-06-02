@@ -234,7 +234,6 @@ public class CliPrinter implements UIUpdater {
 
     @Override
     public void onPlayerReconnected(VirtualTotem totem) {
-
         if (totem.compare(cliContext.getTotem())) {
             CLIConsole.println("You reconnected.");
         } else {

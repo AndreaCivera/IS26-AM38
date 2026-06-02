@@ -2,6 +2,7 @@ package it.polimi.ingsw.am38.client.view.cli;
 
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
+import it.polimi.ingsw.am38.client.view.cli.console.CLIConsole;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.view.ClientFrontend;
 import it.polimi.ingsw.am38.client.view.cli.output.CliPrinter;
@@ -73,14 +74,14 @@ public class CliFrontend implements ClientFrontend {
                 line.append(" [first]");
             }
 
-            System.out.println(line);
+            CLIConsole.println(line.toString());
         }
 
         VirtualTotem firstTotem = order.get(0);
 
         if (firstTotem.compare(cliContext.getTotem())) {
 
-            System.out.println(
+            CLIConsole.println(
                     "\nYou are the first player. Choose your starting position."
             );
 
@@ -88,7 +89,7 @@ public class CliFrontend implements ClientFrontend {
 
         } else {
 
-            System.out.println(
+            CLIConsole.println(
                     "\nWaiting for other players to choose their position."
             );
 
@@ -112,13 +113,13 @@ public class CliFrontend implements ClientFrontend {
 
             VirtualTotem current = order.get(0);
 
-            System.out.println(
+            CLIConsole.println(
                     "\nNext turn: " + current.getPlayerName()
             );
 
             if (current.compare(cliContext.getTotem())) {
 
-                System.out.println(
+                CLIConsole.println(
                         "\nChoose your starting position."
                 );
 
@@ -126,7 +127,7 @@ public class CliFrontend implements ClientFrontend {
 
             } else {
 
-                System.out.println(
+                CLIConsole.println(
                         "\nAnother player is taking their turn..."
                 );
 
@@ -136,7 +137,7 @@ public class CliFrontend implements ClientFrontend {
             return;
         }
 
-        System.out.println(
+        CLIConsole.println(
                 "\nAll players have placed their totems. Now it's time to choose cards..."
         );
 
@@ -156,7 +157,7 @@ public class CliFrontend implements ClientFrontend {
 
             VirtualTotem first = newOrder.get(0);
 
-            System.out.println(
+            CLIConsole.println(
                     "\nFirst player choosing cards: "
                             + first.getPlayerName()
             );
@@ -171,7 +172,7 @@ public class CliFrontend implements ClientFrontend {
 
             } else {
 
-                System.out.println(
+                CLIConsole.println(
                         "\nWait for your turn to choose cards."
                 );
 
@@ -249,7 +250,7 @@ public class CliFrontend implements ClientFrontend {
 
                 cliContext.setState(CliState.CHOOSING_CARD);
 
-                System.out.println(
+                CLIConsole.println(
                         "\nIt's your turn to choose a card."
                 );
 
@@ -257,7 +258,7 @@ public class CliFrontend implements ClientFrontend {
 
                 cliContext.setState(CliState.WAITING_TURN);
 
-                System.out.println(
+                CLIConsole.println(
                         "\nWait for your turn."
                 );
             }
@@ -267,7 +268,7 @@ public class CliFrontend implements ClientFrontend {
 
         cliContext.setState(CliState.WAITING_TURN);
 
-        System.out.println(
+        CLIConsole.println(
                 "\nAll players have chosen their cards. Waiting for the end of the round."
         );
     }
@@ -440,7 +441,7 @@ public class CliFrontend implements ClientFrontend {
 
         } else {
 
-            System.out.println("\nWaiting for next player...");
+            CLIConsole.println("\nWaiting for next player...");
             cliContext.setState(CliState.WAITING_TURN);
         }
     }
@@ -458,19 +459,30 @@ public class CliFrontend implements ClientFrontend {
 
     @Override
     public void onPlayerReconnectionAccepted(Totem reconnectedTotem, VirtualGameState gameState) {
+
+        if (reconnectedTotem == null || gameState == null) {
+            cliContext.setState(CliState.WAITING_TURN);
+            return;
+        }
+
+        cliContext.setTotem(reconnectedTotem);
         cliContext.setVirtualGameState(gameState);
 
-        outPrinter.onPlayerReconnected(DTOVirtualMapper.convertTo(new TotemDTO(reconnectedTotem)));
+        outPrinter.onPlayerReconnected(
+                DTOVirtualMapper.convertTo(new TotemDTO(reconnectedTotem))
+        );
 
         List<VirtualTotem> order = gameState.getTotemsOrder();
 
         if (order == null || order.isEmpty()) {
+            CLIConsole.println("\nReconnection accepted.");
+            CLIConsole.println("Waiting for the game to continue.");
 
             cliContext.setState(CliState.WAITING_TURN);
             return;
         }
 
-        System.out.println("\nTurn order:");
+        CLIConsole.println("\nTurn order:");
 
         for (int i = 0; i < order.size(); i++) {
 
@@ -490,23 +502,23 @@ public class CliFrontend implements ClientFrontend {
                 line.append(" [first]");
             }
 
-            System.out.println(line);
+            CLIConsole.println(line.toString());
         }
 
-        VirtualTotem firstTotem = order.get(0);
+        VirtualTotem currentTotem = order.get(0);
 
-        if (firstTotem.compare(cliContext.getTotem())) {
+        if (currentTotem.compare(cliContext.getTotem())) {
 
-            System.out.println(
-                    "\nYou are the first player. Choose your starting position."
+            CLIConsole.println(
+                    "\nReconnection accepted. It's your turn: choose your position."
             );
 
             cliContext.setState(CliState.CHOOSING_POSITION);
 
         } else {
 
-            System.out.println(
-                    "\nWaiting for other players to choose their position."
+            CLIConsole.println(
+                    "\nReconnection accepted. Waiting for other players to choose their position."
             );
 
             cliContext.setState(CliState.WAITING_TURN);

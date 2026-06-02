@@ -88,18 +88,19 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
     NEXT_ROUND {
         @Override
         public void transitionToNextState(ITurnMachineNextStateSetter ctx) {
+            if(!ctx.getPendingTotems().isEmpty()){
+                for(Totem totem : ctx.getPendingTotems()){
+                    ctx.getGameState().notifyReconnection(totem);
+                }
+            }
+
+            ctx.getPendingTotems().clear();
+
             ctx.getGameState().notifyEndRound();
 
             if (ctx.getGameState().getCurrentRound() == 10) {
                 ctx.setState(END_GAME);
             } else {
-                if(!ctx.getPendingTotems().isEmpty()){
-                    for(Totem totem : ctx.getPendingTotems()){
-                        ctx.getGameState().notifyReconnection(totem);
-                    }
-                }
-
-                ctx.getPendingTotems().clear();
                 ctx.setState(CHOOSE_ACTION);
             }
         }

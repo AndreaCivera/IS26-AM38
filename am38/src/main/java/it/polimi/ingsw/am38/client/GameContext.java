@@ -85,19 +85,26 @@ public class GameContext implements IView {
     @Override
     public void onRoundEnded(VirtualGameStateEndRound gameState, Integer roundNumber) {
         List<VirtualTotem> virtualTotems = new LinkedList<>();
-        List<VirtualBiddingCell> biddingCells = virtualGameState.getBiddingTrail().getBiddingCells();
+        List<VirtualBiddingCell> biddingCells =
+                virtualGameState.getBiddingTrail().getBiddingCells();
 
         for (VirtualBiddingCell biddingCell : biddingCells) {
-            if(biddingCell.getTotem() != null) {
-                virtualTotems.add(biddingCell.getTotem());
+            if (biddingCell.getTotem() != null) {
+                addTotemIfAbsent(virtualTotems, biddingCell.getTotem());
             }
         }
 
-        virtualTotems.addAll(playerReconnected);
+        for (VirtualTotem reconnected : playerReconnected) {
+            addTotemIfAbsent(virtualTotems, reconnected);
+        }
+
+        playerReconnected.clear();
 
         this.currentRoundNumber = roundNumber;
 
         virtualGameState.setTotemsOrder(virtualTotems);
+
+        virtualGameState.getBiddingTrail().clearBiddingCells();
 
         virtualGameState.getBiddingTrail().clearBiddingCells();
 
@@ -121,6 +128,18 @@ public class GameContext implements IView {
         frontend.onRoundEnded(roundNumber);
     }
 
+    private void addTotemIfAbsent(List<VirtualTotem> list, VirtualTotem totem) {
+        if (totem == null) {
+            return;
+        }
+
+        boolean alreadyPresent = list.stream()
+                .anyMatch(existing -> existing.equals(totem));
+
+        if (!alreadyPresent) {
+            list.add(totem);
+        }
+    }
     @Override
     public void onEndGame(ScoringResultsDTO scoringResults) {
         frontend.onEndGame(
@@ -271,28 +290,82 @@ public class GameContext implements IView {
 
     @Override
     public void onPlayerReconnected(VirtualTotem totem) {
-        virtualGameState.getTotemsOrder().add(totem);
+
+        if (totem == null) {
+            return;
+        }
+
+        boolean alreadyPending = playerReconnected.stream()
+                .anyMatch(t -> t.equals(totem));
+
+        if (!alreadyPending) {
+            playerReconnected.add(totem);
+        }
+
         frontend.onPlayerReconnected(totem);
     }
 
     @Override
-    public void onPlayerReconnectionAccepted(Totem totem,  VirtualGameState virtualGameState) {
+    public void onPlayerReconnectionAccepted(Totem totem, VirtualGameState virtualGameState) {
+
         this.virtualGameState = virtualGameState;
         this.sessionContext.setTotem(totem);
         this.sessionContext.setVirtualGameState(virtualGameState);
 
-        if (virtualGameState.getPlayerHands() != null) {
-            virtualGameState.setTotemsOrder(
-                    new LinkedList<>(
-                            virtualGameState.getPlayerHands()
-                                    .stream()
-                                    .map(VirtualPlayerHand::getTotem)
-                                    .toList()
-                    )
-            );
+        rebuildOrderFromBiddingTrailForReconnection(totem, virtualGameState);
+
+        frontend.onPlayerReconnectionAccepted(totem, virtualGameState);
+    }
+
+    private void rebuildOrderFromBiddingTrailForReconnection(
+            Totem reconnectedTotem,
+            VirtualGameState gameState
+    ) {
+        if (gameState == null ||
+                gameState.getBiddingTrail() == null ||
+                gameState.getBiddingTrail().getBiddingCells() == null) {
+            return;
         }
 
-        frontend.onPlayerReconnectionAccepted(totem,virtualGameState);
+        List<VirtualTotem> newOrder = new LinkedList<>();
+
+        for (VirtualBiddingCell cell : gameState.getBiddingTrail().getBiddingCells()) {
+            if (cell.getTotem() != null) {
+                addTotemIfAbsent(newOrder, cell.getTotem());
+            }
+        }
+
+        VirtualTotem reconnectedVirtualTotem =
+                findVirtualTotem(reconnectedTotem, gameState);
+
+        if (reconnectedVirtualTotem != null) {
+            addTotemIfAbsent(newOrder, reconnectedVirtualTotem);
+        }
+
+        gameState.setTotemsOrder(newOrder);
+
+        /*
+         * Dopo aver ricostruito l'ordine del nuovo turno,
+         * la bidding trail va pulita perché i player devono scegliere
+         * nuove posizioni.
+         */
+        gameState.getBiddingTrail().clearBiddingCells();
+    }
+
+    private VirtualTotem findVirtualTotem(Totem totem, VirtualGameState gameState) {
+
+        if (totem == null ||
+                gameState == null ||
+                gameState.getPlayerHands() == null) {
+            return null;
+        }
+
+        return gameState.getPlayerHands()
+                .stream()
+                .map(VirtualPlayerHand::getTotem)
+                .filter(virtualTotem -> virtualTotem.compare(totem))
+                .findFirst()
+                .orElse(null);
     }
 
     @Override
