@@ -27,6 +27,8 @@ public class MainMenuView implements GameView {
     private static final String FONT_PATH =
             "/it/polimi/ingsw/am38/fonts/primitive.ttf";
 
+    private Timeline particlesTimeline;
+
     // Percorso della tua immagine del bottone
     private static final String BUTTON_IMAGE_PATH =
             "/it/polimi/ingsw/am38/images/button.png";
@@ -180,11 +182,11 @@ public class MainMenuView implements GameView {
         layer.prefWidthProperty().bind(root.widthProperty());
         layer.prefHeightProperty().bind(root.heightProperty());
 
-        Timeline t = new Timeline(
+        particlesTimeline = new Timeline(
                 new KeyFrame(Duration.millis(25), e -> spawnParticle(layer))
         );
-        t.setCycleCount(Animation.INDEFINITE);
-        t.play();
+        particlesTimeline.setCycleCount(Animation.INDEFINITE);
+        particlesTimeline.play();
 
         return layer;
     }
@@ -282,6 +284,18 @@ public class MainMenuView implements GameView {
                 }
             }
         } catch (Exception ignored) {}
+    }
+
+    @Override
+    public void destroy() {
+
+        System.out.println("Destroy MainMenuView");
+
+        if (particlesTimeline != null) {
+            particlesTimeline.stop();
+        }
+
+        root.getChildren().clear();
     }
 
     @Override

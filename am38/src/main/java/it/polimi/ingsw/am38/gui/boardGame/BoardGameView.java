@@ -12,7 +12,10 @@ import it.polimi.ingsw.am38.model.card.CardId;
 import it.polimi.ingsw.am38.model.card.characters.CharacterType;
 import javafx.animation.*;
 import javafx.beans.binding.Bindings;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.ListChangeListener;
+import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.*;
@@ -31,6 +34,12 @@ import java.util.List;
 import java.util.Random;
 
 public class BoardGameView implements GameView {
+
+    private final List<Runnable> cleanupActions = new ArrayList<>();
+
+    private final List<PlayerHandObservable> boundHands = new ArrayList<>();
+    private final List<ScoringTableObservable> boundScoringTables = new ArrayList<>();
+
 
     private final StackPane root = new StackPane();
 
@@ -424,9 +433,11 @@ public class BoardGameView implements GameView {
 
         refreshTotem.run();
 
-        cell.totemProperty().addListener((obs, oldTotem, newTotem) -> {
-            refreshTotem.run();
-        });
+
+        listenProperty(
+                cell.totemProperty(),
+                (obs, oldTotem, newTotem) -> refreshTotem.run()
+        );
 
         s.setOnMouseClicked(e -> {
 
@@ -445,6 +456,8 @@ public class BoardGameView implements GameView {
                         .isNotEqualTo(GuiState.CHOOSING_POSITION)
         );
 
+        cleanupActions.add(() -> s.disableProperty().unbind());
+
         s.styleProperty().bind(
                 Bindings.when(
                                 controller.selectedPositionProperty()
@@ -453,6 +466,8 @@ public class BoardGameView implements GameView {
                         .then("-fx-effect: dropshadow(three-pass-box, rgba(0,255,0,0.8), 15, 0.5, 0, 0);")
                         .otherwise("")
         );
+
+        cleanupActions.add(() -> s.styleProperty().unbind());
 
         addHoverAnimation(s);
 
@@ -626,45 +641,61 @@ public class BoardGameView implements GameView {
 
     private void bindView() {
 
-        var state = controller.getGameState();
+        GameStateObservable state = controller.getGameState();
 
-        state.getPlayerHands().addListener((ListChangeListener<PlayerHandObservable>) change -> {
+        listenList(state.getPlayerHands(), change -> {
             rebuildPlayers(playersPanel);
-            bindPlayersListeners(state);
+
+            while (change.next()) {
+                if (change.wasAdded()) {
+                    for (PlayerHandObservable hand : change.getAddedSubList()) {
+                        bindSinglePlayerListeners(hand);
+                    }
+                }
+            }
         });
 
-        state.getCardOnBoard().upperRowProperty().addListener((obs, o, n) -> rebuildUpperRow());
-        state.getCardOnBoard().bottomRowProperty().addListener((obs, o, n) -> rebuildBottomRow());
-
-        state.getBiddingTrail().getBiddingCells().addListener(
-                (ListChangeListener<BiddingCellObservable>) change -> {
-                    boolean shouldRebuild = false;
-
-                    while (change.next()) {
-                        if (change.wasAdded()
-                                || change.wasRemoved()
-                                || change.wasReplaced()
-                                || change.wasUpdated()
-                                || change.wasPermutated()) {
-                            shouldRebuild = true;
-                        }
-                    }
-
-                    if (shouldRebuild) {
-                        rebuildBiddingTrail();
-                    }
+        listenProperty(
+                state.getCardOnBoard().upperRowProperty(),
+                (obs, oldValue, newValue) -> {
+                    bindCardRowsListeners(state);
+                    rebuildUpperRow();
                 }
         );
 
-        controller.getGameState()
-                .getOrderPath()
-                .getOrder()
-                .addListener((ListChangeListener<TotemObservable>) c ->
-                        rebuildOrderPath()
-                );
+        listenProperty(
+                state.getCardOnBoard().bottomRowProperty(),
+                (obs, oldValue, newValue) -> {
+                    bindCardRowsListeners(state);
+                    rebuildBottomRow();
+                }
+        );
 
-        bindCardRowsListeners(controller.getGameState());
-        bindPlayersListeners(controller.getGameState());
+        listenList(state.getBiddingTrail().getBiddingCells(), change -> {
+            boolean shouldRebuild = false;
+
+            while (change.next()) {
+                if (change.wasAdded()
+                        || change.wasRemoved()
+                        || change.wasReplaced()
+                        || change.wasUpdated()
+                        || change.wasPermutated()) {
+                    shouldRebuild = true;
+                }
+            }
+
+            if (shouldRebuild) {
+                rebuildBiddingTrail();
+            }
+        });
+
+        listenList(
+                state.getOrderPath().getOrder(),
+                change -> rebuildOrderPath()
+        );
+
+        bindCardRowsListeners(state);
+        bindPlayersListeners(state);
 
         rebuildUpperRow();
         rebuildBottomRow();
@@ -674,33 +705,44 @@ public class BoardGameView implements GameView {
 
     private void bindCardRowsListeners(GameStateObservable state) {
 
-        if (state == null ||
-                state.getCardOnBoard() == null) {
+        if (state == null || state.getCardOnBoard() == null) {
             return;
         }
 
         if (state.getCardOnBoard().getUpperRow() != null) {
 
-            state.getCardOnBoard().getUpperRow().getBuildings()
-                    .addListener((ListChangeListener<CardId>) c -> rebuildUpperRow());
+            listenList(
+                    state.getCardOnBoard().getUpperRow().getBuildings(),
+                    change -> rebuildUpperRow()
+            );
 
-            state.getCardOnBoard().getUpperRow().getCharacters()
-                    .addListener((ListChangeListener<CardId>) c -> rebuildUpperRow());
+            listenList(
+                    state.getCardOnBoard().getUpperRow().getCharacters(),
+                    change -> rebuildUpperRow()
+            );
 
-            state.getCardOnBoard().getUpperRow().getEvents()
-                    .addListener((ListChangeListener<CardId>) c -> rebuildUpperRow());
+            listenList(
+                    state.getCardOnBoard().getUpperRow().getEvents(),
+                    change -> rebuildUpperRow()
+            );
         }
 
         if (state.getCardOnBoard().getBottomRow() != null) {
 
-            state.getCardOnBoard().getBottomRow().getBuildings()
-                    .addListener((ListChangeListener<CardId>) c -> rebuildBottomRow());
+            listenList(
+                    state.getCardOnBoard().getBottomRow().getBuildings(),
+                    change -> rebuildBottomRow()
+            );
 
-            state.getCardOnBoard().getBottomRow().getCharacters()
-                    .addListener((ListChangeListener<CardId>) c -> rebuildBottomRow());
+            listenList(
+                    state.getCardOnBoard().getBottomRow().getCharacters(),
+                    change -> rebuildBottomRow()
+            );
 
-            state.getCardOnBoard().getBottomRow().getEvents()
-                    .addListener((ListChangeListener<CardId>) c -> rebuildBottomRow());
+            listenList(
+                    state.getCardOnBoard().getBottomRow().getEvents(),
+                    change -> rebuildBottomRow()
+            );
         }
     }
 
@@ -710,11 +752,19 @@ public class BoardGameView implements GameView {
             return;
         }
 
-        scoringTable.foodPointsProperty().addListener(
+        if (boundScoringTables.contains(scoringTable)) {
+            return;
+        }
+
+        boundScoringTables.add(scoringTable);
+
+        listenProperty(
+                scoringTable.foodPointsProperty(),
                 (obs, oldValue, newValue) -> rebuildPlayers(playersPanel)
         );
 
-        scoringTable.prestigePointsProperty().addListener(
+        listenProperty(
+                scoringTable.prestigePointsProperty(),
                 (obs, oldValue, newValue) -> rebuildPlayers(playersPanel)
         );
     }
@@ -726,24 +776,48 @@ public class BoardGameView implements GameView {
         }
 
         for (PlayerHandObservable hand : state.getPlayerHands()) {
-
-            hand.getPlayerCards().addListener(
-                    (ListChangeListener<CardId>) change -> rebuildPlayers(playersPanel)
-            );
-
-            hand.scoringTableProperty().addListener(
-                    (obs, oldValue, newValue) -> rebuildPlayers(playersPanel)
-            );
-
-            hand.totemProperty().addListener(
-                    (obs, oldValue, newValue) -> rebuildPlayers(playersPanel)
-            );
-
-            if (hand.getScoringTable() != null) {
-                bindScoringTableListener(hand.getScoringTable());
-            }
+            bindSinglePlayerListeners(hand);
         }
     }
+
+    private void bindSinglePlayerListeners(PlayerHandObservable hand) {
+
+        if (hand == null) {
+            return;
+        }
+
+        if (boundHands.contains(hand)) {
+            return;
+        }
+
+        boundHands.add(hand);
+
+        listenList(
+                hand.getPlayerCards(),
+                change -> rebuildPlayers(playersPanel)
+        );
+
+        listenProperty(
+                hand.scoringTableProperty(),
+                (obs, oldValue, newValue) -> {
+                    rebuildPlayers(playersPanel);
+
+                    if (newValue != null) {
+                        bindScoringTableListener(newValue);
+                    }
+                }
+        );
+
+        listenProperty(
+                hand.totemProperty(),
+                (obs, oldValue, newValue) -> rebuildPlayers(playersPanel)
+        );
+
+        if (hand.getScoringTable() != null) {
+            bindScoringTableListener(hand.getScoringTable());
+        }
+    }
+
     // TODO
     private void addHoverAnimation(Node node) {
 
@@ -1047,6 +1121,41 @@ public class BoardGameView implements GameView {
             }
         });
 
+    }
+
+    private <T> void listenList(
+            ObservableList<T> list,
+            ListChangeListener<? super T> listener
+    ) {
+        list.addListener(listener);
+        cleanupActions.add(() -> list.removeListener(listener));
+    }
+
+    private <T> void listenProperty(
+            ObservableValue<T> property,
+            ChangeListener<? super T> listener
+    ) {
+        property.addListener(listener);
+        cleanupActions.add(() -> property.removeListener(listener));
+    }
+
+    @Override
+    public void destroy() {
+
+        System.out.println("Destroy BoardGameView");
+
+        for (Runnable cleanup : cleanupActions) {
+            try {
+                cleanup.run();
+            } catch (Exception ignored) {
+            }
+        }
+
+        cleanupActions.clear();
+        boundHands.clear();
+        boundScoringTables.clear();
+
+        root.getChildren().clear();
     }
 
     @Override

@@ -30,8 +30,10 @@ public class GuiRouter {
     private IConnectionToServer connectionToServer;
 
 
-
     private Screen currentScreen = null;
+
+
+    private GameView currentView;
 
     // every View is built by a ViewFactory
     private final Map<Screen, ViewFactory> factories = new EnumMap<>(Screen.class);
@@ -67,15 +69,26 @@ public class GuiRouter {
 
     public void navigateTo(Screen screen) {
 
+
+        if (screen == currentScreen) {
+            return;
+        }
+
         ViewFactory factory = factories.get(screen);
         if (factory == null) {
             System.err.println("This " + screen + " is not registered to the routes");
             return;
         }
 
-        Parent viewRoot = factory.createView(this);
+        if (currentView != null) {
+            currentView.destroy();
+        }
 
-        // ✅ ROOT WRAPPER (IMPORTANTISSIMO)
+        GameView newView = factory.createView(this);
+        currentView = newView;
+
+        Parent viewRoot = newView.getRoot();
+
         StackPane root = new StackPane(viewRoot);
 
         if (scene == null) {

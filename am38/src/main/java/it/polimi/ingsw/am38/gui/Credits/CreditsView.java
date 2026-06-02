@@ -65,6 +65,11 @@ public class CreditsView implements GameView {
     }
 
     @Override
+    public void destroy() {
+        root.getChildren().clear();
+    }
+
+    @Override
     public Parent getRoot() {
         return root;
     }

@@ -4,10 +4,7 @@ package it.polimi.ingsw.am38.gui;
 public enum Screen {
     MAIN_MENU,
     FORM_MENU,
-    CREATE_LOBBY,
     JOIN_LOBBY,
-    GET_GAMES,
-    SETTINGS,
     CREDITS,
     LOADING,
     BOARD_GAME,

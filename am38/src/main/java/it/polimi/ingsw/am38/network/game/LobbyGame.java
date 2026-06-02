@@ -303,13 +303,11 @@ public class LobbyGame implements Runnable {
     }
 
     public void onPlayerDisconnected(Totem totem){
-
         if (gameStarted) {
             sessionManager.makePlayerDisconnected(totem);
             addGameEvent(new PlayerDisconnected(totem));
         } else {
             sessionManager.removePlayer(totem);
-            System.out.println("[WARN] Player disconnected");
             connectionBroadcaster.updatePlayerDisconnected(new TotemDTO(totem), GamePhase.IN_LOBBY);
         }
 

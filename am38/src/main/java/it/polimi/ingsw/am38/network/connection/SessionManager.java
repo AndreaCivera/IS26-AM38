@@ -82,10 +82,6 @@ public class SessionManager {
         }
 
         PlayerSession removed = sessions.remove(totemId);
-
-        if (removed != null) {
-            removed.closeSession();
-        }
     }
 
     public boolean isAlreadyChosen(ColorType colorType, String playerName) {

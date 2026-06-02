@@ -42,6 +42,7 @@ public class SocketConnectionHandler implements IConnectionToServer {
             out.newLine();
             out.flush();
         } catch (Exception e) {
+            e.printStackTrace();
             throw new RuntimeException("Errore invio messaggio Socket", e);
         }
     }

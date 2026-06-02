@@ -42,7 +42,9 @@ public class GuiFrontend implements ClientFrontend {
     public void onConnectionToLobby(List<GameParameters> gameParameters) {
         runFx(() -> {
             guiContext.setAvailableGames(gameParameters);
-            guiRouter.navigateTo(Screen.JOIN_LOBBY);
+            if(guiRouter.getCurrentScreen() != Screen.JOIN_LOBBY){
+                guiRouter.navigateTo(Screen.JOIN_LOBBY);
+            }
         });
     }
 
@@ -180,7 +182,6 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
-
         runFx(() -> {
             guiContext.setLobbyPlayersState(playerInLobby);
             if (guiRouter.getCurrentScreen() == null ||

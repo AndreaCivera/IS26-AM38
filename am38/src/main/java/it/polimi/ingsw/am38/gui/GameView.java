@@ -4,4 +4,5 @@ import javafx.scene.Parent;
 
 public interface GameView {
     Parent getRoot();
+    void destroy();
 }

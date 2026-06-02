@@ -2,7 +2,6 @@ package it.polimi.ingsw.am38.gui.joinLobby;
 
 import it.polimi.ingsw.am38.client.network.reconnection.ConnectionToken;
 import it.polimi.ingsw.am38.client.network.reconnection.TokenLoader;
-import it.polimi.ingsw.am38.client.view.cli.CliState;
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.client.view.cli.console.CLIConsole;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
@@ -10,7 +9,6 @@ import it.polimi.ingsw.am38.gui.GuiContext;
 import it.polimi.ingsw.am38.gui.GuiRouter;
 import it.polimi.ingsw.am38.gui.GuiState;
 import it.polimi.ingsw.am38.gui.Screen;
-import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import javafx.application.Platform;
@@ -39,15 +37,14 @@ public class JoinLobbyController {
     public void handleSelectGame(GameParameters game) {
         Platform.runLater(() -> server.selectLobbyGame(game.gameName()));
         router.navigateTo(Screen.LOADING);
-        refreshLobby();
     }
 
     public void handleBack() {
         router.navigateTo(Screen.MAIN_MENU);
     }
 
-    public void refreshLobby() {
-        Platform.runLater(server::showGames);
+    public void refreshLobbyGame() {
+        server.showGames();
     }
 
     public void handleCreateGame(String numeroText, String gameName) {
@@ -73,7 +70,7 @@ public class JoinLobbyController {
 
             Platform.runLater(() -> server.addNewGameLobby(params));
 
-            refreshLobby();
+            refreshLobbyGame();
 
         } catch (NumberFormatException e) {
             showError("Numero giocatori non valido");

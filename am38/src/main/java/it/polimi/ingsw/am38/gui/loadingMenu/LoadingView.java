@@ -37,6 +37,12 @@ public class LoadingView implements GameView {
     }
 
     @Override
+    public void destroy() {
+        root.getChildren().clear();
+        root.setStyle(null);
+    }
+
+    @Override
     public Parent getRoot() {
         return root;
     }

@@ -270,7 +270,7 @@ public class SocketClientHandler implements Runnable {
             return;
         }
 
-        if (lobbyGame != null && totem != null) {
+        if (totem != null) {
             lobbyGame.onPlayerDisconnected(totem);
         }
 

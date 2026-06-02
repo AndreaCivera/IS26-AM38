@@ -13,7 +13,10 @@ import javafx.application.Platform;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.MapChangeListener;
+import javafx.collections.ObservableMap;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -28,7 +31,9 @@ import javafx.scene.image.Image;
 import javafx.scene.layout.*;
 import javafx.util.Duration;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class LobbyDetailsView implements GameView {
@@ -38,6 +43,9 @@ public class LobbyDetailsView implements GameView {
     private final VBox playersBox;
     private final LobbyDetailsController controller;
     private final BooleanProperty joinedProperty = new SimpleBooleanProperty(false);
+
+    private final List<Runnable> cleanupActions = new ArrayList<>();
+    private boolean destroyed = false;
 
     private StackPane loadingOverlay;
 
@@ -80,8 +88,13 @@ public class LobbyDetailsView implements GameView {
         content.setBottom(createBottomButtons());
 
         // LISTENER LOBBY PLAYERS
-        controller.getContext().getLobbyPlayersState()
-                .addListener((MapChangeListener<VirtualTotem, PlayerState>) change -> {
+        listenMap(
+                controller.getContext().getLobbyPlayersState(),
+                change -> {
+
+                    if (destroyed) {
+                        return;
+                    }
 
                     if (change.wasAdded() && !change.wasRemoved()) {
                         VirtualTotem newPlayer = change.getKey();
@@ -92,13 +105,11 @@ public class LobbyDetailsView implements GameView {
                     }
 
                     updatePlayers(controller.getContext().getLobbyPlayersState());
-                });
+                }
+        );
 
         // Update iniziale
         updatePlayers(controller.getContext().getLobbyPlayersState());
-
-        controller.onPLayersInLobby();
-
 
         root.getStylesheets().add(getClass().getResource(
                 "/it/polimi/ingsw/am38/styles/LobbyDetails.css"
@@ -106,6 +117,7 @@ public class LobbyDetailsView implements GameView {
 
         setBackgroundImage();
 
+        controller.onPLayersInLobby();
     }
 
 
@@ -164,6 +176,9 @@ public class LobbyDetailsView implements GameView {
         join.disableProperty().bind(
                 joinedProperty.or(waitingForServerBinding())
         );
+
+        addCleanup(() -> join.disableProperty().unbind());
+
 
         join.setOnAction(e -> {
 
@@ -228,6 +243,10 @@ public class LobbyDetailsView implements GameView {
 
     // JOIN NOTIFICATION
     private void showJoinNotification(VirtualTotem vt) {
+        if (destroyed) {
+            return;
+        }
+
 
         Label toast = new Label(vt.getPlayerName() + " joined the lobby");
         toast.setStyle(
@@ -266,13 +285,24 @@ public class LobbyDetailsView implements GameView {
                         .or(waitingForServer)
         );
 
-        controller.getContext().readyProperty().addListener((obs, oldVal, newVal) -> {
-            ready.setText(newVal ? "Ready ✅" : "Confirm Ready");
-        });
+        addCleanup(() -> ready.disableProperty().unbind());
+
+        listenProperty(
+                controller.getContext().readyProperty(),
+                (obs, oldVal, newVal) -> {
+                    if (destroyed) {
+                        return;
+                    }
+
+                    ready.setText(newVal ? "Ready ✅" : "Confirm Ready");
+                }
+        );
 
         Button leave = new Button("Leave Lobby");
 
         leave.disableProperty().bind(waitingForServer);
+
+        addCleanup(() -> leave.disableProperty().unbind());
 
         leave.setOnAction(e -> {
             showLoadingOverlay("Leaving lobby...");
@@ -289,7 +319,15 @@ public class LobbyDetailsView implements GameView {
     // UPDATE PLAYERS
     private void updatePlayers(Map<VirtualTotem, PlayerState> map) {
 
+        if (destroyed) {
+            return;
+        }
+
         Platform.runLater(() -> {
+
+            if (destroyed) {
+                return;
+            }
 
             if (map == null) {
                 return;
@@ -317,12 +355,10 @@ public class LobbyDetailsView implements GameView {
                         HBox row = buildPlayerRow(vt, state);
                         playersBox.getChildren().add(row);
 
-                        // Animazione join
                         if (!lastState.containsKey(vt)) {
                             animateJoin(row);
                         }
 
-                        // Animazione ready
                         if (lastState.containsKey(vt)
                                 && lastState.get(vt) != state
                                 && state == PlayerState.READY_TO_PLAY) {
@@ -397,6 +433,54 @@ public class LobbyDetailsView implements GameView {
                 .isEqualTo(GuiState.WAITING_FOR_SERVER);
     }
 
+
+    private <K, V> void listenMap(
+            ObservableMap<K, V> map,
+            MapChangeListener<? super K, ? super V> listener
+    ) {
+        map.addListener(listener);
+        cleanupActions.add(() -> map.removeListener(listener));
+    }
+
+    private <T> void listenProperty(
+            ObservableValue<T> property,
+            ChangeListener<? super T> listener
+    ) {
+        property.addListener(listener);
+        cleanupActions.add(() -> property.removeListener(listener));
+    }
+
+    private void addCleanup(Runnable cleanup) {
+        cleanupActions.add(cleanup);
+    }
+
+    @Override
+    public void destroy() {
+
+        System.out.println("Destroy LobbyDetailsView");
+
+        destroyed = true;
+
+        // Copia difensiva: evita ConcurrentModificationException
+        List<Runnable> cleanups = new ArrayList<>(cleanupActions);
+
+        cleanupActions.clear();
+
+        for (Runnable cleanup : cleanups) {
+            try {
+                cleanup.run();
+            } catch (Exception e) {
+                System.err.println("Errore durante cleanup LobbyDetailsView: " + e.getMessage());
+            }
+        }
+
+        lastState.clear();
+
+        loadingOverlay = null;
+
+        root.getChildren().clear();
+        root.setBackground(null);
+    }
 
     @Override
     public Parent getRoot() {

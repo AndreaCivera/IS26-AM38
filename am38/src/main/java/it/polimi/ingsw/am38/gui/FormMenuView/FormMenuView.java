@@ -18,10 +18,15 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.util.Duration;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 public class FormMenuView implements GameView {
 
+    private final List<Animation> runningAnimations = new ArrayList<>();
+    private final List<Runnable> cleanupActions = new ArrayList<>();
+    private boolean destroyed = false;
     private final StackPane root;
 
     private static final String FONT_PATH =
@@ -47,12 +52,16 @@ public class FormMenuView implements GameView {
         background.setPreserveRatio(false);
         background.fitWidthProperty().bind(root.widthProperty());
         background.fitHeightProperty().bind(root.heightProperty());
+        cleanupActions.add(() -> background.fitWidthProperty().unbind());
+        cleanupActions.add(() -> background.fitHeightProperty().unbind());
 
         // Overlay scuro (Stile spostato completamente nel CSS!)
         Region overlay = new Region();
         overlay.getStyleClass().add("dark-overlay");
         overlay.prefWidthProperty().bind(root.widthProperty());
         overlay.prefHeightProperty().bind(root.heightProperty());
+        cleanupActions.add(() -> overlay.prefWidthProperty().unbind());
+        cleanupActions.add(() -> overlay.prefHeightProperty().unbind());
 
         // Particelle (Totem)
         Pane particlesLayer = createFloatingTotems();
@@ -166,13 +175,25 @@ public class FormMenuView implements GameView {
         pane.prefWidthProperty().bind(root.widthProperty());
         pane.prefHeightProperty().bind(root.heightProperty());
 
+        cleanupActions.add(() -> pane.prefWidthProperty().unbind());
+        cleanupActions.add(() -> pane.prefHeightProperty().unbind());
+
         Random random = new Random();
 
         Platform.runLater(() -> {
+
+            if (destroyed) {
+                return;
+            }
+
             double screenWidth = pane.getWidth();
             double screenHeight = pane.getHeight();
 
             for (int i = 0; i < 12; i++) {
+
+                if (destroyed) {
+                    return;
+                }
 
                 Circle totem = new Circle(6 + random.nextInt(8));
                 totem.setFill(Color.rgb(160, 32, 240, 0.2));
@@ -188,13 +209,17 @@ public class FormMenuView implements GameView {
                 move.setByY(-80 - random.nextInt(80));
                 move.setAutoReverse(true);
                 move.setCycleCount(Animation.INDEFINITE);
-                move.play();
 
                 RotateTransition rotate = new RotateTransition(
                         Duration.seconds(10 + random.nextInt(10)), totem
                 );
                 rotate.setByAngle(360);
                 rotate.setCycleCount(Animation.INDEFINITE);
+
+                runningAnimations.add(move);
+                runningAnimations.add(rotate);
+
+                move.play();
                 rotate.play();
             }
         });
@@ -212,7 +237,49 @@ public class FormMenuView implements GameView {
         TranslateTransition slide = new TranslateTransition(Duration.seconds(0.8), box);
         slide.setToY(0);
 
-        new ParallelTransition(fade, slide).play();
+        ParallelTransition intro = new ParallelTransition(fade, slide);
+        runningAnimations.add(intro);
+
+        intro.setOnFinished(e -> runningAnimations.remove(intro));
+        intro.play();
+    }
+
+    @Override
+    public void destroy() {
+
+        if (destroyed) {
+            return;
+        }
+
+        System.out.println("Destroy FormMenuView");
+
+        destroyed = true;
+
+        List<Animation> animations = new ArrayList<>(runningAnimations);
+        runningAnimations.clear();
+
+        for (Animation animation : animations) {
+            try {
+                animation.stop();
+            } catch (Exception e) {
+                System.err.println("Errore stop animazione FormMenuView: " + e.getMessage());
+            }
+        }
+
+        List<Runnable> cleanups = new ArrayList<>(cleanupActions);
+        cleanupActions.clear();
+
+        for (Runnable cleanup : cleanups) {
+            try {
+                cleanup.run();
+            } catch (Exception e) {
+                System.err.println("Errore cleanup FormMenuView: " + e.getMessage());
+            }
+        }
+
+        root.getChildren().clear();
+        root.setBackground(null);
+        root.setStyle(null);
     }
 
     @Override

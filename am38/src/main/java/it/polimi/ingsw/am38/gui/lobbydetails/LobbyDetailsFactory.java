@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.gui.lobbydetails;
 
+import it.polimi.ingsw.am38.gui.GameView;
 import it.polimi.ingsw.am38.gui.GuiContext;
 import it.polimi.ingsw.am38.gui.GuiRouter;
 import it.polimi.ingsw.am38.gui.ViewFactory;
@@ -14,9 +15,9 @@ public class LobbyDetailsFactory implements ViewFactory {
     }
 
     @Override
-    public Parent createView(GuiRouter router) {
+    public GameView createView(GuiRouter router) {
         LobbyDetailsController controller =  new LobbyDetailsController(router, context);
         LobbyDetailsView view = new LobbyDetailsView(controller);
-        return view.getRoot();
+        return view;
     }
 }

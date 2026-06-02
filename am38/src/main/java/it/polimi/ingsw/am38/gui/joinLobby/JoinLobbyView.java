@@ -8,7 +8,9 @@ import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.layout.*;
+import javafx.util.Subscription;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class JoinLobbyView implements GameView {
@@ -16,6 +18,9 @@ public class JoinLobbyView implements GameView {
     private final StackPane root;
     private final VBox listBox;
     private final JoinLobbyController controller;
+
+    private Subscription availableGamesSubscription;
+    private boolean destroyed = false;
 
     public JoinLobbyView(JoinLobbyController controller) {
 
@@ -40,6 +45,8 @@ public class JoinLobbyView implements GameView {
 
         // --- FORM RICONNESSIONE ---
         VBox reconnectForm = createReconnectForm();
+
+        System.out.println("CREO JoinLobbyView " + this);
 
         /*
          * Le due form sono affiancate.
@@ -69,7 +76,7 @@ public class JoinLobbyView implements GameView {
         refresh.setPrefWidth(180);
         refresh.setMinHeight(42);
         refresh.getStyleClass().add("btn-system");
-        refresh.setOnAction(e -> controller.refreshLobby());
+        refresh.setOnAction(e -> controller.refreshLobbyGame());
 
         Button back = new Button("Back to Menu");
         back.setPrefWidth(180);
@@ -82,10 +89,12 @@ public class JoinLobbyView implements GameView {
         bottom.setPadding(new Insets(20, 0, 0, 0));
         borderPane.setBottom(bottom);
 
-        controller.availableGamesObservable().subscribe(this::updateLobbyList);
+        availableGamesSubscription =
+                controller.availableGamesObservable().subscribe(this::updateLobbyList);
 
         setBackgroundImage();
         root.getChildren().add(borderPane);
+        controller.refreshLobbyGame();
     }
 
     private void setBackgroundImage() {
@@ -234,6 +243,11 @@ public class JoinLobbyView implements GameView {
     }
 
     private void updateLobbyList(List<GameParameters> games) {
+
+        if (destroyed) {
+            return;
+        }
+
         listBox.getChildren().clear();
 
         if (games == null || games.isEmpty()) {
@@ -271,6 +285,26 @@ public class JoinLobbyView implements GameView {
             lobbyRow.getChildren().addAll(infoBox, joinButton);
             listBox.getChildren().add(lobbyRow);
         }
+    }
+
+    @Override
+    public void destroy() {
+        if (destroyed) {
+            return;
+        }
+
+        System.out.println("Destroy JoinLobbyView " + this);
+
+        destroyed = true;
+
+        if (availableGamesSubscription != null) {
+            availableGamesSubscription.unsubscribe();
+            availableGamesSubscription = null;
+        }
+
+        listBox.getChildren().clear();
+        root.getChildren().clear();
+        root.setBackground(null);
     }
 
     @Override

@@ -1,9 +1,6 @@
 package it.polimi.ingsw.am38.gui.boardGame;
 
-import it.polimi.ingsw.am38.gui.GuiContext;
-import it.polimi.ingsw.am38.gui.GuiFrontend;
-import it.polimi.ingsw.am38.gui.GuiRouter;
-import it.polimi.ingsw.am38.gui.ViewFactory;
+import it.polimi.ingsw.am38.gui.*;
 import javafx.scene.Parent;
 
 public class BoardGameFactory implements ViewFactory {
@@ -15,11 +12,11 @@ public class BoardGameFactory implements ViewFactory {
     }
 
     @Override
-    public Parent createView(GuiRouter router) {
+    public GameView createView(GuiRouter router) {
 
         BoardGameController controller = new BoardGameController(router, guiContext);
         BoardGameView view = new BoardGameView(controller);
-        return view.getRoot();
+        return view;
 
     }
 

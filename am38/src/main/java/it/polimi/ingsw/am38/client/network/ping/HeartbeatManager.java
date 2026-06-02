@@ -15,37 +15,57 @@ public class HeartbeatManager {
     private final Long playerInactiveMillis;
 
     private volatile long lastReceivedPong;
-    private final ScheduledExecutorService scheduler;
+
+    private ScheduledExecutorService scheduler;
+    private ScheduledFuture<?> heartbeatTask;
+
     private final AtomicBoolean connectionLost = new AtomicBoolean(false);
+    private final AtomicBoolean running = new AtomicBoolean(false);
 
     public HeartbeatManager(PingAction pingAction, IView view) {
         this.pingAction = pingAction;
         this.view = view;
         this.lastReceivedPong = System.currentTimeMillis();
+
         long tempTimeout;
         try {
-            tempTimeout = new ConfigLoader("config.properties").getLong("network.client.ping.timeout");
+            tempTimeout = new ConfigLoader("config.properties")
+                    .getLong("network.client.ping.timeout");
         } catch (IOException e) {
             System.err.println("Failed to load config properties, using default timeout");
             tempTimeout = 5000;
         }
         this.timeoutMillis = tempTimeout;
+
         try {
-            tempTimeout = new ConfigLoader("config.properties").getLong("network.client.inactive");
+            tempTimeout = new ConfigLoader("config.properties")
+                    .getLong("network.client.inactive");
         } catch (IOException e) {
-            System.err.println("Failed to load config properties, using default timeout");
+            System.err.println("Failed to load config properties, using default inactive timeout");
             tempTimeout = 30000;
         }
         this.playerInactiveMillis = tempTimeout;
-        this.scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
-            Thread t = new Thread(r, "Heartbeat-Thread");
-            t.setDaemon(true);
-            return t;
-        });
     }
 
-    public void start() {
-        scheduler.scheduleWithFixedDelay(() -> {
+    public synchronized void start() {
+
+        if (running.get()) {
+            return;
+        }
+
+        if (scheduler == null || scheduler.isShutdown() || scheduler.isTerminated()) {
+            scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
+                Thread t = new Thread(r, "Heartbeat-Thread");
+                t.setDaemon(true);
+                return t;
+            });
+        }
+
+        lastReceivedPong = System.currentTimeMillis();
+        connectionLost.set(false);
+        running.set(true);
+
+        heartbeatTask = scheduler.scheduleWithFixedDelay(() -> {
             try {
                 long now = System.currentTimeMillis();
 
@@ -62,8 +82,19 @@ public class HeartbeatManager {
         }, 0, timeoutMillis, TimeUnit.MILLISECONDS);
     }
 
-    public void stop() {
-        scheduler.shutdown();
+    public synchronized void stop() {
+
+        running.set(false);
+
+        if (heartbeatTask != null) {
+            heartbeatTask.cancel(false);
+            heartbeatTask = null;
+        }
+
+        if (scheduler != null) {
+            scheduler.shutdownNow();
+            scheduler = null;
+        }
     }
 
     public void notifyServerAlive() {
@@ -72,6 +103,10 @@ public class HeartbeatManager {
 
     public void notifyPong() {
         lastReceivedPong = System.currentTimeMillis();
+    }
+
+    public boolean isRunning() {
+        return running.get();
     }
 
     private void onConnectionLost() {
