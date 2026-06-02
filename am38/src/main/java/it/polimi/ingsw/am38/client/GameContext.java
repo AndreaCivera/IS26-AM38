@@ -85,12 +85,17 @@ public class GameContext implements IView {
     @Override
     public void onRoundEnded(VirtualGameStateEndRound gameState, Integer roundNumber) {
         List<VirtualTotem> virtualTotems = new LinkedList<>();
-        List<VirtualBiddingCell> biddingCells =
-                virtualGameState.getBiddingTrail().getBiddingCells();
-
-        for (VirtualBiddingCell biddingCell : biddingCells) {
-            if (biddingCell.getTotem() != null) {
-                addTotemIfAbsent(virtualTotems, biddingCell.getTotem());
+        List<VirtualBiddingCell> biddingCells = virtualGameState.getBiddingTrail().getBiddingCells();
+        if (biddingCells != null && !biddingCells.isEmpty()) {
+            for (VirtualBiddingCell biddingCell : biddingCells) {
+                if (biddingCell.getTotem() != null) {
+                    addTotemIfAbsent(virtualTotems, biddingCell.getTotem());
+                }
+            }
+        }
+        else{
+            for (VirtualPlayerHand playerHand : virtualGameState.getPlayerHands()){
+                addTotemIfAbsent(virtualTotems, playerHand.getTotem());
             }
         }
 
@@ -103,8 +108,6 @@ public class GameContext implements IView {
         this.currentRoundNumber = roundNumber;
 
         virtualGameState.setTotemsOrder(virtualTotems);
-
-        virtualGameState.getBiddingTrail().clearBiddingCells();
 
         virtualGameState.getBiddingTrail().clearBiddingCells();
 

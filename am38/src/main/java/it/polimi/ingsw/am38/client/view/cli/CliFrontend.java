@@ -234,13 +234,11 @@ public class CliFrontend implements ClientFrontend {
         Integer DeltaPrestige = playerHand.getVirtualScoringTable().getPrestigePoints().getValue() - newPrestigePoints;
 
 
-        VirtualGameState gameState =
-                cliContext.getVirtualGameState();
+        VirtualGameState gameState = cliContext.getVirtualGameState();
 
         outPrinter.onChooseCard(totem, cards, DeltaFood, DeltaPrestige);
 
-        List<VirtualTotem> order =
-                gameState.getTotemsOrder();
+        List<VirtualTotem> order = gameState.getTotemsOrder();
 
         if (order != null && !order.isEmpty()) {
 
@@ -530,5 +528,4 @@ public class CliFrontend implements ClientFrontend {
         cliContext.setState(CliState.WAITING_SERVER);
         outPrinter.onReconnectionWaiting();
     }
-
 }

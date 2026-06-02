@@ -29,7 +29,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = PlayerReconnectedUpdate.class, name= "PLAYER_RECONNECTED"),
         @JsonSubTypes.Type(value = PlayerDisconnectedUpdate.class, name = "PLAYER_DISCONNECTED"),
         @JsonSubTypes.Type(value = QuitFromLobbyUpdate.class, name = "QUIT_UPDATE"),
-        @JsonSubTypes.Type(value = ReconnectionWaitingUpdate.class, name = "RECONNECTION_WAITING")
+        @JsonSubTypes.Type(value = ReconnectionWaitingUpdate.class, name = "RECONNECTION_WAITING"),
+        @JsonSubTypes.Type(value = ReconnectionAcceptedUpdate.class, name = "RECONNECTION_ACCEPTED")
 })
 
 public abstract class ServerMessage {
