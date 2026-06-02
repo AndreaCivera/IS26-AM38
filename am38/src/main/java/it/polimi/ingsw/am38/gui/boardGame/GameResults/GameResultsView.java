@@ -155,7 +155,7 @@ public class GameResultsView implements GameView {
         Label h2 = new Label("Score");
         h2.getStyleClass().addAll("table-cell", "col-score");
 
-        Label h3 = new Label("Lobby");
+        Label h3 = new Label("Num player");
         h3.getStyleClass().addAll("table-cell", "col-lobby");
 
         headerRow.getChildren().addAll(h1, h2, h3);
