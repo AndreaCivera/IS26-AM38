@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.gui.boardGame.GameResults;
+package it.polimi.ingsw.am38.gui.gameresults;
 
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.gui.GameView;
@@ -61,6 +61,15 @@ public class GameResultsView implements GameView {
         // Assembliamo la struttura verticale dentro il box semitrasparente
         selectionBox.getChildren().addAll(labelBox, formBox, resultsPlaceholder, backBtnBox);
         selectionBox.setSpacing(10);
+
+        selectionBox.setMinWidth(700);
+        selectionBox.setPrefWidth(700);
+        selectionBox.setMaxWidth(700);
+
+        selectionBox.setMinHeight(800);
+        selectionBox.setPrefHeight(800);
+        selectionBox.setMaxHeight(800);
+
         selectionBox.setAlignment(Pos.TOP_CENTER);
         StackPane.setMargin(selectionBox, new Insets(60, 0, 0, 0));
 
@@ -194,10 +203,10 @@ public class GameResultsView implements GameView {
         Label h2 = new Label("Score");
         h2.getStyleClass().addAll("table-cell", "col-score");
 
-        Label h3 = new Label("Players");
-        h3.getStyleClass().addAll("table-cell", "col-lobby");
+        Label h4 = new Label("Data");
+        h4.getStyleClass().addAll("table-cell", "col-lobby");
 
-        headerRow.getChildren().addAll(h1, h2, h3);
+        headerRow.getChildren().addAll(h1, h2, h4);
         tableContainer.getChildren().add(headerRow);
 
         // Creazione Righe Dati dei Giocatori
@@ -211,10 +220,10 @@ public class GameResultsView implements GameView {
             Label scoreLabel = new Label(String.valueOf(entry.getScore()));
             scoreLabel.getStyleClass().addAll("table-cell", "col-score");
 
-            Label playersLabel = new Label(String.valueOf(entry.getNumPlayers()));
-            playersLabel.getStyleClass().addAll("table-cell", "col-lobby");
+            Label dataLabel = new Label(String.valueOf(entry.getPlayedAt()));
+            dataLabel.getStyleClass().addAll("table-cell", "col-lobby");
 
-            row.getChildren().addAll(nameLabel, scoreLabel, playersLabel);
+            row.getChildren().addAll(nameLabel, scoreLabel, dataLabel);
             tableContainer.getChildren().add(row);
         }
 

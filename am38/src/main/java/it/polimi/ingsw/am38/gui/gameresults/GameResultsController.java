@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.gui.boardGame.GameResults;
+package it.polimi.ingsw.am38.gui.gameresults;
 
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.database.GameResultEntry;

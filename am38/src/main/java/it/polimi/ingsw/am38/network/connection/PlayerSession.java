@@ -9,13 +9,6 @@ public class PlayerSession {
     private final Totem totem;
 
     private volatile IConnection connection;
-
-    /*
-     * true  = il player ha una nuova connessione tecnica,
-     *         ma NON deve ancora ricevere i normali update di gioco.
-     *
-     * false = se non è disconnected, può ricevere i broadcast.
-     */
     private volatile boolean reconnectionPending = false;
 
     private volatile long lastClientMessageTime;
@@ -43,10 +36,6 @@ public class PlayerSession {
     public IConnection getConnection() {
         return connection;
     }
-
-    // =========================
-    // HEARTBEAT / TIMEOUT
-    // =========================
 
     public void markClientAlive() {
         if (!disconnected) {
@@ -83,27 +72,11 @@ public class PlayerSession {
         return lastClientMessageTime;
     }
 
-    public long getLastServerCallTime() {
-        return lastServerCallTime;
-    }
-
-    public boolean isTimedOut(long now, long timeout) {
-        return !disconnected && (now - lastClientMessageTime > timeout);
-    }
-
-    // =========================
-    // STATO PLAYER
-    // =========================
-
     public synchronized PlayerState getPlayerState() {
         return playerState;
     }
 
     public synchronized void setPlayerState(PlayerState playerState) {
-        /*
-         * Se è disconnesso davvero, non permettiamo di impostare stati normali.
-         * L'unico stato coerente è DISCONNECTED.
-         */
         if (disconnected && playerState != PlayerState.DISCONNECTED) {
             return;
         }
@@ -123,15 +96,6 @@ public class PlayerSession {
         this.reconnectionPending = reconnectionPending;
     }
 
-    /*
-     * Questo metodo è quello che deve usare il ConnectionBroadcaster.
-     *
-     * true solo se:
-     * - il player non è disconnesso;
-     * - non è in attesa di riattivazione;
-     * - ha una connessione valida;
-     * - la connessione non è chiusa.
-     */
     public boolean canReceiveGameUpdates() {
         IConnection conn = connection;
 
@@ -149,28 +113,6 @@ public class PlayerSession {
             return false;
         }
     }
-
-    /*
-     * Utile quando vuoi mandare messaggi speciali al player anche se è pending.
-     * Esempio: updatePlayerReconnected, snapshot di riconnessione, ecc.
-     */
-    public boolean hasOpenConnection() {
-        IConnection conn = connection;
-
-        if (conn == null || disconnected) {
-            return false;
-        }
-
-        try {
-            return !conn.isClosed();
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    // =========================
-    // DISCONNESSIONE
-    // =========================
 
     public synchronized void closeSession() {
         if (disconnected) {
@@ -194,10 +136,6 @@ public class PlayerSession {
         lastServerCallTime = 0;
     }
 
-    /*
-     * Da usare quando vuoi solo marcare la sessione come disconnessa.
-     * Se vuoi anche chiudere fisicamente la connessione, usa closeSession().
-     */
     public synchronized void setDisconnected(boolean disconnected) {
         this.disconnected = disconnected;
 
@@ -213,20 +151,6 @@ public class PlayerSession {
         }
     }
 
-    // =========================
-    // RICONNESSIONE
-    // =========================
-
-    /*
-     * Da chiamare quando il client ha ristabilito la connessione tecnica,
-     * ma NON deve ancora ricevere i broadcast normali di gioco.
-     *
-     * Esempio:
-     * - arriva nuovo socket / callback RMI;
-     * - aggiorni la connection;
-     * - sessione non più disconnected;
-     * - ma reconnectionPending = true.
-     */
     public synchronized void beginReconnectionPending(IConnection newConnection) {
         this.connection = newConnection;
 
@@ -240,12 +164,6 @@ public class PlayerSession {
         this.playerState = PlayerState.WAITING_RECONNECTION;
     }
 
-    /*
-     * Da chiamare SOLO quando la TurnMachine decide che il player
-     * può essere riattivato nel gioco.
-     *
-     * Nel tuo caso: durante CHOOSE_ACTION / fase SetPosition.
-     */
     public synchronized void activateAfterReconnection() {
         if (disconnected) {
             return;
@@ -261,10 +179,6 @@ public class PlayerSession {
         this.lastServerCallTime = now;
     }
 
-    /*
-     * Setter generico, utile ma meno sicuro.
-     * Per la riconnessione ti consiglio di usare beginReconnectionPending(...).
-     */
     public synchronized void setConnection(IConnection connection) {
         this.connection = connection;
     }

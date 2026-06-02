@@ -1,10 +1,8 @@
-package it.polimi.ingsw.am38.gui.boardGame.GameResults;
+package it.polimi.ingsw.am38.gui.gameresults;
 
-import it.polimi.ingsw.am38.gui.Credits.CreditsView;
 import it.polimi.ingsw.am38.gui.GameView;
 import it.polimi.ingsw.am38.gui.GuiRouter;
 import it.polimi.ingsw.am38.gui.ViewFactory;
-import javafx.scene.Parent;
 
 public class GameResultsFactory implements ViewFactory {
 
