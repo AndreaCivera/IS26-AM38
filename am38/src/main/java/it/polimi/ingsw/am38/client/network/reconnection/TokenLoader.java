@@ -9,8 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class TokenLoader {
 
-    private static final ObjectMapper mapper =
-            new ObjectMapper().findAndRegisterModules();
+    private static final ObjectMapper mapper = new ObjectMapper().findAndRegisterModules();
 
     private static final Map<String, List<ConnectionToken>> cache = new ConcurrentHashMap<>();
     private static final Map<String, Long> lastModifiedMap = new ConcurrentHashMap<>();
@@ -35,12 +34,11 @@ public class TokenLoader {
 
             mapper.writeValue(file, tokens);
 
-            // aggiorna cache
             cache.put(fileName, tokens);
             lastModifiedMap.put(fileName, file.lastModified());
 
         } catch (IOException e) {
-            System.err.println("[TokenLoader] Errore durante il salvataggio del token");
+            System.err.println("[TokenLoader] Error saving token");
             e.printStackTrace();
         }
     }
@@ -66,17 +64,15 @@ public class TokenLoader {
                             .constructCollectionType(List.class, ConnectionToken.class)
             );
 
-            // pulizia
             tokens.removeIf(ConnectionToken::isExpired);
 
-            // aggiorna cache
             cache.put(fileName, tokens);
             lastModifiedMap.put(fileName, lastModified);
 
             return new ArrayList<>(tokens);
 
         } catch (IOException e) {
-            System.err.println("[TokenLoader] Errore durante il caricamento dei token");
+            System.err.println("[TokenLoader] Error saving token");
             e.printStackTrace();
             return new ArrayList<>();
         }
@@ -93,7 +89,7 @@ public class TokenLoader {
             cache.put(fileName, tokens);
             lastModifiedMap.put(fileName, file.lastModified());
         } catch (IOException e) {
-            System.err.println("[TokenLoader] Errore durante la pulizia dei token scaduti");
+            System.err.println("[TokenLoader] Error while clearing expired tokens");
             e.printStackTrace();
         }
     }

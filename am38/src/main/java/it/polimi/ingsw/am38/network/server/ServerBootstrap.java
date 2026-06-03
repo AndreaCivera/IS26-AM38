@@ -27,19 +27,11 @@ public class ServerBootstrap {
         // Config
         ConfigLoader config = new ConfigLoader("config.properties");
 
-        // ✅ Lobby manager (NON STATICO)
         LobbyGameManager lobbyGameManager = new LobbyGameManager();
-
-        // ✅ NON SERVE PIÙ QUESTO (le lobby partono già dentro il manager)
-        // ExecutorService executor = Executors.newFixedThreadPool(config.getInt("game.nthread"));
-        // for(LobbyGame lobbyGame: LobbyGameManager.getLobbies()){
-        //     executor.submit(lobbyGame);
-        // }
 
         // Socket server
         ExecutorService socketPool = Executors.newFixedThreadPool(config.getInt("network.max.clients"));
 
-        // ✅ PASSA IL MANAGER
         SocketServer socketServer = new SocketServer(
                 config.getInt("socket.server.port"),
                 socketPool,
@@ -57,7 +49,6 @@ public class ServerBootstrap {
 
         LocateRegistry.createRegistry(config.getInt("rmi.registry.port"));
 
-        // ✅ PASSA IL MANAGER ANCHE QUI
         RmiClientHandler rmiServer = new RmiClientHandler(lobbyGameManager);
 
         ClientToServer stub = (ClientToServer) UnicastRemoteObject.exportObject(

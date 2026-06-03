@@ -78,7 +78,7 @@ public class LobbyGame implements Runnable {
         registerHandler(ConnectRmiPlayer.class, this::connectLobby);
         registerHandler(PingEvent.class, this::playerConnectionAlive);
         registerHandler(PlayerDisconnected.class,this::handleDisconnection);
-        registerHandler(PlayerReconnected.class, this::handleReconnetion);
+        registerHandler(PlayerReconnected.class, this::handleReconnection);
     }
 
     @Override
@@ -261,7 +261,7 @@ public class LobbyGame implements Runnable {
        messageReceiver.handle(playerDisconnected);
     }
 
-    private void handleReconnetion(PlayerReconnected playerReconnected) {
+    private void handleReconnection(PlayerReconnected playerReconnected) {
         messageReceiver.handle(playerReconnected);
     }
 
@@ -320,14 +320,12 @@ public class LobbyGame implements Runnable {
     private void destroyLobby() {
         System.out.println("[LOBBY] Destroying lobby: " + gameParameters.gameName());
 
-        // interrompi il thread
         Thread.currentThread().interrupt();
 
         if (timeoutManager != null) {
             timeoutManager.stop();
         }
 
-        // rimuovi dal manager
         lobbyGameManager.removeLobby(gameParameters);
     }
 

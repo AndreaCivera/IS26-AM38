@@ -2,14 +2,16 @@ package it.polimi.ingsw.am38.view.cli.resolver;
 
 import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.client.network.virtualmodel.*;
-import it.polimi.ingsw.am38.view.ClientSessionContext;
-import it.polimi.ingsw.am38.view.cli.input.CardRow;
 import it.polimi.ingsw.am38.model.card.CardId;
 import it.polimi.ingsw.am38.model.card.characters.CharacterType;
+import it.polimi.ingsw.am38.view.ClientSessionContext;
+import it.polimi.ingsw.am38.view.cli.CardRow;
 
+import java.util.Collections;
 import java.util.List;
 
 public class CardSelectionResolver {
+
     private final ClientSessionContext clientSessionContext;
 
     public CardSelectionResolver(ClientSessionContext clientSessionContext) {
@@ -37,41 +39,19 @@ public class CardSelectionResolver {
             throw new IllegalArgumentException("Card board is not available yet");
         }
 
+        if (cardRow == null) {
+            throw new IllegalArgumentException("Card row is required");
+        }
+
         if (index < 1) {
             throw new IllegalArgumentException("Card index must be greater than 0");
         }
 
+        RowCards rowCards = getRowCards(cardOnBoard, cardRow);
 
-        List<CardId> characters;
-        List<CardId> buildings;
-        List<CardId> events;
-
-        if (cardRow == CardRow.UPPER) {
-            VirtualUpperRow upperRow = cardOnBoard.getVirtualUpperRow();
-
-            if (upperRow == null) {
-                throw new IllegalArgumentException("Upper row is not available yet");
-            }
-
-            events = upperRow.getEvents();
-            buildings = upperRow.getBuildings();
-            characters = upperRow.getCharacters();
-
-        } else {
-            VirtualBottomRow bottomRow = cardOnBoard.getVirtualBottomRow();
-
-            if (bottomRow == null) {
-                throw new IllegalArgumentException("Bottom row is not available yet");
-            }
-
-            events = bottomRow.getEvents();
-            buildings = bottomRow.getBuildings();
-            characters = bottomRow.getCharacters();
-        }
-
-        int eventCount = events.size();
-        int characterCount = characters.size();
-        int buildingCount = buildings.size();
+        int eventCount = rowCards.events().size();
+        int characterCount = rowCards.characters().size();
+        int buildingCount = rowCards.buildings().size();
 
         if (index <= eventCount) {
             throw new IllegalArgumentException("Events cannot be picked");
@@ -80,32 +60,16 @@ public class CardSelectionResolver {
         int characterIndex = index - eventCount - 1;
 
         if (characterIndex < characterCount) {
-            CardId selected = characters.get(characterIndex);
+            CardId selected = rowCards.characters().get(characterIndex);
             return CardSelection.character(new CardDTO(selected));
         }
 
         int buildingIndex = index - eventCount - characterCount - 1;
 
         if (buildingIndex >= 0 && buildingIndex < buildingCount) {
-            VirtualPlayerHand currentPlayerHand = getCurrentPlayerHand();
+            CardId selected = rowCards.buildings().get(buildingIndex);
 
-            CardId selected = buildings.get(buildingIndex);
-
-            int playerFood = currentPlayerHand
-                    .getScoringTable()
-                    .getFoodPoints()
-                    .getValue();
-
-            int totalDiscountBuilding = 0;
-            for (CardId cardId : currentPlayerHand.getPlayerCard()) {
-                if (CardId.getCharacterType(cardId) == CharacterType.BUILDER){
-                    totalDiscountBuilding += CardId.getBuildingDiscountPoint(cardId);
-                }
-            }
-
-            int buildingCost = CardId.getBuildingFoodCost(selected);
-
-            if (playerFood + totalDiscountBuilding < buildingCost) {
+            if (!canAffordBuilding(selected)) {
                 throw new IllegalArgumentException("Not enough food to pick this building");
             }
 
@@ -115,40 +79,78 @@ public class CardSelectionResolver {
         throw new IllegalArgumentException("Invalid card index: " + index);
     }
 
-    private int countSelectableUpper(VirtualCardOnBoard cardOnBoard) {
-        VirtualUpperRow upperRow = cardOnBoard.getVirtualUpperRow();
-        if (upperRow == null) return 0;
+    private boolean canAffordBuilding(CardId buildingId) {
+        if (buildingId == null || !CardId.isBuilding(buildingId)) {
+            return false;
+        }
 
-        int selectableCharacters = upperRow.getCharacters().size();
-        int selectableBuildings = countAffordableBuildings(upperRow.getBuildings());
+        int playerFood = getCurrentPlayerFood();
+        int buildingCost = CardId.getBuildingFoodCost(buildingId);
+        int builderDiscount = getCurrentBuilderDiscount();
 
-        // events NON selezionabili
-        return selectableCharacters + selectableBuildings;
+        int discountedCost = Math.max(0, buildingCost - builderDiscount);
+
+        return playerFood >= discountedCost;
     }
 
-    private int countSelectableBottom(VirtualCardOnBoard cardOnBoard) {
-        VirtualBottomRow bottomRow = cardOnBoard.getVirtualBottomRow();
-        if (bottomRow == null) return 0;
-
-        int selectableCharacters = bottomRow.getCharacters().size();
-        int selectableBuildings = countAffordableBuildings(bottomRow.getBuildings());
-
-        // events NON selezionabili
-        return selectableCharacters + selectableBuildings;
-    }
-
-    private int countAffordableBuildings(List<CardId> buildingIds) {
+    private int getCurrentPlayerFood() {
         VirtualPlayerHand currentPlayerHand = getCurrentPlayerHand();
-        int playerFood = currentPlayerHand.getScoringTable().getFoodPoints().getValue();
 
-        int count = 0;
-        for (CardId buildingId : buildingIds) {
-            int cost = CardId.getBuildingFoodCost(buildingId);
-            if (playerFood >= cost) {
-                count++;
+        return currentPlayerHand
+                .getScoringTable()
+                .getFoodPoints()
+                .getValue();
+    }
+
+    private int getCurrentBuilderDiscount() {
+        VirtualPlayerHand currentPlayerHand = getCurrentPlayerHand();
+
+        int totalDiscount = 0;
+
+        for (CardId cardId : safeList(currentPlayerHand.getPlayerCard())) {
+            if (cardId == null) {
+                continue;
+            }
+
+            if (CardId.isCharacter(cardId)
+                    && CardId.getCharacterType(cardId) == CharacterType.BUILDER) {
+                totalDiscount += CardId.getBuildingDiscountPoint(cardId);
             }
         }
-        return count;
+
+        return totalDiscount;
+    }
+
+    private RowCards getRowCards(VirtualCardOnBoard cardOnBoard, CardRow cardRow) {
+        if (cardRow == CardRow.UPPER) {
+            VirtualUpperRow upperRow = cardOnBoard.getVirtualUpperRow();
+
+            if (upperRow == null) {
+                throw new IllegalArgumentException("Upper row is not available yet");
+            }
+
+            return new RowCards(
+                    safeList(upperRow.getEvents()),
+                    safeList(upperRow.getCharacters()),
+                    safeList(upperRow.getBuildings())
+            );
+        }
+
+        if (cardRow == CardRow.LOWER) {
+            VirtualBottomRow bottomRow = cardOnBoard.getVirtualBottomRow();
+
+            if (bottomRow == null) {
+                throw new IllegalArgumentException("Bottom row is not available yet");
+            }
+
+            return new RowCards(
+                    safeList(bottomRow.getEvents()),
+                    safeList(bottomRow.getCharacters()),
+                    safeList(bottomRow.getBuildings())
+            );
+        }
+
+        throw new IllegalArgumentException("Unknown card row: " + cardRow);
     }
 
     private VirtualPlayerHand getCurrentPlayerHand() {
@@ -160,21 +162,19 @@ public class CardSelectionResolver {
 
         return state.getPlayerHands()
                 .stream()
-                .filter(x -> x.getTotem().compare(clientSessionContext.getTotem()))
+                .filter(playerHand -> playerHand.getTotem().compare(clientSessionContext.getTotem()))
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("Current player hand not found"));
     }
 
-    public boolean hasAnySelectableCard() {
+    private List<CardId> safeList(List<CardId> cards) {
+        return cards == null ? Collections.emptyList() : cards;
+    }
 
-        VirtualGameState state = clientSessionContext.getVirtualGameState();
-
-        if (state == null || state.getCardOnBoard() == null) {
-            return false;
-        }
-
-        VirtualCardOnBoard board = state.getCardOnBoard();
-
-        return countSelectableUpper(board) > 0 || countSelectableBottom(board) > 0;
+    private record RowCards(
+            List<CardId> events,
+            List<CardId> characters,
+            List<CardId> buildings
+    ) {
     }
 }

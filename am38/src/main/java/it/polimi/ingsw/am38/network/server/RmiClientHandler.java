@@ -12,16 +12,10 @@ import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.game.LobbyGame;
 import it.polimi.ingsw.am38.network.game.gamevent.event.*;
 import it.polimi.ingsw.am38.DTO.CardDTO;
-import it.polimi.ingsw.am38.network.message.DBScoringMessage;
-import it.polimi.ingsw.am38.network.servermessage.DatabaseScoringUpdate;
-import it.polimi.ingsw.am38.network.servermessage.ErrorConnectionMessage;
-import it.polimi.ingsw.am38.network.servermessage.ServerMessage;
-import it.polimi.ingsw.am38.network.servermessage.ServerUpdateMapper;
 import it.polimi.ingsw.am38.network.update.RMIConnection;
 
 import java.rmi.RemoteException;
 import java.sql.Connection;
-import java.sql.SQLException;
 import java.util.List;
 
 public class RmiClientHandler implements ClientToServer {
@@ -167,8 +161,7 @@ public class RmiClientHandler implements ClientToServer {
 
         List<PlayerInLobbyDTO> players = lobbyGame.getPlayers();
 
-        safeCallback(() ->
-                callback.onSelectedLobby(players)
+        safeCallback(() -> callback.onSelectedLobby(players)
         );
     }
 

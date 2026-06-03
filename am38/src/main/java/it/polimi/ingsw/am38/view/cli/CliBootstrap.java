@@ -2,10 +2,11 @@ package it.polimi.ingsw.am38.view.cli;
 
 import it.polimi.ingsw.am38.client.ClientLaunchOptions;
 import it.polimi.ingsw.am38.client.GameContext;
-import it.polimi.ingsw.am38.view.ClientFrontend;
 import it.polimi.ingsw.am38.view.ClientRuntime;
 import it.polimi.ingsw.am38.view.ClientSessionContext;
 import it.polimi.ingsw.am38.view.cli.console.CLIConsole;
+import it.polimi.ingsw.am38.view.cli.context.CliContext;
+import it.polimi.ingsw.am38.view.cli.context.CliState;
 import it.polimi.ingsw.am38.view.cli.controller.CliController;
 import it.polimi.ingsw.am38.view.cli.input.CommandParser;
 import it.polimi.ingsw.am38.view.cli.input.InputReader;
@@ -28,7 +29,14 @@ public class CliBootstrap {
 
         CliPrinter printer = new CliPrinter(cliContext);
 
-        ClientFrontend frontend = new CliFrontend(cliContext, printer);
+        CardSelectionResolver resolver = new CardSelectionResolver(context);
+        CardPickPermissionResolver permissionResolver = new CardPickPermissionResolver(context);
+
+        CliFrontend frontend = new CliFrontend(
+                cliContext,
+                printer,
+                permissionResolver
+        );
 
         GameContext gameContext = new GameContext(context, frontend);
 
@@ -37,6 +45,9 @@ public class CliBootstrap {
         try {
             runtime = new ClientRuntime(options, configLoader, gameContext);
             runtime.start();
+
+            frontend.setConnectionToServer(runtime.getConnectionToServer());
+
         } catch (IOException e) {
             CLIConsole.error("Error connecting to server: " + e.getMessage());
             return;
@@ -45,10 +56,6 @@ public class CliBootstrap {
         try {
             InputReader inputReader = new InputReader(new InputStreamReader(System.in));
             CommandParser commandParser = new CommandParser();
-
-            CardSelectionResolver resolver = new CardSelectionResolver(context);
-            CardPickPermissionResolver permissionResolver = new CardPickPermissionResolver(context);
-
 
             CliController controller = new CliController(
                     cliContext,
@@ -70,6 +77,7 @@ public class CliBootstrap {
                 }
 
                 input = input.trim();
+
                 if (input.isEmpty()) {
                     continue;
                 }

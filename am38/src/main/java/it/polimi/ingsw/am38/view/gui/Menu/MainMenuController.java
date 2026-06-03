@@ -1,6 +1,6 @@
 package it.polimi.ingsw.am38.view.gui.Menu;
 
-import it.polimi.ingsw.am38.view.cli.IConnectionToServer;
+import it.polimi.ingsw.am38.view.IConnectionToServer;
 import it.polimi.ingsw.am38.view.gui.GuiRouter;
 import it.polimi.ingsw.am38.view.gui.Screen;
 

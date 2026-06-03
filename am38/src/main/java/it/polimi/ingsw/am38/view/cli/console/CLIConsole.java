@@ -2,6 +2,7 @@ package it.polimi.ingsw.am38.view.cli.console;
 
 public class CLIConsole {
 
+    // Used to avoid overlapping prints from different threads.
     private static final Object LOCK = new Object();
 
     public static void println(String msg) {

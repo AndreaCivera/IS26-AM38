@@ -1,10 +1,10 @@
 package it.polimi.ingsw.am38.view.cli.input;
 
 import it.polimi.ingsw.am38.model.board.playerHand.*;
-import it.polimi.ingsw.am38.view.cli.CardPickInput;
+import it.polimi.ingsw.am38.view.cli.resolver.CardPickInput;
+import it.polimi.ingsw.am38.view.cli.CardRow;
 import it.polimi.ingsw.am38.view.cli.input.commands.*;
 import it.polimi.ingsw.am38.network.game.GameParameters;
-import it.polimi.ingsw.am38.view.cli.input.commands.*;
 
 import java.util.ArrayList;
 import java.util.List;

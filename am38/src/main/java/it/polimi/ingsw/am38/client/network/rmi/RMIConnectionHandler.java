@@ -2,7 +2,7 @@ package it.polimi.ingsw.am38.client.network.rmi;
 
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
-import it.polimi.ingsw.am38.view.cli.IConnectionToServer;
+import it.polimi.ingsw.am38.view.IConnectionToServer;
 import it.polimi.ingsw.am38.client.exceptions.PingException;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.network.api.Callback;
@@ -42,7 +42,7 @@ public class RMIConnectionHandler implements IConnectionToServer {
     }
 
     private void handleDisconnection(Exception e) {
-        System.err.println("⚠ Connessione RMI persa");
+        System.err.println("⚠ RMI Connection lost");
         e.printStackTrace();
     }
 
@@ -57,10 +57,6 @@ public class RMIConnectionHandler implements IConnectionToServer {
             }
         }
     }
-
-    // =========================
-    // IMPLEMENTATION
-    // =========================
 
     @Override
     public void addPlayer(ColorType color, String playerName) {
@@ -139,7 +135,7 @@ public class RMIConnectionHandler implements IConnectionToServer {
             server.ping();
         } catch (RemoteException e) {
             handleDisconnection(e);
-            throw new PingException("Connessione persa");
+            throw new PingException("Connection lost");
         }
     }
 

@@ -12,8 +12,7 @@ public class TimeoutManager {
     private final long clientTimeout;
     private final LobbyGame lobby;
 
-    private final ScheduledExecutorService scheduler =
-            Executors.newSingleThreadScheduledExecutor();
+    private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
 
     private volatile boolean running = false;
 
@@ -69,7 +68,6 @@ public class TimeoutManager {
                         + session.getTotem().getPlayerName()
                         + " elapsed=" + elapsed
                         + " timeout=" + clientTimeout);
-
                 handleDisconnect(session);
             }
         }

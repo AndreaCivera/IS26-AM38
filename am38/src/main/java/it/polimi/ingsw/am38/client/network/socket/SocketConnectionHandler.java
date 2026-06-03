@@ -4,7 +4,7 @@ package it.polimi.ingsw.am38.client.network.socket;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.network.handlemessage.MessageServerQueue;
-import it.polimi.ingsw.am38.view.cli.IConnectionToServer;
+import it.polimi.ingsw.am38.view.IConnectionToServer;
 import it.polimi.ingsw.am38.client.exceptions.PingException;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.network.game.GameParameters;
@@ -19,13 +19,11 @@ import java.util.List;
 
 
 public class SocketConnectionHandler implements IConnectionToServer {
-    private final Socket socket;
     private final BufferedWriter out;
     private final BufferedReader in;
 
     public SocketConnectionHandler(Socket socket, MessageServerQueue handler) {
         try {
-            this.socket = socket;
             this.out = new BufferedWriter( new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
             this.in = new BufferedReader( new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
             Thread listener = new Thread(new SocketListener(in, handler));

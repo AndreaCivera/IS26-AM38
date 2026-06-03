@@ -7,7 +7,7 @@ public class VirtualGameState{
     private String gameName;
     private VirtualBiddingTrail biddingTrail;
     private VirtualCardOnBoard cardOnBoard;
-    private List<VirtualPlayerHand> playerHands;
+    private final List<VirtualPlayerHand> playerHands;
     private List<VirtualTotem>  totemsOrder;
 
     public VirtualGameState(String gameName, List<VirtualPlayerHand> playerHands, VirtualBiddingTrail biddingTrail, VirtualCardOnBoard cardOnBoard) {

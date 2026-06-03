@@ -11,7 +11,6 @@ import it.polimi.ingsw.am38.network.servermessage.*;
 import it.polimi.ingsw.am38.network.servermessage.ServerUpdateMapper;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 
-import javax.imageio.spi.ServiceRegistry;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.net.Socket;
@@ -41,7 +40,6 @@ public class TCPConnection implements IConnection {
         String json = ServerUpdateMapper.convertServerMessage(setPositionUpdate);
         out.println(json);
         out.flush();
-
     }
 
     @Override
@@ -188,5 +186,4 @@ public class TCPConnection implements IConnection {
         out.println(json);
         out.flush();
     }
-
 }

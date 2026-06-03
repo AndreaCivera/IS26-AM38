@@ -1,6 +1,6 @@
 package it.polimi.ingsw.am38.view.gui;
 
-import it.polimi.ingsw.am38.view.cli.IConnectionToServer;
+import it.polimi.ingsw.am38.view.IConnectionToServer;
 import it.polimi.ingsw.am38.view.gui.Credits.CreditsFactory;
 import it.polimi.ingsw.am38.view.gui.FormMenu.FormMenuFactory;
 import it.polimi.ingsw.am38.view.gui.Menu.MainMenuFactory;

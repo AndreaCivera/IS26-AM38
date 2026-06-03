@@ -34,34 +34,8 @@ public class VirtualGameStateEndRound {
         this.playerPointDTOS = playerPointDTOS;
     }
 
-    public List<CardId> getNewUpperRow() {
-        return newUpperRow;
-    }
-
-    public List<CardId> getNewBottomRow() {
-        return newBottomRow;
-    }
-
     public OptionalInt getCurrentEra() {
         return currentEra;
-    }
-
-    public List<CardId> getNewBuildings() {
-        return newUpperRow.stream()
-                .filter(CardId::isBuilding)
-                .toList();
-    }
-
-    public List<CardId> getNewEvents() {
-        return Stream.concat(newUpperRow.stream(), newBottomRow.stream())
-                .filter(CardId::isEvent)
-                .toList();
-    }
-
-    public List<CardId> getNewCharacters() {
-        return Stream.concat(newUpperRow.stream(), newBottomRow.stream())
-                .filter(CardId::isCharacter)
-                .toList();
     }
 
     public Map<VirtualTotem, Integer> getNewFoodPoints() {
@@ -88,10 +62,6 @@ public class VirtualGameStateEndRound {
         }
 
         return newPrestigePoints;
-    }
-
-    public int getCurrentEraOrZero() {
-        return currentEra.orElse(0);
     }
 
     public List<CardId> getUpperBuildings() {

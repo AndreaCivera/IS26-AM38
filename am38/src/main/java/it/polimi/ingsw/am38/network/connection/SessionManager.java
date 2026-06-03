@@ -81,7 +81,7 @@ public class SessionManager {
             return;
         }
 
-        PlayerSession removed = sessions.remove(totemId);
+        sessions.remove(totemId);
     }
 
     public boolean isAlreadyChosen(ColorType colorType, String playerName) {
@@ -176,6 +176,7 @@ public class SessionManager {
      * Per socket vecchie dopo reconnect usa:
      * LobbyGame.onSocketPlayerDisconnected(...)
      */
+
     public void makePlayerDisconnected(Totem totemId) {
         PlayerSession session = getPlayerSession(totemId);
 
@@ -194,6 +195,7 @@ public class SessionManager {
      * quindi il primo controllo già basta.
      * Il secondo controllo lo lascio per chiarezza e robustezza.
      */
+
     public Boolean isLobbyAlive() {
         for (PlayerSession session : sessions.values()) {
             if (session == null) {

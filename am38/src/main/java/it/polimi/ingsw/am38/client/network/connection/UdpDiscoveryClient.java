@@ -14,7 +14,18 @@ public class UdpDiscoveryClient {
 
             byte[] request = "DISCOVER_SERVER".getBytes();
 
-            // Invio su tutti i broadcast delle interfacce
+            try {
+                DatagramPacket packet = new DatagramPacket(
+                        request,
+                        request.length,
+                        InetAddress.getByName("255.255.255.255"),
+                        8888
+                );
+                socket.send(packet);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
             Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
 
             while (interfaces.hasMoreElements()) {
@@ -33,11 +44,8 @@ public class UdpDiscoveryClient {
                                     broadcast,
                                     8888
                             );
-
                             socket.send(packet);
-                        } catch (Exception e) {
-                            // ignora interfacce problematiche
-                        }
+                        } catch (Exception ignored) {}
                     }
                 }
             }

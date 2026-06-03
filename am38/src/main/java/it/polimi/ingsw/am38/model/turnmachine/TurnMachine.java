@@ -104,7 +104,7 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
     }
 
     @Override
-    public void playerReconnetected(Totem totem) {
+    public void playerReconnected(Totem totem) {
         if (totem == null || gameState == null) {
             return;
         }

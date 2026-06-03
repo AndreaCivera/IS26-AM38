@@ -33,8 +33,7 @@ public class VirtualTotem {
         if (this == o) return true;
         if (!(o instanceof VirtualTotem that)) return false;
 
-        return colorType == that.colorType &&
-                Objects.equals(playerName, that.playerName);
+        return colorType == that.colorType && Objects.equals(playerName, that.playerName);
     }
 
     @Override

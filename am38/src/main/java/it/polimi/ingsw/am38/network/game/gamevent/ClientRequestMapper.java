@@ -2,7 +2,6 @@ package it.polimi.ingsw.am38.network.game.gamevent;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import it.polimi.ingsw.am38.network.game.gamevent.event.GameEvent;
 import it.polimi.ingsw.am38.network.message.ClientMessage;
 
 public class ClientRequestMapper {

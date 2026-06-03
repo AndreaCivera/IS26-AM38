@@ -1,7 +1,7 @@
 package it.polimi.ingsw.am38.view.gui.boardGame;
 
 import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
-import it.polimi.ingsw.am38.view.cli.input.CardRow;
+import it.polimi.ingsw.am38.view.cli.CardRow;
 import it.polimi.ingsw.am38.view.cli.rendering.PlayerStats;
 import it.polimi.ingsw.am38.view.cli.rendering.PlayerStatsExtractor;
 import it.polimi.ingsw.am38.view.gui.CardView;
@@ -10,7 +10,6 @@ import it.polimi.ingsw.am38.view.gui.GuiState;
 import it.polimi.ingsw.am38.view.gui.observablemodel.*;
 import it.polimi.ingsw.am38.model.card.CardId;
 import it.polimi.ingsw.am38.model.card.characters.CharacterType;
-import it.polimi.ingsw.am38.view.gui.observablemodel.*;
 import javafx.animation.*;
 import javafx.beans.binding.Bindings;
 import javafx.beans.value.ChangeListener;

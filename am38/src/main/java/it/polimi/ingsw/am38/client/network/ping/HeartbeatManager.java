@@ -105,10 +105,6 @@ public class HeartbeatManager {
         lastReceivedPong = System.currentTimeMillis();
     }
 
-    public boolean isRunning() {
-        return running.get();
-    }
-
     private void onConnectionLost() {
         if (!connectionLost.compareAndSet(false, true)) {
             return;

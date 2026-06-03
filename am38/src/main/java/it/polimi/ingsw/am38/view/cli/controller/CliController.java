@@ -5,13 +5,12 @@ import it.polimi.ingsw.am38.client.network.reconnection.ConnectionToken;
 import it.polimi.ingsw.am38.client.network.reconnection.TokenLoader;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualPlayerHand;
-import it.polimi.ingsw.am38.view.cli.CardPickInput;
-import it.polimi.ingsw.am38.view.cli.CliContext;
-import it.polimi.ingsw.am38.view.cli.CliState;
-import it.polimi.ingsw.am38.view.cli.IConnectionToServer;
+import it.polimi.ingsw.am38.view.cli.resolver.CardPickInput;
+import it.polimi.ingsw.am38.view.cli.context.CliContext;
+import it.polimi.ingsw.am38.view.cli.context.CliState;
+import it.polimi.ingsw.am38.view.IConnectionToServer;
 import it.polimi.ingsw.am38.view.cli.console.CLIConsole;
 import it.polimi.ingsw.am38.view.cli.input.ParsedCommand;
-import it.polimi.ingsw.am38.view.cli.input.commands.*;
 import it.polimi.ingsw.am38.view.cli.input.commands.*;
 import it.polimi.ingsw.am38.view.cli.rendering.BiddingTrailView;
 import it.polimi.ingsw.am38.view.cli.rendering.ViewBottomRow;
@@ -33,6 +32,7 @@ import java.util.function.Consumer;
 
 public class CliController {
 
+    // File used to store saved reconnection sessions.
     private static final String SESSION_FILE = "session.json";
 
     private final CliContext cliContext;
@@ -40,6 +40,7 @@ public class CliController {
     private final CardSelectionResolver cardSelectionResolver;
     private final CardPickPermissionResolver cardPickPermissionResolver;
 
+    // Maps each parsed command type to its handler.
     private final Map<Class<? extends ParsedCommand>, Consumer<ParsedCommand>> handlers = new HashMap<>();
 
     public CliController(CliContext cliContext,
@@ -63,6 +64,7 @@ public class CliController {
         }
     }
 
+    // Keeps command registration type-safe while storing handlers in a common map.
     private <T extends ParsedCommand> void register(Class<T> commandType, Consumer<T> handler) {
         handlers.put(commandType, command -> handler.accept(commandType.cast(command)));
     }
@@ -168,43 +170,48 @@ public class CliController {
 
         try {
             List<CardPickInput> picks = cmd.picks();
-            boolean canPick = cardSelectionResolver.hasAnySelectableCard();
+
+            boolean canPick = cardPickPermissionResolver.hasAnyValidPickAvailable();
 
             if (canPick && (picks == null || picks.isEmpty())) {
                 CLIConsole.error("You must pick at least one valid card.");
                 return;
             }
 
-            if (!canPick && picks != null && !picks.isEmpty()) {
-                CLIConsole.error("No valid cards available. You must pass.");
+            if (!canPick) {
+                if (picks != null && !picks.isEmpty()) {
+                    CLIConsole.error("No valid cards available. You must pass.");
+                    return;
+                }
+
+                CLIConsole.println("No valid cards available. You get nothing.");
+                cliContext.setState(CliState.WAITING_SERVER);
+                connectionToServer.chooseCard(List.of(), List.of());
                 return;
             }
 
-            if (picks != null && !picks.isEmpty()) {
-                cardPickPermissionResolver.validatePicks(picks);
-            }
+            cardPickPermissionResolver.validatePicks(picks);
 
             List<CardDTO> selectedCharacters = new ArrayList<>();
             List<CardDTO> selectedBuildings = new ArrayList<>();
             Set<CardPickInput> alreadyPicked = new HashSet<>();
 
-            if (picks != null) {
-                for (CardPickInput pick : picks) {
-                    if (!alreadyPicked.add(pick)) {
-                        CLIConsole.error("You cannot pick the same card twice");
-                        return;
-                    }
-
-                    CardSelection selection = cardSelectionResolver.resolveCardSelection(
-                            pick.row(),
-                            pick.index()
-                    );
-
-                    selectedCharacters.addAll(selection.selectedCharacters());
-                    selectedBuildings.addAll(selection.selectedBuildings());
+            for (CardPickInput pick : picks) {
+                if (!alreadyPicked.add(pick)) {
+                    CLIConsole.error("You cannot pick the same card twice");
+                    return;
                 }
+
+                CardSelection selection = cardSelectionResolver.resolveCardSelection(
+                        pick.row(),
+                        pick.index()
+                );
+
+                selectedCharacters.addAll(selection.selectedCharacters());
+                selectedBuildings.addAll(selection.selectedBuildings());
             }
 
+            cliContext.setState(CliState.WAITING_SERVER);
             connectionToServer.chooseCard(selectedCharacters, selectedBuildings);
 
         } catch (IllegalArgumentException | IllegalStateException e) {

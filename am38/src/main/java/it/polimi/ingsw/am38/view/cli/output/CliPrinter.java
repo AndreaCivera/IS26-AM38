@@ -6,7 +6,7 @@ import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.view.cli.console.CLIConsole;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
-import it.polimi.ingsw.am38.view.cli.CliContext;
+import it.polimi.ingsw.am38.view.cli.context.CliContext;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.database.GameResultEntry;

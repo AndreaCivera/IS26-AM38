@@ -1,6 +1,6 @@
 package it.polimi.ingsw.am38.view.gui.gameresults;
 
-import it.polimi.ingsw.am38.view.cli.IConnectionToServer;
+import it.polimi.ingsw.am38.view.IConnectionToServer;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.view.gui.GuiRouter;
 import it.polimi.ingsw.am38.view.gui.Screen;

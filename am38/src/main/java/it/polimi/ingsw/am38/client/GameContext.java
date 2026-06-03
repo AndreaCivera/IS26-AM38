@@ -283,7 +283,7 @@ public class GameContext implements IView {
         List<VirtualTotem> totemsOrder = virtualGameState.getTotemsOrder();
 
         if (totemsOrder != null && !totemsOrder.isEmpty()) {
-            totemsOrder.remove(0);
+            totemsOrder.removeFirst();
         }
     }
 
@@ -326,40 +326,38 @@ public class GameContext implements IView {
 
         System.out.println(gamePhase);
 
-        if(gamePhase == GamePhase.IN_LOBBY){
+        if (gamePhase == GamePhase.IN_LOBBY) {
             frontend.onPlayerDisconnected(totem, gamePhase);
             return;
         }
 
         List<VirtualTotem> order = virtualGameState.getTotemsOrder();
-        order.remove(totem);
 
-        if(currentRoundNumber == 0){
+        if (gamePhase == GamePhase.CHOOSE_CARD && (order == null || order.isEmpty())) {
+            List<VirtualTotem> newOrder = new LinkedList<>();
+
+            for (VirtualBiddingCell cell : virtualGameState.getBiddingTrail().getBiddingCells()) {
+                VirtualTotem cellTotem = cell.getTotem();
+
+                if (cellTotem != null && !totem.equals(cellTotem)) {
+                    newOrder.add(cellTotem);
+                }
+            }
+
+            virtualGameState.setTotemsOrder(newOrder);
+        } else if (order != null) {
+            order.remove(totem);
+        }
+
+        if (currentRoundNumber == 0) {
             frontend.onPlayerDisconnected(totem, gamePhase);
             return;
         }
-
 
         for (VirtualBiddingCell cell : virtualGameState.getBiddingTrail().getBiddingCells()) {
             if (totem.equals(cell.getTotem())) {
                 cell.setTotem(null);
             }
-        }
-
-        if (gamePhase == GamePhase.CHOOSE_CARD &&
-                (order == null || order.isEmpty())) {
-
-            List<VirtualTotem> newOrder = new LinkedList<>();
-
-            for (VirtualBiddingCell cell :
-                    virtualGameState.getBiddingTrail().getBiddingCells()) {
-
-                if (cell.getTotem() != null) {
-                    newOrder.add(cell.getTotem());
-                }
-            }
-
-            virtualGameState.setTotemsOrder(newOrder);
         }
 
         frontend.onPlayerDisconnected(totem, gamePhase);
@@ -379,6 +377,4 @@ public class GameContext implements IView {
         sessionContext.setTotem(null);
         frontend.onResetAfterDisconnection();
     }
-
-
 }

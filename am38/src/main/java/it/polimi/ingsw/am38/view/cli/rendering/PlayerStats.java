@@ -5,6 +5,7 @@ import it.polimi.ingsw.am38.model.card.characters.Invention;
 
 import java.util.Map;
 
+// Simple data holder for the values shown in the CLI player view.
 public class PlayerStats {
     public int food;
     public int prestige;

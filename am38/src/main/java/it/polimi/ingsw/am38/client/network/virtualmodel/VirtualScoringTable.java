@@ -10,8 +10,8 @@ import java.util.Map;
 public class VirtualScoringTable  {
     private FoodPoint foodPoints;
     private PrestigePoint prestigePoints;
-    private Map<CharacterType, Integer> numOfCharacters;
-    private Map<Invention, Integer> numOfInventions;
+    private final Map<CharacterType, Integer> numOfCharacters;
+    private final Map<Invention, Integer> numOfInventions;
 
     public VirtualScoringTable(FoodPoint foodPoints, PrestigePoint prestigePoints,
                                Map<CharacterType, Integer> numOfCharacters, Map<Invention, Integer> numOfInventions ) {

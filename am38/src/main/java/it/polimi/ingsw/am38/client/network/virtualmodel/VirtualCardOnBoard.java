@@ -61,8 +61,4 @@ public class VirtualCardOnBoard {
             numOfCard--;
         }
     }
-
-    public void setNumOfCard(Integer numOfCard) {
-        this.numOfCard = numOfCard;
-    }
 }

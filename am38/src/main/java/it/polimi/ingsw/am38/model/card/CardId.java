@@ -154,10 +154,6 @@ public enum CardId {
 
     TEST_UNIT;
 
-    /* =======================
-       STATIC CLASSIFICATIONS
-       ======================= */
-
     private static final Set<CardId> CHARACTER_CARDS;
     private static final Set<CardId> EVENT_CARDS;
     private static final Set<CardId> BUILDING_CARDS;
@@ -185,9 +181,6 @@ public enum CardId {
         BUILDING_CARDS = Collections.unmodifiableSet(buildings);
     }
 
-    /* =======================
-       UTILITY CHECK METHODS
-       ======================= */
 
     public static boolean isCharacter(CardId cardId) {
         return CHARACTER_CARDS.contains(cardId);
@@ -384,14 +377,14 @@ public enum CardId {
         int food = extractValue(id, "FOOD");
         int prestige = extractValue(id, "PRESTIGE");
 
-        return "hunt ⚡ → +" + food + "🍖 +" + prestige + "⭐ times Hunter";
+        return "Hunting → +" + food + "🍖 +" + prestige + "⭐ per Hunter";
     }
 
     private static String buildRitualEvent(CardId id) {
         int bonus = extractValue(id, "BONUS");
         int malus = extractValue(id, "MALUS");
 
-        return "ritual ⚡ → ⭐> +" + bonus + " / ⭐< -" + malus;
+        return "Ritual → max ⭐ +" + bonus + " | min ⭐ -" + malus;
     }
 
     private static String buildPaintingEvent(CardId id) {
@@ -399,17 +392,17 @@ public enum CardId {
         int bonus = extractValue(id, "BONUS");
         int malus = extractValue(id, "MALUS");
 
-        return "painting ⚡ → if 🎨 ≤ " + artist +
-                " → -" + malus +
-                " | if 🎨 > " + artist +
-                " → +" + bonus;
+        return "Painting → 🎨 ≤ " + artist +
+                ": -" + malus +
+                " | 🎨 > " + artist +
+                ": +" + bonus + "per 🎨";
     }
 
     private static String buildStarvationEvent(CardId id) {
         int food = extractValue(id, "FOOD");
         int prestige = extractValue(id, "PRESTIGE");
 
-        return "starvation ⚡ → -" + food + "🍖 -" + prestige + "⭐ times Picker";
+        return "Starvation → -" + food + "🍖 -" + prestige + "⭐ per Picker";
     }
 
     private static int extractValue(CardId id, String key) {

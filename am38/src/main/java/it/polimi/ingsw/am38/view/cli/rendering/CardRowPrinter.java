@@ -11,6 +11,7 @@ public final class CardRowPrinter {
         // Utility class
     }
 
+    // Returns the next available card position after printing the row.
     public static int printCards(int startPosition, String title, List<CardId> cards) {
 
         if (cards == null || cards.isEmpty()) {

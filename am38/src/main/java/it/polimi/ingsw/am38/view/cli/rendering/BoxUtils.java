@@ -1,64 +1,76 @@
 package it.polimi.ingsw.am38.view.cli.rendering;
+
 import java.util.List;
 
 public class BoxUtils {
-        public static void printHorizontalBoxes(List<String[]> data) {
 
-            int maxRigheDati = 0;
-            int[] larghezzeBox = new int[data.size()];
+    public static void printHorizontalBoxes(List<String[]> data) {
 
-            // 1. Calcoliamo l'altezza massima e la larghezza di ogni box
-            for (int i = 0; i < data.size(); i++) {
-                maxRigheDati = Math.max(maxRigheDati, data.get(i).length);
-                int maxLenTesto = 0;
-                for (String riga : data.get(i)) {
-                    maxLenTesto = Math.max(maxLenTesto, riga.length());
+        int maxDataRows = 0;
+        int[] boxWidths = new int[data.size()];
+
+        // Compute the maximum box height and the width of each box.
+        for (int i = 0; i < data.size(); i++) {
+            maxDataRows = Math.max(maxDataRows, data.get(i).length);
+
+            int maxTextLength = 0;
+            for (String row : data.get(i)) {
+                maxTextLength = Math.max(maxTextLength, row.length());
+            }
+
+            boxWidths[i] = maxTextLength;
+        }
+
+        // Print each row, including top and bottom borders.
+        for (int r = 0; r < maxDataRows + 2; r++) {
+            StringBuilder fullRow = new StringBuilder();
+
+            for (int p = 0; p < data.size(); p++) {
+                String[] boxData = data.get(p);
+                int width = boxWidths[p];
+
+                if (r == 0 || r == maxDataRows + 1) {
+                    // Draw top or bottom border.
+                    fullRow.append(generateBorder(width + 4));
+                } else {
+                    // Draw box content.
+                    int dataRowIndex = r - 1;
+                    String text = dataRowIndex < boxData.length ? boxData[dataRowIndex] : "";
+
+                    fullRow.append("| ")
+                            .append(centerText(text, width))
+                            .append(" |");
                 }
-                larghezzeBox[i] = maxLenTesto;
-            }
 
-            // 2. Costruiamo e stampiamo riga per riga
-            // Altezza totale = maxRigheDati + 2 (bordi sopra e sotto)
-            for (int r = 0; r < maxRigheDati + 2; r++) {
-                StringBuilder rigaOrizzontaleCompleta = new StringBuilder();
-
-                for (int p = 0; p < data.size(); p++) {
-                    String[] datiPersona = data.get(p);
-                    int largh = larghezzeBox[p];
-
-                    if (r == 0 || r == maxRigheDati + 1) {
-                        // Disegna il bordo superiore o inferiore (+-+-+)
-                        rigaOrizzontaleCompleta.append(generaBordo(largh + 4));
-                    } else {
-                        // Disegna il contenuto del box
-                        int rigaDatiIndex = r - 1;
-                        String testo = (rigaDatiIndex < datiPersona.length) ? datiPersona[rigaDatiIndex] : "";
-                        rigaOrizzontaleCompleta.append("| ").append(centraTesto(testo, largh)).append(" |");
-                    }
-
-                    // Aggiunge spazio tra un box e l'altro
-                    if (p < data.size() - 1) {
-                        rigaOrizzontaleCompleta.append("    ");
-                    }
+                if (p < data.size() - 1) {
+                    fullRow.append("    ");
                 }
-                System.out.println(rigaOrizzontaleCompleta);
             }
+
+            System.out.println(fullRow);
+        }
+    }
+
+    private static String generateBorder(int length) {
+        StringBuilder sb = new StringBuilder();
+
+        for (int i = 0; i < length; i++) {
+            sb.append(i % 2 == 0 ? "+" : "-");
         }
 
-        private static String generaBordo(int lunghezza) {
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < lunghezza; i++) {
-                sb.append(i % 2 == 0 ? "+" : "-");
-            }
-            // Forza l'ultimo carattere a '+' se la lunghezza è pari
-            if (sb.charAt(sb.length() - 1) == '-') sb.setCharAt(sb.length() - 1, '+');
-            return sb.toString();
+        // Ensures the border ends with '+'.
+        if (sb.charAt(sb.length() - 1) == '-') {
+            sb.setCharAt(sb.length() - 1, '+');
         }
 
-        private static String centraTesto(String testo, int larghezza) {
-            int spaziTotali = larghezza - testo.length();
-            int spaziSinistra = spaziTotali / 2;
-            int spaziDestra = spaziTotali - spaziSinistra;
-            return " ".repeat(spaziSinistra) + testo + " ".repeat(spaziDestra);
-        }
+        return sb.toString();
+    }
+
+    private static String centerText(String text, int width) {
+        int totalSpaces = width - text.length();
+        int leftSpaces = totalSpaces / 2;
+        int rightSpaces = totalSpaces - leftSpaces;
+
+        return " ".repeat(leftSpaces) + text + " ".repeat(rightSpaces);
+    }
 }

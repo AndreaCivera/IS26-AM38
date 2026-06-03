@@ -24,7 +24,6 @@ public class CallBackHandler extends UnicastRemoteObject implements Callback {
         this.queue = queue;
     }
 
-
     @Override
     public void onSelectedLobby(List<PlayerInLobbyDTO> playerInLobby) throws RemoteException {
         PlayerInLobbyUpdate msg = new PlayerInLobbyUpdate(playerInLobby);

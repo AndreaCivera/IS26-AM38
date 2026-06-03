@@ -48,7 +48,6 @@ public class LobbyGameManager {
                 gameConfigurations.put(params, lobby);
                 gameIdMap.put(name, lobby);
 
-                // ✅ SUBMIT subito all’executor
                 gameExecutor.submit(lobby);
             }
 
@@ -90,9 +89,5 @@ public class LobbyGameManager {
             gameIdMap.remove(params.gameName());
             System.out.println("[MANAGER] Lobby removed: " + params.gameName());
         }
-    }
-
-    public void shutdown() {
-        gameExecutor.shutdown();
     }
 }

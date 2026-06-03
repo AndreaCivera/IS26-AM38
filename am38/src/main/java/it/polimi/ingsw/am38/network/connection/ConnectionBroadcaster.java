@@ -1,25 +1,17 @@
 package it.polimi.ingsw.am38.network.connection;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.am38.DTO.*;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
-import it.polimi.ingsw.am38.database.GameResultEntry;
-import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
-import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
-import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.message.PlayerState;
-import it.polimi.ingsw.am38.network.server.SocketClientHandler;
-import it.polimi.ingsw.am38.network.servermessage.ErrorConnectionMessage;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import it.polimi.ingsw.am38.network.update.IConnection;
 import it.polimi.ingsw.am38.model.API.IVirtualView;
 
 import java.util.List;
 
-public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
+public class ConnectionBroadcaster implements IVirtualView /*, IErrorUpdater */{
 
     private final SessionManager sessionManager;
 
@@ -93,6 +85,8 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
         sessionManager.getConnection(ex.getTotem()).updateError(ex);
     }
 
+    /*
+    #TODO capire se sono utili perché intellij non da usages
     @Override
     public void updateError(Totem playerTotem, GameException gameException) {
         IConnection connection = sessionManager.getConnection(playerTotem);
@@ -104,6 +98,7 @@ public class ConnectionBroadcaster implements IVirtualView, IErrorUpdater {
         IConnection connection = sessionManager.getConnection(playerTotem);
         connection.updateError(connectionException);
     }
+     */
 
     public void updateNewPlayer(Totem totem){
         for(PlayerSession session : sessionManager.getAllSessions()){

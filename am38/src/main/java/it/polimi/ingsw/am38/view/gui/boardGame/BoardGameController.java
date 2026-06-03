@@ -1,8 +1,8 @@
 package it.polimi.ingsw.am38.view.gui.boardGame;
 
 import it.polimi.ingsw.am38.DTO.CardDTO;
-import it.polimi.ingsw.am38.view.cli.IConnectionToServer;
-import it.polimi.ingsw.am38.view.cli.input.CardRow;
+import it.polimi.ingsw.am38.view.IConnectionToServer;
+import it.polimi.ingsw.am38.view.cli.CardRow;
 import it.polimi.ingsw.am38.view.gui.GuiContext;
 import it.polimi.ingsw.am38.view.gui.GuiRouter;
 import it.polimi.ingsw.am38.view.gui.GuiState;

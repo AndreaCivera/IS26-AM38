@@ -2,12 +2,11 @@ package it.polimi.ingsw.am38.client.network.virtualmodel;
 
 public class VirtualBiddingCell {
     private Integer position;
-    private Integer numOfCardsFromUpperRow;
-    private Integer numOfCardFromBottomRow;
-    private Integer foodGains;
+    private final Integer numOfCardsFromUpperRow;
+    private final Integer numOfCardFromBottomRow;
+    private final Integer foodGains;
     private VirtualTotem totem;
 
-    // Costruttore
     public VirtualBiddingCell(Integer position,
                               Integer numOfCardsFromUpperRow,
                               Integer numOfCardFromBottomRow,
@@ -44,18 +43,6 @@ public class VirtualBiddingCell {
     // Setter
     public void setPosition(Integer position) {
         this.position = position;
-    }
-
-    public void setNumOfCardsFromUpperRow(Integer numOfCardsFromUpperRow) {
-        this.numOfCardsFromUpperRow = numOfCardsFromUpperRow;
-    }
-
-    public void setNumOfCardFromBottomRow(Integer numOfCardFromBottomRow) {
-        this.numOfCardFromBottomRow = numOfCardFromBottomRow;
-    }
-
-    public void setFoodGains(Integer foodGains) {
-        this.foodGains = foodGains;
     }
 
     public void setTotem(VirtualTotem totem) {

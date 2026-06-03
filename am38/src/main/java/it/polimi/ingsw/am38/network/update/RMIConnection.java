@@ -35,6 +35,7 @@ public class RMIConnection implements IConnection {
             System.out.println("[RMI] Client disconnected: " + e.getMessage());
         }
     }
+
     @Override
     public void updateStartGame(GameStateDTO gameStateDTO) {
         safeCall(() -> {
@@ -174,8 +175,6 @@ public class RMIConnection implements IConnection {
         return closed;
     }
 
-
-
     @Override
     public void close() {
         if (closed) return;
@@ -186,7 +185,6 @@ public class RMIConnection implements IConnection {
 
         closed = true;
     }
-
 
     @Override
     public void updateError(ConnectionException error) {

@@ -16,5 +16,5 @@ public interface IControllerToTurnMachine {
 
     void playerDisconnected(Totem totem);
 
-    void playerReconnetected(Totem totem);
+    void playerReconnected(Totem totem);
 }

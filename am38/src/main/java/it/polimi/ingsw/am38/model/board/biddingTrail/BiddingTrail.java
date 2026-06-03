@@ -55,7 +55,6 @@ public class BiddingTrail implements IBiddingTrail{
         if(numPlayers>=4){ addFourPlayerSet(); }
         if(numPlayers==5){ addFivePlayerSet(); }
 
-        //Riordino finale secondo l'ordine alfabetico delle celle
         this.biddingCells.sort(Comparator.comparingInt(cell -> cell.getAction().getPosition()));
 
         this.orderPath = new OrderPath(numPlayers);
@@ -142,8 +141,5 @@ public class BiddingTrail implements IBiddingTrail{
                 }
             }
         }
-    };
-
-
-
+    }
 }

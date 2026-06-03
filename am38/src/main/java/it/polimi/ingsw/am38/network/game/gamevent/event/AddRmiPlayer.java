@@ -21,12 +21,15 @@ public class AddRmiPlayer extends GameEvent {
     public ColorType getColor() {
         return color;
     }
+
     public String getPlayerName() {
         return playerName;
     }
+
     public RmiClientHandler getRmiClientHandler() {
         return rmiClientHandler;
     }
+
     public Callback getCallback() {
         return callback;
     }

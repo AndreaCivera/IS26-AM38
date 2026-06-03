@@ -56,7 +56,7 @@ public class ClientActionApplier implements IGameEventReceiver {
 
     @Override
     public void handle(PlayerReconnected playerReconnected) {
-        controller.playerReconnetected(playerReconnected.getTotem());
+        controller.playerReconnected(playerReconnected.getTotem());
     }
 
     @Override

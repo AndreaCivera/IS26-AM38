@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.view.cli.input;
+package it.polimi.ingsw.am38.view.cli;
 
 public enum CardRow {
     UPPER,

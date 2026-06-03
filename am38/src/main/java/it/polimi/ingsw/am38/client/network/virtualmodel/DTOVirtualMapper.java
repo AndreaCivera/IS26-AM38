@@ -6,9 +6,7 @@ import it.polimi.ingsw.am38.model.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.model.card.CardId;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class DTOVirtualMapper {
     private static GameStateDTO gameStateDTO;
@@ -76,7 +74,6 @@ public class DTOVirtualMapper {
         return new VirtualBiddingTrail(cells);
     }
 
-
     public static VirtualTotem convertTo(TotemDTO totemDTO) {
         if (totemDTO == null) {
             return null;
@@ -96,50 +93,6 @@ public class DTOVirtualMapper {
                 conventTo(gameStateDTO.cardOnBoardDTO()));
     }
 
-    public static StartGameVirtualGameState convertToStartGame(GameStateDTO gameStateDTO){
-        List<VirtualTotem> virtualTotems = new ArrayList<>();
-
-        VirtualBiddingTrail virtualBiddingTrail = convertTo(gameStateDTO.biddingTrailDTO());
-        VirtualCardOnBoard virtualCardOnBoard = conventTo(gameStateDTO.cardOnBoardDTO());
-
-        List<VirtualPlayerHand> virtualPlayerHands = new ArrayList<>();
-        for (PlayerHandDTO playerHandDTO : gameStateDTO.playerHandDTO()) {
-            VirtualPlayerHand vph = convertTo(playerHandDTO);
-            virtualPlayerHands.add(vph);
-        }
-
-        Map<VirtualTotem, VirtualPlayerHand> handMap = new HashMap<>();
-        for (VirtualPlayerHand vph : virtualPlayerHands) {
-            handMap.put(vph.getTotem(), vph);
-        }
-
-        Map<VirtualTotem, VirtualScoringTable> map = new HashMap<>();
-
-        for (VirtualTotem virtualTotem : virtualTotems) {
-            VirtualPlayerHand playerHand = handMap.get(virtualTotem);
-            if (playerHand == null) {
-                virtualTotems.forEach(System.out::println);
-
-                virtualPlayerHands.forEach(p -> System.out.println(p.getTotem()));
-
-                throw new IllegalStateException(
-                        "Mismatch tra playerTurn e playerHandDTO per totem: " + virtualTotem
-                );
-            }
-
-            map.put(virtualTotem, playerHand.getScoringTable());
-        }
-        return new StartGameVirtualGameState(map, virtualBiddingTrail, virtualCardOnBoard);
-    }
-
-    public static VirtualModifierTable convertTo(ModifierDTO modifierDTO) {
-        return new VirtualModifierTable(
-                modifierDTO.extraCard(),
-                modifierDTO.builderDiscount(),
-                modifierDTO.shamanStars()
-        );
-    }
-
     public static VirtualPlayerHand convertTo(PlayerHandDTO playerHandDTO){
         return new VirtualPlayerHand(
                 convertTo(playerHandDTO.totem()),
@@ -149,16 +102,6 @@ public class DTOVirtualMapper {
                         playerHandDTO.charactersByType(),
                         playerHandDTO.inventionsByType()
                         )
-        );
-    }
-
-    public static VirtualScoringTable convertTo(ScoringTableDTO scoringTableDTO) {
-
-        return new VirtualScoringTable(
-                scoringTableDTO.foodPoints(),
-                scoringTableDTO.prestigePoints(),
-                scoringTableDTO.numOfCharacters(),
-                scoringTableDTO.numOfInventions()
         );
     }
 

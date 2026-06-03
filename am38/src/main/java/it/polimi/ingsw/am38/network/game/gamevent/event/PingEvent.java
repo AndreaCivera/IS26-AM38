@@ -8,6 +8,7 @@ public class PingEvent extends GameEvent {
     public PingEvent(Totem totem) {
         this.totem = totem;
     }
+
     public Totem getTotem() {
         return totem;
     }

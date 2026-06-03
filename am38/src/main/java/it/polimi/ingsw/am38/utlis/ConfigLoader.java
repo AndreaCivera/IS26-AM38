@@ -28,10 +28,6 @@ public class ConfigLoader {
         return Integer.parseInt(properties.getProperty(key));
     }
 
-    public boolean getBoolean(String key) {
-        return Boolean.parseBoolean(properties.getProperty(key));
-    }
-
     public long getLong(String key) {
         return Long.parseLong(properties.getProperty(key));
     }

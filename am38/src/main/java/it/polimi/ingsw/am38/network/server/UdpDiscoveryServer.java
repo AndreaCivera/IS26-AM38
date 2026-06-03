@@ -2,7 +2,6 @@ package it.polimi.ingsw.am38.network.server;
 
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-import java.net.InetAddress;
 
 public class UdpDiscoveryServer implements Runnable {
 

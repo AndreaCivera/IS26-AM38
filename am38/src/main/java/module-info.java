@@ -22,6 +22,7 @@ module it.polimi.ingsw.am38 {
     exports it.polimi.ingsw.am38.network.servermessage;
     exports it.polimi.ingsw.am38.network.servermessage.messsageutils;
     exports it.polimi.ingsw.am38.network.game;
+    exports it.polimi.ingsw.am38.model.card.characters;
 
     exports it.polimi.ingsw.am38.DTO;
     exports it.polimi.ingsw.am38.exceptions;

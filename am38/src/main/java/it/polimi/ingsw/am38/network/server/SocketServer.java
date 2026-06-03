@@ -1,6 +1,5 @@
 package it.polimi.ingsw.am38.network.server;
 
-import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.concurrent.ExecutorService;
@@ -28,7 +27,6 @@ public class SocketServer {
                 try {
                     Socket socket = ss.accept();
 
-                    // ✅ PASSO MANAGER
                     SocketClientHandler handler = new SocketClientHandler(socket, lobbyGameManager);
 
                     pool.submit(handler);
@@ -39,7 +37,6 @@ public class SocketServer {
                     }
                 }
             }
-
         } catch (Exception e) {
             e.printStackTrace();
         } finally {

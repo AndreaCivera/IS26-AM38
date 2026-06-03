@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.view.cli;
+package it.polimi.ingsw.am38.view.cli.context;
 
 public enum CliState {
     WAITING_SERVER,

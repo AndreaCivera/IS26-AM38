@@ -12,7 +12,6 @@ public class VirtualBottomRow {
     private List<CardId> events;
     private List<CardId> characters;
 
-    // Costruttore
     public VirtualBottomRow(List<CardId> buildings,
                             List<CardId> events,
                             List<CardId> characters) {

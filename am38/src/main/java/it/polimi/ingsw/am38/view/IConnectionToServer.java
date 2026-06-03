@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.view.cli;
+package it.polimi.ingsw.am38.view;
 
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;

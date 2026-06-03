@@ -8,6 +8,7 @@ import it.polimi.ingsw.am38.model.card.characters.CharacterType;
 
 import java.util.HashMap;
 
+// Builds a PlayerStats object from the virtual player hand.
 public class PlayerStatsExtractor {
     public static PlayerStats extract(VirtualPlayerHand hand) {
 
@@ -51,7 +52,7 @@ public class PlayerStatsExtractor {
                     }
 
                     default -> {
-                        // altri ignorati
+                        // Other character types do not affect these extra attributes.
                     }
                 }
             }
@@ -67,6 +68,7 @@ public class PlayerStatsExtractor {
         return extract(observable.toModel());
     }
 
+    // Reads point values without depending on the concrete point class.
     private static int safeValue(Object point) {
         if (point == null) return 0;
 

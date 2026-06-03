@@ -1,7 +1,6 @@
 package it.polimi.ingsw.am38.turnmachine;
 
 import it.polimi.ingsw.am38.DTO.*;
-import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.model.API.IVirtualView;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
@@ -159,7 +158,7 @@ public class TurnMachineTest {
         SetupData setup = initTM(view);
 
         assertDoesNotThrow(() ->
-                setup.tm.playerReconnetected(setup.p1)
+                setup.tm.playerReconnected(setup.p1)
         );
     }
 
@@ -169,9 +168,9 @@ public class TurnMachineTest {
         SetupData setup = initTM(view);
 
         assertDoesNotThrow(() -> {
-            setup.tm.playerReconnetected(setup.p1);
-            setup.tm.playerReconnetected(setup.p1);
-            setup.tm.playerReconnetected(setup.p1);
+            setup.tm.playerReconnected(setup.p1);
+            setup.tm.playerReconnected(setup.p1);
+            setup.tm.playerReconnected(setup.p1);
         });
     }
 

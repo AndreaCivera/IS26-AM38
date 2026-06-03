@@ -65,14 +65,6 @@ public class ConnectionToken {
         return playerName;
     }
 
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
-
-    public Instant getExpiresAt() {
-        return expiresAt;
-    }
-
     @JsonIgnore
     public boolean isExpired() {
         return Instant.now().isAfter(expiresAt);

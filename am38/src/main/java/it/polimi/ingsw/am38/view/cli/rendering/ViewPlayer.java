@@ -90,6 +90,7 @@ public class ViewPlayer {
         BoxUtils.printHorizontalBoxes(characterData);
     }
 
+    // Aggregates card-specific bonuses shown separately from the scoring table.
     private static void printCardAttributes(VirtualPlayerHand playerHand) {
 
         int totalShamanStars = 0;
