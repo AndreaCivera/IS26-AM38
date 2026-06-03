@@ -5,7 +5,7 @@ import it.polimi.ingsw.am38.gui.Credits.CreditsFactory;
 import it.polimi.ingsw.am38.gui.FormMenu.FormMenuFactory;
 import it.polimi.ingsw.am38.gui.Menu.MainMenuFactory;
 import it.polimi.ingsw.am38.gui.boardGame.BoardGameFactory;
-import it.polimi.ingsw.am38.gui.boardGame.GameResults.GameResultsFactory;
+import it.polimi.ingsw.am38.gui.gameresults.GameResultsFactory;
 import it.polimi.ingsw.am38.gui.joinLobby.JoinLobbyFactory;
 import it.polimi.ingsw.am38.gui.loadingMenu.LoadingFactory;
 import it.polimi.ingsw.am38.gui.lobbydetails.LobbyDetailsFactory;

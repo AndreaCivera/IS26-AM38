@@ -10,8 +10,9 @@ public class MainMenuFactory implements ViewFactory {
     @Override
     public GameView createView(GuiRouter router) {
 
-        MainMenuController controller = new MainMenuController(router);
-        MainMenuView view = new MainMenuView(controller);
+        MainMenuView view = new MainMenuView();
+        MainMenuController controller = new MainMenuController(router, view);
+
         return view;
 
     }

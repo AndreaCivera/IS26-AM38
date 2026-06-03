@@ -18,10 +18,22 @@ public class MainMenuController {
 
     private final GuiRouter router;
     private final IConnectionToServer server;
+    private final MainMenuView view;
 
-    public MainMenuController(GuiRouter router) {
+    public MainMenuController(GuiRouter router, MainMenuView view) {
         this.router = router;
         this.server = router.getConnectionToServer();
+        this.view = view;
+
+        initialize();
+
+    }
+
+    public void initialize() {
+
+        view.getPlayBtn().setOnAction(event -> handlePlay());
+        view.getCreditsBtn().setOnAction(event -> handleCredits());
+
     }
 
     public void handlePlay() {

@@ -38,7 +38,12 @@ public class MainMenuView implements GameView {
 
     private String primitiveFontFamily = "Georgia";
 
-    public MainMenuView(MainMenuController controller) {
+
+    private final Button playBtn;
+    private final Button creditsBtn;
+
+
+    public MainMenuView() {
 
         root = new StackPane();
         root.getStyleClass().add("root");
@@ -53,8 +58,8 @@ public class MainMenuView implements GameView {
         VBox btnBox = createMenu();
 
         // Usiamo il nuovo metodo d'appoggio per creare i bottoni con l'immagine
-        Button playBtn = createImageButton("PLAY", () -> controller.handlePlay());
-        Button creditsBtn = createImageButton("CREDITS", () -> controller.handleCredits());
+        this.playBtn = createImageButton("PLAY");
+        this.creditsBtn = createImageButton("CREDITS");
 
         btnBox.getChildren().addAll(playBtn, creditsBtn);
 
@@ -96,12 +101,7 @@ public class MainMenuView implements GameView {
         root.setBackground(new Background(backgroundImage));
     }
 
-
-
-    /**
-     * Metodo d'appoggio per creare un bottone con immagine di sfondo fissa.
-     */
-    private Button createImageButton(String text, Runnable action) {
+    private Button createImageButton(String text) {
         Button btn = new Button(text);
 
         // Impostazioni Testo
@@ -131,9 +131,6 @@ public class MainMenuView implements GameView {
 
         // Aggiungiamo la classe CSS per gestire gli effetti hover
         btn.getStyleClass().add("image-button");
-
-        // Imposta l'azione al click
-        btn.setOnAction(e -> action.run());
 
         return btn;
     }
@@ -285,6 +282,16 @@ public class MainMenuView implements GameView {
             }
         } catch (Exception ignored) {}
     }
+
+
+    public Button getPlayBtn() {
+        return playBtn;
+    }
+
+    public Button getCreditsBtn(){
+        return creditsBtn;
+    }
+
 
     @Override
     public void destroy() {
