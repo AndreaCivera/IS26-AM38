@@ -1,26 +1,15 @@
 package it.polimi.ingsw.am38.gui;
 
-import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
-import it.polimi.ingsw.am38.gui.Credits.CreditsFactory;
-import it.polimi.ingsw.am38.gui.FormMenu.FormMenuFactory;
-import it.polimi.ingsw.am38.gui.Menu.MainMenuFactory;
 //import it.polimi.ingsw.am38.gui.boardGame.BoardGameFactory;
 //import it.polimi.ingsw.am38.gui.gameresults.GameResultsFactory;
 //import it.polimi.ingsw.am38.gui.joinLobby.JoinLobbyFactory;
-import it.polimi.ingsw.am38.gui.loadingMenu.LoadingFactory;
 //import it.polimi.ingsw.am38.gui.lobbydetails.LobbyDetailsFactory;
-import javafx.animation.ScaleTransition;
-import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
-import javafx.stage.Stage;
-import javafx.util.Duration;
+        import javafx.scene.layout.StackPane;
+        import javafx.stage.Stage;
 
-import java.util.EnumMap;
+        import java.util.EnumMap;
 import java.util.Map;
 
 public class GuiRouter {

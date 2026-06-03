@@ -11,6 +11,8 @@ import it.polimi.ingsw.am38.gui.gameresults.GameResultsController;
 import it.polimi.ingsw.am38.gui.gameresults.GameResultsView;
 import it.polimi.ingsw.am38.gui.joinLobby.JoinLobbyController;
 import it.polimi.ingsw.am38.gui.joinLobby.JoinLobbyView;
+import it.polimi.ingsw.am38.gui.lobbydetails.LobbyDetailsController;
+import it.polimi.ingsw.am38.gui.lobbydetails.LobbyDetailsView;
 
 public class GuiRouteConfigurator {
 
@@ -67,6 +69,12 @@ public class GuiRouteConfigurator {
         router.registerRoute(Screen.SCOREBOARD, routerRef ->{
             GameResultsView view = new GameResultsView();
             new GameResultsController(router, connectionToServer, guiContext, view);
+            return view;
+        });
+
+        router.registerRoute(Screen.LOBBY_DETAILS, routerRef ->{
+            LobbyDetailsView view = new LobbyDetailsView();
+            new LobbyDetailsController(routerRef, connectionToServer, guiContext, view);
             return view;
         });
 
