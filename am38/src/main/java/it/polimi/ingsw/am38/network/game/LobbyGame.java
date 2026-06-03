@@ -6,7 +6,7 @@ import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.*;
 import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
-import it.polimi.ingsw.am38.network.ConfigLoader;
+import it.polimi.ingsw.am38.utlis.ConfigLoader;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.connection.ConnectionBroadcaster;
 import it.polimi.ingsw.am38.network.connection.PlayerSession;

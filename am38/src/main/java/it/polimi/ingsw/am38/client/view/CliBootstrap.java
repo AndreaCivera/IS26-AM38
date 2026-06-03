@@ -2,6 +2,7 @@ package it.polimi.ingsw.am38.client.view;
 
 import it.polimi.ingsw.am38.client.ClientLaunchOptions;
 import it.polimi.ingsw.am38.client.GameContext;
+import it.polimi.ingsw.am38.client.network.reconnection.TokenService;
 import it.polimi.ingsw.am38.client.view.cli.CliContext;
 import it.polimi.ingsw.am38.client.view.cli.CliFrontend;
 import it.polimi.ingsw.am38.client.view.cli.CliState;
@@ -13,7 +14,7 @@ import it.polimi.ingsw.am38.client.view.cli.input.ParsedCommand;
 import it.polimi.ingsw.am38.client.view.cli.output.CliPrinter;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardPickPermissionResolver;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardSelectionResolver;
-import it.polimi.ingsw.am38.network.ConfigLoader;
+import it.polimi.ingsw.am38.utlis.ConfigLoader;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -30,7 +31,9 @@ public class CliBootstrap {
 
         ClientFrontend frontend = new CliFrontend(cliContext, printer);
 
-        GameContext gameContext = new GameContext(context, frontend);
+        TokenService service = new TokenService(configLoader);
+
+        GameContext gameContext = new GameContext(context, frontend, service);
 
         ClientRuntime runtime;
 

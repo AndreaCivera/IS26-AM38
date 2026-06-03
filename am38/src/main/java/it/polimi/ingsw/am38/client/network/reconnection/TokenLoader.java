@@ -55,7 +55,6 @@ public class TokenLoader {
 
             long lastModified = file.lastModified();
 
-            // ✅ usa cache SOLO se file non è cambiato
             if (cache.containsKey(fileName)
                     && Objects.equals(lastModifiedMap.get(fileName), lastModified)) {
                 return new ArrayList<>(cache.get(fileName));

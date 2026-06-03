@@ -1,7 +1,7 @@
 package it.polimi.ingsw.am38.client.network.ping;
 
 import it.polimi.ingsw.am38.client.network.handlemessage.IView;
-import it.polimi.ingsw.am38.network.ConfigLoader;
+import it.polimi.ingsw.am38.utlis.ConfigLoader;
 
 import java.io.IOException;
 import java.util.concurrent.*;

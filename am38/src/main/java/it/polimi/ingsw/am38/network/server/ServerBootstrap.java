@@ -1,6 +1,6 @@
 package it.polimi.ingsw.am38.network.server;
 
-import it.polimi.ingsw.am38.network.ConfigLoader;
+import it.polimi.ingsw.am38.utlis.ConfigLoader;
 import it.polimi.ingsw.am38.network.api.ClientToServer;
 
 import java.io.IOException;

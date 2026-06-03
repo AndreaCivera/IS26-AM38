@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.network;
+package it.polimi.ingsw.am38.utlis;
 
 import java.io.IOException;
 import java.io.InputStream;

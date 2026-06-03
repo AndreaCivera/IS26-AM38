@@ -1,7 +1,7 @@
 package it.polimi.ingsw.am38.gui;
 
 import it.polimi.ingsw.am38.client.ClientLaunchOptions;
-import it.polimi.ingsw.am38.network.ConfigLoader;
+import it.polimi.ingsw.am38.utlis.ConfigLoader;
 
 public class GuiBootstrap {
     private static ClientLaunchOptions options;

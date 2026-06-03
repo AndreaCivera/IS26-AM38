@@ -7,7 +7,7 @@ import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import java.math.BigInteger;
 import java.time.Instant;
 
-@JsonIgnoreProperties(ignoreUnknown = true) // ✅ ignora campi tipo "expired"
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class ConnectionToken {
 
     private final BigInteger tokenId;
@@ -21,7 +21,6 @@ public class ConnectionToken {
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private final Instant expiresAt;
 
-    // ✅ costruttore runtime (da Totem)
     public ConnectionToken(Totem totem, String gameId, Integer secondsInterval) {
         this.tokenId = totem.getId();
         this.colorType = totem.getColor();
@@ -31,7 +30,6 @@ public class ConnectionToken {
         this.expiresAt = Instant.now().plusSeconds(secondsInterval);
     }
 
-    // ✅ costruttore per Jackson
     @JsonCreator
     public ConnectionToken(
             @JsonProperty("playerName") String playerName,

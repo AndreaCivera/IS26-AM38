@@ -7,7 +7,7 @@ import it.polimi.ingsw.am38.client.network.handlemessage.IView;
 import it.polimi.ingsw.am38.client.network.handlemessage.MessageServerQueue;
 import it.polimi.ingsw.am38.client.network.connection.ConnectionFactory;
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
-import it.polimi.ingsw.am38.network.ConfigLoader;
+import it.polimi.ingsw.am38.utlis.ConfigLoader;
 
 import java.io.IOException;
 import java.util.concurrent.ExecutorService;

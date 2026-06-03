@@ -6,7 +6,7 @@ import it.polimi.ingsw.am38.gui.GuiBootstrap;
 import it.polimi.ingsw.am38.client.view.StartupTui;
 import it.polimi.ingsw.am38.client.view.ViewType;
 import it.polimi.ingsw.am38.client.view.cli.input.InputReader;
-import it.polimi.ingsw.am38.network.ConfigLoader;
+import it.polimi.ingsw.am38.utlis.ConfigLoader;
 
 import java.io.IOException;
 import java.io.InputStreamReader;

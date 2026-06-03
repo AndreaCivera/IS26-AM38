@@ -2,8 +2,7 @@ package it.polimi.ingsw.am38.network.server;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
-import it.polimi.ingsw.am38.database.ConnectionDBHandler;
-import it.polimi.ingsw.am38.database.GameResultDAO;
+import it.polimi.ingsw.am38.database.*;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
@@ -284,13 +283,12 @@ public class SocketClientHandler implements Runnable {
         GameResultDAO gameResultDAO;
 
         try{
-
-            Connection connection = new ConnectionDBHandler().getConnection();
+            Connection connection = DBManager.getInstance().getConnection();
             gameResultDAO = new GameResultDAO(connection);
             ServerMessage serverMessage = new DatabaseScoringUpdate(gameResultDAO.getLeaderboard(message.getNumOfPlayer()));
             out.println(ServerUpdateMapper.convertServerMessage(serverMessage));
 
-        } catch (SQLException e) {
+        } catch (Exception e) {
             handleConnectionError(new ConnectionException("DB connection failed", ConnectionErrorType.DB_CONNECTION_FAILURE));
         }
     }

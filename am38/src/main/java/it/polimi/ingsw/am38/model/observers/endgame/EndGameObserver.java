@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.model.observers.endgame;
 
+import it.polimi.ingsw.am38.database.DBManager;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.model.card.buildings.Building;
 import it.polimi.ingsw.am38.model.board.playerHand.ModifierKey;
@@ -24,16 +25,9 @@ public class EndGameObserver {
     private final List<Building> buildingOnEndGameEffect;
     private final List<PlayerHand> players;
     private final IVirtualView iView;
-    private GameResultDAO gameResultDAO;
 
     public EndGameObserver(IVirtualView iView) {
         this.iView = iView;
-        try{
-            this.gameResultDAO = new GameResultDAO(new ConnectionDBHandler().getConnection());
-        }
-        catch(Exception e){
-            System.out.println("Error in connecting to database, no connection initialized");
-        }
 
         this.buildingOnEndGameEffect = new ArrayList<Building>();
         this.players = new ArrayList<>();
@@ -90,7 +84,7 @@ public class EndGameObserver {
 
     private void saveResultDB(ScoringResults scoringResults) {
 
-        try (Connection conn = new ConnectionDBHandler().getConnection()) {
+        try (Connection conn = DBManager.getInstance().getConnection()) {
 
             GameResultDAO dao = new GameResultDAO(conn);
             Map<Totem, Integer> scoring = scoringResults.getBestResults();
@@ -105,7 +99,7 @@ public class EndGameObserver {
                 dao.save(gameResultEntry);
             }
 
-        } catch (SQLException e) {
+        } catch (Exception e) {
             System.out.println("Error in saving results to database");
             e.printStackTrace();
         }
