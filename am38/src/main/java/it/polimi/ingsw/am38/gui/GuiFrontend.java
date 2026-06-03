@@ -25,9 +25,9 @@ public class GuiFrontend implements ClientFrontend {
     private GuiContext guiContext;
     private GuiRouter guiRouter;
 
-    public GuiFrontend(GuiRouter guiRouter) {
+    public GuiFrontend(GuiRouter guiRouter, GuiContext guiContext) {
         this.guiRouter = guiRouter;
-        this.guiContext = guiRouter.getGuiContext();
+        this.guiContext = guiContext;
     }
 
     private void runFx(Runnable action) {
@@ -439,15 +439,20 @@ public class GuiFrontend implements ClientFrontend {
 
 
     private void showErrorAlert(String title, String content) {
+        /*
         runFx(() ->
                 guiRouter.showOverlayDialog(title, content, "errorDialog")
         );
+        */
     }
 
+
     private void showInfoAlert(String title, String content) {
+        /*
         runFx(() ->
                 guiRouter.showOverlayDialog(title, content, "infoDialog")
         );
+         */
     }
 
     @Override
@@ -501,9 +506,13 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onReconnectionWaiting() {
+
+        /*
         runFx(() -> {
                 guiContext.setState(GuiState.WAITING_FOR_SERVER);
                 guiRouter.showOverlayDialog("Reconnection message", "Waiting for reconnection to server", "infoDialog");
         });
+
+         */
     }
 }

@@ -12,7 +12,7 @@ import javafx.util.Subscription;
 
 import java.util.ArrayList;
 import java.util.List;
-
+/*
 public class JoinLobbyView implements GameView {
 
     private final StackPane root;
@@ -48,9 +48,6 @@ public class JoinLobbyView implements GameView {
 
         System.out.println("CREO JoinLobbyView " + this);
 
-        /*
-         * Le due form sono affiancate.
-         */
         HBox formsBox = new HBox(30, createForm, reconnectForm);
         formsBox.setAlignment(Pos.CENTER);
         formsBox.setPadding(new Insets(0, 0, 10, 0));
@@ -311,4 +308,4 @@ public class JoinLobbyView implements GameView {
     public Parent getRoot() {
         return root;
     }
-}
+}*/

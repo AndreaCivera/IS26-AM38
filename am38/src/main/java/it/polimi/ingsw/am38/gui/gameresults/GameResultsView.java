@@ -17,7 +17,7 @@ import javafx.scene.image.Image;
 import javafx.scene.layout.*;
 
 import java.util.Objects;
-
+/*
 public class GameResultsView implements GameView {
 
     private final ScrollPane root;
@@ -84,9 +84,7 @@ public class GameResultsView implements GameView {
         setupListListener();
     }
 
-    /**
-     * Configura il ChangeListener sulla lista dei punteggi
-     */
+
     private void setupListListener() {
         System.out.println("[DEBUG - View] Configurazione del ListChangeListener sulla classifica...");
 
@@ -184,9 +182,7 @@ public class GameResultsView implements GameView {
         return form;
     }
 
-    /**
-     * Genera dinamicamente la struttura dei nodi per la tabella basandosi sulla lista attuale
-     */
+
     private VBox createResultsTable() {
         System.out.println("[DEBUG - View] Generando i nodi della tabella. Righe da processare: " + observableResults.size());
 
@@ -241,4 +237,4 @@ public class GameResultsView implements GameView {
         System.out.println("[DEBUG - View] Metodo destroy chiamato per GameResultsView");
         this.root.setContent(null);
     }
-}
+}*/

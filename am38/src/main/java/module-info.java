@@ -14,7 +14,10 @@ module it.polimi.ingsw.am38 {
 
     exports it.polimi.ingsw.am38;
     exports it.polimi.ingsw.am38.gui;
-    exports it.polimi.ingsw.am38.gui.lobbydetails;
+
+    // COMMENTA QUESTA RIGA (il pacchetto non esiste ancora o è vuoto)
+    // exports it.polimi.ingsw.am38.gui.lobbydetails;
+
     exports it.polimi.ingsw.am38.gui.boardGame.testing;
 
     exports it.polimi.ingsw.am38.network.api;
@@ -34,7 +37,9 @@ module it.polimi.ingsw.am38 {
     exports it.polimi.ingsw.am38.database;
 
     opens it.polimi.ingsw.am38.gui to javafx.fxml;
-    opens it.polimi.ingsw.am38.gui.lobbydetails to javafx.fxml;
+
+    // COMMENTA ANCHE QUESTA RIGA
+    // opens it.polimi.ingsw.am38.gui.lobbydetails to javafx.fxml;
 
     opens it.polimi.ingsw.am38.network.servermessage to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.network.servermessage.messsageutils to com.fasterxml.jackson.databind;

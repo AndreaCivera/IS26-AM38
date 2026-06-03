@@ -11,8 +11,9 @@ public class FormMenuFactory implements ViewFactory {
     @Override
     public GameView createView(GuiRouter router) {
 
-        FormMenuController controller = new FormMenuController(router);
-        FormMenuView view = new FormMenuView(controller);
+        FormMenuView view = new FormMenuView();
+        FormMenuController controller = new FormMenuController(router,view);
+
         return view;
 
     }

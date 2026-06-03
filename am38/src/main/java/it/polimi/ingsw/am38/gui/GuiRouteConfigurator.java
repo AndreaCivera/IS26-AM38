@@ -1,0 +1,66 @@
+package it.polimi.ingsw.am38.gui;
+
+import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
+import it.polimi.ingsw.am38.gui.Credits.CreditsController;
+import it.polimi.ingsw.am38.gui.Credits.CreditsView;
+import it.polimi.ingsw.am38.gui.FormMenu.FormMenuController;
+import it.polimi.ingsw.am38.gui.FormMenu.FormMenuView;
+import it.polimi.ingsw.am38.gui.Menu.MainMenuView;
+import it.polimi.ingsw.am38.gui.Menu.MainMenuController;
+
+public class GuiRouteConfigurator {
+
+    private final IConnectionToServer connectionToServer;
+    private final GuiContext guiContext;
+
+    public GuiRouteConfigurator(IConnectionToServer connectionToServer, GuiContext guiContext) {
+        this.connectionToServer = connectionToServer;
+        this.guiContext = guiContext;
+    }
+
+    public void configure(GuiRouter router) {
+
+        // Registrazione del Main Menu tramite Lambda.
+        // NESSUN oggetto viene allocato finché non viene chiamato "navigateTo(Screen.MAIN_MENU)"
+
+
+        /* concettualmente:
+        router.registerRoute(Screen.MAIN_MENU, new ViewFactory() {
+            @Override
+            public GameView createView(GuiRouter routerRef) {
+                MainMenuView view = new MainMenuView();
+                new MainMenuController(routerRef, view, connectionToServer);
+                return view;
+            }
+        });
+         */
+
+
+        router.registerRoute(Screen.MAIN_MENU, routerRef -> {
+            MainMenuView view = new MainMenuView();
+            new MainMenuController(routerRef, view);
+            return view;
+        });
+
+        router.registerRoute(Screen.FORM_MENU, routerRef -> {
+            FormMenuView view = new FormMenuView();
+            new FormMenuController(routerRef, view);
+            return view;
+        });
+
+        router.registerRoute(Screen.CREDITS, routerRef -> {
+            CreditsView view = new CreditsView();
+            new CreditsController(routerRef, view);
+            return view;
+        });
+
+        // Esempio ipotetico per la schermata del tabellone di gioco
+        /*
+        router.registerRoute(Screen.BOARD_GAME, routerRef -> {
+            BoardGameView view = new BoardGameView();
+            new BoardGameController(routerRef, view, guiContext);
+            return view;
+        });
+        */
+    }
+}

@@ -35,7 +35,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
+/*
 public class LobbyDetailsView implements GameView {
 
     private final StackPane root;
@@ -191,11 +191,7 @@ public class LobbyDetailsView implements GameView {
             joinedProperty.set(true);
 
 
-            /*
-             * Se vuoi disabilitare il Join anche dopo averlo premuto,
-             * è meglio usare un altro binding/property.
-             * Ma NON puoi fare join.setDisable(true) se disableProperty è già bindata.
-             */
+
         });
 
         card.getChildren().addAll(title, name, color, error, join);
@@ -486,4 +482,4 @@ public class LobbyDetailsView implements GameView {
     public Parent getRoot() {
         return root;
     }
-}
+}*/

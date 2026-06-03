@@ -5,7 +5,7 @@ import it.polimi.ingsw.am38.gui.GuiContext;
 import it.polimi.ingsw.am38.gui.GuiRouter;
 import it.polimi.ingsw.am38.gui.ViewFactory;
 import javafx.scene.Parent;
-
+/*
 public class JoinLobbyFactory implements ViewFactory {
 
     private final GuiContext guiContext;
@@ -25,3 +25,4 @@ public class JoinLobbyFactory implements ViewFactory {
 
 
 }
+*/

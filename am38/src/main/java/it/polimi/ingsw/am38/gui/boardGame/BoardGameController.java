@@ -17,7 +17,7 @@ import javafx.beans.value.ObservableValue;
 
 import java.util.*;
 import java.util.stream.Collectors;
-
+/*
 public class BoardGameController {
 
     private final GuiRouter router;
@@ -210,4 +210,4 @@ public class BoardGameController {
         return guiContext.getGuiStateProperty();
     }
 
-}
+}*/

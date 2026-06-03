@@ -31,9 +31,8 @@ public class DebugBoardApp extends Application {
 
         context.setVirtualGameState(mockState);
 
-        GuiRouter router = new GuiRouter(stage, context);
+        GuiRouter router = new GuiRouter(stage);
 
-        router.init(new MockConnection());
 
         router.navigateTo(Screen.BOARD_GAME);
 

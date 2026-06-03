@@ -17,12 +17,11 @@ public class MainMenuController {
     private static final String SESSION_FILE = "sessions.json";
 
     private final GuiRouter router;
-    private final IConnectionToServer server;
     private final MainMenuView view;
 
     public MainMenuController(GuiRouter router, MainMenuView view) {
+
         this.router = router;
-        this.server = router.getConnectionToServer();
         this.view = view;
 
         initialize();

@@ -32,6 +32,7 @@ import javafx.util.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+/*
 
 public class BoardGameView implements GameView {
 
@@ -1162,4 +1163,4 @@ public class BoardGameView implements GameView {
     public Parent getRoot() {
         return root;
     }
-}
+}*/

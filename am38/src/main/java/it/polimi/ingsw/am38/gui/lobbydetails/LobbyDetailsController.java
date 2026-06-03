@@ -6,7 +6,7 @@ import it.polimi.ingsw.am38.gui.GuiContext;
 import it.polimi.ingsw.am38.gui.GuiRouter;
 import it.polimi.ingsw.am38.gui.GuiState;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
-
+/*
 public class LobbyDetailsController {
 
     private final GuiRouter router;
@@ -45,4 +45,4 @@ public class LobbyDetailsController {
     public GuiContext getContext() {
         return context;
     }
-}
+}*/

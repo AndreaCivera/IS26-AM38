@@ -9,8 +9,10 @@ public class CreditsFactory implements ViewFactory {
 
     @Override
     public GameView createView(GuiRouter router) {
-        CreditsController controller = new CreditsController(router);
-        CreditsView view = new CreditsView(controller);
+
+        CreditsView view = new CreditsView();
+        CreditsController controller = new CreditsController(router, view);
+
         return view;
     }
 

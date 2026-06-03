@@ -16,7 +16,7 @@ import javafx.beans.value.ObservableValue;
 import javafx.scene.control.Alert;
 
 import java.util.List;
-
+/*
 public class JoinLobbyController {
 
     private final GuiRouter router;
@@ -172,14 +172,6 @@ public class JoinLobbyController {
         alert.setContentText(message);
         alert.showAndWait();
 
-        /*
-         * Se hai una schermata dedicata di attesa, meglio fare:
-         *
-         * sceneManager.showWaitingReconnectionView();
-         *
-         * oppure:
-         *
-         * appController.showWaitingReconnectOverlay();
-         */
+
     }
-}
+}*/

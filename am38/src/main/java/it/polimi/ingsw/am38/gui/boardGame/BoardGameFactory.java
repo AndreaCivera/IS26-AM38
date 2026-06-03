@@ -2,7 +2,7 @@ package it.polimi.ingsw.am38.gui.boardGame;
 
 import it.polimi.ingsw.am38.gui.*;
 import javafx.scene.Parent;
-
+/*
 public class BoardGameFactory implements ViewFactory {
 
     private final GuiContext guiContext;
@@ -20,4 +20,4 @@ public class BoardGameFactory implements ViewFactory {
 
     }
 
-}
+}*/

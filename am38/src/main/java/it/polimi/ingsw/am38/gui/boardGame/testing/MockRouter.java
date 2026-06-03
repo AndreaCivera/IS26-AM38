@@ -8,7 +8,7 @@ import javafx.stage.Stage;
 public class MockRouter extends GuiRouter {
 
     public MockRouter(Stage stage, GuiContext guiContext) {
-        super(stage, guiContext);
+        super(stage);
     }
 
     @Override

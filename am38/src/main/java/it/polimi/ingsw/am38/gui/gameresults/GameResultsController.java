@@ -5,7 +5,7 @@ import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.gui.GuiRouter;
 import it.polimi.ingsw.am38.gui.Screen;
 import javafx.collections.ObservableList;
-
+/*
 public class GameResultsController {
 
     private final GuiRouter router;
@@ -22,9 +22,7 @@ public class GameResultsController {
         router.navigateTo(Screen.FORM_MENU);
     }
 
-    /**
-     * Invia la richiesta asincrona al server per ottenere la classifica
-     */
+
     public void handleChoice(Integer numPlayers) {
         System.out.println("[DEBUG - Controller] Richiedo al server la leaderboard per " + numPlayers + " giocatori...");
         if (server != null) {
@@ -35,11 +33,10 @@ public class GameResultsController {
         }
     }
 
-    /**
-     * Ritorna il riferimento alla lista osservabile presente nel GuiContext
-     */
+
     public ObservableList<GameResultEntry> getScoringResults() {
         System.out.println("[DEBUG - Controller] Recupero l'ObservableList dal GuiContext");
         return router.getGuiContext().getScoringResultsObservable();
     }
 }
+*/
