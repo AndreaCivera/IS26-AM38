@@ -76,9 +76,9 @@ public class GameResultsView implements GameView {
         selectionBox.setMinWidth(700);
         selectionBox.setPrefWidth(700);
         selectionBox.setMaxWidth(700);
-        selectionBox.setMinHeight(800);
-        selectionBox.setPrefHeight(800);
-        selectionBox.setMaxHeight(800);
+        selectionBox.setMinHeight(500);
+        selectionBox.setPrefHeight(500);
+        selectionBox.setMaxHeight(500);
         selectionBox.setAlignment(Pos.TOP_CENTER);
         StackPane.setMargin(selectionBox, new Insets(60, 0, 0, 0));
 
