@@ -20,57 +20,38 @@ import javafx.scene.text.FontWeight;
 import javafx.util.Duration;
 
 import java.io.InputStream;
-import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class MainMenuView implements GameView {
 
-    private static final String FONT_PATH =
-            "/it/polimi/ingsw/am38/fonts/primitive.ttf";
-
-    private Timeline particlesTimeline;
-
-    // Percorso della tua immagine del bottone
-    private static final String BUTTON_IMAGE_PATH =
-            "/it/polimi/ingsw/am38/images/button.png";
-
     private final StackPane root;
-    private final Random random = new Random();
-
-    private String primitiveFontFamily = "Georgia";
-
-
     private final Button playBtn;
     private final Button creditsBtn;
 
-
     public MainMenuView() {
-
         root = new StackPane();
         root.getStyleClass().add("root");
 
-        loadPrimitiveFont();
+        String primitiveFontFamily = loadPrimitiveFont();
 
         ImageView background = createBackground();
         Pane light = createFireLightLayer();
         Pane particles = createParticlesLayer();
 
-        // Menu
         VBox btnBox = createMenu();
 
-        // Usiamo il nuovo metodo d'appoggio per creare i bottoni con l'immagine
-        this.playBtn = createImageButton("PLAY");
-        this.creditsBtn = createImageButton("CREDITS");
+        this.playBtn = createImageButton("PLAY", primitiveFontFamily);
+        this.creditsBtn = createImageButton("CREDITS", primitiveFontFamily);
 
         btnBox.getChildren().addAll(playBtn, creditsBtn);
 
         setBackgroundImage();
-        root.getChildren().addAll(/* background,light,*/ particles, btnBox);
+        root.getChildren().addAll(particles, btnBox);
 
         root.getStylesheets().add(getClass().getResource(
                 "/it/polimi/ingsw/am38/styles/MainMenuStyle.css"
         ).toExternalForm());
 
-        // Applica l'effetto dopo che il Costruttore ha mostrato la view
         Platform.runLater(() -> playIntro(btnBox));
     }
 
@@ -79,15 +60,13 @@ public class MainMenuView implements GameView {
                 getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoMenu.png")
         );
 
-        // Imposta le dimensioni in modo che l'immagine copra tutto lo spazio
-        // mantenendo le proporzioni (tagliando le parti eccedenti se necessario)
         BackgroundSize backgroundSize = new BackgroundSize(
                 BackgroundSize.AUTO,
                 BackgroundSize.AUTO,
                 false,
                 false,
-                true,  // contain = true se vuoi che l'immagine stia tutta dentro
-                true   // cover = true se vuoi che l'immagine riempia tutto lo spazio
+                true,
+                true
         );
 
         BackgroundImage backgroundImage = new BackgroundImage(
@@ -101,35 +80,27 @@ public class MainMenuView implements GameView {
         root.setBackground(new Background(backgroundImage));
     }
 
-    private Button createImageButton(String text) {
+    private Button createImageButton(String text, String fontFamily) {
         Button btn = new Button(text);
 
-        // Impostazioni Testo
-        btn.setFont(Font.font(primitiveFontFamily, FontWeight.BOLD, 18));
-        btn.setTextFill(Color.WHITE); // Mettiamo il testo bianco per farlo risaltare
+        btn.setFont(Font.font(fontFamily, FontWeight.BOLD, 18));
+        btn.setTextFill(Color.WHITE);
 
         try {
-            // Carica l'immagine
-            Image img = new Image(getClass().getResourceAsStream(BUTTON_IMAGE_PATH));
+            String buttonImagePath = "/it/polimi/ingsw/am38/images/button.png";
+            Image img = new Image(getClass().getResourceAsStream(buttonImagePath));
             ImageView imgView = new ImageView(img);
 
             imgView.setPreserveRatio(true);
-
             imgView.setFitWidth(300);
-            // Inserisce l'immagine nel bottone
             btn.setGraphic(imgView);
-
-            // Forza il testo ad apparire SOPRA l'immagine (e non di lato)
             btn.setContentDisplay(ContentDisplay.CENTER);
 
         } catch (Exception e) {
-            System.err.println("Immagine del bottone non trovata: " + BUTTON_IMAGE_PATH);
+            System.err.println("Immagine del bottone non trovata.");
         }
 
-        // Togliamo lo sfondo grigio di default di JavaFX via codice e azzeriamo il padding interno
         btn.setStyle("-fx-background-color: transparent; -fx-padding: 0;");
-
-        // Aggiungiamo la classe CSS per gestire gli effetti hover
         btn.getStyleClass().add("image-button");
 
         return btn;
@@ -141,10 +112,8 @@ public class MainMenuView implements GameView {
                         "/it/polimi/ingsw/am38/backgrounds/sfondoMenu.png")
                 )
         );
-        bg.setStyle("""
-           background-size: contain;
-           background-position: center;
-        """);
+        bg.getStyleClass().add("bg");
+
         return bg;
     }
 
@@ -172,18 +141,19 @@ public class MainMenuView implements GameView {
         return layer;
     }
 
-    // PARTICLES
     private Pane createParticlesLayer() {
         Pane layer = new Pane();
         layer.setMouseTransparent(true);
         layer.prefWidthProperty().bind(root.widthProperty());
         layer.prefHeightProperty().bind(root.heightProperty());
 
-        particlesTimeline = new Timeline(
+        Timeline particlesTimeline = new Timeline(
                 new KeyFrame(Duration.millis(25), e -> spawnParticle(layer))
         );
         particlesTimeline.setCycleCount(Animation.INDEFINITE);
         particlesTimeline.play();
+
+        root.getProperties().put("particlesTimeline", particlesTimeline);
 
         return layer;
     }
@@ -196,6 +166,8 @@ public class MainMenuView implements GameView {
 
         double baseX = layer.getWidth() * 0.712;
         double baseY = layer.getHeight() * 0.9;
+
+        ThreadLocalRandom random = ThreadLocalRandom.current();
 
         Circle p = new Circle(2 + random.nextDouble() * 3);
 
@@ -243,22 +215,16 @@ public class MainMenuView implements GameView {
     }
 
     private VBox createMenu() {
-        // Mantieni o aumenta la spaziatura tra i bottoni (es. 32)
         VBox box = new VBox(32);
         box.setAlignment(Pos.CENTER);
         box.setPadding(new Insets(20));
 
-        // 1. Diciamo allo StackPane di posizionare il VBox in basso al centro
         StackPane.setAlignment(box, Pos.BOTTOM_CENTER);
-
-        // 2. Usiamo il margine inferiore (Bottom) per sollevarlo quanto basta dal bordo dello schermo
-        // Insets(Top, Right, Bottom, Left) -> impostiamo ad esempio 100 pixel dal fondo
         StackPane.setMargin(box, new Insets(100, 0, 0, 0));
 
         return box;
     }
 
-    // ---------------- INTRO ----------------
     private void playIntro(VBox menu) {
         menu.setOpacity(0);
         FadeTransition f = new FadeTransition(Duration.seconds(1), menu);
@@ -271,18 +237,21 @@ public class MainMenuView implements GameView {
         new ParallelTransition(f, t).play();
     }
 
-    // ---------------- FONT ----------------
-    private void loadPrimitiveFont() {
-        try (InputStream stream = getClass().getResourceAsStream(FONT_PATH)) {
+    private String loadPrimitiveFont() {
+        String fontPath = "/it/polimi/ingsw/am38/fonts/primitive.ttf";
+        String fontFamily = "Georgia"; // Fallback di base
+
+        try (InputStream stream = getClass().getResourceAsStream(fontPath)) {
             if (stream != null) {
                 Font font = Font.loadFont(stream, 18);
                 if (font != null) {
-                    primitiveFontFamily = font.getFamily();
+                    fontFamily = font.getFamily();
                 }
             }
         } catch (Exception ignored) {}
-    }
 
+        return fontFamily;
+    }
 
     public Button getPlayBtn() {
         return playBtn;
@@ -292,14 +261,13 @@ public class MainMenuView implements GameView {
         return creditsBtn;
     }
 
-
     @Override
     public void destroy() {
-
         System.out.println("Destroy MainMenuView");
 
-        if (particlesTimeline != null) {
-            particlesTimeline.stop();
+        Object savedTimeline = root.getProperties().get("particlesTimeline");
+        if (savedTimeline instanceof Timeline) {
+            ((Timeline) savedTimeline).stop();
         }
 
         root.getChildren().clear();
