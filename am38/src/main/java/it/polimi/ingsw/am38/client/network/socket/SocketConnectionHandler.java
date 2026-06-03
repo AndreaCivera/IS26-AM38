@@ -4,7 +4,7 @@ package it.polimi.ingsw.am38.client.network.socket;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.network.handlemessage.MessageServerQueue;
-import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
+import it.polimi.ingsw.am38.view.cli.IConnectionToServer;
 import it.polimi.ingsw.am38.client.exceptions.PingException;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.network.game.GameParameters;

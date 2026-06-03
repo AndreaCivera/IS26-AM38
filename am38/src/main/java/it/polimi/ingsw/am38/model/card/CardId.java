@@ -1,9 +1,7 @@
 package it.polimi.ingsw.am38.model.card;
 
-import it.polimi.ingsw.am38.gui.CardImageMapper;
 import it.polimi.ingsw.am38.model.card.characters.CharacterType;
 import it.polimi.ingsw.am38.model.card.characters.Invention;
-import javafx.scene.image.Image;
 
 import java.util.*;
 
