@@ -2,8 +2,6 @@ package it.polimi.ingsw.am38.gui;
 
 import it.polimi.ingsw.am38.client.ClientLaunchOptions;
 import it.polimi.ingsw.am38.client.GameContext;
-import it.polimi.ingsw.am38.client.network.reconnection.ConnectionToken;
-import it.polimi.ingsw.am38.client.network.reconnection.TokenService;
 import it.polimi.ingsw.am38.client.view.ClientFrontend;
 import it.polimi.ingsw.am38.client.view.ClientRuntime;
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;

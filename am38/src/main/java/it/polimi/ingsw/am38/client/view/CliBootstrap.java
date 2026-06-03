@@ -2,7 +2,6 @@ package it.polimi.ingsw.am38.client.view;
 
 import it.polimi.ingsw.am38.client.ClientLaunchOptions;
 import it.polimi.ingsw.am38.client.GameContext;
-import it.polimi.ingsw.am38.client.network.reconnection.TokenService;
 import it.polimi.ingsw.am38.client.view.cli.CliContext;
 import it.polimi.ingsw.am38.client.view.cli.CliFrontend;
 import it.polimi.ingsw.am38.client.view.cli.CliState;
@@ -31,9 +30,7 @@ public class CliBootstrap {
 
         ClientFrontend frontend = new CliFrontend(cliContext, printer);
 
-        TokenService service = new TokenService(configLoader);
-
-        GameContext gameContext = new GameContext(context, frontend, service);
+        GameContext gameContext = new GameContext(context, frontend);
 
         ClientRuntime runtime;
 
