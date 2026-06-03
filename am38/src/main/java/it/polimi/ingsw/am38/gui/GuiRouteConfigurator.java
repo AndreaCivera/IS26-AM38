@@ -7,6 +7,8 @@ import it.polimi.ingsw.am38.gui.FormMenu.FormMenuController;
 import it.polimi.ingsw.am38.gui.FormMenu.FormMenuView;
 import it.polimi.ingsw.am38.gui.Menu.MainMenuView;
 import it.polimi.ingsw.am38.gui.Menu.MainMenuController;
+import it.polimi.ingsw.am38.gui.joinLobby.JoinLobbyController;
+import it.polimi.ingsw.am38.gui.joinLobby.JoinLobbyView;
 
 public class GuiRouteConfigurator {
 
@@ -51,6 +53,12 @@ public class GuiRouteConfigurator {
         router.registerRoute(Screen.CREDITS, routerRef -> {
             CreditsView view = new CreditsView();
             new CreditsController(routerRef, view);
+            return view;
+        });
+
+        router.registerRoute(Screen.JOIN_LOBBY, routerRef ->{
+            JoinLobbyView view = new JoinLobbyView();
+            new JoinLobbyController(routerRef, connectionToServer, guiContext, view);
             return view;
         });
 

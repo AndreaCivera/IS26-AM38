@@ -12,26 +12,73 @@ import it.polimi.ingsw.am38.gui.Screen;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import javafx.application.Platform;
-import javafx.beans.value.ObservableValue;
 import javafx.scene.control.Alert;
+import javafx.util.Subscription;
 
 import java.util.List;
-/*
+
 public class JoinLobbyController {
 
     private final GuiRouter router;
     private final IConnectionToServer server;
     private final GuiContext guiContext;
+    private final JoinLobbyView view;
 
-    public JoinLobbyController(GuiRouter router, GuiContext guiContext) {
+    private static final String SESSION_FILE = "session.json";
+
+    public JoinLobbyController(GuiRouter router, IConnectionToServer server, GuiContext guiContext, JoinLobbyView view) {
         this.router = router;
         this.guiContext = guiContext;
-        this.server = router.getConnectionToServer();
+        this.server = server; // Da iniettare correttamente
+        this.view = view;
+        initialize();
     }
 
-    // Permette alla View di agganciarsi reattivamente alla lista delle stanze
-    public ObservableValue<List<GameParameters>> availableGamesObservable() {
-        return guiContext.availableGamesProperty();
+    private void initialize() {
+        // --- BINDING BOTTONI DI SISTEMA ---
+        view.getBackBtn().setOnAction(event -> handleBack());
+        view.getRefreshBtn().setOnAction(event -> refreshLobbyGame());
+
+        // --- BINDING FORM CREAZIONE ---
+        view.getCreateBtn().setOnAction(e ->
+                handleCreateGame(view.getTfPlayers().getText(), view.getTfName().getText())
+        );
+
+        // --- BINDING FORM RICONNESSIONE ---
+        view.getReconnectBtn().setOnAction(e -> {
+            String gameId = view.getTfGameId().getText();
+            String playerName = view.getTfPlayerName().getText();
+
+            if ((gameId == null || gameId.trim().isEmpty()) || (playerName == null || playerName.trim().isEmpty())) {
+                view.getReconnectErrorLabel().setText("Insert game name, player name and color.");
+                return;
+            }
+
+            view.getReconnectErrorLabel().setText("");
+            handleReconnect(gameId.trim(), playerName.trim());
+        });
+
+        // --- BINDING REATTIVO LISTA STANZE ---
+        Subscription listSubscription = guiContext.availableGamesProperty().subscribe(games -> {
+            // 1. Diciamo alla view di renderizzare i componenti
+            view.updateLobbyList(games);
+
+            // 2. Preleviamo i bottoni e vi assegniamo il click dinamicamente tramite Stream
+            view.getJoinButtons().forEach(btn -> {
+                GameParameters game = (GameParameters) btn.getUserData();
+                btn.setOnAction(event -> handleSelectGame(game));
+            });
+        });
+
+        // --- PULIZIA DELLA SOTTOSCRIZIONE AL CAMBIO SCENA ---
+        view.setOnDestroyAction(() -> {
+            if (listSubscription != null) {
+                listSubscription.unsubscribe();
+            }
+        });
+
+        // Richiesta dati iniziali al server
+        refreshLobbyGame();
     }
 
     public void handleSelectGame(GameParameters game) {
@@ -44,13 +91,13 @@ public class JoinLobbyController {
     }
 
     public void refreshLobbyGame() {
-        server.showGames();
+        if (server != null) {
+            server.showGames();
+        }
     }
 
     public void handleCreateGame(String numeroText, String gameName) {
-
-        if (numeroText == null || numeroText.isEmpty()
-                || gameName == null || gameName.isEmpty()) {
+        if (numeroText == null || numeroText.isEmpty() || gameName == null || gameName.isEmpty()) {
             showError("Compila tutti i campi");
             return;
         }
@@ -63,29 +110,14 @@ public class JoinLobbyController {
                 return;
             }
 
-            GameParameters params = new GameParameters(
-                    numberOfPlayers,
-                    gameName
-            );
-
+            GameParameters params = new GameParameters(numberOfPlayers, gameName);
             Platform.runLater(() -> server.addNewGameLobby(params));
-
             refreshLobbyGame();
 
         } catch (NumberFormatException e) {
             showError("Numero giocatori non valido");
         }
     }
-
-    private void showError(String message) {
-        Platform.runLater(() -> {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText(message);
-            alert.show();
-        });
-    }
-
-    private static final String SESSION_FILE = "session.json";
 
     public void handleReconnect(String gameId, String playerName) {
         if (gameId.isBlank() && playerName.isBlank()) {
@@ -97,10 +129,8 @@ public class JoinLobbyController {
             List<ConnectionToken> tokens = TokenLoader.loadTokens(SESSION_FILE);
 
             ConnectionToken selected = tokens.stream()
-                    .filter(t ->
-                            t.getGameId().equalsIgnoreCase(gameId) &&
-                                    t.getPlayerName().equalsIgnoreCase(playerName)
-                    )
+                    .filter(t -> t.getGameId().equalsIgnoreCase(gameId) &&
+                            t.getPlayerName().equalsIgnoreCase(playerName))
                     .findFirst()
                     .orElse(null);
 
@@ -126,22 +156,15 @@ public class JoinLobbyController {
         );
 
         guiContext.setWaitingReconnection(true);
-
-        server.reconnect(totem, token.getGameId());
+        if (server != null) {
+            server.reconnect(totem, token.getGameId());
+        }
 
         showWaitingReconnectMessage(
                 "Reconnecting to game " + token.getGameId()
                         + " as " + token.getPlayerName()
                         + ". You will be reconnected during the next set position phase."
         );
-    }
-
-    private void showReconnectError(String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("Reconnect failed");
-        alert.setHeaderText("Unable to reconnect");
-        alert.setContentText(message);
-        alert.showAndWait();
     }
 
     private void handleReconnectLast() {
@@ -165,13 +188,27 @@ public class JoinLobbyController {
         }
     }
 
+    private void showError(String message) {
+        Platform.runLater(() -> {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setContentText(message);
+            alert.show();
+        });
+    }
+
+    private void showReconnectError(String message) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Reconnect failed");
+        alert.setHeaderText("Unable to reconnect");
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
     private void showWaitingReconnectMessage(String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("Reconnection requested");
         alert.setHeaderText("Waiting for server reconnection");
         alert.setContentText(message);
         alert.showAndWait();
-
-
     }
-}*/
+}
