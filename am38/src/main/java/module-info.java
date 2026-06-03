@@ -26,7 +26,7 @@ module it.polimi.ingsw.am38 {
     exports it.polimi.ingsw.am38.DTO;
     exports it.polimi.ingsw.am38.exceptions;
 
-    exports it.polimi.ingsw.am38.client.virtualmodel;
+    exports it.polimi.ingsw.am38.client.network.virtualmodel;
 
     exports it.polimi.ingsw.am38.model.card;
     exports it.polimi.ingsw.am38.model.turnmachine;
@@ -48,7 +48,7 @@ module it.polimi.ingsw.am38 {
     opens it.polimi.ingsw.am38.model.turnmachine to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.model.board.playerHand to com.fasterxml.jackson.databind;
 
-    opens it.polimi.ingsw.am38.client.virtualmodel to com.fasterxml.jackson.databind;
+    opens it.polimi.ingsw.am38.client.network.virtualmodel to com.fasterxml.jackson.databind;
 
     opens it.polimi.ingsw.am38.client.network.rmi to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.client.network.socket to com.fasterxml.jackson.databind;

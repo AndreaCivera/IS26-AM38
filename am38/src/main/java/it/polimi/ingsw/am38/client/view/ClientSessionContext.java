@@ -2,7 +2,7 @@ package it.polimi.ingsw.am38.client.view;
 
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.ClientStateView;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualGameState;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;

@@ -374,9 +374,5 @@ public class LobbyGame implements Runnable {
         newConnection.updatePlayerWaitingForReconnecting();
     }
 
-    public SessionManager getSessionManager() {
-        return sessionManager;
-    }
-
     public List<PlayerInLobbyDTO> getPlayers(){return sessionManager.getPlayerStateMap(); }
 }

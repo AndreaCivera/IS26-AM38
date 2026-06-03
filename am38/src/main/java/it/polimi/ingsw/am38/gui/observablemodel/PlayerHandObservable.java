@@ -1,8 +1,8 @@
 package it.polimi.ingsw.am38.gui.observablemodel;
 
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualScoringTable;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualPlayerHand;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualScoringTable;
 import it.polimi.ingsw.am38.model.card.CardId;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;

@@ -297,7 +297,6 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
             playerReconnected.clear();
         }
 
-        System.out.println(playerOrder.size());
         nextRoundEnabler.applySetForNextRound();
         GameStateEndRoundDTO gameStateEndRoundDTO = DTOMapper.getEndRoundDTO(this);
         view.updateRoundEnded(gameStateEndRoundDTO,

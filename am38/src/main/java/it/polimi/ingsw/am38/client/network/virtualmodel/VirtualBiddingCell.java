@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.client.virtualmodel;
+package it.polimi.ingsw.am38.client.network.virtualmodel;
 
 public class VirtualBiddingCell {
     private Integer position;

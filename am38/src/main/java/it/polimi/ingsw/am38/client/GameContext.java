@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.client;
 
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
+import it.polimi.ingsw.am38.client.network.virtualmodel.*;
 import it.polimi.ingsw.am38.model.board.playerHand.FoodPoint;
 import it.polimi.ingsw.am38.model.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
@@ -9,7 +10,6 @@ import it.polimi.ingsw.am38.client.network.handlemessage.IView;
 import it.polimi.ingsw.am38.client.network.reconnection.TokenLoader;
 import it.polimi.ingsw.am38.client.view.ClientFrontend;
 import it.polimi.ingsw.am38.client.view.ClientSessionContext;
-import it.polimi.ingsw.am38.client.virtualmodel.*;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
@@ -319,57 +319,6 @@ public class GameContext implements IView {
         playerReconnected.add(new VirtualTotem(totem.getColor(), totem.getPlayerName()));
 
         frontend.onPlayerReconnectionAccepted(totem, virtualGameState);
-    }
-
-    private void rebuildOrderFromBiddingTrailForReconnection(
-            Totem reconnectedTotem,
-            VirtualGameState gameState
-    ) {
-        if (gameState == null ||
-                gameState.getBiddingTrail() == null ||
-                gameState.getBiddingTrail().getBiddingCells() == null) {
-            return;
-        }
-
-        List<VirtualTotem> newOrder = new LinkedList<>();
-
-        for (VirtualBiddingCell cell : gameState.getBiddingTrail().getBiddingCells()) {
-            if (cell.getTotem() != null) {
-                addTotemIfAbsent(newOrder, cell.getTotem());
-            }
-        }
-
-        VirtualTotem reconnectedVirtualTotem =
-                findVirtualTotem(reconnectedTotem, gameState);
-
-        if (reconnectedVirtualTotem != null) {
-            addTotemIfAbsent(newOrder, reconnectedVirtualTotem);
-        }
-
-        gameState.setTotemsOrder(newOrder);
-
-        /*
-         * Dopo aver ricostruito l'ordine del nuovo turno,
-         * la bidding trail va pulita perché i player devono scegliere
-         * nuove posizioni.
-         */
-        gameState.getBiddingTrail().clearBiddingCells();
-    }
-
-    private VirtualTotem findVirtualTotem(Totem totem, VirtualGameState gameState) {
-
-        if (totem == null ||
-                gameState == null ||
-                gameState.getPlayerHands() == null) {
-            return null;
-        }
-
-        return gameState.getPlayerHands()
-                .stream()
-                .map(VirtualPlayerHand::getTotem)
-                .filter(virtualTotem -> virtualTotem.compare(totem))
-                .findFirst()
-                .orElse(null);
     }
 
     @Override

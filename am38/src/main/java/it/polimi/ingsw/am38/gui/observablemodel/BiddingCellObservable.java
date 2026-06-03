@@ -1,7 +1,6 @@
 package it.polimi.ingsw.am38.gui.observablemodel;
 
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualBiddingCell;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualBiddingCell;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleIntegerProperty;

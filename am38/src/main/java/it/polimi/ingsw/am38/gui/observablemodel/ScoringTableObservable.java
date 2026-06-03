@@ -1,6 +1,6 @@
 package it.polimi.ingsw.am38.gui.observablemodel;
 
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualScoringTable;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualScoringTable;
 import it.polimi.ingsw.am38.model.board.playerHand.FoodPoint;
 import it.polimi.ingsw.am38.model.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.model.card.characters.CharacterType;

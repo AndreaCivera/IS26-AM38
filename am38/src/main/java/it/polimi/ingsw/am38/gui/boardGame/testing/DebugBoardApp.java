@@ -1,9 +1,7 @@
 package it.polimi.ingsw.am38.gui.boardGame.testing;
 
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualBiddingCell;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualGameState;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.gui.GuiContext;
 import it.polimi.ingsw.am38.gui.GuiRouter;
 import it.polimi.ingsw.am38.gui.GuiState;

@@ -1,6 +1,8 @@
 package it.polimi.ingsw.am38.gui.observablemodel;
 
-import it.polimi.ingsw.am38.client.virtualmodel.*;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualGameState;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualPlayerHand;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;

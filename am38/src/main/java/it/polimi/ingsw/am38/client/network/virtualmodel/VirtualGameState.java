@@ -1,8 +1,7 @@
-package it.polimi.ingsw.am38.client.virtualmodel;
+package it.polimi.ingsw.am38.client.network.virtualmodel;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public class VirtualGameState{
     private String gameName;

@@ -1,11 +1,11 @@
 package it.polimi.ingsw.am38.gui;
 
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualGameState;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.client.view.ClientSessionContext;
-import it.polimi.ingsw.am38.client.virtualmodel.*;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.gui.observablemodel.*;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
-import it.polimi.ingsw.am38.model.observers.endgame.scoringresults.ScoringResults;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import javafx.application.Platform;

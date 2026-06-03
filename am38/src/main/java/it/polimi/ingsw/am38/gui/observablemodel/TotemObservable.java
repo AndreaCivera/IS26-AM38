@@ -1,6 +1,6 @@
 package it.polimi.ingsw.am38.gui.observablemodel;
 
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import javafx.beans.property.ObjectProperty;

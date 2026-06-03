@@ -1,16 +1,12 @@
 package it.polimi.ingsw.am38.client.view.cli.rendering;
 
-import it.polimi.ingsw.am38.client.view.cli.rendering.PlayerStats;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualPlayerHand;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualScoringTable;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualPlayerHand;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualScoringTable;
 import it.polimi.ingsw.am38.gui.observablemodel.PlayerHandObservable;
 import it.polimi.ingsw.am38.model.card.CardId;
 import it.polimi.ingsw.am38.model.card.characters.CharacterType;
-import it.polimi.ingsw.am38.model.card.characters.Invention;
 
 import java.util.HashMap;
-import java.util.Map;
 
 public class PlayerStatsExtractor {
 

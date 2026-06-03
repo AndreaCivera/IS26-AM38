@@ -1,6 +1,6 @@
 package it.polimi.ingsw.am38.gui.observablemodel;
 
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualUpperRow;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualUpperRow;
 import it.polimi.ingsw.am38.model.card.CardId;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;

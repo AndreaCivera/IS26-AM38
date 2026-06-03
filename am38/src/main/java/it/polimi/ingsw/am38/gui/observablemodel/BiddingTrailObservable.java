@@ -1,6 +1,6 @@
 package it.polimi.ingsw.am38.gui.observablemodel;
 
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualBiddingTrail;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualBiddingTrail;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 

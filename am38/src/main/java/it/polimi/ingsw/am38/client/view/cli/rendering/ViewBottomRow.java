@@ -1,8 +1,8 @@
 package it.polimi.ingsw.am38.client.view.cli.rendering;
 
 import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualBottomRow;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualCardOnBoard;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualBottomRow;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualCardOnBoard;
 import it.polimi.ingsw.am38.model.card.CardId;
 
 import java.util.List;

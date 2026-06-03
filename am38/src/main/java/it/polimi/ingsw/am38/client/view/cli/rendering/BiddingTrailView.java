@@ -1,7 +1,7 @@
 package it.polimi.ingsw.am38.client.view.cli.rendering;
 
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualBiddingCell;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualBiddingTrail;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualBiddingCell;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualBiddingTrail;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,6 +1,6 @@
 package it.polimi.ingsw.am38.gui.lobbydetails;
 
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.gui.GameView;
 import it.polimi.ingsw.am38.gui.GuiState;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;

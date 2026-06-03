@@ -1,7 +1,7 @@
 package it.polimi.ingsw.am38.gui.lobbydetails;
 
 import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.gui.GuiContext;
 import it.polimi.ingsw.am38.gui.GuiRouter;
 import it.polimi.ingsw.am38.gui.GuiState;

@@ -3,8 +3,8 @@ package it.polimi.ingsw.am38.client.view.cli.resolver;
 import it.polimi.ingsw.am38.client.view.ClientSessionContext;
 import it.polimi.ingsw.am38.client.view.cli.CardPickInput;
 import it.polimi.ingsw.am38.client.view.cli.input.CardRow;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualBiddingCell;
-import it.polimi.ingsw.am38.client.virtualmodel.VirtualGameState;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualBiddingCell;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualGameState;
 
 import java.util.List;
 

@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.client.virtualmodel;
+package it.polimi.ingsw.am38.client.network.virtualmodel;
 
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
