@@ -13,9 +13,9 @@ module it.polimi.ingsw.am38 {
     requires java.desktop;
 
     exports it.polimi.ingsw.am38;
-    exports it.polimi.ingsw.am38.view.gui;
-    exports it.polimi.ingsw.am38.view.gui.lobbydetails;
-    exports it.polimi.ingsw.am38.view.gui.boardGame.testing;
+    exports it.polimi.ingsw.am38.client.view.gui;
+    exports it.polimi.ingsw.am38.client.view.gui.lobbydetails;
+    exports it.polimi.ingsw.am38.client.view.gui.boardGame.testing;
 
     exports it.polimi.ingsw.am38.network.api;
     exports it.polimi.ingsw.am38.network.message;
@@ -34,8 +34,8 @@ module it.polimi.ingsw.am38 {
     exports it.polimi.ingsw.am38.model.board.playerHand;
     exports it.polimi.ingsw.am38.database;
 
-    opens it.polimi.ingsw.am38.view.gui to javafx.fxml;
-    opens it.polimi.ingsw.am38.view.gui.lobbydetails to javafx.fxml;
+    opens it.polimi.ingsw.am38.client.view.gui to javafx.fxml;
+    opens it.polimi.ingsw.am38.client.view.gui.lobbydetails to javafx.fxml;
 
     opens it.polimi.ingsw.am38.network.servermessage to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.network.servermessage.messsageutils to com.fasterxml.jackson.databind;
