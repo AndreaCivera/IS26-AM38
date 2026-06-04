@@ -26,14 +26,14 @@ public class CardEqualityTest {
     @Test
     void cardsWithDifferentEraShouldNotBeEqual() {
         Hunter h1 = new Hunter(1, true, CardId.TEST_UNIT);
-        Hunter h2 = new Hunter(2, true, CardId.TEST_UNIT);
+        Hunter h2 = new Hunter(2, true, CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW_COST_6_PRESTIGE_4);
         assertNotEquals(h1, h2);
     }
 
     @Test
     void cardsWithDifferentAttributesShouldNotBeEqual() {
         Hunter h1 = new Hunter(1, true, CardId.TEST_UNIT);
-        Hunter h2 = new Hunter(1, false, CardId.TEST_UNIT);
+        Hunter h2 = new Hunter(1, false, CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW_COST_6_PRESTIGE_4);
 
         assertNotEquals(h1, h2);
     }

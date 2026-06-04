@@ -35,8 +35,5 @@ class BiddingTrailViewTest {
         }
 
         BoxUtils.printHorizontalBoxes(data);
-
-
-
     }
 }
