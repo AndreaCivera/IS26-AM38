@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.view;
+package it.polimi.ingsw.am38.view.cli;
 
 import it.polimi.ingsw.am38.model.board.cardOnBoard.CardOnBoard;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;

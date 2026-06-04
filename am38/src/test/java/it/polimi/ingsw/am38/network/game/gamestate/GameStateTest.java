@@ -1,7 +1,6 @@
 package it.polimi.ingsw.am38.network.game.gamestate;
 
 import it.polimi.ingsw.am38.DTO.*;
-import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.model.API.IVirtualView;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
@@ -70,22 +69,22 @@ class GameStateTest {
         }
 
         @Override
-        public void updateGameException(GameException e) {}
+        public void updateGameException(GameException e) {
+        }
 
         @Override
         public void updatePlayerDisconnected(TotemDTO t, GamePhase gamePhase) {
             disconnectedCalled = true;
         }
 
-
         @Override
-        public void updateEventApplied(List<EventEffect> e, CardDTO c) {}
+        public void updateEventApplied(List<EventEffect> e, CardDTO c) {
+        }
 
         @Override
         public void activateReconnectedPlayer(Totem totem, GameStateDTO gameStateDTO) {
-
+            reconnectedCalled = true;
         }
-
     }
 
     // =========================
@@ -123,17 +122,21 @@ class GameStateTest {
 
     private List<Characters> pickOneBottomCharacter() {
         List<Characters> result = new ArrayList<>();
+
         if (!gameState.getCardOnBoard().getBottomRow().getCharacters().isEmpty()) {
             result.add(gameState.getCardOnBoard().getBottomRow().getCharacters().getFirst());
         }
+
         return result;
     }
 
     private List<Characters> pickOneUpperCharacter() {
         List<Characters> result = new ArrayList<>();
+
         if (!gameState.getCardOnBoard().getUpperRow().getCharacters().isEmpty()) {
             result.add(gameState.getCardOnBoard().getUpperRow().getCharacters().getFirst());
         }
+
         return result;
     }
 
@@ -273,6 +276,7 @@ class GameStateTest {
     @Test
     void getCurrentRound_shouldReturnNonNull() {
         startGame();
+
         assertNotNull(gameState.getCurrentRound());
     }
 
@@ -283,7 +287,10 @@ class GameStateTest {
     void notifyDisconnectedPlayer_shouldNotifyView() {
         startGame();
 
-        assertDoesNotThrow(() -> gameState.notifyDisconnectedPlayer(p1));
+        assertDoesNotThrow(() ->
+                gameState.notifyDisconnectedPlayer(p1, GamePhase.POSITION)
+        );
+
         assertTrue(view.disconnectedCalled);
     }
 
@@ -307,7 +314,6 @@ class GameStateTest {
                 .filter(ph -> ph.getTotem().equals(p1))
                 .count();
 
-        // i player reali non devono duplicarsi
         assertEquals(1, occurrences);
     }
 
@@ -342,13 +348,11 @@ class GameStateTest {
     void notifyChooseCard_whenNoPlayersInBiddingTrail_shouldThrow() {
         startGame();
 
-        // Completo la fase di posizionamento UNA SOLA VOLTA
         gameState.notifySetPosition(p1, 1);
         gameState.notifySetPosition(p2, 2);
 
-        // Tolgo i player dal bidding trail
-        gameState.notifyDisconnectedPlayer(p1);
-        gameState.notifyDisconnectedPlayer(p2);
+        gameState.notifyDisconnectedPlayer(p1, GamePhase.CHOOSE_CARD);
+        gameState.notifyDisconnectedPlayer(p2, GamePhase.CHOOSE_CARD);
 
         GameException ex = assertThrows(GameException.class, () ->
                 gameState.notifyChooseCard(new ArrayList<>(), new ArrayList<>(), p1)
@@ -356,6 +360,4 @@ class GameStateTest {
 
         assertEquals(ErrorType.NO_ACTION_ALLOWED, ex.getErrorType());
     }
-
 }
-

@@ -38,9 +38,7 @@ class CardOnBoardTest {
     CardOnBoard cardOnBoard;
     UpperRow cardFromUpperRow;
     BottomRow cardFromBottomRow;
-    Deck playDeck;
     Deck buildingDeck;
-    Integer numOfPlayers;
     GameConfiguration gameConfiguration;
 
     @BeforeEach
@@ -82,7 +80,7 @@ class CardOnBoardTest {
     }
 
     @Test
-    void moveBuildingUpperToBottom(){
+    void addBuildingToUpperRow_shouldBeVisibleInShowUpperRow() {
 
         Building b1 = new BuildingOnEndGameEffect(
                 3,
@@ -103,12 +101,13 @@ class CardOnBoardTest {
         cardOnBoard.getUpperRow().addCard(b1);
         cardOnBoard.getUpperRow().addCard(b2);
 
-        cardOnBoard.moveBuildingUpperToBottom();
-
         assertAll(
-                () -> assertTrue(cardOnBoard.getUpperRow().getBuildings().isEmpty()),
-                () -> assertEquals(List.of(b1, b2),
-                        cardOnBoard.getBottomRow().getBuildings())
+                () -> assertTrue(cardOnBoard.getUpperRow().getBuildings().contains(b1)),
+                () -> assertTrue(cardOnBoard.getUpperRow().getBuildings().contains(b2)),
+                () -> assertTrue(cardOnBoard.showUpperRow().contains(b1)),
+                () -> assertTrue(cardOnBoard.showUpperRow().contains(b2)),
+                () -> assertFalse(cardOnBoard.getBottomRow().getBuildings().contains(b1)),
+                () -> assertFalse(cardOnBoard.getBottomRow().getBuildings().contains(b2))
         );
     }
 

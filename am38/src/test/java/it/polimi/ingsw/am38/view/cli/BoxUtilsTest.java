@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.view;
+package it.polimi.ingsw.am38.view.cli;
 
 import it.polimi.ingsw.am38.view.cli.rendering.BoxUtils;
 import org.junit.jupiter.api.Test;
