@@ -1,9 +1,9 @@
-package it.polimi.ingsw.am38.view.cli.input;
+package it.polimi.ingsw.am38.client.view.cli.input;
 
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
-import it.polimi.ingsw.am38.view.cli.CardRow;
-import it.polimi.ingsw.am38.view.cli.input.commands.*;
-import it.polimi.ingsw.am38.view.cli.resolver.CardPickInput;
+import it.polimi.ingsw.am38.client.view.cli.CardRow;
+import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
+import it.polimi.ingsw.am38.client.view.cli.resolver.CardPickInput;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

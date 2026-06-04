@@ -39,7 +39,6 @@ class TokenTest {
         }
     }
 
-    // ✅ 1. write + load
     @Test
     void testWriteAndLoadToken() {
         ConnectionToken token = new ConnectionToken(
@@ -79,7 +78,6 @@ class TokenTest {
         assertEquals(1, tokens.size());
     }
 
-    // ✅ 3. rimuove token scaduti in load
     @Test
     void testExpiredTokensNotLoaded() {
         ConnectionToken expired = new ConnectionToken(
@@ -95,7 +93,6 @@ class TokenTest {
         assertTrue(tokens.isEmpty());
     }
 
-    // ✅ 4. purgeExpired funziona
     @Test
     void testPurgeExpired() {
         ConnectionToken valid = new ConnectionToken(
@@ -121,7 +118,6 @@ class TokenTest {
         assertEquals("Valid", tokens.get(0).getPlayerName());
     }
 
-    // ✅ 5. cache funziona (non crash + coerenza)
     @Test
     void testCacheConsistency() {
         ConnectionToken token = new ConnectionToken(
@@ -149,7 +145,6 @@ class TokenTest {
     @Test
     void testLoadWithUnknownField() throws Exception {
 
-        // ✅ JSON realistico con campo extra "expired"
         String json = """
         [
           {
@@ -167,15 +162,12 @@ class TokenTest {
         File file = new File(TEST_FILE);
         java.nio.file.Files.writeString(file.toPath(), json);
 
-        // ✅ importantissimo: pulire cache tra test
         TokenLoader.clearCache();
 
         List<ConnectionToken> tokens = TokenLoader.loadTokens(TEST_FILE);
 
-        // ✅ verifica che venga caricato
         assertEquals(1, tokens.size());
 
-        // ✅ verifica contenuto corretto
         ConnectionToken token = tokens.get(0);
         assertEquals("Marco", token.getPlayerName());
         assertEquals("game1", token.getGameId());

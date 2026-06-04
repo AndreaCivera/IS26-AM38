@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class IControllerToTurnMachineStateTest {
 
     // =========================
-    // ✅ FAKE STATE
+    //  FAKE STATE
     // =========================
     private static class FakeState implements IControllerToTurnMachineState {
         @Override
@@ -30,7 +30,7 @@ public class IControllerToTurnMachineStateTest {
     }
 
     // =========================
-    // ✅ FAKE CONTEXT
+    //  FAKE CONTEXT
     // =========================
     private static class FakeContext implements ITurnMachineNextStateSetter {
 
@@ -51,7 +51,7 @@ public class IControllerToTurnMachineStateTest {
     }
 
     // =========================
-    // ❌ startGame default
+    //  startGame default
     // =========================
     @Test
     void startGame_shouldThrowByDefault() {
@@ -63,7 +63,7 @@ public class IControllerToTurnMachineStateTest {
     }
 
     // =========================
-    // ❌ setPosition default
+    //  setPosition default
     // =========================
     @Test
     void setPosition_shouldThrowByDefault() {
@@ -79,7 +79,7 @@ public class IControllerToTurnMachineStateTest {
     }
 
     // =========================
-    // ❌ chooseCard default
+    //  chooseCard default
     // =========================
     @Test
     void chooseCard_shouldThrowByDefault() {
@@ -98,7 +98,7 @@ public class IControllerToTurnMachineStateTest {
     }
 
     // =========================
-    // ✅ playerReconnected default
+    //  playerReconnected default
     // =========================
     @Test
     void playerReconnected_shouldAddTotem_toPendingList() {
@@ -114,7 +114,7 @@ public class IControllerToTurnMachineStateTest {
     }
 
     // =========================
-    // ✅ transitionToNextState
+    //  transitionToNextState
     // =========================
     @Test
     void transitionToNextState_shouldBeCallable() {

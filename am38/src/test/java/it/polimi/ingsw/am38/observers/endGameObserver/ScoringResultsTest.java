@@ -122,11 +122,6 @@ class ScoringResultsTest {
         PlayerHand ph2 = new PlayerHand(p2);
         PlayerHand ph3 = new PlayerHand(p3);
 
-        // punti:
-        // P1 → 10 prestige, 3 food
-        // P2 → 10 prestige, 5 food ✅ migliore
-        // P3 → 9 prestige, 100 food
-
         ph1.getScoringTable().addPrestigePoints(new PrestigePoint(10));
         ph1.getScoringTable().addFoodPoints(new FoodPoint(3));
 
@@ -147,10 +142,8 @@ class ScoringResultsTest {
         // ASSERT
         // =========================
 
-        // ✅ deve esserci solo un vincitore
         assertEquals(1, best.size());
 
-        // ✅ controlla il vincitore SENZA usare equals (usa proprietà)
         assertTrue(
                 best.keySet().stream()
                         .anyMatch(t ->

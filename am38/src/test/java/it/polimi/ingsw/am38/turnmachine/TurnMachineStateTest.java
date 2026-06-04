@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class TurnMachineStateTest {
 
     // =========================
-    // ✅ FAKE GAMESTATE
+    //  FAKE GAMESTATE
     // =========================
     private static class FakeGameState extends GameState {
         int reconnectionCount = 0;
@@ -83,7 +83,7 @@ public class TurnMachineStateTest {
         }
     }
     // =========================
-    // ✅ FAKE CONTEXT
+    //  FAKE CONTEXT
     // =========================
     private static class FakeContext implements ITurnMachineNextStateSetter {
 
@@ -123,7 +123,7 @@ public class TurnMachineStateTest {
     }
 
     // =========================
-    // ✅ INIT_GAME
+    //  INIT_GAME
     // =========================
     @Test
     void initGame_shouldCallGameState_andMoveToChooseAction() {
@@ -137,7 +137,7 @@ public class TurnMachineStateTest {
     }
 
     // =========================
-    // ✅ CHOOSE_ACTION → PLAYER_TURN
+    //  CHOOSE_ACTION → PLAYER_TURN
     // =========================
     @Test
     void chooseAction_shouldCallSetPosition_andStay_ifPlayersRemain() {
@@ -150,7 +150,7 @@ public class TurnMachineStateTest {
                 new Totem("P1", ColorType.BLACK), 1);
 
         assertTrue(gs.setPositionCalled);
-        assertNull(ctx.getState()); // non cambia stato
+        assertNull(ctx.getState());
     }
 
     @Test
@@ -167,7 +167,7 @@ public class TurnMachineStateTest {
     }
 
     // =========================
-    // ✅ PLAYER_TURN → EVENT_APPLICATION
+    //  PLAYER_TURN → EVENT_APPLICATION
     // =========================
     @Test
     void playerTurn_shouldCallChooseCard_andStay_ifPlayersRemain() {
@@ -199,7 +199,7 @@ public class TurnMachineStateTest {
     }
 
     // =========================
-    // ✅ EVENT_APPLICATION
+    //  EVENT_APPLICATION
     // =========================
     @Test
     void eventApplication_shouldTriggerEvent_andGoNextRound() {
@@ -213,7 +213,7 @@ public class TurnMachineStateTest {
     }
 
     // =========================
-    // ✅ NEXT_ROUND
+    //  NEXT_ROUND
     // =========================
     @Test
     void nextRound_shouldGoToChooseAction_ifNotLastRound() {
@@ -241,7 +241,7 @@ public class TurnMachineStateTest {
     }
 
     // =========================
-    // ✅ END_GAME
+    //  END_GAME
     // =========================
     @Test
     void endGame_shouldCallEndGame_andGoIdle() {
@@ -255,7 +255,7 @@ public class TurnMachineStateTest {
     }
 
     // =========================
-    // ✅ IDLE
+    //  IDLE
     // =========================
     @Test
     void idle_shouldStayIdle() {
@@ -288,14 +288,11 @@ public class TurnMachineStateTest {
         // CHOOSE_ACTION
         // =========================
 
-        // primo player → NON cambia stato
         gs.remainingPlayers = true;
         TurnMachineState.CHOOSE_ACTION.setPosition(ctx, p1, 1);
 
-        // ✅ NON usa null → deve restare lo stesso stato
         assertEquals(TurnMachineState.CHOOSE_ACTION, ctx.getState());
 
-        // secondo player → cambia stato
         gs.remainingPlayers = false;
         TurnMachineState.CHOOSE_ACTION.setPosition(ctx, p2, 2);
 
@@ -305,14 +302,12 @@ public class TurnMachineStateTest {
         // PLAYER_TURN
         // =========================
 
-        // primo → NON cambia
         gs.remainingPlayers = true;
         TurnMachineState.PLAYER_TURN.chooseCard(ctx,
                 new ArrayList<>(), new ArrayList<>(), p1);
 
         assertEquals(TurnMachineState.PLAYER_TURN, ctx.getState());
 
-        // secondo → cambia
         gs.remainingPlayers = false;
         TurnMachineState.PLAYER_TURN.chooseCard(ctx,
                 new ArrayList<>(), new ArrayList<>(), p2);
@@ -368,17 +363,15 @@ public class TurnMachineStateTest {
 
 
 
-        ctx.setPendingTotems(players); // 👈 serve setter nel fake
+        ctx.setPendingTotems(players);
 
         gs.reconnectionCount = 0;
         gs.remainingPlayers = true;
 
         TurnMachineState.CHOOSE_ACTION.setPosition(ctx, p1, 1);
 
-        // ✅ verifica chiamate
         assertEquals(2, gs.reconnectionCount);
 
-        // ✅ verifica lista svuotata
         assertTrue(players.isEmpty());
     }
 }

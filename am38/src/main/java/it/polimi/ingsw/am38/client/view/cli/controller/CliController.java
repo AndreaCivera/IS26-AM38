@@ -12,7 +12,7 @@ import it.polimi.ingsw.am38.client.view.cli.context.CliState;
 import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
 import it.polimi.ingsw.am38.client.view.cli.console.CLIConsole;
 import it.polimi.ingsw.am38.client.view.cli.input.ParsedCommand;
-import it.polimi.ingsw.am38.view.cli.input.commands.*;
+import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
 import it.polimi.ingsw.am38.client.view.cli.rendering.BiddingTrailView;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewBottomRow;
 import it.polimi.ingsw.am38.client.view.cli.rendering.ViewPlayer;

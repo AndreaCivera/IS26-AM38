@@ -1,6 +1,5 @@
-package it.polimi.ingsw.am38.view.cli;
+package it.polimi.ingsw.am38.client.view.cli.rendering;
 
-import it.polimi.ingsw.am38.client.view.cli.rendering.BoxUtils;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

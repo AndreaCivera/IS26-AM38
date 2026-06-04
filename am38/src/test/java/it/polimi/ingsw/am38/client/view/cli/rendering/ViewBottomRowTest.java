@@ -1,9 +1,8 @@
-package it.polimi.ingsw.am38.view.cli;
+package it.polimi.ingsw.am38.client.view.cli.rendering;
 
 import it.polimi.ingsw.am38.model.board.cardOnBoard.CardOnBoard;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
-import it.polimi.ingsw.am38.client.view.cli.rendering.ViewBottomRow;
 import it.polimi.ingsw.am38.client.network.virtualmodel.DTOVirtualMapper;
 import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.DTO.DTOMapper;

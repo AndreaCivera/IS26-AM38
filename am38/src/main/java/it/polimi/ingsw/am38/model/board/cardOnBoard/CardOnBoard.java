@@ -175,24 +175,13 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
 
         List<Card> selectedCards = mergeSelectedCards(selectedCharacters, selectedBuildings);
 
-        int requiredUpper = action.getNumOfCardsFromUpperRow();
-        int requiredBottom = action.getNumOfCardsFromBottomRow();
-
-        int availableUpper = countSelectableUpperCards();
-        int availableBottom = countSelectableBottomCards();
-
-        int expectedUpper = Math.min(requiredUpper, availableUpper);
-        int expectedBottom = Math.min(requiredBottom, availableBottom);
-
-        validatePass(selectedCards, expectedUpper, expectedBottom);
+        int maxUpper = action.getNumOfCardsFromUpperRow();
+        int maxBottom = action.getNumOfCardsFromBottomRow();
 
         SelectedCardsByRow selectedByRow = classifySelectedCardsByRow(selectedCards);
 
-        validateSelectedAmount(
-                selectedByRow,
-                expectedUpper,
-                expectedBottom
-        );
+        validateSelectedAmount(selectedByRow, maxUpper, maxBottom);
+        validateNoPassWhenCharactersAreAvailable(selectedByRow, maxUpper, maxBottom);
 
         removeSelectedCards(selectedByRow);
     }
@@ -212,39 +201,16 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
         return selectedCards;
     }
 
-    private int countSelectableUpperCards() {
-        return cardFromUpperRow.getCharacters().size()
-                + cardFromUpperRow.getBuildings().size();
-    }
-
-    private int countSelectableBottomCards() {
-        return cardFromBottomRow.getCharacters().size()
-                + cardFromBottomRow.getBuildings().size();
-    }
-
-    private void validatePass(List<Card> selectedCards,
-                              int expectedUpper,
-                              int expectedBottom)
-            throws NoValidActionException {
-
-        boolean playerPasses = selectedCards.isEmpty();
-        boolean noCardsCanBePicked = expectedUpper == 0 && expectedBottom == 0;
-
-        if (playerPasses && noCardsCanBePicked) {
-            return;
-        }
-
-        if (playerPasses) {
-            throw new NoValidActionException("You must pick at least one available card");
-        }
-    }
-
     private SelectedCardsByRow classifySelectedCardsByRow(List<Card> selectedCards)
             throws NoValidActionException {
 
         SelectedCardsByRow result = new SelectedCardsByRow();
 
         for (Card card : selectedCards) {
+            if (card == null) {
+                throw new NoValidActionException("Selected card cannot be null");
+            }
+
             if (card instanceof Event) {
                 throw new NoValidActionException("Events cannot be picked");
             }
@@ -269,30 +235,83 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
     }
 
     private boolean isSelectableCardInUpperRow(Card card) {
-        return cardFromUpperRow.getCharacters().contains(card)
-                || cardFromUpperRow.getBuildings().contains(card);
+        return containsSameCharacter(cardFromUpperRow.getCharacters(), card)
+                || containsSameBuilding(cardFromUpperRow.getBuildings(), card);
     }
 
     private boolean isSelectableCardInBottomRow(Card card) {
-        return cardFromBottomRow.getCharacters().contains(card)
-                || cardFromBottomRow.getBuildings().contains(card);
+        return containsSameCharacter(cardFromBottomRow.getCharacters(), card)
+                || containsSameBuilding(cardFromBottomRow.getBuildings(), card);
+    }
+
+    private boolean containsSameCharacter(List<Characters> characters, Card selectedCard) {
+        return characters.stream().anyMatch(character -> character == selectedCard);
+    }
+
+    private boolean containsSameBuilding(List<Building> buildings, Card selectedCard) {
+        return buildings.stream().anyMatch(building -> building == selectedCard);
     }
 
     private void validateSelectedAmount(SelectedCardsByRow selectedByRow,
-                                        int expectedUpper,
-                                        int expectedBottom)
+                                        int maxUpper,
+                                        int maxBottom)
             throws NoValidActionException {
 
         int selectedUpper = selectedByRow.upperCards().size();
         int selectedBottom = selectedByRow.bottomCards().size();
 
-        if (selectedUpper != expectedUpper || selectedBottom != expectedBottom) {
+        if (selectedUpper > maxUpper || selectedBottom > maxBottom) {
             throw new NoValidActionException(
-                    "Invalid selection: expected "
-                            + expectedUpper + " card(s) from upper row and "
-                            + expectedBottom + " card(s) from bottom row, but got "
+                    "Invalid selection: you can pick at most "
+                            + maxUpper + " card(s) from upper row and "
+                            + maxBottom + " card(s) from bottom row, but got "
                             + selectedUpper + " from upper row and "
                             + selectedBottom + " from bottom row"
+            );
+        }
+    }
+
+    private void validateNoPassWhenCharactersAreAvailable(SelectedCardsByRow selectedByRow,
+                                                          int maxUpper,
+                                                          int maxBottom)
+            throws NoValidActionException {
+
+        validateNoPassFromUpperRow(selectedByRow.upperCards(), maxUpper);
+        validateNoPassFromBottomRow(selectedByRow.bottomCards(), maxBottom);
+    }
+
+    private void validateNoPassFromUpperRow(List<Card> selectedUpperCards,
+                                            int maxUpper)
+            throws NoValidActionException {
+
+        if (maxUpper <= 0) {
+            return;
+        }
+
+        boolean hasAvailableUpperCharacters = !cardFromUpperRow.getCharacters().isEmpty();
+        boolean selectedNoUpperCards = selectedUpperCards.isEmpty();
+
+        if (hasAvailableUpperCharacters && selectedNoUpperCards) {
+            throw new NoValidActionException(
+                    "Invalid selection: you must pick at least one card from upper row because characters are available"
+            );
+        }
+    }
+
+    private void validateNoPassFromBottomRow(List<Card> selectedBottomCards,
+                                             int maxBottom)
+            throws NoValidActionException {
+
+        if (maxBottom <= 0) {
+            return;
+        }
+
+        boolean hasAvailableBottomCharacters = !cardFromBottomRow.getCharacters().isEmpty();
+        boolean selectedNoBottomCards = selectedBottomCards.isEmpty();
+
+        if (hasAvailableBottomCharacters && selectedNoBottomCards) {
+            throw new NoValidActionException(
+                    "Invalid selection: you must pick at least one card from bottom row because characters are available"
             );
         }
     }
@@ -308,13 +327,21 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
     }
 
     private void removeFromUpperRow(Card card) {
-        cardFromUpperRow.getCharacters().remove(card);
-        cardFromUpperRow.getBuildings().remove(card);
+        removeSameCharacter(cardFromUpperRow.getCharacters(), card);
+        removeSameBuilding(cardFromUpperRow.getBuildings(), card);
     }
 
     private void removeFromBottomRow(Card card) {
-        cardFromBottomRow.getCharacters().remove(card);
-        cardFromBottomRow.getBuildings().remove(card);
+        removeSameCharacter(cardFromBottomRow.getCharacters(), card);
+        removeSameBuilding(cardFromBottomRow.getBuildings(), card);
+    }
+
+    private void removeSameCharacter(List<Characters> characters, Card selectedCard) {
+        characters.removeIf(character -> character == selectedCard);
+    }
+
+    private void removeSameBuilding(List<Building> buildings, Card selectedCard) {
+        buildings.removeIf(building -> building == selectedCard);
     }
 
     @Override

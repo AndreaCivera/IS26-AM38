@@ -36,17 +36,14 @@ class BuildingTest {
 
         building.onDraw(playerHand, visitor);
 
-        // ✅ food viene scalato
         int finalFood = playerHand.getScoringTable().getFoodPoints().getValue();
         assertEquals(initialFood - 3, finalFood);
 
-        // ✅ prestige aggiornato
         PrestigePoint prestige =
                 playerHand.getModifierTable().get(ModifierKey.BONUSBUILDINGENDGAME);
 
         assertEquals(5, prestige.getValue());
 
-        // ✅ visitor chiamato correttamente
         assertTrue(visitor.onDrawRegistered);
         assertSame(building, visitor.registeredEffect);
     }
