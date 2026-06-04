@@ -4,7 +4,7 @@ import it.polimi.ingsw.am38.client.exceptions.FailedConnectionError;
 import it.polimi.ingsw.am38.client.network.handlemessage.MessageServerQueue;
 import it.polimi.ingsw.am38.client.network.rmi.RMIConnectionHandler;
 import it.polimi.ingsw.am38.client.network.socket.SocketConnectionHandler;
-import it.polimi.ingsw.am38.view.IConnectionToServer;
+import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
 import it.polimi.ingsw.am38.client.network.rmi.CallBackHandler;
 import it.polimi.ingsw.am38.utlis.ConfigLoader;
 import it.polimi.ingsw.am38.network.api.Callback;
