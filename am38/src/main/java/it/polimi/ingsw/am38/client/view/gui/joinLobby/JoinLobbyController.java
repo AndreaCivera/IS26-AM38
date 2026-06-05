@@ -35,6 +35,7 @@ public class JoinLobbyController {
     }
 
     public void handleSelectGame(GameParameters game) {
+        guiContext.setGameName(game.gameName());
         Platform.runLater(() -> server.selectLobbyGame(game.gameName()));
         router.navigateTo(Screen.LOADING);
     }
@@ -116,6 +117,7 @@ public class JoinLobbyController {
         } catch (Exception e) {
             showReconnectError("Unexpected reconnection error: " + e.getMessage());
         }
+
     }
 
     private void reconnectWithToken(ConnectionToken token) {
@@ -129,11 +131,7 @@ public class JoinLobbyController {
 
         server.reconnect(totem, token.getGameId());
 
-        showWaitingReconnectMessage(
-                "Reconnecting to game " + token.getGameId()
-                        + " as " + token.getPlayerName()
-                        + ". You will be reconnected during the next set position phase."
-        );
+        router.navigateTo(Screen.LOADING);
     }
 
     private void showReconnectError(String message) {
@@ -171,15 +169,5 @@ public class JoinLobbyController {
         alert.setHeaderText("Waiting for server reconnection");
         alert.setContentText(message);
         alert.showAndWait();
-
-        /*
-         * Se hai una schermata dedicata di attesa, meglio fare:
-         *
-         * sceneManager.showWaitingReconnectionView();
-         *
-         * oppure:
-         *
-         * appController.showWaitingReconnectOverlay();
-         */
     }
 }

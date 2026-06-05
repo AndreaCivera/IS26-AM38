@@ -6,8 +6,8 @@ CREATE TABLE game_results (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nickname VARCHAR(64) NOT NULL,
     score INT NOT NULL,
-    num_players SMALLINT NOT NULL CHECK (num_players >= 1),
-    played_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    played_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    num_players SMALLINT NOT NULL CHECK (num_players >= 1)
 );
 
 CREATE INDEX idx_num_players_score

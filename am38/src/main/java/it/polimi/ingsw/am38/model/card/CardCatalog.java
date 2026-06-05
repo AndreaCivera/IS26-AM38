@@ -138,7 +138,7 @@ public final class CardCatalog {
                 new BuildingOnDrawEffect(1,
                         new PrestigePoint(2),
                         BuildingEffectName.IMMUNITY_SHAMANIC_EVENT_ONDRAW,
-                        new FoodPoint(2),
+                        new FoodPoint(5),
                         CardId.BUILDING_E1_IMMUNITY_SHAMANIC_ONDRAW_COST_5_PRESTIGE_2));
 
         CARDS.put(CardId.BUILDING_E1_EXTRA_FOOD_ONDRAW_COST_3_PRESTIGE_3,

@@ -238,7 +238,6 @@ public class GameContext implements IView {
     @Override
     public void onAcceptedConnection(Totem totem) {
         sessionContext.setTotem(totem);
-        frontend.onAcceptedConnection(totem);
 
         try {
             Integer tokenSession =
@@ -257,6 +256,8 @@ public class GameContext implements IView {
         } catch (IOException e) {
             System.err.println("Error loading config file");
         }
+
+        frontend.onAcceptedConnection(totem);
     }
 
     @Override

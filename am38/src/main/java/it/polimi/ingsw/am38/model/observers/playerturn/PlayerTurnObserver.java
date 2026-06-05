@@ -45,8 +45,29 @@ public class PlayerTurnObserver {
         this.cardOnBoard = cardOnBoard;
     }
 
+<<<<<<< Updated upstream
     public void addBuildingAsListener(BuildingOnDrawEffect buildingOnDrawEffect) {
         buildingsOnDrawEffect.add(buildingOnDrawEffect);
+=======
+    private boolean validateFoodBuildingRequirement(List<Building> selectedBuildings, PlayerHand player) {
+        if (selectedBuildings == null || selectedBuildings.isEmpty()) {
+            return true;
+        }
+
+        for (Building building : selectedBuildings) {
+            if (building == null) {
+                return false;
+            }
+
+            System.out.println(building.getRequiredFood().getValue());
+            System.out.println(player.getScoringTable().getFoodPoints().getValue());
+            if (building.getRequiredFood().getValue() > player.getScoringTable().getFoodPoints().getValue()
+                    + player.getModifierTable().get(ModifierKey.BUILDERDISCOUNT)) {
+                return false;
+            }
+        }
+        return true;
+>>>>>>> Stashed changes
     }
 
     public void applyPlayerTurn(List<Characters> selectedCharacters,

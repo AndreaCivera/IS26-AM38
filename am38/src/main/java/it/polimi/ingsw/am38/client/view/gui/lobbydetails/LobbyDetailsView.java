@@ -299,7 +299,6 @@ public class LobbyDetailsView implements GameView {
         );
 
         Button leave = new Button("Leave Lobby");
-
         leave.disableProperty().bind(waitingForServer);
 
         addCleanup(() -> leave.disableProperty().unbind());
@@ -309,7 +308,12 @@ public class LobbyDetailsView implements GameView {
             controller.onQuitLobby();
         });
 
-        VBox box = new VBox(10, ready, leave);
+        Button refreshBtn = new Button("refresh");
+        refreshBtn.setOnAction(e->{
+            controller.handleRefresh();
+        });
+
+        VBox box = new VBox(10, ready, refreshBtn, leave);
         box.setAlignment(Pos.CENTER);
         box.setPadding(new Insets(20));
 

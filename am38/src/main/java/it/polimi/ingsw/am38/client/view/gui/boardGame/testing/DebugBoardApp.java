@@ -130,8 +130,4 @@ public class DebugBoardApp extends Application {
         testRemoveUpperCard.play();
         testAddCardToPlayer.play();
     }
-
-    public static void main(String[] args) {
-        launch();
-    }
 }

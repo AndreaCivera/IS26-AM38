@@ -1,11 +1,13 @@
 package it.polimi.ingsw.am38.client.view.gui;
 
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
+import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualBiddingCell;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualPlayerHand;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.client.network.api.ClientFrontend;
+import it.polimi.ingsw.am38.client.view.gui.observablemodel.PlayerHandObservable;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
@@ -213,8 +215,56 @@ public class GuiFrontend implements ClientFrontend {
     @Override
     public void onEventApplied(List<EventEffect> events, CardId cardId) {
         runFx(() -> {
+            refreshAllPlayerScores();
 
+            showInfoAlert(
+                    "Applicazione eventi",
+                    CardDescriptionCatalog.getDescription(cardId) + " è stato attivato!"
+            );
         });
+    }
+
+    private void refreshAllPlayerScores() {
+
+        VirtualGameState virtualGameState = guiContext.getVirtualGameState();
+
+        if (virtualGameState == null
+                || virtualGameState.getPlayerHands() == null
+                || guiContext.getGameStateObservable() == null
+                || guiContext.getGameStateObservable().getPlayerHands() == null) {
+            return;
+        }
+
+        for (PlayerHandObservable observableHand : guiContext.getGameStateObservable().getPlayerHands()) {
+
+            if (observableHand == null || observableHand.getTotem() == null) {
+                continue;
+            }
+
+            VirtualPlayerHand modelHand = virtualGameState.getPlayerHands()
+                    .stream()
+                    .filter(h ->
+                            h != null
+                                    && h.getTotem() != null
+                                    && h.getTotem().getPlayerName().equals(
+                                    observableHand.getTotem().getPlayerName()
+                            )
+                    )
+                    .findFirst()
+                    .orElse(null);
+
+            if (modelHand == null || modelHand.getScoringTable() == null) {
+                continue;
+            }
+
+            // Se la scoring table observable esiste già, aggiorno solo quella
+            if (observableHand.getScoringTable() != null) {
+                observableHand.getScoringTable().updateFromModel(modelHand.getScoringTable());
+            } else {
+                // fallback: se manca, aggiorno tutta la hand
+                observableHand.updateFromModel(modelHand);
+            }
+        }
     }
 
     @Override
@@ -226,7 +276,7 @@ public class GuiFrontend implements ClientFrontend {
         List<VirtualTotem> order =
                 guiContext.getVirtualGameState().getTotemsOrder();
 
-        GuiState state = GuiState.WAITING_TURN; // default sicuro
+        GuiState state;
 
         if (order != null && !order.isEmpty()) {
 

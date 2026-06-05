@@ -55,5 +55,6 @@ public interface ClientFrontend {
     void onResetAfterDisconnection();
 
     void onPlayerReconnectionAccepted(Totem totem, VirtualGameState gameState);
+
     void onReconnectionWaiting();
 }

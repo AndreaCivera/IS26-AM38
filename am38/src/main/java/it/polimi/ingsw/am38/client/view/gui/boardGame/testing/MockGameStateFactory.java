@@ -147,6 +147,14 @@ public class MockGameStateFactory {
         p1.addAllCards(List.of(
                 CardId.HUNTER_E1_NO_BONUS_MAN,
                 CardId.ARTIST_E1_MAN,
+                CardId.SHAMAN_E1_STAR_1,
+                CardId.ARTIST_E1_MAN,
+                CardId.SHAMAN_E1_STAR_1,
+                CardId.ARTIST_E1_MAN,
+                CardId.SHAMAN_E1_STAR_1,
+                CardId.ARTIST_E1_MAN,
+                CardId.SHAMAN_E1_STAR_1,
+                CardId.ARTIST_E1_MAN,
                 CardId.SHAMAN_E1_STAR_1
         ));
 

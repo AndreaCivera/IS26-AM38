@@ -10,9 +10,13 @@ import java.util.HashMap;
 
 // Builds a PlayerStats object from the virtual player hand.
 public class PlayerStatsExtractor {
-    public static PlayerStats extract(VirtualPlayerHand hand) {
 
+    public static PlayerStats extract(VirtualPlayerHand hand) {
         PlayerStats stats = new PlayerStats();
+
+        if (hand == null) {
+            return stats;
+        }
 
         VirtualScoringTable st = hand.getScoringTable();
 
@@ -32,23 +36,37 @@ public class PlayerStatsExtractor {
                 ? new HashMap<>(st.getNumOfInventionsMap())
                 : new HashMap<>();
 
+        stats.totalInventions = stats.inventions.values()
+                .stream()
+                .filter(v -> v != null && v > 0)
+                .mapToInt(Integer::intValue)
+                .sum();
 
         if (hand.getPlayerCard() != null) {
             for (CardId cardId : hand.getPlayerCard()) {
 
-                if (!CardId.isCharacter(cardId)) continue;
+                if (!CardId.isCharacter(cardId)) {
+                    continue;
+                }
 
                 CharacterType type = CardId.getCharacterType(cardId);
+                if (type == null) {
+                    continue;
+                }
 
                 switch (type) {
                     case SHAMAN -> {
                         Integer stars = CardId.getShamannStars(cardId);
-                        if (stars != null) stats.shamanStars += stars;
+                        if (stars != null) {
+                            stats.shamanStars += stars;
+                        }
                     }
 
                     case BUILDER -> {
                         Integer discount = CardId.getBuildingDiscountPoint(cardId);
-                        if (discount != null) stats.builderDiscount += discount;
+                        if (discount != null) {
+                            stats.builderDiscount += discount;
+                        }
                     }
 
                     default -> {
@@ -61,9 +79,10 @@ public class PlayerStatsExtractor {
         return stats;
     }
 
-
     public static PlayerStats extract(PlayerHandObservable observable) {
-        if (observable == null) return new PlayerStats();
+        if (observable == null) {
+            return new PlayerStats();
+        }
 
         return extract(observable.toModel());
     }
