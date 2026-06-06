@@ -1,5 +1,5 @@
 package it.polimi.ingsw.am38.client.view.gui.boardGame;
-
+/*
 import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
 import it.polimi.ingsw.am38.client.view.cli.CardRow;
@@ -209,4 +209,4 @@ public class BoardGameController {
         return guiContext.getGuiStateProperty();
     }
 
-}
+}*/

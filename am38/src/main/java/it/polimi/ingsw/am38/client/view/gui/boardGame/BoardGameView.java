@@ -1,5 +1,5 @@
 package it.polimi.ingsw.am38.client.view.gui.boardGame;
-
+/*
 import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.client.view.cli.CardRow;
 import it.polimi.ingsw.am38.client.view.cli.rendering.PlayerStats;
@@ -1281,4 +1281,4 @@ public class BoardGameView implements GameView {
     public Parent getRoot() {
         return root;
     }
-}
+}*/

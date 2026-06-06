@@ -1,18 +1,22 @@
-package it.polimi.ingsw.am38.gui;
+package it.polimi.ingsw.am38.client.view.gui;
 
-import it.polimi.ingsw.am38.client.view.cli.IConnectionToServer;
-import it.polimi.ingsw.am38.gui.Credits.CreditsController;
-import it.polimi.ingsw.am38.gui.Credits.CreditsView;
-import it.polimi.ingsw.am38.gui.FormMenu.FormMenuController;
-import it.polimi.ingsw.am38.gui.FormMenu.FormMenuView;
-import it.polimi.ingsw.am38.gui.Menu.MainMenuView;
-import it.polimi.ingsw.am38.gui.Menu.MainMenuController;
-import it.polimi.ingsw.am38.gui.gameresults.GameResultsController;
-import it.polimi.ingsw.am38.gui.gameresults.GameResultsView;
-import it.polimi.ingsw.am38.gui.joinLobby.JoinLobbyController;
-import it.polimi.ingsw.am38.gui.joinLobby.JoinLobbyView;
-import it.polimi.ingsw.am38.gui.lobbydetails.LobbyDetailsController;
-import it.polimi.ingsw.am38.gui.lobbydetails.LobbyDetailsView;
+
+import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
+import it.polimi.ingsw.am38.client.view.gui.Credits.CreditsController;
+import it.polimi.ingsw.am38.client.view.gui.Credits.CreditsView;
+import it.polimi.ingsw.am38.client.view.gui.FormMenu.FormMenuController;
+import it.polimi.ingsw.am38.client.view.gui.FormMenu.FormMenuView;
+import it.polimi.ingsw.am38.client.view.gui.GuiContext;
+import it.polimi.ingsw.am38.client.view.gui.GuiRouter;
+import it.polimi.ingsw.am38.client.view.gui.Menu.MainMenuController;
+import it.polimi.ingsw.am38.client.view.gui.Menu.MainMenuView;
+import it.polimi.ingsw.am38.client.view.gui.Screen;
+import it.polimi.ingsw.am38.client.view.gui.gameresults.GameResultsController;
+import it.polimi.ingsw.am38.client.view.gui.gameresults.GameResultsView;
+import it.polimi.ingsw.am38.client.view.gui.joinLobby.JoinLobbyController;
+import it.polimi.ingsw.am38.client.view.gui.joinLobby.JoinLobbyView;
+import it.polimi.ingsw.am38.client.view.gui.lobbydetails.LobbyDetailsController;
+import it.polimi.ingsw.am38.client.view.gui.lobbydetails.LobbyDetailsView;
 
 public class GuiRouteConfigurator {
 

@@ -5,6 +5,7 @@ import it.polimi.ingsw.am38.client.view.gui.GuiContext;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.client.view.gui.GuiRouter;
 import it.polimi.ingsw.am38.client.view.gui.Screen;
+import javafx.application.Platform;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 

@@ -1,15 +1,5 @@
 package it.polimi.ingsw.am38.client.view.gui;
 
-import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
-import it.polimi.ingsw.am38.client.view.gui.Credits.CreditsFactory;
-import it.polimi.ingsw.am38.client.view.gui.FormMenu.FormMenuFactory;
-import it.polimi.ingsw.am38.client.view.gui.Menu.MainMenuFactory;
-import it.polimi.ingsw.am38.client.view.gui.gameresults.GameResultsFactory;
-import it.polimi.ingsw.am38.client.view.gui.joinLobby.JoinLobbyFactory;
-import it.polimi.ingsw.am38.client.view.gui.loadingMenu.LoadingFactory;
-import it.polimi.ingsw.am38.client.view.gui.lobbydetails.LobbyDetailsFactory;
-import javafx.animation.ScaleTransition;
-import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
         import javafx.scene.layout.StackPane;

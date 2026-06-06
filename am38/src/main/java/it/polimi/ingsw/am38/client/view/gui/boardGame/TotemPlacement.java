@@ -1,5 +1,5 @@
 package it.polimi.ingsw.am38.client.view.gui.boardGame;
-
+/*
 import javafx.geometry.Pos;
 
 public class TotemPlacement {
@@ -14,4 +14,4 @@ public class TotemPlacement {
         this.offsetY = offsetY;
         this.width = width;
     }
-}
+}*/

@@ -1,5 +1,5 @@
 package it.polimi.ingsw.am38.client.view.gui.boardGame;
-
+/*
 import it.polimi.ingsw.am38.client.view.gui.GameView;
 import it.polimi.ingsw.am38.client.view.gui.GuiContext;
 import it.polimi.ingsw.am38.client.view.gui.GuiRouter;
@@ -22,4 +22,4 @@ public class BoardGameFactory implements ViewFactory {
 
     }
 
-}
+}*/
