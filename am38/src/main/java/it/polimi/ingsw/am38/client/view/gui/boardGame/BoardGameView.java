@@ -4,9 +4,6 @@ import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.client.view.cli.CardRow;
 import it.polimi.ingsw.am38.client.view.cli.rendering.PlayerStats;
 import it.polimi.ingsw.am38.client.view.cli.rendering.PlayerStatsExtractor;
-import it.polimi.ingsw.am38.client.view.gui.CardView;
-import it.polimi.ingsw.am38.client.view.gui.GameView;
-import it.polimi.ingsw.am38.client.view.gui.GuiState;
 import it.polimi.ingsw.am38.client.view.gui.observablemodel.*;
 import it.polimi.ingsw.am38.model.card.CardId;
 import it.polimi.ingsw.am38.model.card.characters.CharacterType;
@@ -31,6 +28,9 @@ import javafx.util.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import it.polimi.ingsw.am38.client.view.gui.GameView;
+import it.polimi.ingsw.am38.client.view.gui.CardView;
+import it.polimi.ingsw.am38.client.view.gui.GuiState;
 
 public class BoardGameView implements GameView {
 

@@ -2,13 +2,13 @@ package it.polimi.ingsw.am38.client.network.rmi;
 
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
-import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
 import it.polimi.ingsw.am38.client.exceptions.PingException;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.api.ClientToServer;
 import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.network.game.GameParameters;
+import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
 
 import java.rmi.RemoteException;
 import java.util.List;

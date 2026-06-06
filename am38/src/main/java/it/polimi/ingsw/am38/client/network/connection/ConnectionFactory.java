@@ -14,7 +14,30 @@ import java.io.IOException;
 import java.net.Socket;
 import java.rmi.Naming;
 
+/**
+ * Factory that creates client-side connections to a game server using the
+ * specified protocol. The factory encapsulates the logic to discover a
+ * server on the local network (via {@link UdpDiscoveryClient}) and to
+ * instantiate the appropriate connection handler (RMI or socket-based).
+ *
+ * <p>The public API exposes a single convenience method {@link
+ * #createConnection(ConnectionProtocol, ConfigLoader, MessageServerQueue)}
+ * which tries discovered hosts and common localhost addresses in order.
+ */
 public class ConnectionFactory {
+    /**
+     * Create a connection to a server using the provided protocol.
+     *
+     * @param protocol the transport protocol to use (RMI or SOCKET)
+     * @param config a configuration loader providing ports, timeouts and
+     *               service names
+     * @param messageServerQueue queue used to deliver messages coming from
+     *                           the server back to the client
+     * @return an implementation of {@link it.polimi.ingsw.am38.client.network.api.IConnectionToServer}
+     * @throws IllegalArgumentException if an unsupported protocol is passed
+     * @throws it.polimi.ingsw.am38.client.exceptions.FailedConnectionError if the factory
+     *         cannot establish a connection using the requested protocol
+     */
     public static IConnectionToServer createConnection(
             ConnectionProtocol protocol,
             ConfigLoader config,
@@ -27,6 +50,12 @@ public class ConnectionFactory {
         };
     }
 
+    /**
+     * Attempt to create an RMI-based connection. The method will try
+     * discovered hosts first and fall back to common localhost addresses.
+     *
+     * @throws FailedConnectionError when no reachable RMI service is found
+     */
     private static IConnectionToServer createRMI(ConfigLoader config, MessageServerQueue messageServerQueue) throws FailedConnectionError {
         int port = config.getInt("rmi.registry.port");
         String service = config.getString("rmi.service.name");
@@ -58,6 +87,14 @@ public class ConnectionFactory {
         throw new FailedConnectionError("Impossibile connettersi (RMI)");
     }
 
+    /**
+     * Attempt to create a socket-based connection. The method will perform
+     * a UDP discovery to obtain a candidate host and then try to connect to
+     * the configured socket port. If discovery fails, it will try localhost
+     * addresses.
+     *
+     * @throws FailedConnectionError when no reachable socket server is found
+     */
     private static IConnectionToServer createSocket( ConfigLoader config, MessageServerQueue messageServerQueue) throws FailedConnectionError {
 
         int port = config.getInt("socket.server.port");
