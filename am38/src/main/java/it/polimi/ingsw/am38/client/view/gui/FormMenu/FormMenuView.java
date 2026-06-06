@@ -38,7 +38,12 @@ public class FormMenuView implements GameView {
     private String primitiveFontFamily = "Georgia";
 
 
-    public FormMenuView(FormMenuController controller) {
+    private Button btnJoin;
+    private Button btnResults;
+    private Button btnBack;
+
+
+    public FormMenuView() {
 
         root = new StackPane();
 
@@ -73,9 +78,9 @@ public class FormMenuView implements GameView {
 
         // Creazione Bottoni
 
-        Button btnJoin = createImageButton("JOIN LOBBY", () -> controller.handleJoinLobby());
-        Button btnResults = createImageButton("RESULTS", () -> controller.handleResults());
-        Button btnBack = createImageButton("BACK", () -> controller.handleMenu());
+        this.btnJoin = createImageButton("JOIN LOBBY");
+        this.btnResults = createImageButton("RESULTS");
+        this.btnBack = createImageButton("BACK");
 
         menuBox.getChildren().addAll( btnJoin, btnResults, btnBack);
 
@@ -129,7 +134,7 @@ public class FormMenuView implements GameView {
         } catch (Exception ignored) {}
     }
 
-    private Button createImageButton(String text, Runnable action) {
+    private Button createImageButton(String text) {
         Button btn = new Button(text);
 
         // Impostazioni Testo
@@ -159,9 +164,6 @@ public class FormMenuView implements GameView {
 
         // Aggiungiamo la classe CSS per gestire gli effetti hover
         btn.getStyleClass().add("image-button");
-
-        // Imposta l'azione al click
-        btn.setOnAction(e -> action.run());
 
         return btn;
     }
@@ -242,6 +244,21 @@ public class FormMenuView implements GameView {
         intro.setOnFinished(e -> runningAnimations.remove(intro));
         intro.play();
     }
+
+    public Button getBtnJoin(){
+        return btnJoin;
+    }
+
+    public Button getBtnResults(){
+        return btnResults;
+    }
+
+    public Button getBtnBack(){
+        return btnBack;
+    }
+
+
+
 
     @Override
     public void destroy() {

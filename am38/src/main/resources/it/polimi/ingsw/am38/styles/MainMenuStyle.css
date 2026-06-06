@@ -1,9 +1,7 @@
-/* Cambia cursore quando passi sopra al bottone */
 .image-button {
     -fx-cursor: hand;
 }
 
-/* Effetto di ingrandimento e ombra quando il mouse è sopra */
 .image-button:hover {
     -fx-scale-x: 1.05;
     -fx-scale-y: 1.05;
@@ -11,15 +9,18 @@
     -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.8), 20, 0, 0, 5);
 }
 
-/* Sfondo del box del menu (se decidi di usarlo) */
 .buttonBox {
     -fx-background-color: rgba(45, 35, 25, 0.72);
     -fx-background-radius: 20;
     -fx-padding: 30;
 }
 
-/* ellisse light */
 .fire-glow {
     -fx-fill: rgba(255, 140, 50, 0.15);
     -fx-effect: dropshadow(three-pass-box, rgba(255, 120, 40, 0.6), 40, 0.12, 0, 0);
+}
+
+.bg{
+    background-size: contain;
+    background-position: center;
 }

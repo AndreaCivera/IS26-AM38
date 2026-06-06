@@ -24,9 +24,8 @@ public class MesosApplication extends Application {
 
         GuiContext guiContext = new GuiContext();
 
-        GuiRouter router = new GuiRouter(stage, guiContext);
-
-        ClientFrontend frontend = new GuiFrontend(router);
+        GuiRouter router = new GuiRouter(stage);
+        ClientFrontend frontend = new GuiFrontend(router, guiContext);
 
         GameContext context = new GameContext(
                 guiContext,
@@ -42,7 +41,9 @@ public class MesosApplication extends Application {
         }
 
         IConnectionToServer server = runtime.getConnectionToServer();
-        router.init(server);
+        GuiRouteConfigurator configurator = new GuiRouteConfigurator(server, guiContext);
+        configurator.configure(router);
+
         router.navigateTo(Screen.MAIN_MENU);
     }
 

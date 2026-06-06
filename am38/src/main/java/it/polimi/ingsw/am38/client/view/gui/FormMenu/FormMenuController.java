@@ -7,11 +7,18 @@ import it.polimi.ingsw.am38.client.view.gui.Screen;
 public class FormMenuController {
 
     private final GuiRouter router;
-    private final IConnectionToServer server;
+    private final FormMenuView view;
 
-    public FormMenuController(GuiRouter router) {
+    public FormMenuController(GuiRouter router, FormMenuView view) {
         this.router = router;
-        this.server = router.getConnectionToServer();
+        this.view = view;
+        initialize();
+    }
+
+    public void initialize(){
+        view.getBtnBack().setOnAction(event -> handleMenu());
+        view.getBtnResults().setOnAction(event -> handleResults());
+        view.getBtnJoin().setOnAction(event -> handleJoinLobby());
     }
 
     public void handleJoinLobby() {
