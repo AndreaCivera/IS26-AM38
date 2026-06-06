@@ -32,6 +32,8 @@ class BuildingTest {
 
     @Test
     void onDraw_shouldReduceFood_addPrestige_andRegisterListener() throws NotEnoughFoodException {
+        playerHand.getScoringTable().addFoodPoints(new FoodPoint(5));
+
         int initialFood = playerHand.getScoringTable().getFoodPoints().getValue();
 
         building.onDraw(playerHand, visitor);
@@ -50,6 +52,8 @@ class BuildingTest {
 
     @Test
     void applyEffect_shouldNotThrow() throws NotEnoughFoodException {
+        playerHand.getScoringTable().addFoodPoints(new FoodPoint(5));
+
         building.onDraw(playerHand, visitor);
 
         assertDoesNotThrow(() -> building.applyEffect());

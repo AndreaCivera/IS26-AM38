@@ -10,6 +10,10 @@ public class Hunter extends Characters {
 
     private final boolean immediateFoodGain;
 
+    public boolean isImmediateFoodGain() {
+        return immediateFoodGain;
+    }
+
     public Hunter(Integer era, boolean immediateFoodGain, CardId cardId) {
         super(era, cardId);
         this.immediateFoodGain = immediateFoodGain;
