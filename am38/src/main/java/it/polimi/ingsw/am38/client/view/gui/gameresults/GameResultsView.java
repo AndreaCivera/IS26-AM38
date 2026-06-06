@@ -1,7 +1,7 @@
 package it.polimi.ingsw.am38.client.view.gui.gameresults;
 
-import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.client.view.gui.GameView;
+import it.polimi.ingsw.am38.database.GameResultEntry;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
@@ -16,117 +16,139 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.image.Image;
 import javafx.scene.layout.*;
 
+import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 
 public class GameResultsView implements GameView {
 
-    private final ScrollPane root;
+    private final StackPane root;
+    private final ScrollPane scrollPane;
+
     private final GameResultsController controller;
     private final StackPane content;
     private final VBox resultsPlaceholder;
     private final ObservableList<GameResultEntry> observableResults;
 
+    private final ScrollPane tableScroll;
+
+    private static final DateTimeFormatter DATE_FORMATTER =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
     public GameResultsView(GameResultsController controller) {
-        System.out.println("[DEBUG - View] Costruttore GameResultsView avviato");
         this.controller = controller;
 
-        this.root = new ScrollPane();
-        this.root.setFitToWidth(true);
-        this.root.getStyleClass().add("root-scroll-pane");
+        this.root = new StackPane();
+        this.root.getStyleClass().add("root-pane");
 
-        // Recuperiamo il riferimento alla lista osservabile dal controller
+        this.scrollPane = new ScrollPane();
+        this.scrollPane.setFitToWidth(true);
+        this.scrollPane.setFitToHeight(true);
+        this.scrollPane.getStyleClass().add("root-scroll-pane");
+
         this.observableResults = controller.getScoringResults();
-        System.out.println("[DEBUG - View] Agganciata ObservableList. Elementi attuali al boot: " + observableResults.size());
 
-        try {
-            String cssPath = Objects.requireNonNull(getClass().getResource("/it/polimi/ingsw/am38/styles/GameResultsStyle.css")).toExternalForm();
-            this.root.getStylesheets().add(cssPath);
-            System.out.println("[DEBUG - View] CSS caricato correttamente da: " + cssPath);
-        } catch (NullPointerException e) {
-            System.err.println("[DEBUG - View] Erreore: Impossibile trovare il file style.css. Controlla il percorso delle risorse.");
-        }
+        loadStylesheet();
 
         VBox selectionBox = new VBox();
         selectionBox.getStyleClass().add("selection-box");
+        selectionBox.setSpacing(25);
+        selectionBox.setAlignment(Pos.TOP_CENTER);
+        selectionBox.setPrefWidth(600);
+        selectionBox.setMaxWidth(800);
 
         VBox labelBox = createLabelBox();
-        VBox formBox = createForm();
 
-        // Inizializziamo il contenitore vuoto che conterrà la tabella
+        this.tableScroll = createTableScrollPane();
+
         this.resultsPlaceholder = new VBox();
         this.resultsPlaceholder.setAlignment(Pos.CENTER);
+        this.resultsPlaceholder.getChildren().add(this.tableScroll);
 
+        VBox formBox = createForm();
         VBox backBtnBox = createBtnBackBox();
 
-        // Assembliamo la struttura verticale dentro il box semitrasparente
-        selectionBox.getChildren().addAll(labelBox, formBox, resultsPlaceholder, backBtnBox);
-        selectionBox.setSpacing(10);
+        selectionBox.getChildren().addAll(
+                labelBox,
+                formBox,
+                resultsPlaceholder,
+                backBtnBox
+        );
 
-        selectionBox.setMinWidth(700);
-        selectionBox.setPrefWidth(700);
-        selectionBox.setMaxWidth(700);
+        StackPane.setMargin(selectionBox, new Insets(30, 0, 60, 0));
 
-        selectionBox.setMinHeight(800);
-        selectionBox.setPrefHeight(800);
-        selectionBox.setMaxHeight(800);
+        this.content = new StackPane(selectionBox);
+        this.content.getStyleClass().add("content-pane");
+        this.content.setAlignment(Pos.TOP_CENTER);
+        this.content.setMinHeight(680);
 
-        selectionBox.setAlignment(Pos.TOP_CENTER);
-        StackPane.setMargin(selectionBox, new Insets(60, 0, 0, 0));
+        this.scrollPane.setContent(content);
+        this.root.getChildren().add(scrollPane);
 
-        content = new StackPane(selectionBox);
-        content.getStyleClass().add("content-pane");
-        content.setAlignment(Pos.TOP_CENTER);
-
-        root.setContent(content);
         setBackgroundImage();
-
-        // Attiviamo il listener per i futuri aggiornamenti di rete
         setupListListener();
     }
 
-    /**
-     * Configura il ChangeListener sulla lista dei punteggi
-     */
+    private void loadStylesheet() {
+        try {
+            String cssPath = Objects.requireNonNull(
+                    getClass().getResource("/it/polimi/ingsw/am38/styles/GameResultsStyle.css")
+            ).toExternalForm();
+
+            this.root.getStylesheets().add(cssPath);
+
+        } catch (NullPointerException e) {
+            System.err.println("[DEBUG - View] Errore: impossibile trovare GameResultsStyle.css. Controlla il percorso delle risorse.");
+        }
+    }
+
+    private ScrollPane createTableScrollPane() {
+        ScrollPane scrollPane = new ScrollPane();
+
+        scrollPane.setFitToWidth(true);
+        scrollPane.setPrefHeight(320);
+        scrollPane.setMaxHeight(320);
+        scrollPane.setMinHeight(0);
+
+        scrollPane.getStyleClass().add("table-scroll");
+
+        return scrollPane;
+    }
+
     private void setupListListener() {
-        System.out.println("[DEBUG - View] Configurazione del ListChangeListener sulla classifica...");
-
         observableResults.addListener((ListChangeListener<GameResultEntry>) change -> {
-            System.out.println("[DEBUG - View] EVENTO: L'ObservableList è cambiata! Elementi totali ora: " + observableResults.size());
-
-            // Forziamo l'aggiornamento sul thread grafico di JavaFX
-            Platform.runLater(() -> {
-                System.out.println("[DEBUG - View] Svuoto il placeholder e rigenero la tabella dei risultati...");
-                resultsPlaceholder.getChildren().setAll(createResultsTable());
-                System.out.println("[DEBUG - View] Tabella aggiornata a schermo con successo.");
-            });
+            Platform.runLater(() -> tableScroll.setContent(createResultsTable()));
         });
     }
 
-    private VBox createBtnBackBox(){
+    private VBox createBtnBackBox() {
         VBox backBtnBox = new VBox();
+        backBtnBox.setAlignment(Pos.CENTER);
+
         VBox.setMargin(backBtnBox, new Insets(20, 0, 0, 0));
 
         Button backBtn = new Button("Back");
         backBtn.getStyleClass().add("back-btn");
         backBtn.setOnAction(e -> controller.handleBack());
-        backBtnBox.getChildren().addAll(backBtn);
 
-        backBtnBox.setAlignment(Pos.CENTER);
+        backBtnBox.getChildren().add(backBtn);
+
         return backBtnBox;
     }
 
     private void setBackgroundImage() {
         try {
             Image bgImage = new Image(
-                    getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoRisultati.png")
+                    Objects.requireNonNull(
+                            getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoRisultati.png")
+                    )
             );
 
             BackgroundSize backgroundSize = new BackgroundSize(
-                    BackgroundSize.AUTO,
-                    BackgroundSize.AUTO,
-                    false,
-                    false,
+                    100,
+                    100,
                     true,
+                    true,
+                    false,
                     true
             );
 
@@ -139,7 +161,9 @@ public class GameResultsView implements GameView {
             );
 
             root.setBackground(new Background(backgroundImage));
+
             System.out.println("[DEBUG - View] Sfondo impostato correttamente.");
+
         } catch (Exception e) {
             System.err.println("[DEBUG - View] Impossibile caricare l'immagine di sfondo: " + e.getMessage());
         }
@@ -147,15 +171,17 @@ public class GameResultsView implements GameView {
 
     private VBox createLabelBox() {
         VBox labelBox = new VBox();
+        labelBox.setAlignment(Pos.CENTER);
+
         Label title = new Label("Results");
         title.getStyleClass().add("title-label");
+
         labelBox.getChildren().add(title);
-        labelBox.setAlignment(Pos.CENTER);
+
         return labelBox;
     }
 
     private VBox createForm() {
-        // Popoliamo la ComboBox con numeri interi (Integer) coerenti con handleChoice
         ObservableList<Integer> lobbies = FXCollections.observableArrayList(2, 3, 4);
 
         ComboBox<Integer> chooseLobby = new ComboBox<>(lobbies);
@@ -166,69 +192,103 @@ public class GameResultsView implements GameView {
 
         chooseLobby.setOnAction(e -> {
             Integer numPlayers = chooseLobby.getValue();
-            if (numPlayers != null) {
-                System.out.println("[DEBUG - View] Interazione: ComboBox selezionata -> Opzione scelta: " + numPlayers);
 
-                // Richiesta di rete asincrona passata al controller
+            if (numPlayers != null) {
                 controller.handleChoice(numPlayers);
 
-                lblRisultato.setText("Caricamento risultati per " + numPlayers + " giocatori...");
+                lblRisultato.setText(
+                        "Caricamento risultati per " + numPlayers + " giocatori..."
+                );
 
-                // Puliamo la vecchia tabella per feedback visivo immediato dell'attesa
-                resultsPlaceholder.getChildren().clear();
+                tableScroll.setContent(null);
             }
         });
 
         VBox form = new VBox(15, chooseLobby, lblRisultato);
         form.setAlignment(Pos.CENTER);
+
         return form;
     }
 
-    /**
-     * Genera dinamicamente la struttura dei nodi per la tabella basandosi sulla lista attuale
-     */
     private VBox createResultsTable() {
-        System.out.println("[DEBUG - View] Generando i nodi della tabella. Righe da processare: " + observableResults.size());
-
-        VBox tableContainer = new VBox();
+        VBox tableContainer = new VBox(5);
         tableContainer.getStyleClass().add("table-container");
 
-        // Creazione Riga Intestazione
-        HBox headerRow = new HBox();
-        headerRow.getStyleClass().add("table-header");
+        tableContainer.getChildren().add(
+                createRow("Player", "Score", "Date", true, false)
+        );
 
-        Label h1 = new Label("Player");
-        h1.getStyleClass().addAll("table-cell", "col-name");
+        int index = 0;
 
-        Label h2 = new Label("Score");
-        h2.getStyleClass().addAll("table-cell", "col-score");
-
-        Label h4 = new Label("Data");
-        h4.getStyleClass().addAll("table-cell", "col-lobby");
-
-        headerRow.getChildren().addAll(h1, h2, h4);
-        tableContainer.getChildren().add(headerRow);
-
-        // Creazione Righe Dati dei Giocatori
         for (GameResultEntry entry : observableResults) {
-            HBox row = new HBox();
-            row.getStyleClass().add("table-row");
+            tableContainer.getChildren().add(
+                    createRow(
+                            entry.getNickname(),
+                            String.valueOf(entry.getScore()),
+                            formatPlayedAt(entry),
+                            false,
+                            index % 2 == 0
+                    )
+            );
 
-            Label nameLabel = new Label(entry.getNickname());
-            nameLabel.getStyleClass().addAll("table-cell", "col-name");
-
-            Label scoreLabel = new Label(String.valueOf(entry.getScore()));
-            scoreLabel.getStyleClass().addAll("table-cell", "col-score");
-
-            Label dataLabel = new Label(String.valueOf(entry.getPlayedAt()));
-            dataLabel.getStyleClass().addAll("table-cell", "col-lobby");
-
-            row.getChildren().addAll(nameLabel, scoreLabel, dataLabel);
-            tableContainer.getChildren().add(row);
+            index++;
         }
 
-        System.out.println("[DEBUG - View] Struttura nodi tabella completata.");
         return tableContainer;
+    }
+
+    private String formatPlayedAt(GameResultEntry entry) {
+        if (entry.getPlayedAt() == null) {
+            return "-";
+        }
+
+        return entry.getPlayedAt().format(DATE_FORMATTER);
+    }
+
+    private HBox createRow(
+            String name,
+            String score,
+            String date,
+            boolean isHeader,
+            boolean evenRow
+    ) {
+        HBox row = new HBox();
+
+        if (isHeader) {
+            row.getStyleClass().add("table-header");
+        } else {
+            row.getStyleClass().add("table-row");
+
+            if (evenRow) {
+                row.getStyleClass().add("table-row-even");
+            } else {
+                row.getStyleClass().add("table-row-odd");
+            }
+        }
+
+        Label nameLabel = new Label(name);
+        Label scoreLabel = new Label(score);
+        Label dateLabel = new Label(date);
+
+        nameLabel.getStyleClass().addAll("table-cell", "col-name");
+        scoreLabel.getStyleClass().addAll("table-cell", "col-score");
+        dateLabel.getStyleClass().addAll("table-cell", "col-date");
+
+        nameLabel.setAlignment(Pos.CENTER_LEFT);
+        scoreLabel.setAlignment(Pos.CENTER);
+        dateLabel.setAlignment(Pos.CENTER_RIGHT);
+
+        nameLabel.setMaxWidth(Double.MAX_VALUE);
+        scoreLabel.setMaxWidth(Double.MAX_VALUE);
+        dateLabel.setMaxWidth(Double.MAX_VALUE);
+
+        HBox.setHgrow(nameLabel, Priority.ALWAYS);
+        HBox.setHgrow(scoreLabel, Priority.NEVER);
+        HBox.setHgrow(dateLabel, Priority.ALWAYS);
+
+        row.getChildren().addAll(nameLabel, scoreLabel, dateLabel);
+
+        return row;
     }
 
     @Override
@@ -238,7 +298,7 @@ public class GameResultsView implements GameView {
 
     @Override
     public void destroy() {
-        System.out.println("[DEBUG - View] Metodo destroy chiamato per GameResultsView");
-        this.root.setContent(null);
+        this.scrollPane.setContent(null);
+        this.root.getChildren().clear();
     }
 }
