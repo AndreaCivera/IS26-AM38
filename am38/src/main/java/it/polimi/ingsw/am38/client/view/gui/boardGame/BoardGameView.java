@@ -8,10 +8,6 @@ import it.polimi.ingsw.am38.client.view.gui.CardView;
 import it.polimi.ingsw.am38.client.view.gui.GameView;
 import it.polimi.ingsw.am38.client.view.gui.GuiState;
 import it.polimi.ingsw.am38.client.view.gui.observablemodel.*;
-<<<<<<< Updated upstream
-import it.polimi.ingsw.am38.client.view.gui.observablemodel.*;
-=======
->>>>>>> Stashed changes
 import it.polimi.ingsw.am38.model.card.CardId;
 import it.polimi.ingsw.am38.model.card.characters.CharacterType;
 import it.polimi.ingsw.am38.model.card.characters.Invention;

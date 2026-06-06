@@ -4,10 +4,8 @@ import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
 import it.polimi.ingsw.am38.model.board.playerHand.*;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardPickInput;
 import it.polimi.ingsw.am38.client.view.cli.CardRow;
-<<<<<<< Updated upstream
 import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
-=======
->>>>>>> Stashed changes
+
 import it.polimi.ingsw.am38.network.game.GameParameters;
 
 import java.util.ArrayList;

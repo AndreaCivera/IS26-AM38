@@ -8,10 +8,7 @@ import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.network.game.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
-<<<<<<< Updated upstream
 import it.polimi.ingsw.am38.client.view.gui.observablemodel.*;
-=======
->>>>>>> Stashed changes
 import javafx.application.Platform;
 import javafx.beans.property.*;
 import javafx.collections.FXCollections;
