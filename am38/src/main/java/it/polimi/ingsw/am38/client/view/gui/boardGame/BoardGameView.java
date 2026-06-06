@@ -8,9 +8,13 @@ import it.polimi.ingsw.am38.client.view.gui.CardView;
 import it.polimi.ingsw.am38.client.view.gui.GameView;
 import it.polimi.ingsw.am38.client.view.gui.GuiState;
 import it.polimi.ingsw.am38.client.view.gui.observablemodel.*;
+<<<<<<< Updated upstream
 import it.polimi.ingsw.am38.client.view.gui.observablemodel.*;
+=======
+>>>>>>> Stashed changes
 import it.polimi.ingsw.am38.model.card.CardId;
 import it.polimi.ingsw.am38.model.card.characters.CharacterType;
+import it.polimi.ingsw.am38.model.card.characters.Invention;
 import javafx.animation.*;
 import javafx.beans.binding.Bindings;
 import javafx.beans.value.ChangeListener;
@@ -21,9 +25,11 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.*;
 import javafx.scene.control.*;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
 import javafx.util.Duration;
 
 import java.util.ArrayList;
@@ -55,7 +61,6 @@ public class BoardGameView implements GameView {
 
     private VBox playersPanel;
     private StackPane playersWrapper;
-    private boolean playersOpen = true;
 
     private final Random random = new Random();
 
@@ -89,7 +94,6 @@ public class BoardGameView implements GameView {
         ).toExternalForm());
 
 
-
     }
 
 
@@ -98,7 +102,7 @@ public class BoardGameView implements GameView {
         BorderPane layout = new BorderPane();
 
         //-------------CENTER BORDERPANE-------------
-        layout.setCenter(createCenterBorderPaneConteiner());   //lo metto al centro del BorderPane, la parte a sinistra non c'è in questa architettura
+        layout.setCenter(createCenterBorderPaneConteiner());   //lo metto al centro del BorderPane
 
         //-------------TOP BORDERPANE-------------
         layout.setTop(createTopBorderPane());  // Metto in alto del BorderPane round e nome gioco
@@ -109,23 +113,21 @@ public class BoardGameView implements GameView {
         return layout;
     }
 
-
-
-    private VBox createConteinerRows(){
+    private VBox createConteinerRows() {
 
         upperRow.setAlignment(Pos.CENTER);
         bottomRow.setAlignment(Pos.CENTER);
         biddingTrail.setAlignment(Pos.CENTER);
         biddingRow.getChildren().addAll(orderPathColumn, biddingTrail);
 
-         return new VBox(10, upperRow, biddingRow, bottomRow);
+        return new VBox(10, upperRow, biddingRow, bottomRow);
     }
 
-    private HBox createConfirmConteiner(){
+    private HBox createConfirmConteiner() {
 
         Button confirm = new Button("CONFERMA");
         confirm.setOnAction(
-                event ->  controller.handleConfirm()
+                event -> controller.handleConfirm()
         );
         confirm.getStyleClass().add("confirmButton");
 
@@ -134,25 +136,39 @@ public class BoardGameView implements GameView {
         confirmConteiner.getStyleClass().add("confirmConteiner");
         return confirmConteiner;
     }
-    private StackPane createRightBorderPane(){
+
+    private static final double PLAYERS_PANEL_WIDTH = 420;
+
+    private StackPane createRightBorderPane() {
         playersWrapper = new StackPane(createScrollConteiner());
         playersWrapper.getStyleClass().add("playersWrapper");
+
+        playersWrapper.setPrefWidth(PLAYERS_PANEL_WIDTH);
+        playersWrapper.setMinWidth(PLAYERS_PANEL_WIDTH);
+        playersWrapper.setMaxWidth(PLAYERS_PANEL_WIDTH);
+
         BorderPane.setMargin(playersWrapper, new Insets(0, 30, 0, 0));
         return playersWrapper;
     }
 
-    private ScrollPane createScrollConteiner(){
+    private ScrollPane createScrollConteiner() {
         playersPanel = createPlayersPanel();
         ScrollPane scroll = new ScrollPane(playersPanel);
 
         scroll.setFitToWidth(true);
+
+        scroll.setPrefWidth(PLAYERS_PANEL_WIDTH);
+        scroll.setMinWidth(PLAYERS_PANEL_WIDTH);
+        scroll.setMaxWidth(PLAYERS_PANEL_WIDTH);
+
+        scroll.setPrefViewportWidth(PLAYERS_PANEL_WIDTH);
 
         scroll.getStyleClass().add("scrollPaneConteiner");
         return scroll;
     }
 
 
-    private HBox createLabelStateConteiner(){
+    private HBox createLabelStateConteiner() {
         Label labelState = new Label();
 
         labelState.getStyleClass().add("labelState");
@@ -166,7 +182,7 @@ public class BoardGameView implements GameView {
             return switch (currentState) {
                 case WAITING_FOR_SERVER -> "In attesa della risposta del server...";
                 case WAITING_TURN -> "Attendi il tuo turno";
-                case CHOOSING_POSITION ->"Scegli e conferma la posizione del totem";
+                case CHOOSING_POSITION -> "Scegli e conferma la posizione del totem";
                 case CHOOSING_CARD -> "Scegli e conferma le carte";
                 default -> currentState.toString();
             };
@@ -182,7 +198,7 @@ public class BoardGameView implements GameView {
 
     private HBox createHeader() {
 
-        Label title = new Label("Game : "+ controller.getGameState().getGameName());
+        Label title = new Label("Game : " + controller.getGameState().getGameName());
         title.getStyleClass().add("title");
         Label round = new Label("Round: " + controller.getCurrentRound());
         round.getStyleClass().add("round");
@@ -194,7 +210,7 @@ public class BoardGameView implements GameView {
         return header;
     }
 
-    private VBox createCenterBorderPaneConteiner(){
+    private VBox createCenterBorderPaneConteiner() {
         VBox conteinerRows = createConteinerRows();
         conteinerRows.getStyleClass().add("conteinerRows");
         HBox confirmContainer = createConfirmConteiner();
@@ -204,18 +220,18 @@ public class BoardGameView implements GameView {
         return centerBorderPane;
     }
 
-    private HBox createTopButtons(){
+    private HBox createTopButtons() {
         Button helpButton = createHelpButton();
         Button exitButton = createExitButton();
-        HBox topButtons  = new HBox(helpButton, exitButton);
+        HBox topButtons = new HBox(helpButton, exitButton);
         topButtons.setPickOnBounds(false);
         topButtons.getStyleClass().add("topButtons");
         return topButtons;
     }
 
-    private HBox createTopBorderPane(){
+    private HBox createTopBorderPane() {
         HBox header = createHeader();
-        HBox topButtons  = createTopButtons();
+        HBox topButtons = createTopButtons();
         HBox topBorderPane = new HBox(header, topButtons);
         HBox.setHgrow(topButtons, Priority.ALWAYS);
         return topBorderPane;
@@ -225,6 +241,7 @@ public class BoardGameView implements GameView {
 
         VBox panel = new VBox(10);
         panel.getStyleClass().add("panel");
+        panel.setFillWidth(true);
         panel.getChildren().add(new Label("PLAYERS"));
         rebuildPlayers(panel);
 
@@ -249,7 +266,7 @@ public class BoardGameView implements GameView {
 
         for (PlayerHandObservable p : controller.getGameState().getPlayerHands()) {
 
-            VBox card = new VBox();
+            VBox card = new VBox(8);
             card.setMaxWidth(Double.MAX_VALUE);
             card.getStyleClass().add("card");
 
@@ -294,6 +311,21 @@ public class BoardGameView implements GameView {
                 }
             });
 
+            VBox inventionsBox = new VBox(2);
+
+            if (stats.totalInventions > 0) {
+                Label inventionsTitle = new Label("💡 Inventions: " + stats.totalInventions);
+                inventionsTitle.setStyle("-fx-text-fill: #ffd54f; -fx-font-weight: bold;");
+                inventionsBox.getChildren().add(inventionsTitle);
+
+                stats.inventions.forEach((type, count) -> {
+                    if (count != null && count > 0) {
+                        Label l = new Label(formatInvention(type) + ": " + count);
+                        l.setStyle("-fx-text-fill: #ffe082;");
+                        inventionsBox.getChildren().add(l);
+                    }
+                });
+            }
             // ✅ CARTE IN MANO
             HBox hand = new HBox(5);
             hand.setAlignment(Pos.CENTER_LEFT);
@@ -315,7 +347,6 @@ public class BoardGameView implements GameView {
                 tooltip.setWrapText(true);
                 tooltip.setMaxWidth(250);
 
-                // delay (molto utile!)
                 tooltip.setShowDelay(Duration.millis(200));
 
                 Tooltip.install(cv, tooltip);
@@ -327,15 +358,24 @@ public class BoardGameView implements GameView {
             // ✅ opzionale: scroll orizzontale
             ScrollPane handScroll = new ScrollPane(hand);
             handScroll.setFitToHeight(true);
+            handScroll.setFitToWidth(false);
+            handScroll.setPannable(true);
+
             handScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
             handScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
 
-            handScroll.setStyle("""
-            -fx-background: transparent;
-            -fx-background-color: transparent;
-        """);
+            handScroll.setMinWidth(0);
+            handScroll.setMaxWidth(Double.MAX_VALUE);
 
-            // ✅ BUILD CARD
+// importante: il viewport segue la larghezza della card
+            handScroll.prefViewportWidthProperty().bind(card.widthProperty().subtract(20));
+            cleanupActions.add(() -> handScroll.prefViewportWidthProperty().unbind());
+
+            handScroll.setStyle("""
+                -fx-background: transparent;
+                -fx-background-color: transparent;
+                                """);
+
             card.getChildren().addAll(
                     header,
                     score,
@@ -349,6 +389,11 @@ public class BoardGameView implements GameView {
 
             if (!characterBox.getChildren().isEmpty()) {
                 card.getChildren().add(characterBox);
+            }
+
+
+            if (!inventionsBox.getChildren().isEmpty()) {
+                card.getChildren().add(inventionsBox);
             }
 
             card.getChildren().add(handScroll);
@@ -367,6 +412,11 @@ public class BoardGameView implements GameView {
             case PICKER -> "Pickers";
             case INVENTOR -> "Inventors";
         };
+    }
+
+    private String formatInvention(Invention invention) {
+        String raw = invention.name().toLowerCase().replace('_', ' ');
+        return Character.toUpperCase(raw.charAt(0)) + raw.substring(1);
     }
 
     // ✅ CELLE
@@ -471,7 +521,10 @@ public class BoardGameView implements GameView {
         return s;
     }
 
-    StackPane s = new StackPane();
+    StackPane s = new
+
+
+    StackPane();
 
 
 
@@ -628,6 +681,21 @@ public class BoardGameView implements GameView {
         ImageView view = new ImageView(img);
         view.setFitWidth(65);
         view.setPreserveRatio(true);
+
+        DropShadow glow = new DropShadow();
+        glow.setRadius(20);
+        glow.setSpread(0.45);
+
+        if (controller.getMyTotem() != null){
+            if( controller.getMyTotem().getColor() == t.getColorType() ) {
+                glow.setColor(Color.GREEN);
+            }
+            else {
+                glow.setColor(Color.DARKGREY);
+            }
+        }
+
+        view.setEffect(glow);
 
         return view;
     }
@@ -815,7 +883,6 @@ public class BoardGameView implements GameView {
         }
     }
 
-    // TODO
     private void addHoverAnimation(Node node) {
 
         ScaleTransition enter = new ScaleTransition(Duration.millis(120), node);
@@ -897,32 +964,61 @@ public class BoardGameView implements GameView {
 
         orderPathColumn.getChildren().clear();
 
-        StackPane cell = new StackPane();
+        int playerCount = controller.getGameState()
+                .getPlayerHands()
+                .size();
+
+        playerCount = Math.max(2, Math.min(playerCount, 5));
 
         ImageView cellImg = createOrderCellImage();
-        cell.getChildren().add(cellImg);
+        double width = cellImg.getFitWidth();
+        double height = getDisplayedHeight(cellImg);
 
-        VBox content = new VBox(5);
-        content.setAlignment(Pos.CENTER);
+        StackPane cell = new StackPane();
+        cell.setPrefSize(width, height);
+        cell.setMinSize(width, height);
+        cell.setMaxSize(width, height);
 
-        for (TotemObservable t : controller.getGameState()
+        Pane totemLayer = new Pane();
+        totemLayer.setPickOnBounds(false);
+        totemLayer.setMouseTransparent(true);
+        totemLayer.setPrefSize(width, height);
+        totemLayer.setMinSize(width, height);
+        totemLayer.setMaxSize(width, height);
+
+        cell.getChildren().addAll(cellImg, totemLayer);
+
+        List<TotemObservable> order = controller.getGameState()
                 .getOrderPath()
-                .getOrder()) {
+                .getOrder();
+
+        List<RelativePoint> points = getOrderPathPoints(playerCount);
+
+        int count = Math.min(order.size(), points.size());
+
+        for (int i = 0; i < count; i++) {
+            TotemObservable t = order.get(i);
+            RelativePoint p = points.get(i);
 
             ImageView totem = createTotemImage(t);
-
-            // leggermente più piccoli per stare dentro
             totem.setFitWidth(40);
+            totem.setPreserveRatio(true);
 
-            content.getChildren().add(totem);
+            double totemWidth = totem.getFitWidth();
+            double totemHeight = totemWidth; // abbastanza ok se preserve ratio e immagine simile
+
+            double x = width * p.xRatio - (totemWidth / 2.0);
+            double y = height * p.yRatio - (totemHeight / 2.0);
+
+            totem.setLayoutX(x);
+            totem.setLayoutY(y);
+
+            totemLayer.getChildren().add(totem);
         }
 
-        cell.getChildren().add(content);
-
-        orderPathColumn.setPrefWidth(115);
+        orderPathColumn.setPrefWidth(width);
         orderPathColumn.setAlignment(Pos.CENTER);
 
-        // ✅ effetto hover come le altre celle
         addHoverAnimation(cell);
 
         orderPathColumn.getChildren().add(cell);
@@ -948,27 +1044,6 @@ public class BoardGameView implements GameView {
         view.setPreserveRatio(true);
 
         return view;
-    }
-
-    private void flipBack(StackPane cell) {
-
-        ImageView back = (ImageView) cell.getChildren().get(0);
-        ImageView front = (ImageView) cell.getChildren().get(1);
-
-        ScaleTransition shrink = new ScaleTransition(Duration.millis(120), cell);
-        shrink.setToX(0);
-
-        ScaleTransition expand = new ScaleTransition(Duration.millis(120), cell);
-        expand.setToX(1);
-
-        shrink.setOnFinished(e -> {
-            front.setVisible(true);
-            back.setVisible(false);
-
-            expand.play();
-        });
-
-        shrink.play();
     }
 
     private Button createExitButton() {
@@ -1155,6 +1230,57 @@ public class BoardGameView implements GameView {
         root.getChildren().clear();
     }
 
+    private static final class RelativePoint {
+        private final double xRatio;
+        private final double yRatio;
+
+        private RelativePoint(double xRatio, double yRatio) {
+            this.xRatio = xRatio;
+            this.yRatio = yRatio;
+        }
+    }
+
+    private List<RelativePoint> getOrderPathPoints(int playerCount) {
+        return switch (playerCount) {
+            case 2 -> List.of(
+                    new RelativePoint(0.50, 0.28),
+                    new RelativePoint(0.50, 0.72)
+            );
+
+            case 3 -> List.of(
+                    new RelativePoint(0.50, 0.20),
+                    new RelativePoint(0.30, 0.50),
+                    new RelativePoint(0.50, 0.82)
+            );
+
+            case 4 -> List.of(
+                    new RelativePoint(0.50, 0.16),
+                    new RelativePoint(0.28, 0.38),
+                    new RelativePoint(0.72, 0.62),
+                    new RelativePoint(0.50, 0.86)
+            );
+
+            case 5 -> List.of(
+                    new RelativePoint(0.50, 0.14),
+                    new RelativePoint(0.28, 0.30),
+                    new RelativePoint(0.72, 0.48),
+                    new RelativePoint(0.28, 0.68),
+                    new RelativePoint(0.50, 0.88)
+            );
+
+            default -> List.of();
+        };
+    }
+
+    private double getDisplayedHeight(ImageView view) {
+        Image img = view.getImage();
+
+        if (img == null || img.getWidth() <= 0) {
+            return 0;
+        }
+
+        return view.getFitWidth() * (img.getHeight() / img.getWidth());
+    }
     @Override
     public Parent getRoot() {
         return root;

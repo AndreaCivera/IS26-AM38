@@ -42,6 +42,8 @@ public class LobbyDetailsController {
         server.showPlayersInLobby();
     }
 
+    public void handleRefresh(){server.showPlayersInLobby();}
+
     public GuiContext getContext() {
         return context;
     }

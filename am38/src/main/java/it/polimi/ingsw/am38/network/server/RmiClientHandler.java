@@ -280,7 +280,6 @@ public class RmiClientHandler implements ClientToServer {
 
     public void handleDBScoring(Integer numOfPlayer){
         GameResultDAO gameResultDAO;
-
         try{
             Connection connection = DBManager.getInstance().getConnection();
             gameResultDAO = new GameResultDAO(connection);
