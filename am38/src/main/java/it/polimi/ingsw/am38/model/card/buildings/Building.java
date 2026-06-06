@@ -19,6 +19,10 @@ public abstract class Building extends Card {
     private PrestigePoint prestigePointBonus;
     private FoodPoint requiredFood;
 
+    public PrestigePoint getPrestigePointBonus() {
+        return prestigePointBonus;
+    }
+
     private BuildingEffect effect;
     private BuildingEffectName effectName;
 

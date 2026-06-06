@@ -69,7 +69,7 @@ public final class CardCatalog {
         CARDS.put(CardId.HUNTER_E1_WITH_BONUS_BOY,
                 new Hunter(1, true, CardId.HUNTER_E1_WITH_BONUS_BOY));
         CARDS.put(CardId.HUNTER_E1_NO_BONUS_MAN_3P,
-                new Hunter(1, true, CardId.HUNTER_E1_NO_BONUS_MAN_3P));
+                new Hunter(1, false, CardId.HUNTER_E1_NO_BONUS_MAN_3P));
         CARDS.put(CardId.HUNTER_E1_NO_BONUS_BOY_3P,
                 new Hunter(1, false, CardId.HUNTER_E1_NO_BONUS_BOY_3P));
 
@@ -138,7 +138,7 @@ public final class CardCatalog {
                 new BuildingOnDrawEffect(1,
                         new PrestigePoint(2),
                         BuildingEffectName.IMMUNITY_SHAMANIC_EVENT_ONDRAW,
-                        new FoodPoint(2),
+                        new FoodPoint(5),
                         CardId.BUILDING_E1_IMMUNITY_SHAMANIC_ONDRAW_COST_5_PRESTIGE_2));
 
         CARDS.put(CardId.BUILDING_E1_EXTRA_FOOD_ONDRAW_COST_3_PRESTIGE_3,
@@ -384,7 +384,7 @@ public final class CardCatalog {
                 new Hunter(3, true, CardId.HUNTER_E3_WITH_BONUS_BOY_5P));
 
         CARDS.put(CardId.HUNTER_E3_NO_BONUS_MAN,
-                new Hunter(3, true, CardId.HUNTER_E3_NO_BONUS_MAN));
+                new Hunter(3, false, CardId.HUNTER_E3_NO_BONUS_MAN));
 
         CARDS.put(CardId.HUNTER_E3_NO_BONUS_BOY,
                 new Hunter(3, false, CardId.HUNTER_E3_NO_BONUS_BOY));
@@ -478,7 +478,7 @@ public final class CardCatalog {
                 new BuildingOnEndGameEffect(3,
                         new PrestigePoint(6),
                         BuildingEffectName.PICKER_POINT_ENDGAME,
-                        new FoodPoint(6),
+                        new FoodPoint(7),
                         CardId.BUILDING_E3_PICKER_ENDGAME_COST_7_PRESTIGE_6));
 
         CARDS.put(CardId.BUILDING_E3_HUNTER_ENDGAME_COST_8_PRESTIGE_8,
@@ -492,7 +492,7 @@ public final class CardCatalog {
                 new BuildingOnEndGameEffect(3,
                         new PrestigePoint(3),
                         BuildingEffectName.BUILDER_POINT_ENDGAME,
-                        new FoodPoint(3),
+                        new FoodPoint(6),
                         CardId.BUILDING_E3_BUILDER_ENDGAME_COST_6_PRESTIGE_3));
 
         CARDS.put(CardId.BUILDING_E3_SHAMAN_ENDGAME_COST_7_PRESTIGE_4,

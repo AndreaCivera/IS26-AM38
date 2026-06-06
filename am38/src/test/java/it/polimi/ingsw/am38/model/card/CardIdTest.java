@@ -1,7 +1,7 @@
 package it.polimi.ingsw.am38.model.card;
 
-import it.polimi.ingsw.am38.model.card.characters.CharacterType;
-import it.polimi.ingsw.am38.model.card.characters.Invention;
+import it.polimi.ingsw.am38.model.card.buildings.Building;
+import it.polimi.ingsw.am38.model.card.characters.*;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -70,6 +70,7 @@ class CardIdTest {
         }
     }
 
+
     @Test
     void shaman_shouldParseStars() {
         for (CardId id : CardId.values()) {
@@ -82,6 +83,41 @@ class CardIdTest {
             assertTrue(stars > 0, "Stars non validi per " + id);
         }
     }
+
+    @Test
+    void event_shouldGenerateDescription() {
+        for (CardId id : CardId.values()) {
+            if (!CardId.isEvent(id)) continue;
+
+            String description = CardId.buildEventDescription(id);
+
+            assertNotNull(description, "Descrizione nulla per " + id);
+            assertFalse(description.isBlank(), "Descrizione vuota per " + id);
+
+            if (id.name().contains("HUNTING")) {
+                assertTrue(description.contains("Hunting"), "Descrizione non valida per " + id);
+                assertTrue(description.contains("🍖"), "Descrizione non valida per " + id);
+                assertTrue(description.contains("⭐"), "Descrizione non valida per " + id);
+            }
+
+            if (id.name().contains("SHAMANIC_RITUAL")) {
+                assertTrue(description.contains("Ritual"), "Descrizione non valida per " + id);
+                assertTrue(description.contains("⭐"), "Descrizione non valida per " + id);
+            }
+
+            if (id.name().contains("CAVE_PAINTING")) {
+                assertTrue(description.contains("Painting"), "Descrizione non valida per " + id);
+                assertTrue(description.contains("🎨"), "Descrizione non valida per " + id);
+            }
+
+            if (id.name().contains("STARVATION")) {
+                assertTrue(description.contains("Starvation"), "Descrizione non valida per " + id);
+                assertTrue(description.contains("🍖"), "Descrizione non valida per " + id);
+                assertTrue(description.contains("⭐"), "Descrizione non valida per " + id);
+            }
+        }
+    }
+
 
     @Test
     void hunter_shouldParseBonusFlag() {
@@ -112,20 +148,50 @@ class CardIdTest {
     }
 
     @Test
-    void event_shouldGenerateDescription() {
+    void buildingCostMatchId_shouldBeValid() {
         for (CardId id : CardId.values()) {
-
-            if (!CardId.isEvent(id)) continue;
-
-            String desc = CardId.buildEventDescription(id);
-
-            assertNotNull(desc);
-            assertFalse(desc.isEmpty());
-
-            assertTrue(desc.contains("⚡"),
-                    "Descrizione non valida per " + id);
+            if (!CardId.isBuilding(id)) continue;
+            Building card = (Building) CardCatalog.get(id);
+            assertEquals(card.getRequiredFood().getValue(), CardId.getBuildingFoodCost(id), "Building non valida per " + id);
         }
     }
+
+    @Test
+    void characterType_shouldMatchIdPrefix() {
+        for (CardId id : CardId.values()) {
+            if (!CardId.isCharacter(id)) continue;
+
+            CharacterType expected = null;
+            String name = id.name();
+
+            if (name.startsWith("BUILDER")) expected = CharacterType.BUILDER;
+            else if (name.startsWith("SHAMAN")) expected = CharacterType.SHAMAN;
+            else if (name.startsWith("HUNTER")) expected = CharacterType.HUNTER;
+            else if (name.startsWith("ARTIST")) expected = CharacterType.ARTIST;
+            else if (name.startsWith("PICKER")) expected = CharacterType.PICKER;
+            else if (name.startsWith("INVENTOR")) expected = CharacterType.INVENTOR;
+
+            assertEquals(expected, CardId.getCharacterType(id), "CharacterType non valido per " + id);
+        }
+    }
+
+
+    @Test
+    void inventorInvention_shouldMatchId() {
+        for (CardId id : CardId.values()) {
+            if (!CardId.isCharacter(id)) continue;
+
+            if (CardId.getCharacterType(id) == CharacterType.INVENTOR) {
+                String[] parts = id.name().split("_");
+                Invention expected = Invention.valueOf(parts[2]);
+
+                assertEquals(expected, CardId.getInvention(id), "Invention non valida per " + id);
+            } else {
+                assertNull(CardId.getInvention(id), "Invention dovrebbe essere null per " + id);
+            }
+        }
+    }
+
 
     @Test
     void allCardIdMethods_shouldNotThrowUnexpected() {

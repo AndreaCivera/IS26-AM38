@@ -1,17 +1,20 @@
 package it.polimi.ingsw.am38.observers.endGameObserver;
 
-import it.polimi.ingsw.am38.DTO.*;
-import it.polimi.ingsw.am38.database.GameResultEntry;
+import it.polimi.ingsw.am38.DTO.CardDTO;
+import it.polimi.ingsw.am38.DTO.GameStateDTO;
+import it.polimi.ingsw.am38.DTO.GameStateEndRoundDTO;
+import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
+import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.model.API.IVirtualView;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.model.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.model.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
-import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
-import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
-import it.polimi.ingsw.am38.model.API.IVirtualView;
 import it.polimi.ingsw.am38.model.observers.endgame.EndGameObserver;
 import it.polimi.ingsw.am38.model.observers.endgame.scoringresults.ScoringResults;
+import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
+import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -28,35 +31,34 @@ class EndGameObserverTest {
     void applyEndGameScoring_withRegisteredPlayer_shouldReturnScoringResultsContainingPlayer() {
         EndGameObserver observer = new EndGameObserver(new FakeVirtualView());
 
-        PlayerHand player = new PlayerHand(new Totem("P1", ColorType.BLACK));
-        player.getScoringTable().addPrestigePoints(new PrestigePoint(15));
-
+        PlayerHand player = createPlayer("P1", ColorType.BLACK, 15);
         observer.addPlayerListener(player);
 
         ScoringResults results = observer.applyEndGameScoring();
 
-        assertEquals(1, results.getResults().size());
-        assertEquals(15, results.getResults().get(player.getTotem()));
+        assertNotNull(results);
+        assertEquals(1, results.getResults().size(), "Dovrebbe esserci un solo player nei risultati");
+        assertTrue(results.getResults().containsKey(player.getTotem()), "Il totem del player dovrebbe essere presente");
+        assertEquals(15, results.getResults().get(player.getTotem()), "Il punteggio finale dovrebbe restare invariato");
     }
 
     @Test
     void applyEndGameScoring_withMultiplePlayers_shouldReturnAllPlayersResults() {
         EndGameObserver observer = new EndGameObserver(new FakeVirtualView());
 
-        PlayerHand p1 = new PlayerHand(new Totem("P1", ColorType.BLACK));
-        PlayerHand p2 = new PlayerHand(new Totem("P2", ColorType.WHITE));
-
-        p1.getScoringTable().addPrestigePoints(new PrestigePoint(10));
-        p2.getScoringTable().addPrestigePoints(new PrestigePoint(20));
+        PlayerHand p1 = createPlayer("P1", ColorType.BLACK, 10);
+        PlayerHand p2 = createPlayer("P2", ColorType.WHITE, 20);
 
         observer.addPlayerListener(p1);
         observer.addPlayerListener(p2);
 
         ScoringResults results = observer.applyEndGameScoring();
 
-        assertEquals(2, results.getResults().size());
-        assertEquals(10, results.getResults().get(p1.getTotem()));
-        assertEquals(20, results.getResults().get(p2.getTotem()));
+        assertNotNull(results);
+        assertEquals(2, results.getResults().size(), "Dovrebbero esserci due player nei risultati");
+
+        assertEquals(10, results.getResults().get(p1.getTotem()), "Punteggio errato per P1");
+        assertEquals(20, results.getResults().get(p2.getTotem()), "Punteggio errato per P2");
     }
 
     // =============================
@@ -69,26 +71,58 @@ class EndGameObserverTest {
 
         ScoringResults results = observer.applyEndGameScoring();
 
-        assertNotNull(results);
-        assertTrue(results.getResults().isEmpty());
+        assertNotNull(results, "I risultati non dovrebbero essere null");
+        assertTrue(results.getResults().isEmpty(), "I risultati dovrebbero essere vuoti");
     }
 
     // =============================
-    // TEST CURRENT IMPLEMENTATION LIMIT
+    // TEST NO BONUS CASE
     // =============================
 
     @Test
-    void applyEndGameScoring_currentImplementation_shouldNotApplyComputedBonusToPlayerPrestige() {
+    void applyEndGameScoring_withPlayerWithoutEndGameBonuses_shouldKeepOriginalPrestige() {
         EndGameObserver observer = new EndGameObserver(new FakeVirtualView());
 
-        PlayerHand player = new PlayerHand(new Totem("P1", ColorType.BLACK));
-        player.getScoringTable().addPrestigePoints(new PrestigePoint(10));
-
+        PlayerHand player = createPlayer("P1", ColorType.BLACK, 10);
         observer.addPlayerListener(player);
 
         ScoringResults results = observer.applyEndGameScoring();
 
-        assertEquals(10, results.getResults().get(player.getTotem()));
+        assertEquals(10, results.getResults().get(player.getTotem()),
+                "Senza bonus di endgame il prestigio finale dovrebbe restare invariato");
+    }
+
+    // =============================
+    // TEST INTERNAL CONSISTENCY
+    // =============================
+
+    @Test
+    void applyEndGameScoring_shouldReturnResultsConsistentWithPlayersPrestige() {
+        EndGameObserver observer = new EndGameObserver(new FakeVirtualView());
+
+        PlayerHand p1 = createPlayer("P1", ColorType.BLACK, 7);
+        PlayerHand p2 = createPlayer("P2", ColorType.WHITE, 13);
+        PlayerHand p3 = createPlayer("P3", ColorType.WHITE, 0);
+
+        observer.addPlayerListener(p1);
+        observer.addPlayerListener(p2);
+        observer.addPlayerListener(p3);
+
+        ScoringResults results = observer.applyEndGameScoring();
+
+        assertEquals(7, results.getResults().get(p1.getTotem()));
+        assertEquals(13, results.getResults().get(p2.getTotem()));
+        assertEquals(0, results.getResults().get(p3.getTotem()));
+    }
+
+    // =============================
+    // HELPERS
+    // =============================
+
+    private PlayerHand createPlayer(String name, ColorType colorType, int prestige) {
+        PlayerHand player = new PlayerHand(new Totem(name, colorType));
+        player.getScoringTable().addPrestigePoints(new PrestigePoint(prestige));
+        return player;
     }
 
     // =============================
@@ -128,14 +162,12 @@ class EndGameObserverTest {
         public void updatePlayerDisconnected(TotemDTO totemDTO, GamePhase gamePhase) {
         }
 
-
         @Override
         public void updateEventApplied(List<EventEffect> eventEffects, CardDTO event) {
         }
 
         @Override
         public void activateReconnectedPlayer(Totem totem, GameStateDTO gameStateDTO) {
-
         }
     }
 }
