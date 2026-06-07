@@ -6,20 +6,38 @@ import it.polimi.ingsw.am38.DTO.TotemDTO;
 
 import java.util.*;
 
+/**
+ * Encapsulates and ranks final game scoring results.
+ * <p>
+ * Provides methods to retrieve final scores, player order, winners, and best results.
+ */
 public class ScoringResults {
 
     private final List<PlayerHand> players;
 
+    /**
+     * Creates a new scoring results holder.
+     *
+     * @param players the list of players with their final hands
+     */
     public ScoringResults(List<PlayerHand> players) {
         this.players = players;
     }
 
+    /**
+     * Comparator for ranking players by prestige then by food points.
+     */
     private static final Comparator<PlayerHand> COMPARATOR =
             Comparator.comparingInt((PlayerHand p) ->
                             p.getScoringTable().getPrestigePoints().getValue())
                     .thenComparingInt(p ->
                             p.getScoringTable().getFoodPoints().getValue());
 
+    /**
+     * Returns a map of all players and their prestige scores.
+     *
+     * @return map from totem to prestige points
+     */
     public Map<Totem, Integer> getResults() {
         Map<Totem, Integer> scoringMap = new HashMap<>();
         for (PlayerHand player : players) {
@@ -31,6 +49,11 @@ public class ScoringResults {
         return scoringMap;
     }
 
+    /**
+     * Returns players sorted by final score (highest to lowest).
+     *
+     * @return list of totems sorted by rank
+     */
     public List<TotemDTO> getOrder() {
         return players.stream()
                 .sorted(COMPARATOR)
@@ -39,6 +62,11 @@ public class ScoringResults {
                 .toList();
     }
 
+    /**
+     * Returns all players tied for first place.
+     *
+     * @return list of winning totem DTOs
+     */
     public List<TotemDTO> getWinners() {
 
         PlayerHand best = players.stream()
@@ -52,6 +80,11 @@ public class ScoringResults {
                 .toList();
     }
 
+    /**
+     * Returns a map of winning players and their prestige scores.
+     *
+     * @return map from totem to prestige points for all winners
+     */
     public Map<Totem, Integer> getBestResults() {
 
         PlayerHand best = players.stream()

@@ -10,20 +10,43 @@ import it.polimi.ingsw.am38.model.observers.event.IBuildingEventParserVisitor;
 import it.polimi.ingsw.am38.model.card.CardId;
 
 import java.util.List;
-import java.util.Map;
 
+/**
+ * Represents the Starvation event card.
+ * <p>
+ * This event forces all players to pay food based on their total characters,
+ * with a discount based on the number of Picker characters they have.
+ * If a player lacks sufficient food, the deficit is converted to prestige penalties.
+ */
 public class Starvation extends Event{
     private final PrestigePoint prestigePointMalus;
 
     private final EventType type = EventType.STARVATION;
 
+    /**
+     * Creates a new Starvation event card.
+     *
+     * @param era the era in which the event belongs
+     * @param prestigePointMalus prestige penalty per missing food point
+     * @param cardId the identifier of the card
+     */
     public Starvation(Integer era, Integer prestigePointMalus, CardId cardId) {
         super(era, cardId);
         this.prestigePointMalus = new PrestigePoint(prestigePointMalus);
     }
+
+    /**
+     * Applies the Starvation effect to all players and affected buildings.
+     * <p>
+     * Building effects are applied first. Then each player must pay food equal
+     * to their total characters minus a discount from Picker characters (3 food per picker).
+     * If a player lacks food, the deficit is converted to prestige penalties.
+     *
+     * @param players the list of players affected by starvation
+     * @param buildings the list of buildings that may be affected
+     */
     @Override
     public void apply(List<PlayerHand> players, List<BuildingOnEventEffect> buildings) {
-        // prima applico le building ON EVENT
         if(buildings != null && !buildings.isEmpty()){
             for (Building building : buildings) {
                 building.applyEffect();

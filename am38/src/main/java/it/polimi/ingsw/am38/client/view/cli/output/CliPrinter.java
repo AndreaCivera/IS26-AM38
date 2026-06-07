@@ -154,6 +154,10 @@ public class CliPrinter implements UIUpdater {
                         .toList()
         );
 
+        for(TotemDTO totem : scoringResults.order()){
+
+        }
+
         CLIConsole.println("type menu to return to the main menu");
     }
 

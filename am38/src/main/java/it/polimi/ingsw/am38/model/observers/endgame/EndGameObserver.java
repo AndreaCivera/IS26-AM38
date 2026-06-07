@@ -13,16 +13,33 @@ import it.polimi.ingsw.am38.model.observers.endgame.scoringresults.ScoringResult
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Observer for end-game phase.
+ * <p>
+ * Collects all end-game building effects and players, then applies all bonuses
+ * including building effects, inventor bonuses, and artist bonuses before finalizing scores.
+ */
 public class EndGameObserver {
     private final List<Building> buildingOnEndGameEffect;
     private final List<PlayerHand> players;
     private final IVirtualView iView;
     private final IGameResultSaver gameResultSaver;
 
+    /**
+     * Creates an end-game observer with default database result saver.
+     *
+     * @param iView the virtual view for notifications
+     */
     public EndGameObserver(IVirtualView iView) {
         this(iView, new DatabaseGameResultSaver());
     }
 
+    /**
+     * Creates an end-game observer with custom result saver.
+     *
+     * @param iView the virtual view for notifications
+     * @param gameResultSaver service for persisting final results
+     */
     public EndGameObserver(IVirtualView iView, IGameResultSaver gameResultSaver) {
         this.iView = iView;
         this.gameResultSaver = gameResultSaver;
@@ -30,6 +47,13 @@ public class EndGameObserver {
         this.players = new ArrayList<>();
     }
 
+    /**
+     * Applies all end-game scoring bonuses and calculates final scores.
+     * <p>
+     * Applies in order: building effects, builder bonuses, inventor bonuses, and artist bonuses.
+     *
+     * @return scoring results with ranked players
+     */
     public ScoringResults applyEndGameScoring() {
         for (Building building : buildingOnEndGameEffect) {
             building.applyEffect();
@@ -72,10 +96,20 @@ public class EndGameObserver {
         return scoringResults;
     }
 
+    /**
+     * Registers a player to receive end-game bonuses.
+     *
+     * @param player the player to register
+     */
     public void addPlayerListener(PlayerHand player) {
         players.add(player);
     }
 
+    /**
+     * Registers an end-game building effect.
+     *
+     * @param building the building to apply
+     */
     public void addBuildingAsListener(BuildingOnEndGameEffect building) {
         buildingOnEndGameEffect.add(building);
     }

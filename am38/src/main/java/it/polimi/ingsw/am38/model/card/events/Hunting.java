@@ -10,18 +10,38 @@ import it.polimi.ingsw.am38.model.observers.event.IBuildingEventParserVisitor;
 import it.polimi.ingsw.am38.model.card.CardId;
 
 import java.util.List;
-import java.util.Map;
 
+/**
+ * Represents the Hunting event card.
+ * <p>
+ * When triggered, this event distributes food and prestige points to all players
+ * based on their number of Hunter characters. It may also trigger building effects.
+ */
 public class Hunting extends Event{
     private PrestigePoint prestigePointBonus;
     private FoodPoint foodPointBonus;
     private final EventType type = EventType.HUNTING;
 
+    /**
+     * Creates a new Hunting event card.
+     *
+     * @param era the era in which the event belongs
+     * @param prestigePointBonus prestige points per hunter
+     * @param foodPointBonus food points per hunter
+     * @param cardId the identifier of the card
+     */
     public Hunting(Integer era, Integer prestigePointBonus, Integer foodPointBonus, CardId cardId) {
         super(era, cardId);
         this.prestigePointBonus = new PrestigePoint(prestigePointBonus);
         this.foodPointBonus = new FoodPoint(foodPointBonus);
     }
+
+    /**
+     * Applies the Hunting effect to all players and affected buildings.
+     *
+     * @param players the list of players who receive food and prestige based on their hunters
+     * @param buildings the list of buildings that may be affected
+     */
     @Override
     public void apply(List<PlayerHand> players, List<BuildingOnEventEffect> buildings) {
         for (PlayerHand player : players) {

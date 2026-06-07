@@ -9,8 +9,12 @@ public class DatabaseConfigFactory {
     public static DatabaseConfig fromProperties(String filePath) throws IOException {
         ConfigLoader loader = new ConfigLoader(filePath);
 
-        DatabaseConfig.DbType dbType =
-                DatabaseConfig.DbType.valueOf(loader.getString("db.type").toUpperCase());
+        String type = loader.getString("db.type");
+
+        if (type == null) {
+            throw new IllegalStateException("Missing property: db.type");
+        }
+        DatabaseConfig.DbType dbType = DatabaseConfig.DbType.valueOf(type.toUpperCase());
 
         return new DatabaseConfig(
                 dbType,

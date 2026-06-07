@@ -169,6 +169,8 @@ public class PlayerTurnObserver {
             if (requiredFood > availableFood) {
                 return false;
             }
+
+            availableFood -= requiredFood;
         }
 
         return true;
