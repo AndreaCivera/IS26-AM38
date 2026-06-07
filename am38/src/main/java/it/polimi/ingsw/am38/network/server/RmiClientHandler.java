@@ -18,6 +18,16 @@ import java.rmi.RemoteException;
 import java.sql.Connection;
 import java.util.List;
 
+/**
+ * RMI-based client handler that implements {@link ClientToServer}.
+ *
+ * <p>This class adapts RMI client calls into lobby/game events and manages the
+ * server-side representation of a connected RMI client (their assigned {@link Totem},
+ * active {@link LobbyGame}, and {@link Callback} reference).</p>
+ *
+ * <p>It contains safety wrappers around callback invocations to handle {@link RemoteException}
+ * and to transform client actions into internal events processed by the {@link LobbyGame}.</p>
+ */
 public class RmiClientHandler implements ClientToServer {
 
     private final LobbyGameManager lobbyGameManager;
@@ -28,6 +38,11 @@ public class RmiClientHandler implements ClientToServer {
 
     private final Object lock = new Object();
 
+    /**
+     * Creates a new RMI client handler with reference to the {@link LobbyGameManager}.
+     *
+     * @param lobbyGameManager the manager used to lookup and manage lobby games
+     */
     protected RmiClientHandler(LobbyGameManager lobbyGameManager) {
         this.lobbyGameManager = lobbyGameManager;
         this.lobbyGame = null;
@@ -35,15 +50,22 @@ public class RmiClientHandler implements ClientToServer {
         this.callback = null;
     }
 
-    // =========================
-    // SAFE CALLBACK UTILS
-    // =========================
-
+    /**
+     * Functional interface for safe callback invocation that may throw {@link RemoteException}.
+     */
     @FunctionalInterface
     private interface CallbackCall {
         void call() throws RemoteException;
     }
 
+    /**
+     * Executes the provided callback action and handles {@link RemoteException}.
+     *
+     * <p>When a {@link RemoteException} occurs the client is treated as disconnected
+     * and the appropriate disconnect logic is invoked.</p>
+     *
+     * @param action the callback action to execute
+     */
     private void safeCallback(CallbackCall action) {
         try {
             action.call();
@@ -52,6 +74,14 @@ public class RmiClientHandler implements ClientToServer {
         }
     }
 
+    /**
+     * Handles client disconnection detected during a callback or other remote call.
+     *
+     * <p>This method logs the event and schedules a {@link PlayerDisconnected} event
+     * to the current {@link LobbyGame} if a totem and lobby are assigned.</p>
+     *
+     * @param e the exception that caused the disconnection handling
+     */
     private void handleDisconnection(Exception e) {
         System.err.println("⚠ Client disconnesso (RMI)");
         e.printStackTrace();
@@ -62,15 +92,25 @@ public class RmiClientHandler implements ClientToServer {
         }
     }
 
-    // =========================
-    // METHODS
-    // =========================
-
+    /**
+     * Returns a snapshot list of available game configurations.
+     *
+     * @return list of {@link GameParameters} available on the server
+     */
     @Override
     public List<GameParameters> getGames() {
         return lobbyGameManager.getAllGamesAsList();
     }
 
+    /**
+     * Selects a lobby by name and registers the provided callback for asynchronous responses.
+     *
+     * <p>If the client is already connected (has a totem) a {@link ConnectionException} is thrown.</p>
+     *
+     * @param gameName the lobby game name to join
+     * @param callback the RMI callback object for server->client notifications
+     * @throws ConnectionException if the client is already connected or the lobby is not found
+     */
     @Override
     public void selectLobbyGame(String gameName, Callback callback)
             throws ConnectionException {
@@ -99,6 +139,13 @@ public class RmiClientHandler implements ClientToServer {
         }
     }
 
+    /**
+     * Requests adding a new player in the currently selected lobby.
+     *
+     * @param color the player's chosen color
+     * @param name the player's chosen name
+     * @throws ConnectionException if the client is not connected to a lobby or is already connected as a player
+     */
     @Override
     public void addPlayer(ColorType color, String name)
             throws ConnectionException {
@@ -111,6 +158,11 @@ public class RmiClientHandler implements ClientToServer {
         );
     }
 
+    /**
+     * Marks the player as ready to play by dispatching a {@link ReadyToPlay} event.
+     *
+     * @throws ConnectionException if the player is not ready/connected
+     */
     @Override
     public void readyToPlay() throws ConnectionException {
         synchronized (lock) {
@@ -125,6 +177,11 @@ public class RmiClientHandler implements ClientToServer {
         lobbyGame.addGameEvent(new ReadyToPlay(totem));
     }
 
+    /**
+     * Requests a position change for the player by adding a {@link SetPosition} event.
+     *
+     * @param position the desired position index
+     */
     @Override
     public void setPosition(Integer position) {
         if (isPlayerReady()) {
@@ -132,6 +189,12 @@ public class RmiClientHandler implements ClientToServer {
         }
     }
 
+    /**
+     * Sends the chosen character and building cards from the client to the lobby as a {@link ChooseCard} event.
+     *
+     * @param characterCards list of character card DTOs
+     * @param buildingCards list of building card DTOs
+     */
     @Override
     public void chooseCard(List<CardDTO> characterCards,
                            List<CardDTO> buildingCards) {
@@ -143,6 +206,9 @@ public class RmiClientHandler implements ClientToServer {
         }
     }
 
+    /**
+     * Handles a ping from the client by enqueuing a {@link PingEvent}.
+     */
     @Override
     public void ping() {
         if (isPlayerReady()) {
@@ -150,11 +216,21 @@ public class RmiClientHandler implements ClientToServer {
         }
     }
 
+    /**
+     * Adds a new lobby game to the server via {@link LobbyGameManager}.
+     *
+     * @param game the game parameters for the new lobby
+     */
     @Override
     public void addNewGameLobby(GameParameters game) {
         lobbyGameManager.addNewGameLobby(game);
     }
 
+    /**
+     * Requests the list of players in the currently selected lobby and sends it to the client via callback.
+     *
+     * @throws ConnectionException if the client is not associated with a lobby
+     */
     @Override
     public void showPlayerInLobby()
             throws ConnectionException {
@@ -165,6 +241,17 @@ public class RmiClientHandler implements ClientToServer {
         );
     }
 
+    /**
+     * Attempts to reconnect a player to a lobby using the provided {@link Totem} and game id.
+     *
+     * <p>This method replaces the old RMI callback with a new {@link RMIConnection} and
+     * instructs the {@link LobbyGame} to process the reconnection. The player activation
+     * is performed later by the lobby flow.</p>
+     *
+     * @param totem the totem identifying the reconnecting player
+     * @param gameId the id/name of the lobby game
+     * @throws ConnectionException if the target lobby is not found or a callback is missing
+     */
     @Override
     public void reconnect(Totem totem, String gameId)
             throws ConnectionException {
@@ -186,13 +273,6 @@ public class RmiClientHandler implements ClientToServer {
 
         RMIConnection newConnection = new RMIConnection(currentCallback);
 
-        /*
-         * La LobbyGame:
-         * - sostituisce la vecchia connessione RMI
-         * - mette disconnected = false
-         * - mette reconnectionPending = true
-         * - NON riattiva subito il player nei broadcast
-         */
         lobby.onPlayerReconnected(totem, newConnection);
 
         synchronized (lock) {
@@ -205,10 +285,11 @@ public class RmiClientHandler implements ClientToServer {
                 + " technically reconnected, waiting activation");
     }
 
-    // =========================
-    // VALIDATION
-    // =========================
-
+    /**
+     * Ensures that this handler is currently associated with a lobby; otherwise throws.
+     *
+     * @throws ConnectionException if not connected to a lobby
+     */
     private void checkLobby() {
         if (lobbyGame == null) {
             throw new ConnectionException(
@@ -218,12 +299,22 @@ public class RmiClientHandler implements ClientToServer {
         }
     }
 
+    /**
+     * Returns whether this handler currently represents a ready player (has totem and lobby).
+     *
+     * @return true if player is ready/connected, false otherwise
+     */
     private boolean isPlayerReady() {
         synchronized (lock) {
             return totem != null && lobbyGame != null;
         }
     }
 
+    /**
+     * Ensures the handler is not already associated with a player; otherwise throws.
+     *
+     * @throws ConnectionException if already connected as a player
+     */
     private void ensureNotConnected() {
         if (totem != null) {
             throw new ConnectionException(
@@ -233,10 +324,13 @@ public class RmiClientHandler implements ClientToServer {
         }
     }
 
-    // =========================
-    // SERVER HOOKS
-    // =========================
 
+    /**
+     * Accepts a successful connection by setting the server-side totem and callback.
+     *
+     * @param totem the assigned totem for the player
+     * @param callback the RMI callback for notifications
+     */
     public void acceptConnection(Totem totem, Callback callback) {
         synchronized (lock) {
             this.totem = totem;
@@ -244,6 +338,11 @@ public class RmiClientHandler implements ClientToServer {
         }
     }
 
+    /**
+     * Accepts a lobby selection and replies to the client with the current lobby players.
+     *
+     * @param lobbyGame the selected {@link LobbyGame}
+     */
     public void acceptLobby(LobbyGame lobbyGame) {
         synchronized (lock) {
             this.lobbyGame = lobbyGame;
@@ -254,12 +353,23 @@ public class RmiClientHandler implements ClientToServer {
         );
     }
 
+    /**
+     * Returns the current callback associated with this handler (thread-safe).
+     *
+     * @return the {@link Callback} or {@code null} if none
+     */
     public Callback getCallback() {
         synchronized (lock) {
             return callback;
         }
     }
 
+    /**
+     * Requests quitting from the current game. If successful, schedules a {@link PlayerDisconnected}
+     * event and notifies the client via {@link Callback#onQuitGame()}.
+     *
+     * @throws ConnectionException if the handler is not associated with a lobby
+     */
     @Override
     public void quitFromGame() throws ConnectionException {
         if(lobbyGame == null) {
@@ -278,6 +388,11 @@ public class RmiClientHandler implements ClientToServer {
         );
     }
 
+    /**
+     * Retrieves leaderboard scoring from the database and sends it to the client callback.
+     *
+     * @param numOfPlayer number of top players to return
+     */
     public void handleDBScoring(Integer numOfPlayer){
         GameResultDAO gameResultDAO;
         try{
@@ -290,6 +405,11 @@ public class RmiClientHandler implements ClientToServer {
         }
     }
 
+    /**
+     * Sends a connection-related error to the client's callback in a safe manner.
+     *
+     * @param e the connection exception to forward to the client
+     */
     private void handleConnectionError(ConnectionException e) {
         safeCallback(() -> callback.onError(e));
     }

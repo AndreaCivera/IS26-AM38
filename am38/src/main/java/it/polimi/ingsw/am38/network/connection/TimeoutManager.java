@@ -6,6 +6,19 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Periodically checks player sessions for client timeouts and notifies the lobby
+ * when a timeout occurs.
+ *
+ * <p>This manager schedules a repeating task that inspects all {@link PlayerSession}
+ * instances managed by {@link SessionManager}. If a session has not reported a client
+ * heartbeat within the configured timeout window, the manager triggers the lobby's
+ * disconnect handler for that player.</p>
+ *
+ * <p>The class uses a single-threaded {@link ScheduledExecutorService} to perform
+ * periodic checks. Calling {@link #start()} will schedule the periodic task; calling
+ * {@link #stop()} will attempt to stop it immediately.</p>
+ */
 public class TimeoutManager {
 
     private final SessionManager sessionManager;
@@ -16,12 +29,25 @@ public class TimeoutManager {
 
     private volatile boolean running = false;
 
+    /**
+     * Constructs a TimeoutManager.
+     *
+     * @param sessionManager the {@link SessionManager} that provides the sessions to check
+     * @param timeout the timeout threshold in milliseconds; if a session's last client
+     *                message is older than this value, the session is considered timed out
+     * @param lobbyGame the {@link LobbyGame} instance to notify when a timeout occurs
+     */
     public TimeoutManager(SessionManager sessionManager, long timeout, LobbyGame lobbyGame) {
         this.sessionManager = sessionManager;
         this.clientTimeout = timeout;
         this.lobby = lobbyGame;
     }
 
+    /**
+     * Starts the periodic timeout checking task.
+     *
+     * <p>If the manager is already running, calling this method has no effect.</p>
+     */
     public void start() {
         if (running) {
             return;
@@ -39,6 +65,13 @@ public class TimeoutManager {
         }, 5, 5, TimeUnit.SECONDS);
     }
 
+    /**
+     * Performs a single pass over all sessions and handles those that exceeded the
+     * configured client timeout.
+     *
+     * <p>The method ignores sessions that are disconnected or have reconnection pending,
+     * and it skips sessions with invalid timestamps.</p>
+     */
     private void checkTimeouts() {
         long now = System.currentTimeMillis();
 
@@ -73,6 +106,13 @@ public class TimeoutManager {
         }
     }
 
+    /**
+     * Handles a timed-out session by delegating to the lobby's disconnect handler.
+     *
+     * <p>If the session is null or already disconnected, the method returns without action.</p>
+     *
+     * @param session the timed-out {@link PlayerSession}
+     */
     private void handleDisconnect(PlayerSession session) {
         if (session == null || session.isDisconnected()) {
             return;
@@ -81,6 +121,12 @@ public class TimeoutManager {
         lobby.onPlayerDisconnected(session.getTotem());
     }
 
+    /**
+     * Stops the periodic checking task and attempts to shut down the scheduler immediately.
+     *
+     * <p>After calling this method the manager can be restarted by creating a new instance
+     * or by reinitializing the scheduler (not supported by this class).</p>
+     */
     public void stop() {
         running = false;
         scheduler.shutdownNow();

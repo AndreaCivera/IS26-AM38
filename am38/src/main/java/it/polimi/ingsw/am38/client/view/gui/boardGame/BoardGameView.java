@@ -1346,34 +1346,35 @@ public class BoardGameView implements GameView {
     private List<RelativePoint> getOrderPathPoints(int playerCount) {
         return switch (playerCount) {
             case 2 -> List.of(
-                    new RelativePoint(0.50, 0.28),
-                    new RelativePoint(0.50, 0.72)
+                    new RelativePoint(0.18, 0.17),
+                    new RelativePoint(0.85, 0.37)
             );
 
             case 3 -> List.of(
-                    new RelativePoint(0.50, 0.20),
-                    new RelativePoint(0.30, 0.50),
-                    new RelativePoint(0.50, 0.82)
+                    new RelativePoint(0.18, 0.13),
+                    new RelativePoint(0.85, 0.30),
+                    new RelativePoint(0.18, 0.47)
             );
 
             case 4 -> List.of(
-                    new RelativePoint(0.50, 0.16),
-                    new RelativePoint(0.28, 0.38),
-                    new RelativePoint(0.72, 0.62),
-                    new RelativePoint(0.50, 0.86)
+                    new RelativePoint(0.18, 0.10),
+                    new RelativePoint(0.85, 0.26),
+                    new RelativePoint(0.18, 0.43),
+                    new RelativePoint(0.85, 0.63)
             );
 
             case 5 -> List.of(
-                    new RelativePoint(0.50, 0.14),
-                    new RelativePoint(0.28, 0.30),
-                    new RelativePoint(0.72, 0.48),
-                    new RelativePoint(0.28, 0.68),
-                    new RelativePoint(0.50, 0.88)
+                    new RelativePoint(0.18, 0.03),
+                    new RelativePoint(0.85, 0.20),
+                    new RelativePoint(0.18, 0.37),
+                    new RelativePoint(0.85, 0.55),
+                    new RelativePoint(0.18, 0.71)
             );
 
             default -> List.of();
         };
     }
+
 
     private double getDisplayedHeight(ImageView view) {
         Image img = view.getImage();

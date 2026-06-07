@@ -105,11 +105,82 @@ public class MockGameStateFactory {
     // ✅ VERSIONE CON TOTEM
     // ======================
     public static VirtualGameState createWithTotems() {
+        return createWithTotems(2);
+    }
+
+    private static List<VirtualPlayerHand> createPlayers() {
+        return createPlayers(2);
+    }
+
+    public static VirtualPlayerHand createPlayer(
+            String name,
+            ColorType color,
+            int food,
+            int prestige
+    ) {
+        VirtualTotem totem = new VirtualTotem(color, name);
+
+        VirtualScoringTable scoringTable = new VirtualScoringTable(
+                new FoodPoint(food),
+                new PrestigePoint(prestige),
+                new HashMap<>(),
+                new HashMap<>()
+        );
+
+        VirtualPlayerHand player = new VirtualPlayerHand(totem, scoringTable);
+
+        player.addAllCards(List.of(
+                CardId.HUNTER_E1_NO_BONUS_MAN,
+                CardId.ARTIST_E1_MAN,
+                CardId.SHAMAN_E1_STAR_1
+        ));
+
+        return player;
+    }
+
+    public static List<VirtualPlayerHand> createPlayers(int playerCount) {
+
+        List<VirtualPlayerHand> players = new ArrayList<>();
+
+        playerCount = Math.max(2, Math.min(playerCount, 5));
+
+        ColorType[] colors = {
+                ColorType.WHITE,
+                ColorType.BLACK,
+                ColorType.ORANGE,
+                ColorType.CYAN,
+                ColorType.YELLOW
+        };
+
+        String[] names = {
+                "Mario",
+                "Luigi",
+                "Peach",
+                "Toad",
+                "Yoshi"
+        };
+
+        for (int i = 0; i < playerCount; i++) {
+            players.add(createPlayer(
+                    names[i],
+                    colors[i],
+                    5 - i,
+                    10 - i
+            ));
+        }
+
+        return players;
+    }
+
+    public static VirtualGameState createWithTotems(int playerCount) {
 
         VirtualGameState state = create();
 
-        VirtualTotem t1 = new VirtualTotem(ColorType.WHITE,"Mario");
-        VirtualTotem t2 = new VirtualTotem(ColorType.BLACK,"Luigi");
+        state.getPlayerHands().clear();
+        state.getPlayerHands().addAll(createPlayers(playerCount));
+
+        VirtualTotem t1 = new VirtualTotem(ColorType.WHITE, "Mario");
+        VirtualTotem t2 = new VirtualTotem(ColorType.BLACK, "Luigi");
 
         List<VirtualBiddingCell> cells = new ArrayList<>();
 
@@ -125,64 +196,5 @@ public class MockGameStateFactory {
         return state;
     }
 
-    private static List<VirtualPlayerHand> createPlayers() {
 
-        List<VirtualPlayerHand> players = new ArrayList<>();
-
-        // ======================
-        // ✅ PLAYER 1
-        // ======================
-        VirtualTotem t1 = new VirtualTotem(ColorType.WHITE, "Mario");
-
-        VirtualScoringTable s1 = new VirtualScoringTable(
-                new FoodPoint(5),
-                new PrestigePoint(10),
-                new HashMap<>(),
-                new HashMap<>()
-        );
-
-        VirtualPlayerHand p1 = new VirtualPlayerHand(t1, s1);
-
-
-        p1.addAllCards(List.of(
-                CardId.HUNTER_E1_NO_BONUS_MAN,
-                CardId.ARTIST_E1_MAN,
-                CardId.SHAMAN_E1_STAR_1,
-                CardId.ARTIST_E1_MAN,
-                CardId.SHAMAN_E1_STAR_1,
-                CardId.ARTIST_E1_MAN,
-                CardId.SHAMAN_E1_STAR_1,
-                CardId.ARTIST_E1_MAN,
-                CardId.SHAMAN_E1_STAR_1,
-                CardId.ARTIST_E1_MAN,
-                CardId.SHAMAN_E1_STAR_1
-        ));
-
-
-        players.add(p1);
-
-        // ======================
-        // ✅ PLAYER 2
-        // ======================
-        VirtualTotem t2 = new VirtualTotem(ColorType.BLACK, "Luigi");
-
-        VirtualScoringTable s2 = new VirtualScoringTable(
-                new FoodPoint(3),
-                new PrestigePoint(7),
-                new HashMap<>(),
-                new HashMap<>()
-        );
-
-        VirtualPlayerHand p2 = new VirtualPlayerHand(t2, s2);
-
-        p2.addAllCards(List.of(
-                CardId.PICKER_E1_MAN,
-                CardId.SHAMAN_E1_STAR_1,
-                CardId.HUNTER_E1_NO_BONUS_MAN
-        ));
-
-        players.add(p2);
-
-        return players;
-    }
 }

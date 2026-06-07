@@ -24,7 +24,7 @@ public class BoardGameController {
     private final IConnectionToServer server;
 
     // =========================
-    // ✅ CODA LIMITATA
+    // CODA LIMITATA
     // =========================
     private final Deque<SelectedCard> selectedQueue = new ArrayDeque<>();
 
@@ -41,7 +41,7 @@ public class BoardGameController {
     }
 
     // =========================
-    // ✅ WRAPPER CARTA
+    // WRAPPER CARTA
     // =========================
     private static class SelectedCard {
         private final CardId cardId;
@@ -62,7 +62,7 @@ public class BoardGameController {
     }
 
     // =========================
-    // ✅ GETTER MODEL
+    // GETTER MODEL
     // =========================
     public GameStateObservable getGameState() {
         return guiContext.getGameStateObservable();
@@ -82,18 +82,16 @@ public class BoardGameController {
     }
 
     // =========================
-    // ✅ LOGICA CODA
+    // LOGICA CODA
     // =========================
     private void addToQueue(CardId cardId, CardRow row) {
 
         selectedQueue.addLast(new SelectedCard(cardId, row));
 
-        // ✅ limita UPPER
         while (countCards(CardRow.UPPER) > maxUpperCards) {
             removeFirstOfRow(CardRow.UPPER);
         }
 
-        // ✅ limita LOWER
         while (countCards(CardRow.LOWER) > maxLowerCards) {
             removeFirstOfRow(CardRow.LOWER);
         }
@@ -115,7 +113,7 @@ public class BoardGameController {
     }
 
     // =========================
-    // ✅ API PER VIEW
+    // API PER VIEW
     // =========================
     public void addChosenBuildingCard(CardId cardId, CardRow row) {
         addToQueue(cardId, row);
@@ -126,7 +124,7 @@ public class BoardGameController {
     }
 
     // =========================
-    // ✅ INVIO CARTE
+    // INVIO CARTE
     // =========================
     public void sendSelectedCards() {
 
@@ -149,7 +147,7 @@ public class BoardGameController {
     }
 
     // =========================
-    // ✅ CELLA SELEZIONE
+    // CELLA SELEZIONE
     // =========================
     public void setSelectedPosition(int selectedPosition) {
         this.selectedPosition.set(selectedPosition);
@@ -170,7 +168,7 @@ public class BoardGameController {
     }
 
     // =========================
-    // ✅ ACTIONS
+    // ACTIONS
     // =========================
     public void handleConfirm() {
 
@@ -229,8 +227,4 @@ public class BoardGameController {
         view.setMyTotemSupplier(this::getMyTotem);
         view.setSelectedPositionPropertySupplier(this::selectedPositionProperty);
     }
-
-
-
-
 }

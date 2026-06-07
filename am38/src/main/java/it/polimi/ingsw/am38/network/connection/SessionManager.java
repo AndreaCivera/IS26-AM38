@@ -10,14 +10,31 @@ import it.polimi.ingsw.am38.network.update.IConnection;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Manages player sessions on the server.
+ *
+ * <p>This class maintains a thread-safe map of {@link Totem} to {@link PlayerSession}
+ * instances. It exposes helper methods to query connection state, manipulate session
+ * entries, and collect aggregated information about players in the lobby or game.</p>
+ */
 public class SessionManager {
 
     private final ConcurrentHashMap<Totem, PlayerSession> sessions;
 
+    /**
+     * Constructs an empty SessionManager.
+     */
     public SessionManager() {
         this.sessions = new ConcurrentHashMap<>();
     }
 
+    /**
+     * Returns whether the player identified by the given totem is currently connected
+     * and able to receive game updates.
+     *
+     * @param totemId the player's totem identifier
+     * @return true if connected and able to receive updates, false otherwise
+     */
     public boolean isConnected(Totem totemId) {
         PlayerSession session = sessions.get(totemId);
 
@@ -28,10 +45,21 @@ public class SessionManager {
         return session.canReceiveGameUpdates();
     }
 
+    /**
+     * Returns the number of sessions currently managed.
+     *
+     * @return the session count
+     */
     public int size() {
         return sessions.size();
     }
 
+    /**
+     * Retrieves the {@link PlayerSession} associated with the given totem.
+     *
+     * @param totemId the player's totem identifier
+     * @return the PlayerSession or {@code null} if not found or if {@code totemId} is null
+     */
     public PlayerSession getPlayerSession(Totem totemId) {
         if (totemId == null) {
             return null;
@@ -40,6 +68,13 @@ public class SessionManager {
         return sessions.get(totemId);
     }
 
+    /**
+     * Returns the {@link IConnection} associated with the given totem, or {@code null}
+     * if no session exists.
+     *
+     * @param totemId the player's totem identifier
+     * @return the connection or {@code null}
+     */
     public IConnection getConnection(Totem totemId) {
         PlayerSession session = getPlayerSession(totemId);
 
@@ -50,14 +85,31 @@ public class SessionManager {
         return session.getConnection();
     }
 
+    /**
+     * Returns a collection view of all {@link PlayerSession} instances managed by this
+     * SessionManager.
+     *
+     * @return collection of all sessions
+     */
     public Collection<PlayerSession> getAllSessions() {
         return sessions.values();
     }
 
+    /**
+     * Returns a snapshot list of all totems currently present in the manager.
+     *
+     * @return list of totems
+     */
     public List<Totem> getAllTotems() {
         return new ArrayList<>(sessions.keySet());
     }
 
+    /**
+     * Adds a player session mapped to the provided totem.
+     *
+     * @param totemId the player's totem identifier
+     * @param session the PlayerSession to add
+     */
     public void addPlayer(Totem totemId, PlayerSession session) {
         if (totemId == null || session == null) {
             return;
@@ -66,6 +118,11 @@ public class SessionManager {
         sessions.put(totemId, session);
     }
 
+    /**
+     * Removes the player session associated with the provided totem.
+     *
+     * @param totemId the player's totem identifier
+     */
     public void removePlayer(Totem totemId) {
         if (totemId == null) {
             return;
@@ -74,6 +131,13 @@ public class SessionManager {
         sessions.remove(totemId);
     }
 
+    /**
+     * Checks whether a given color or player name is already chosen by an existing totem.
+     *
+     * @param colorType  the color to check
+     * @param playerName the player name to check
+     * @return true if either the color or the name is already used, false otherwise
+     */
     public boolean isAlreadyChosen(ColorType colorType, String playerName) {
         List<Totem> snapshot = new ArrayList<>(sessions.keySet());
 
@@ -93,10 +157,12 @@ public class SessionManager {
         return false;
     }
 
-    // =========================
-    // GAME STATE
-    // =========================
-
+    /**
+     * Returns the number of players who are ready to start the game (not disconnected
+     * and in {@link PlayerState#READY_TO_PLAY}).
+     *
+     * @return number of ready players
+     */
     public Integer readyToStartPlayers() {
         return (int) sessions.values().stream()
                 .filter(Objects::nonNull)
@@ -105,6 +171,13 @@ public class SessionManager {
                 .count();
     }
 
+    /**
+     * Sets the player state for the session identified by {@code totemId} if the session
+     * exists and is not disconnected.
+     *
+     * @param totemId     the player's totem identifier
+     * @param playerState the new player state
+     */
     public void setPlayerState(Totem totemId, PlayerState playerState) {
         PlayerSession session = getPlayerSession(totemId);
 
@@ -117,6 +190,10 @@ public class SessionManager {
         }
     }
 
+    /**
+     * Sets all active (non-disconnected) sessions to {@link PlayerState#IN_GAME} and
+     * marks them as alive (updates client heartbeat timestamp).
+     */
     public void setAllInGame() {
         List<PlayerSession> snapshot = new ArrayList<>(sessions.values());
 
@@ -132,6 +209,12 @@ public class SessionManager {
         }
     }
 
+    /**
+     * Returns a list of {@link PlayerInLobbyDTO} representing the current player states
+     * for all sessions. The returned list is a snapshot and safe to iterate.
+     *
+     * @return list of PlayerInLobbyDTO describing players in the lobby
+     */
     public List<PlayerInLobbyDTO> getPlayerStateMap() {
         List<PlayerInLobbyDTO> list = new ArrayList<>();
 
@@ -155,18 +238,11 @@ public class SessionManager {
         return list;
     }
 
-    /*
-     * Usato quando un player perde la connessione.
+    /**
+     * Marks the player identified by {@code totemId} as disconnected and closes the session.
      *
-     * Attenzione:
-     * questo chiude la connessione corrente.
-     * Quindi va chiamato solo se sei sicuro che la connessione morta
-     * sia davvero quella attiva.
-     *
-     * Per socket vecchie dopo reconnect usa:
-     * LobbyGame.onSocketPlayerDisconnected(...)
+     * @param totemId the player's totem identifier
      */
-
     public void makePlayerDisconnected(Totem totemId) {
         PlayerSession session = getPlayerSession(totemId);
 
@@ -177,6 +253,12 @@ public class SessionManager {
         session.closeSession();
     }
 
+    /**
+     * Returns whether the lobby should be considered alive. The lobby is considered alive
+     * if at least one session is not disconnected or has a reconnection pending.
+     *
+     * @return true if the lobby is alive, false otherwise
+     */
     public Boolean isLobbyAlive() {
         for (PlayerSession session : sessions.values()) {
             if (session == null) {
