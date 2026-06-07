@@ -2,7 +2,6 @@ package it.polimi.ingsw.am38.client.view.gui.lobbydetails;
 
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.client.view.gui.GameView;
-import it.polimi.ingsw.am38.client.view.gui.GuiState;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import javafx.animation.FadeTransition;
@@ -10,6 +9,11 @@ import javafx.animation.ParallelTransition;
 import javafx.animation.ScaleTransition;
 import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.value.ObservableBooleanValue;
+import javafx.beans.value.ObservableValue;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -21,6 +25,8 @@ import javafx.util.Duration;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
+import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 
 public class LobbyDetailsView implements GameView {
@@ -29,7 +35,7 @@ public class LobbyDetailsView implements GameView {
     private final BorderPane content;
     private final VBox playersBox;
 
-    // --- ELEMENTI ESPOSTI AL CONTROLLER ---
+    // Componenti della UI privati ed incapsulati
     private final TextField nameInput;
     private final ComboBox<ColorType> colorInput;
     private final Label errorLabel;
@@ -41,7 +47,16 @@ public class LobbyDetailsView implements GameView {
     private StackPane loadingOverlay;
     private Map<VirtualTotem, PlayerState> lastState = new HashMap<>();
     private boolean destroyed = false;
-    private Runnable onDestroyHook; // Permette al controller di agganciare la pulizia dei listener
+    private Runnable onDestroyHook;
+
+    // Callbacks per il Controller
+    private BiConsumer<String, ColorType> joinAction;
+    private Runnable readyAction;
+    private Runnable leaveAction;
+    private Runnable refreshAction;
+
+    // Stato grafico interno (se l'utente locale si è unito alla lobby)
+    private final BooleanProperty joined = new SimpleBooleanProperty(false);
 
     public LobbyDetailsView() {
         this.root = new StackPane();
@@ -69,7 +84,13 @@ public class LobbyDetailsView implements GameView {
         this.colorInput.getItems().addAll(ColorType.values());
         this.colorInput.setPromptText("Choose color");
         this.errorLabel = new Label();
+
         this.joinBtn = new Button("Join");
+        this.joinBtn.setOnAction(e -> {
+            if (joinAction != null) {
+                joinAction.accept(nameInput.getText(), colorInput.getValue());
+            }
+        });
 
         joinForm.getChildren().addAll(formTitle, nameInput, colorInput, errorLabel, joinBtn);
 
@@ -87,8 +108,26 @@ public class LobbyDetailsView implements GameView {
 
         // INIZIALIZZAZIONE BOTTONI IN BASSO
         this.readyBtn = new Button("Confirm Ready");
-        this.leaveBtn = new Button("Leave Lobby");
+        this.readyBtn.setOnAction(e -> {
+            if (readyAction != null) {
+                readyAction.run();
+            }
+        });
+
         this.refreshBtn = new Button("Refresh Players");
+        this.refreshBtn.setOnAction(e -> {
+            if (refreshAction != null) {
+                refreshAction.run();
+            }
+        });
+
+        this.leaveBtn = new Button("Leave Lobby");
+        this.leaveBtn.setOnAction(e -> {
+            if (leaveAction != null) {
+                leaveAction.run();
+            }
+        });
+
         VBox bottomBox = new VBox(10, readyBtn, refreshBtn, leaveBtn);
         bottomBox.setAlignment(Pos.CENTER);
         bottomBox.setPadding(new Insets(20));
@@ -96,25 +135,67 @@ public class LobbyDetailsView implements GameView {
 
         // STILI E SFONDO
         try {
-            root.getStylesheets().add(getClass().getResource("/it/polimi/ingsw/am38/styles/LobbyDetails.css").toExternalForm());
+            root.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/it/polimi/ingsw/am38/styles/LobbyDetails.css")).toExternalForm());
         } catch (NullPointerException e) {
             System.err.println("[DEBUG - View] Impossibile trovare LobbyDetails.css");
         }
         setBackgroundImage();
     }
 
-    // --- GETTERS PER IL CONTROLLER ---
-    public TextField getNameInput() { return nameInput; }
-    public ComboBox<ColorType> getColorInput() { return colorInput; }
-    public Label getErrorLabel() { return errorLabel; }
-    public Button getJoinBtn() { return joinBtn; }
-    public Button getReadyBtn() { return readyBtn; }
-    public Button getLeaveBtn() { return leaveBtn; }
-    public Button getRefreshBtn() { return refreshBtn; }
+    // --- AZIONI INIETTATE DAL CONTROLLER ---
+
+    public void setJoinAction(BiConsumer<String, ColorType> joinAction) {
+        this.joinAction = joinAction;
+    }
+
+    public void setReadyAction(Runnable readyAction) {
+        this.readyAction = readyAction;
+    }
+
+    public void setLeaveAction(Runnable leaveAction) {
+        this.leaveAction = leaveAction;
+    }
+
+    public void setRefreshAction(Runnable refreshAction) {
+        this.refreshAction = refreshAction;
+    }
 
     public void setOnDestroyHook(Runnable hook) {
         this.onDestroyHook = hook;
     }
+
+    // --- METODI DI AGGIORNAMENTO GRAFICO DELLO STATO ---
+
+    public void setJoined(boolean isJoined) {
+        this.joined.set(isJoined);
+    }
+
+    public void setErrorText(String text) {
+        this.errorLabel.setText(text);
+    }
+
+    public void clearErrorText() {
+        this.errorLabel.setText("");
+    }
+
+    public void setReadyButtonText(boolean isReady) {
+        this.readyBtn.setText(isReady ? "Ready ✅" : "Confirm Ready");
+    }
+
+    // Gestione interna ed incapsulata dei binding reattivi per le disabilitazioni
+    public void setupButtonBindings(ObservableBooleanValue waitingForServer, ObservableBooleanValue readyToPlay) {
+        this.joinBtn.disableProperty().bind(Bindings.or(this.joined, waitingForServer));
+        this.readyBtn.disableProperty().bind(Bindings.or(readyToPlay, waitingForServer));
+        this.leaveBtn.disableProperty().bind(waitingForServer);
+    }
+
+    public void unbindButtons() {
+        this.joinBtn.disableProperty().unbind();
+        this.readyBtn.disableProperty().unbind();
+        this.leaveBtn.disableProperty().unbind();
+    }
+
+    // --- LOGICA SFONDO E OVERLAY (Invariata) ---
 
     private void setBackgroundImage() {
         try {
@@ -170,7 +251,8 @@ public class LobbyDetailsView implements GameView {
         ft.play();
     }
 
-    // UPDATE PLAYERS
+    // --- UPDATE PLAYERS CON ANIMAZIONI (Invariata) ---
+
     public void updatePlayers(Map<VirtualTotem, PlayerState> map, Predicate<VirtualTotem> isMePredicate) {
         if (destroyed) return;
 
@@ -236,7 +318,6 @@ public class LobbyDetailsView implements GameView {
         return row;
     }
 
-    // ANIMATIONS
     private void animateJoin(Node node) {
         node.setOpacity(0);
         node.setTranslateY(20);

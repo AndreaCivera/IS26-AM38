@@ -29,46 +29,44 @@ public class JoinLobbyController {
     public JoinLobbyController(GuiRouter router, IConnectionToServer server, GuiContext guiContext, JoinLobbyView view) {
         this.router = router;
         this.guiContext = guiContext;
-        this.server = server; // Da iniettare correttamente
+        this.server = server;
         this.view = view;
         initialize();
     }
 
     private void initialize() {
         // --- BINDING BOTTONI DI SISTEMA ---
-        view.getBackBtn().setOnAction(event -> handleBack());
-        view.getRefreshBtn().setOnAction(event -> refreshLobbyGame());
+        view.setBackBtnAction(this::handleBack);
+        view.setRefreshBtnAction(this::refreshLobbyGame);
 
         // --- BINDING FORM CREAZIONE ---
-        view.getCreateBtn().setOnAction(e ->
-                handleCreateGame(view.getTfPlayers().getText(), view.getTfName().getText())
-        );
+        view.setCreateBtnAction(this::handleCreateGame);
 
         // --- BINDING FORM RICONNESSIONE ---
-        view.getReconnectBtn().setOnAction(e -> {
-            String gameId = view.getTfGameId().getText();
-            String playerName = view.getTfPlayerName().getText();
+        view.setReconnectBtnAction((gameId, playerName) -> {
+            String gId = gameId != null ? gameId.trim() : "";
+            String pName = playerName != null ? playerName.trim() : "";
 
-            if ((gameId == null || gameId.trim().isEmpty()) || (playerName == null || playerName.trim().isEmpty())) {
-                view.getReconnectErrorLabel().setText("Insert game name, player name and color.");
+            if (gId.isEmpty() && pName.isEmpty()) {
+                view.clearReconnectErrorLabel();
+                handleReconnectLast();
                 return;
             }
 
-            view.getReconnectErrorLabel().setText("");
-            handleReconnect(gameId.trim(), playerName.trim());
+            if (gId.isEmpty() || pName.isEmpty()) {
+                view.setReconnectErrorLabel("Insert game name, player name and color.");
+                return;
+            }
+
+            view.clearReconnectErrorLabel();
+            handleReconnect(gId, pName);
         });
+
+        // --- BINDING CLICK RIGHE DELLA TABELLA ---
+        view.setJoinLobbyAction(this::handleSelectGame);
 
         // --- BINDING REATTIVO LISTA STANZE ---
-        Subscription listSubscription = guiContext.availableGamesProperty().subscribe(games -> {
-            // 1. Diciamo alla view di renderizzare i componenti
-            view.updateLobbyList(games);
-
-            // 2. Preleviamo i bottoni e vi assegniamo il click dinamicamente tramite Stream
-            view.getJoinButtons().forEach(btn -> {
-                GameParameters game = (GameParameters) btn.getUserData();
-                btn.setOnAction(event -> handleSelectGame(game));
-            });
-        });
+        Subscription listSubscription = guiContext.availableGamesProperty().subscribe(view::updateLobbyList);
 
         // --- PULIZIA DELLA SOTTOSCRIZIONE AL CAMBIO SCENA ---
         view.setOnDestroyAction(() -> {
@@ -121,11 +119,6 @@ public class JoinLobbyController {
     }
 
     public void handleReconnect(String gameId, String playerName) {
-        if (gameId.isBlank() && playerName.isBlank()) {
-            handleReconnectLast();
-            return;
-        }
-
         try {
             List<ConnectionToken> tokens = TokenLoader.loadTokens(SESSION_FILE);
 
@@ -147,7 +140,6 @@ public class JoinLobbyController {
         } catch (Exception e) {
             showReconnectError("Unexpected reconnection error: " + e.getMessage());
         }
-
     }
 
     private void reconnectWithToken(ConnectionToken token) {
@@ -198,14 +190,6 @@ public class JoinLobbyController {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Reconnect failed");
         alert.setHeaderText("Unable to reconnect");
-        alert.setContentText(message);
-        alert.showAndWait();
-    }
-
-    private void showWaitingReconnectMessage(String message) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Reconnection requested");
-        alert.setHeaderText("Waiting for server reconnection");
         alert.setContentText(message);
         alert.showAndWait();
     }
