@@ -25,8 +25,9 @@ import java.util.concurrent.ThreadLocalRandom;
 public class MainMenuView implements GameView {
 
     private final StackPane root;
-    private final Button playBtn;
-    private final Button creditsBtn;
+
+    private Runnable playBtnAction;
+    private Runnable creditsBtnAction;
 
     public MainMenuView() {
         root = new StackPane();
@@ -40,9 +41,10 @@ public class MainMenuView implements GameView {
 
         VBox btnBox = createMenu();
 
-        this.playBtn = createImageButton("PLAY", primitiveFontFamily);
-        this.creditsBtn = createImageButton("CREDITS", primitiveFontFamily);
-
+        Button playBtn = createImageButton("PLAY", primitiveFontFamily);
+        playBtn.setOnAction(e-> playBtnAction.run());
+        Button creditsBtn = createImageButton("CREDITS", primitiveFontFamily);
+        creditsBtn.setOnAction(e-> creditsBtnAction.run());
         btnBox.getChildren().addAll(playBtn, creditsBtn);
 
         setBackgroundImage();
@@ -253,12 +255,12 @@ public class MainMenuView implements GameView {
         return fontFamily;
     }
 
-    public Button getPlayBtn() {
-        return playBtn;
+    public void setCreditsBtnAction(Runnable creditsBtnAction) {
+        this.creditsBtnAction = creditsBtnAction;
     }
 
-    public Button getCreditsBtn(){
-        return creditsBtn;
+    public void setPlayBtnAction(Runnable playBtnAction) {
+        this.playBtnAction = playBtnAction;
     }
 
     @Override

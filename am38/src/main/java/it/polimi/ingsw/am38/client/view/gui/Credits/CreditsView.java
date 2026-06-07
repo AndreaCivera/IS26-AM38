@@ -12,7 +12,8 @@ import javafx.scene.shape.Line;
 public class CreditsView implements GameView {
 
     private final StackPane root;
-    private final Button backBtn;
+
+    private Runnable backBtnAction;
 
     public CreditsView() {
         root = new StackPane();
@@ -55,7 +56,8 @@ public class CreditsView implements GameView {
         bottomInfo.getChildren().addAll(inspiredBy, authors);
 
         // Bottone Back
-        backBtn = new Button("RETURN TO CAMPFIRE");
+        Button backBtn = new Button("RETURN TO CAMPFIRE");
+        backBtn.setOnAction(event -> backBtnAction.run());
         backBtn.getStyleClass().add("custom-button");
 
         glassPane.getChildren().addAll(title, sep1, namesBox, bottomInfo, backBtn);
@@ -64,10 +66,9 @@ public class CreditsView implements GameView {
         root.getStylesheets().add(getClass().getResource("/it/polimi/ingsw/am38/styles/CreditsStyle.css").toExternalForm());
     }
 
-    public Button getBackBtn() {
-        return backBtn;
+    public void setBackBtnAction(Runnable backBtnAction) {
+        this.backBtnAction = backBtnAction;
     }
-
 
     @Override
     public void destroy() {

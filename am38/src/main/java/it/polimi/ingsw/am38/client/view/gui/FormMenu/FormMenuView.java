@@ -37,10 +37,9 @@ public class FormMenuView implements GameView {
 
     private String primitiveFontFamily = "Georgia";
 
-
-    private Button btnJoin;
-    private Button btnResults;
-    private Button btnBack;
+    private Runnable btnJoinAction;
+    private Runnable btnResultsAction;
+    private Runnable btnBackAction;
 
 
     public FormMenuView() {
@@ -78,9 +77,14 @@ public class FormMenuView implements GameView {
 
         // Creazione Bottoni
 
-        this.btnJoin = createImageButton("JOIN LOBBY");
-        this.btnResults = createImageButton("RESULTS");
-        this.btnBack = createImageButton("BACK");
+        Button btnJoin = createImageButton("JOIN LOBBY");
+        btnJoin.setOnAction(e-> btnJoinAction.run());
+
+        Button btnResults = createImageButton("RESULTS");
+        btnResults.setOnAction(e-> btnResultsAction.run());
+
+        Button btnBack = createImageButton("BACK");
+        btnBack.setOnAction(e-> btnBackAction.run());
 
         menuBox.getChildren().addAll( btnJoin, btnResults, btnBack);
 
@@ -245,20 +249,18 @@ public class FormMenuView implements GameView {
         intro.play();
     }
 
-    public Button getBtnJoin(){
-        return btnJoin;
+
+    public void setBtnBackAction(Runnable btnBackAction) {
+        this.btnBackAction = btnBackAction;
     }
 
-    public Button getBtnResults(){
-        return btnResults;
+    public void setBtnJoinAction(Runnable btnJoinAction) {
+        this.btnJoinAction = btnJoinAction;
     }
 
-    public Button getBtnBack(){
-        return btnBack;
+    public void setBtnResultsAction(Runnable btnResultsAction) {
+        this.btnResultsAction = btnResultsAction;
     }
-
-
-
 
     @Override
     public void destroy() {

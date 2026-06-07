@@ -16,9 +16,9 @@ public class FormMenuController {
     }
 
     public void initialize(){
-        view.getBtnBack().setOnAction(event -> handleMenu());
-        view.getBtnResults().setOnAction(event -> handleResults());
-        view.getBtnJoin().setOnAction(event -> handleJoinLobby());
+        view.setBtnBackAction(this::handleMenu);
+        view.setBtnResultsAction(this::handleResults);
+        view.setBtnJoinAction(this::handleJoinLobby);
     }
 
     public void handleJoinLobby() {

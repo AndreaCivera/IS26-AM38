@@ -17,6 +17,7 @@ import javafx.scene.layout.*;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
 
 public class GameResultsView implements GameView {
 
@@ -26,7 +27,9 @@ public class GameResultsView implements GameView {
 
     private final ComboBox<Integer> chooseLobby;
     private final Label lblRisultato;
-    private final Button backBtn;
+
+    private Runnable backBtnAction;
+    private Consumer<Integer> lobbySelectionAction;
 
     public GameResultsView() {
         System.out.println("[DEBUG - View] Costruttore GameResultsView avviato");
@@ -52,6 +55,14 @@ public class GameResultsView implements GameView {
         this.chooseLobby = new ComboBox<>(lobbies);
         this.chooseLobby.setPromptText("Seleziona giocatori");
 
+        // Gestione interna dell'evento: quando cambia il valore, avvisa il Controller tramite il Consumer
+        this.chooseLobby.setOnAction(e -> {
+            Integer value = chooseLobby.getValue();
+            if (value != null && lobbySelectionAction != null) {
+                lobbySelectionAction.accept(value);
+            }
+        });
+
         this.lblRisultato = new Label("Nessuna lobby selezionata");
         lblRisultato.getStyleClass().add("result-label");
 
@@ -65,7 +76,12 @@ public class GameResultsView implements GameView {
         // Inizializzazione Bottone Back
         VBox backBtnBox = new VBox();
         VBox.setMargin(backBtnBox, new Insets(20, 0, 0, 0));
-        this.backBtn = new Button("Back");
+        Button backBtn = new Button("Back");
+        backBtn.setOnAction(event -> {
+            if (backBtnAction != null) {
+                backBtnAction.run();
+            }
+        });
         backBtn.getStyleClass().add("back-btn");
         backBtnBox.getChildren().addAll(backBtn);
         backBtnBox.setAlignment(Pos.CENTER);
@@ -91,13 +107,29 @@ public class GameResultsView implements GameView {
         setBackgroundImage();
     }
 
-    // --- GETTERS PER IL CONTROLLER ---
-    public ComboBox<Integer> getChooseLobby() { return chooseLobby; }
-    public Label getLblRisultato() { return lblRisultato; }
-    public Button getBackBtn() { return backBtn; }
-    public VBox getResultsPlaceholder() { return resultsPlaceholder; }
+    // --- AZIONI INIETTATE DAL CONTROLLER ---
+
+    public void setBackBtnAction(Runnable backBtnAction) {
+        this.backBtnAction = backBtnAction;
+    }
+
+    public void setLobbySelectionAction(Consumer<Integer> lobbySelectionAction) {
+        this.lobbySelectionAction = lobbySelectionAction;
+    }
+
+    // --- METODI DI AGGIORNAMENTO GRAFICO DELLO STATO ---
+
+    public void showLoadingMessage(int numPlayers) {
+        this.lblRisultato.setText("Caricamento risultati per " + numPlayers + " giocatori...");
+        this.resultsPlaceholder.getChildren().clear();
+    }
+
+    public void showResultsMessage(int numPlayers) {
+        this.lblRisultato.setText("Risultati per " + numPlayers + " giocatori");
+    }
 
     // --- METODO DI AGGIORNAMENTO GRAFICO DELLA TABELLA ---
+
     public void populateResultsTable(List<GameResultEntry> results) {
         System.out.println("[DEBUG - View] Generando i nodi della tabella. Righe da processare: " + results.size());
 

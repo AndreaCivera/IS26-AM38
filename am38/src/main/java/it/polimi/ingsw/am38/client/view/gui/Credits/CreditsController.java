@@ -15,7 +15,7 @@ public class CreditsController {
     }
 
     public void initialize(){
-        view.getBackBtn().setOnAction(event -> backToMenu());
+        view.setBackBtnAction(this::backToMenu);
     }
 
     public void backToMenu() {

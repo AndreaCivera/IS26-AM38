@@ -22,8 +22,8 @@ public class MainMenuController {
 
     public void initialize() {
 
-        view.getPlayBtn().setOnAction(event -> handlePlay());
-        view.getCreditsBtn().setOnAction(event -> handleCredits());
+        view.setPlayBtnAction(this::handlePlay);
+        view.setCreditsBtnAction(this::handleCredits);
 
     }
 

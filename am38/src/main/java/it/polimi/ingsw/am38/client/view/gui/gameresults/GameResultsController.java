@@ -18,6 +18,8 @@ public class GameResultsController {
     private final ObservableList<GameResultEntry> observableResults;
     private ListChangeListener<GameResultEntry> listListener;
 
+    private Integer currentSelection;
+
     public GameResultsController(GuiRouter router, IConnectionToServer server, GuiContext guiContext, GameResultsView view) {
         this.router = router;
         this.server = server;
@@ -30,21 +32,18 @@ public class GameResultsController {
 
     private void initialize() {
         // --- BINDING BOTTONE BACK ---
-        view.getBackBtn().setOnAction(e -> handleBack());
+        view.setBackBtnAction(this::handleBack);
 
         // --- BINDING SELEZIONE COMBOBOX ---
-        view.getChooseLobby().setOnAction(e -> {
-            Integer numPlayers = view.getChooseLobby().getValue();
-            if (numPlayers != null) {
-                System.out.println("[DEBUG - Controller] Scelta effettuata: " + numPlayers);
+        view.setLobbySelectionAction(numPlayers -> {
+            this.currentSelection = numPlayers;
+            System.out.println("[DEBUG - Controller] Scelta effettuata: " + numPlayers);
 
-                // 1. Richiesta di rete al server
-                handleChoice(numPlayers);
+            // 1. Richiesta di rete al server
+            handleChoice(numPlayers);
 
-                // 2. Feedback visivo immediato nella View
-                view.getLblRisultato().setText("Caricamento risultati per " + numPlayers + " giocatori...");
-                view.getResultsPlaceholder().getChildren().clear();
-            }
+            // 2. Feedback visivo immediato dicendo alla View cosa mostrare
+            view.showLoadingMessage(numPlayers);
         });
 
         // --- LISTENER REATTIVO SULLA LISTA DI RETE ---
@@ -54,9 +53,9 @@ public class GameResultsController {
                 // Passiamo i dati alla view affinché generi la tabella internamente
                 view.populateResultsTable(observableResults);
 
-                Integer currentSelection = view.getChooseLobby().getValue();
+                // Aggiorniamo il testo usando lo stato salvato nel controller
                 if (currentSelection != null) {
-                    view.getLblRisultato().setText("Risultati per " + currentSelection + " giocatori");
+                    view.showResultsMessage(currentSelection);
                 }
             });
         };
@@ -69,7 +68,7 @@ public class GameResultsController {
         if (observableResults != null && listListener != null) {
             observableResults.removeListener(listListener);
         }
-        router.navigateTo(Screen.MAIN_MENU); // Assicurati che Screen.MAIN_MENU sia corretto rispetto al vecchio FORM_MENU se preferisci
+        router.navigateTo(Screen.MAIN_MENU);
     }
 
     public void handleChoice(Integer numPlayers) {
