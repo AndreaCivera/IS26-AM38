@@ -225,6 +225,7 @@ public class BoardGameController {
         view.setHasSelectedCellSupplier(this::hasSelectedCell);
         view.setSelectedCardsSupplier(this::getSelectedCards);
         view.setMyTotemSupplier(this::getMyTotem);
-        view.setSelectedPositionPropertySupplier(this::selectedPositionProperty);
+
+        view.setSelectedPositionProperty(selectedPosition);
     }
 }

@@ -12,6 +12,7 @@ import it.polimi.ingsw.am38.model.card.characters.Invention;
 import javafx.animation.*;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.StringProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -76,7 +77,7 @@ public class BoardGameView implements GameView {
     private Supplier<Boolean> hasSelectedCellSupplier = () -> false;
     private Supplier<List<CardId>> selectedCardsSupplier = List::of;
     private Supplier<Totem> myTotemSupplier = () -> null;
-    private Supplier<IntegerProperty> selectedPositionPropertySupplier;
+    private IntegerProperty selectedPositionProperty;
 
 
     private VBox playersPanel;
@@ -565,8 +566,7 @@ public class BoardGameView implements GameView {
 
         cleanupActions.add(() -> s.disableProperty().unbind());
 
-        if (selectedPositionPropertySupplier != null) {
-            IntegerProperty selectedPositionProperty = selectedPositionPropertySupplier.get();
+        if (selectedPositionProperty != null) {
 
             s.styleProperty().bind(
                     Bindings.when(
@@ -1040,7 +1040,6 @@ public class BoardGameView implements GameView {
 
         overlay.getChildren().add(container);
 
-        // ✅ chiusura robusta
         overlay.setOnMouseClicked(e -> overlay.setVisible(false));
         overlay.setVisible(false);
         overlay.setMouseTransparent(false); // ✅ AGGIUNGI QUESTO
@@ -1427,7 +1426,8 @@ public class BoardGameView implements GameView {
         this.myTotemSupplier = myTotemSupplier;
     }
 
-    public void setSelectedPositionPropertySupplier(Supplier<IntegerProperty> selectedPositionPropertySupplier) {
-        this.selectedPositionPropertySupplier = selectedPositionPropertySupplier;
+    public void setSelectedPositionProperty(IntegerProperty selectedPositionProperty) {
+        this.selectedPositionProperty = selectedPositionProperty;
+        rebuildBiddingTrail();
     }
 }

@@ -90,6 +90,10 @@ public class GuiFrontend implements ClientFrontend {
         GuiState finalState = state;
 
         runFx(() -> {
+            if(guiContext.getVirtualGameState().getTotemsOrder().isEmpty()) {
+                guiContext.getGameStateObservable().clearOrderPath();
+            }
+
             guiContext.setState(finalState);
 
             if (guiContext.getGameStateObservable() != null &&
@@ -308,11 +312,6 @@ public class GuiFrontend implements ClientFrontend {
                 .orElse(null);
 
         runFx(() -> {
-
-            if(virtualGameState.getTotemsOrder().size() == virtualGameState.getPlayerHands().size()) {
-                guiContext.getGameStateObservable().clearOrderPath();
-            }
-
             guiContext.setState(finalState);
 
             if (hand != null) {
@@ -349,12 +348,8 @@ public class GuiFrontend implements ClientFrontend {
     @Override
     public void onDatabaseScoring(List<GameResultEntry> scoringResults) {
         runFx(() -> {
-
-                System.out.println("[DEBUG - Network] Ricevuti " + scoringResults.size() + " elementi dal server!");
-
-                // QUESTO È IL PASSAGGIO MANCANTE: devi aggiornare il contesto grafico
-                guiContext.setScoringResultsContext(scoringResults);
-
+            System.out.println("[DEBUG - Network] Ricevuti " + scoringResults.size() + " elementi dal server!");
+            guiContext.setScoringResultsContext(scoringResults);
         });
     }
 
@@ -501,7 +496,7 @@ public class GuiFrontend implements ClientFrontend {
         runFx(() ->
                 guiRouter.showOverlayDialog(title, content, "infoDialog")
         );
-         */
+        */
     }
 
     @Override
@@ -555,13 +550,11 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onReconnectionWaiting() {
-
         /*
         runFx(() -> {
                 guiContext.setState(GuiState.WAITING_FOR_SERVER);
                 guiRouter.showOverlayDialog("Reconnection message", "Waiting for reconnection to server", "infoDialog");
         });
-
          */
     }
 }

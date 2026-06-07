@@ -126,7 +126,20 @@ public class LobbyGame implements Runnable {
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 break;
-            } catch (SocketException e) {
+            }
+            catch (ConnectionException e) {
+                System.err.println("Connection error: " + e.getMessage());
+                break;
+            }
+            catch (RmiException e) {
+                Callback callback = e.getCallback();
+                try {
+                    callback.onError(new ConnectionException(e.getMessage(), e.getErrorType()));
+                } catch (Exception ex) {
+                    System.err.println("Error sending request to RMI client: " + ex.getMessage());
+                }
+            }
+            catch (SocketException e) {
                 Socket socket = e.getSocket();
                 try{
                     PrintWriter out = new PrintWriter(socket.getOutputStream(), true);

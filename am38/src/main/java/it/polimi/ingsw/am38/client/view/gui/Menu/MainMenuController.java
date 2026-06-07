@@ -6,8 +6,6 @@ import it.polimi.ingsw.am38.client.view.gui.Screen;
 
 public class MainMenuController {
 
-    private static final String SESSION_FILE = "sessions.json";
-
     private final GuiRouter router;
     private final MainMenuView view;
 
