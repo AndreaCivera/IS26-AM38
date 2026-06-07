@@ -148,14 +148,10 @@ public class CliPrinter implements UIUpdater {
             CLIConsole.println("- " + totem.getPlayerName() + ": " + score + " PP");
         });
 
-        CLIConsole.println("Ranking: " +
-                scoringResults.order().stream()
-                        .map(TotemDTO::getPlayerName)
-                        .toList()
-        );
-
-        for(TotemDTO totem : scoringResults.order()){
-
+        CLIConsole.println("Ranking: ");
+        for(TotemDTO totem : scoringResults.order().reversed()
+        ){
+            CLIConsole.println("    - " + totem.getPlayerName() + " [" + totem.getColorType() + "]");
         }
 
         CLIConsole.println("type menu to return to the main menu");
