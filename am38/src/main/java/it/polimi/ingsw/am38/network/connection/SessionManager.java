@@ -18,16 +18,6 @@ public class SessionManager {
         this.sessions = new ConcurrentHashMap<>();
     }
 
-    /*
-     * IMPORTANTE:
-     * Questo metodo deve dire se il player può realmente partecipare al gioco.
-     *
-     * Quindi deve essere false se:
-     * - sessione assente
-     * - player disconnected
-     * - player in reconnectionPending
-     * - connessione chiusa/null
-     */
     public boolean isConnected(Totem totemId) {
         PlayerSession session = sessions.get(totemId);
 
@@ -186,15 +176,6 @@ public class SessionManager {
 
         session.closeSession();
     }
-
-    /*
-     * La lobby è viva se esiste almeno una sessione recuperabile.
-     *
-     * Nota:
-     * reconnectionPending normalmente ha disconnected == false,
-     * quindi il primo controllo già basta.
-     * Il secondo controllo lo lascio per chiarezza e robustezza.
-     */
 
     public Boolean isLobbyAlive() {
         for (PlayerSession session : sessions.values()) {

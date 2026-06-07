@@ -11,7 +11,7 @@ import it.polimi.ingsw.am38.model.API.IVirtualView;
 
 import java.util.List;
 
-public class ConnectionBroadcaster implements IVirtualView /*, IErrorUpdater */{
+public class ConnectionBroadcaster implements IVirtualView{
 
     private final SessionManager sessionManager;
 
@@ -84,21 +84,6 @@ public class ConnectionBroadcaster implements IVirtualView /*, IErrorUpdater */{
     public void updateGameException(GameException ex) {
         sessionManager.getConnection(ex.getTotem()).updateError(ex);
     }
-
-    /*
-    #TODO capire se sono utili perché intellij non da usages
-    @Override
-    public void updateError(Totem playerTotem, GameException gameException) {
-        IConnection connection = sessionManager.getConnection(playerTotem);
-        connection.updateError(gameException);
-    }
-
-    @Override
-    public void updateError(Totem playerTotem, ConnectionException connectionException) {
-        IConnection connection = sessionManager.getConnection(playerTotem);
-        connection.updateError(connectionException);
-    }
-     */
 
     public void updateNewPlayer(Totem totem){
         for(PlayerSession session : sessionManager.getAllSessions()){
