@@ -2,7 +2,7 @@ package it.polimi.ingsw.am38.network.servermessage;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import it.polimi.ingsw.am38.network.game.GameParameters;
+import it.polimi.ingsw.am38.network.GameParameters;
 
 import java.util.List;
 

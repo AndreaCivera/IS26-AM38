@@ -3,7 +3,7 @@ package it.polimi.ingsw.am38.network.api;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
-import it.polimi.ingsw.am38.network.game.GameParameters;
+import it.polimi.ingsw.am38.network.GameParameters;
 import it.polimi.ingsw.am38.DTO.CardDTO;
 
 

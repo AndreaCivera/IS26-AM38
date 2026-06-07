@@ -10,7 +10,7 @@ import it.polimi.ingsw.am38.client.view.gui.GuiRouter;
 import it.polimi.ingsw.am38.client.view.gui.GuiState;
 import it.polimi.ingsw.am38.client.view.gui.Screen;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
-import it.polimi.ingsw.am38.network.game.GameParameters;
+import it.polimi.ingsw.am38.network.GameParameters;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
 import javafx.util.Subscription;

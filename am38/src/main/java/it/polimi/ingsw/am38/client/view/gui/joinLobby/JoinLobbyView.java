@@ -1,7 +1,7 @@
 package it.polimi.ingsw.am38.client.view.gui.joinLobby;
 
 import it.polimi.ingsw.am38.client.view.gui.GameView;
-import it.polimi.ingsw.am38.network.game.GameParameters;
+import it.polimi.ingsw.am38.network.GameParameters;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;

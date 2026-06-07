@@ -1,15 +1,16 @@
-package it.polimi.ingsw.am38.network.game.gamevent.event;
+package it.polimi.ingsw.am38.network.gamevent.event;
 
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 
-public class PlayerDisconnected extends GameEvent{
+public class ReadyToPlay extends GameEvent {
     private final Totem totem;
 
-    public PlayerDisconnected(Totem totem){
+    public ReadyToPlay(Totem totem) {
         this.totem = totem;
     }
 
     public Totem getTotem() {
         return totem;
     }
+
 }

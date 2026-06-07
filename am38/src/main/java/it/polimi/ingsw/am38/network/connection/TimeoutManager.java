@@ -1,6 +1,6 @@
 package it.polimi.ingsw.am38.network.connection;
 
-import it.polimi.ingsw.am38.network.game.LobbyGame;
+import it.polimi.ingsw.am38.network.LobbyGame;
 
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;

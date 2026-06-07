@@ -7,8 +7,8 @@ import it.polimi.ingsw.am38.client.network.handlemessage.MessageServerQueue;
 import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
 import it.polimi.ingsw.am38.client.exceptions.PingException;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
-import it.polimi.ingsw.am38.network.game.GameParameters;
-import it.polimi.ingsw.am38.network.game.gamevent.ClientRequestMapper;
+import it.polimi.ingsw.am38.network.GameParameters;
+import it.polimi.ingsw.am38.network.gamevent.ClientRequestMapper;
 import it.polimi.ingsw.am38.network.message.*;
 import it.polimi.ingsw.am38.DTO.CardDTO;
 

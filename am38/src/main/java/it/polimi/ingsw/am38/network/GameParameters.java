@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.network.game;
+package it.polimi.ingsw.am38.network;
 
 import java.io.Serializable;
 import java.util.Objects;

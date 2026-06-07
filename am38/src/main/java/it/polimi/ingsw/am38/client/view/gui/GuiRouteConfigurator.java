@@ -11,6 +11,8 @@ import it.polimi.ingsw.am38.client.view.gui.GuiRouter;
 import it.polimi.ingsw.am38.client.view.gui.Menu.MainMenuController;
 import it.polimi.ingsw.am38.client.view.gui.Menu.MainMenuView;
 import it.polimi.ingsw.am38.client.view.gui.Screen;
+import it.polimi.ingsw.am38.client.view.gui.boardGame.BoardGameController;
+import it.polimi.ingsw.am38.client.view.gui.boardGame.BoardGameView;
 import it.polimi.ingsw.am38.client.view.gui.gameresults.GameResultsController;
 import it.polimi.ingsw.am38.client.view.gui.gameresults.GameResultsView;
 import it.polimi.ingsw.am38.client.view.gui.joinLobby.JoinLobbyController;
@@ -82,13 +84,16 @@ public class GuiRouteConfigurator {
             return view;
         });
 
-        // Esempio ipotetico per la schermata del tabellone di gioco
-        /*
         router.registerRoute(Screen.BOARD_GAME, routerRef -> {
-            BoardGameView view = new BoardGameView();
-            new BoardGameController(routerRef, view, guiContext);
+            BoardGameView view =
+                    new BoardGameView(
+                            guiContext.getGameStateObservable(),
+                            guiContext.getGuiStateProperty(),
+                            guiContext.gameNameProperty(),
+                            guiContext.roundNumberPropertyProperty()
+                    );
+            new BoardGameController(routerRef, guiContext, connectionToServer, view);
             return view;
         });
-        */
     }
 }

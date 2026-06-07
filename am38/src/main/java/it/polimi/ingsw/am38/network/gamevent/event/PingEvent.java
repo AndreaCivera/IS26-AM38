@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.network.game.gamevent.event;
+package it.polimi.ingsw.am38.network.gamevent.event;
 
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 

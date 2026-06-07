@@ -10,7 +10,7 @@ import it.polimi.ingsw.am38.client.view.cli.resolver.CardPickPermissionResolver;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardSelectionResolver;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
-import it.polimi.ingsw.am38.network.game.GameParameters;
+import it.polimi.ingsw.am38.network.GameParameters;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

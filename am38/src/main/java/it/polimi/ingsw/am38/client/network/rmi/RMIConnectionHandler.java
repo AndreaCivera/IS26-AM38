@@ -7,7 +7,7 @@ import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.api.ClientToServer;
 import it.polimi.ingsw.am38.DTO.CardDTO;
-import it.polimi.ingsw.am38.network.game.GameParameters;
+import it.polimi.ingsw.am38.network.GameParameters;
 import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
 
 import java.rmi.RemoteException;

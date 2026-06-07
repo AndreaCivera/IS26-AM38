@@ -1,5 +1,5 @@
 package it.polimi.ingsw.am38.client.view.gui.boardGame;
-/*
+
 import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
 import it.polimi.ingsw.am38.client.view.cli.CardRow;
@@ -33,10 +33,11 @@ public class BoardGameController {
 
     private IntegerProperty selectedPosition = new SimpleIntegerProperty(-1);
 
-    public BoardGameController(GuiRouter router, GuiContext guiContext) {
+    public BoardGameController(GuiRouter router, GuiContext guiContext, IConnectionToServer server, BoardGameView view) {
         this.router = router;
         this.guiContext = guiContext;
-        this.server = router.getConnectionToServer();
+        this.server = server;
+        bindView(view);
     }
 
     // =========================
@@ -183,9 +184,8 @@ public class BoardGameController {
 
         guiContext.setState(GuiState.WAITING_FOR_SERVER);
 
-        // reset totale
         selectedQueue.clear();
-        selectedPosition = new SimpleIntegerProperty();
+        selectedPosition.set(-1);
     }
 
     public void handleExitGame() {
@@ -209,4 +209,28 @@ public class BoardGameController {
         return guiContext.getGuiStateProperty();
     }
 
-}*/
+
+    private void bindView(BoardGameView view) {
+        view.setOnConfirm(this::handleConfirm);
+        view.setOnExitGame(this::handleExitGame);
+
+        view.setOnPositionSelected(this::setSelectedPosition);
+
+        view.setOnSelectionLimitsDetected((maxUpper, maxLower) -> {
+            setMaxUpperCards(maxUpper);
+            setMaxLowerCards(maxLower);
+        });
+
+        view.setOnBuildingCardSelected(this::addChosenBuildingCard);
+        view.setOnCharacterCardSelected(this::addChosenCharacterCard);
+
+        view.setHasSelectedCellSupplier(this::hasSelectedCell);
+        view.setSelectedCardsSupplier(this::getSelectedCards);
+        view.setMyTotemSupplier(this::getMyTotem);
+        view.setSelectedPositionPropertySupplier(this::selectedPositionProperty);
+    }
+
+
+
+
+}

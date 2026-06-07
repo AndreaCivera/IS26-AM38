@@ -3,8 +3,8 @@ package it.polimi.ingsw.am38.network.server;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.utlis.ConfigLoader;
-import it.polimi.ingsw.am38.network.game.GameParameters;
-import it.polimi.ingsw.am38.network.game.LobbyGame;
+import it.polimi.ingsw.am38.network.GameParameters;
+import it.polimi.ingsw.am38.network.LobbyGame;
 
 import java.util.ArrayList;
 import java.util.List;

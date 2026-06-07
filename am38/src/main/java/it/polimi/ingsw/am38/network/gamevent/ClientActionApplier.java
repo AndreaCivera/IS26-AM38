@@ -1,11 +1,14 @@
-package it.polimi.ingsw.am38.network.game.gamevent;
+package it.polimi.ingsw.am38.network.gamevent;
 
 import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.model.card.buildings.Building;
 import it.polimi.ingsw.am38.model.card.characters.Characters;
 import it.polimi.ingsw.am38.model.API.IControllerToTurnMachine;
-import it.polimi.ingsw.am38.network.game.gamevent.event.*;
 import it.polimi.ingsw.am38.network.connection.SessionManager;
+import it.polimi.ingsw.am38.network.gamevent.event.ChooseCard;
+import it.polimi.ingsw.am38.network.gamevent.event.PlayerDisconnected;
+import it.polimi.ingsw.am38.network.gamevent.event.PlayerReconnected;
+import it.polimi.ingsw.am38.network.gamevent.event.SetPosition;
 import it.polimi.ingsw.am38.network.request.IGameEventReceiver;
 import it.polimi.ingsw.am38.model.API.IVirtualView;
 import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;

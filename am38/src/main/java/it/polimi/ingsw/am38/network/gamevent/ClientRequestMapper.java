@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.network.game.gamevent;
+package it.polimi.ingsw.am38.network.gamevent;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;

@@ -21,7 +21,7 @@ module it.polimi.ingsw.am38 {
     exports it.polimi.ingsw.am38.network.message;
     exports it.polimi.ingsw.am38.network.servermessage;
     exports it.polimi.ingsw.am38.network.servermessage.messsageutils;
-    exports it.polimi.ingsw.am38.network.game;
+    exports it.polimi.ingsw.am38.network;
     exports it.polimi.ingsw.am38.model.card.characters;
 
     exports it.polimi.ingsw.am38.DTO;
@@ -40,7 +40,7 @@ module it.polimi.ingsw.am38 {
     opens it.polimi.ingsw.am38.network.servermessage to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.network.servermessage.messsageutils to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.network.message to com.fasterxml.jackson.databind;
-    opens it.polimi.ingsw.am38.network.game to com.fasterxml.jackson.databind;
+    opens it.polimi.ingsw.am38.network to com.fasterxml.jackson.databind;
 
     opens it.polimi.ingsw.am38.DTO to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.exceptions to com.fasterxml.jackson.databind;

@@ -8,10 +8,10 @@ import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.api.ClientToServer;
-import it.polimi.ingsw.am38.network.game.GameParameters;
-import it.polimi.ingsw.am38.network.game.LobbyGame;
-import it.polimi.ingsw.am38.network.game.gamevent.event.*;
+import it.polimi.ingsw.am38.network.GameParameters;
+import it.polimi.ingsw.am38.network.LobbyGame;
 import it.polimi.ingsw.am38.DTO.CardDTO;
+import it.polimi.ingsw.am38.network.gamevent.event.*;
 import it.polimi.ingsw.am38.network.update.RMIConnection;
 
 import java.rmi.RemoteException;

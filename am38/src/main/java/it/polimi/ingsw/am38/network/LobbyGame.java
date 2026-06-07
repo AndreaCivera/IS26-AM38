@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.network.game;
+package it.polimi.ingsw.am38.network;
 
 import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
@@ -6,15 +6,15 @@ import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.*;
 import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
+import it.polimi.ingsw.am38.network.gamevent.event.*;
 import it.polimi.ingsw.am38.utlis.ConfigLoader;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.connection.ConnectionBroadcaster;
 import it.polimi.ingsw.am38.network.connection.PlayerSession;
 import it.polimi.ingsw.am38.network.connection.SessionManager;
 import it.polimi.ingsw.am38.network.connection.TimeoutManager;
-import it.polimi.ingsw.am38.network.game.gamevent.ClientActionApplier;
-import it.polimi.ingsw.am38.network.game.gamevent.IEventHandlerMethod;
-import it.polimi.ingsw.am38.network.game.gamevent.event.*;
+import it.polimi.ingsw.am38.network.gamevent.ClientActionApplier;
+import it.polimi.ingsw.am38.network.gamevent.IEventHandlerMethod;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.request.EventQueue;
 import it.polimi.ingsw.am38.network.request.IGameEventReceiver;
