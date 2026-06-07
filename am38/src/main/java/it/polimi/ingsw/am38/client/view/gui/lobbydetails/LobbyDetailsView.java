@@ -36,6 +36,7 @@ public class LobbyDetailsView implements GameView {
     private final Button joinBtn;
     private final Button readyBtn;
     private final Button leaveBtn;
+    private final Button refreshBtn;
 
     private StackPane loadingOverlay;
     private Map<VirtualTotem, PlayerState> lastState = new HashMap<>();
@@ -87,7 +88,8 @@ public class LobbyDetailsView implements GameView {
         // INIZIALIZZAZIONE BOTTONI IN BASSO
         this.readyBtn = new Button("Confirm Ready");
         this.leaveBtn = new Button("Leave Lobby");
-        VBox bottomBox = new VBox(10, readyBtn, leaveBtn);
+        this.refreshBtn = new Button("Refresh Players");
+        VBox bottomBox = new VBox(10, readyBtn, refreshBtn, leaveBtn);
         bottomBox.setAlignment(Pos.CENTER);
         bottomBox.setPadding(new Insets(20));
         content.setBottom(bottomBox);
@@ -108,6 +110,7 @@ public class LobbyDetailsView implements GameView {
     public Button getJoinBtn() { return joinBtn; }
     public Button getReadyBtn() { return readyBtn; }
     public Button getLeaveBtn() { return leaveBtn; }
+    public Button getRefreshBtn() { return refreshBtn; }
 
     public void setOnDestroyHook(Runnable hook) {
         this.onDestroyHook = hook;

@@ -75,6 +75,10 @@ public class LobbyDetailsController {
             server.disconnectFromPlay();
         });
 
+        view.getRefreshBtn().setOnAction(
+                e -> server.showPlayersInLobby()
+        );
+
         // --- 3. REATTIVITA' (Listener sui dati) ---
         MapChangeListener<VirtualTotem, PlayerState> mapListener = change -> {
             if (change.wasAdded() && !change.wasRemoved()) {

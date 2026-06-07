@@ -47,11 +47,9 @@ public class GuiFrontend implements ClientFrontend {
     public void onConnectionToLobby(List<GameParameters> gameParameters) {
         runFx(() -> {
             guiContext.setAvailableGames(gameParameters);
-            if(guiRouter.getCurrentScreen() != Screen.JOIN_LOBBY){
-                guiRouter.navigateTo(Screen.JOIN_LOBBY);
-            }
         });
     }
+
 
     @Override
     public void onSetPosition(VirtualTotem totem, Integer position) {
@@ -151,7 +149,6 @@ public class GuiFrontend implements ClientFrontend {
             if (guiRouter.getCurrentScreen() == Screen.BOARD_GAME) {
                 return;
             }
-
             System.out.println(totem.getPlayerName() + " joined lobby");
         });
     }
@@ -191,7 +188,6 @@ public class GuiFrontend implements ClientFrontend {
             guiContext.setLobbyPlayersState(playerInLobby);
             if (guiRouter.getCurrentScreen() == null ||
                     guiRouter.getCurrentScreen() != Screen.LOBBY_DETAILS) {
-
                 guiRouter.navigateTo(Screen.LOBBY_DETAILS);
             }
         });

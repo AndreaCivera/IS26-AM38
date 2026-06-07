@@ -17,6 +17,8 @@ import it.polimi.ingsw.am38.client.view.gui.gameresults.GameResultsController;
 import it.polimi.ingsw.am38.client.view.gui.gameresults.GameResultsView;
 import it.polimi.ingsw.am38.client.view.gui.joinLobby.JoinLobbyController;
 import it.polimi.ingsw.am38.client.view.gui.joinLobby.JoinLobbyView;
+import it.polimi.ingsw.am38.client.view.gui.loadingMenu.LoadingController;
+import it.polimi.ingsw.am38.client.view.gui.loadingMenu.LoadingView;
 import it.polimi.ingsw.am38.client.view.gui.lobbydetails.LobbyDetailsController;
 import it.polimi.ingsw.am38.client.view.gui.lobbydetails.LobbyDetailsView;
 
@@ -93,6 +95,13 @@ public class GuiRouteConfigurator {
                             guiContext.roundNumberPropertyProperty()
                     );
             new BoardGameController(routerRef, guiContext, connectionToServer, view);
+            return view;
+        });
+
+
+        router.registerRoute(Screen.LOADING, routerRef->{
+            LoadingView view = new LoadingView();
+            LoadingController loadingController = new LoadingController(routerRef, connectionToServer, guiContext);
             return view;
         });
     }
