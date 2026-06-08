@@ -2,10 +2,7 @@ package it.polimi.ingsw.am38.client.view.gui.boardGame.testing;
 
 import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualGameState;
-import it.polimi.ingsw.am38.client.view.gui.GuiContext;
-import it.polimi.ingsw.am38.client.view.gui.GuiRouter;
-import it.polimi.ingsw.am38.client.view.gui.GuiState;
-import it.polimi.ingsw.am38.client.view.gui.Screen;
+import it.polimi.ingsw.am38.client.view.gui.*;
 import it.polimi.ingsw.am38.client.view.gui.boardGame.BoardGameController;
 import it.polimi.ingsw.am38.client.view.gui.boardGame.BoardGameView;
 import it.polimi.ingsw.am38.client.view.gui.observablemodel.PlayerHandObservable;
@@ -86,7 +83,9 @@ public class DebugBoardApp extends Application {
             new BoardGameController(
                     routerRef,
                     context,
+                    new GuiNotificationContext(),
                     connectionToServer,
+
                     view
             );
 
