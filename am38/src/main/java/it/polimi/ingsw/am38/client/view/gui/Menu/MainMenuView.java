@@ -32,9 +32,6 @@ public class MainMenuView implements GameView {
     private Runnable playBtnAction;
     private Runnable creditsBtnAction;
 
-
-    private Runnable erroreAction;
-
     public MainMenuView() {
 
         root = new StackPane();
@@ -54,12 +51,6 @@ public class MainMenuView implements GameView {
         Button creditsBtn = createImageButton("CREDITS", primitiveFontFamily);
         creditsBtn.setOnAction(e-> creditsBtnAction.run());
         btnBox.getChildren().addAll(playBtn, creditsBtn);
-
-
-        Button riceviErrore = createImageButton("ERROR", primitiveFontFamily);
-        riceviErrore.setOnAction(e-> erroreAction.run());
-        btnBox.getChildren().add(riceviErrore);
-
 
         setBackgroundImage();
 
@@ -340,10 +331,6 @@ public class MainMenuView implements GameView {
 
     public void setPlayBtnAction(Runnable playBtnAction) {
         this.playBtnAction = playBtnAction;
-    }
-
-    public void setErroreAction(Runnable erroreAction) {
-        this.erroreAction = erroreAction;
     }
 
     @Override

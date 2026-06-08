@@ -45,7 +45,6 @@ public class JoinLobbyView implements GameView {
 
 
     private final StackPane overlay;
-    private Runnable errorAction;
 
 
     public JoinLobbyView() {
@@ -116,11 +115,6 @@ public class JoinLobbyView implements GameView {
         backBtn.setMinHeight(42);
         backBtn.getStyleClass().add("btn-system");
 
-
-        Button errorBtn = new Button("Error");
-        errorBtn.setOnAction(e->errorAction.run());
-
-
         // Layout
         Label title = new Label("Available Games");
         title.getStyleClass().add("lobby-title");
@@ -147,17 +141,13 @@ public class JoinLobbyView implements GameView {
 
         borderPane.setCenter(centerContent);
 
-        VBox bottom = new VBox(12, refreshBtn, backBtn,errorBtn);
+        VBox bottom = new VBox(12, refreshBtn, backBtn);
         bottom.setAlignment(Pos.CENTER);
         bottom.setPadding(new Insets(20, 0, 0, 0));
         borderPane.setBottom(bottom);
 
         setBackgroundImage();
         root.getChildren().addAll(borderPane, this.overlay);
-    }
-
-    public void setErroreAction(Runnable erroreAction) {
-        this.errorAction = erroreAction;
     }
 
     public void showOverlay(String title, String message, long timestamp) {

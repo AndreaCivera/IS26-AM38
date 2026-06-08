@@ -22,7 +22,6 @@ public class CreditsView implements GameView {
     private Runnable backBtnAction;
 
     private final StackPane overlay;
-    private Runnable erroreAction;
 
     public CreditsView() {
 
@@ -73,11 +72,7 @@ public class CreditsView implements GameView {
         backBtn.setOnAction(event -> backBtnAction.run());
         backBtn.getStyleClass().add("custom-button");
 
-
-        Button errorBtn = new Button("Error");
-        errorBtn.setOnAction(event -> erroreAction.run());
-
-        glassPane.getChildren().addAll(title, sep1, namesBox, bottomInfo, backBtn, errorBtn);
+        glassPane.getChildren().addAll(title, sep1, namesBox, bottomInfo, backBtn);
         root.getChildren().addAll(glassPane, this.overlay);
 
         root.getStylesheets().add(getClass().getResource("/it/polimi/ingsw/am38/styles/CreditsStyle.css").toExternalForm());
@@ -143,10 +138,6 @@ public class CreditsView implements GameView {
             // Rendiamo finalmente visibile l'overlay
             overlay.setVisible(true);
         });
-    }
-
-    public void setErroreAction(Runnable erroreAction) {
-        this.erroreAction = erroreAction;
     }
 
     public void setBackBtnAction(Runnable backBtnAction) {
