@@ -39,12 +39,7 @@ public class GameResultsView implements GameView {
     private Runnable backBtnAction;
     private Consumer<Integer> lobbySelectionAction;
 
-
-
     private final StackPane overlay;
-    private Runnable errorAction;
-
-
 
     public GameResultsView() {
         System.out.println("[DEBUG - View] Costruttore GameResultsView avviato");
@@ -138,14 +133,8 @@ public class GameResultsView implements GameView {
         backBtnBox.setAlignment(Pos.CENTER);
         backBtnBox.setPadding(new Insets(10, 0, 0, 0));
 
-
-        Button errorBtn = new Button("Errore");
-        errorBtn.setOnAction(event -> errorAction.run());
-
-
-
         // Assemblaggio
-        selectionBox.getChildren().addAll(labelBox, form, resultsBox, backBtnBox, errorBtn);
+        selectionBox.getChildren().addAll(labelBox, form, resultsBox, backBtnBox);
 
         content = new StackPane(selectionBox);
         content.getStyleClass().add("content-pane");
@@ -158,10 +147,6 @@ public class GameResultsView implements GameView {
 
         root.setContent(content);
         setBackgroundImage();
-    }
-
-    public void setErrorAction(Runnable errorAction) {
-        this.errorAction = errorAction;
     }
 
     public void showOverlay(String title, String message, long timestamp) {

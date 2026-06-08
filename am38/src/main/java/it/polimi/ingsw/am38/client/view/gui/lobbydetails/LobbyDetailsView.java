@@ -65,7 +65,6 @@ public class LobbyDetailsView implements GameView {
 
 
     private final StackPane overlay;
-    private Runnable errorAction;
 
 
     public LobbyDetailsView() {
@@ -141,11 +140,8 @@ public class LobbyDetailsView implements GameView {
             }
         });
 
-        Button errorBtn = new Button("Error");
-        errorBtn.setOnAction(e -> errorAction.run());
 
-
-        VBox bottomBox = new VBox(10, readyBtn, refreshBtn, leaveBtn, errorBtn);
+        VBox bottomBox = new VBox(10, readyBtn, refreshBtn, leaveBtn);
         bottomBox.setAlignment(Pos.CENTER);
         bottomBox.setPadding(new Insets(20));
         content.setBottom(bottomBox);
@@ -157,10 +153,6 @@ public class LobbyDetailsView implements GameView {
             System.err.println("[DEBUG - View] Impossibile trovare LobbyDetails.css");
         }
         setBackgroundImage();
-    }
-
-    public void setErroreAction(Runnable erroreAction) {
-        this.errorAction = erroreAction;
     }
 
     public void showOverlay(String title, String message, long timestamp) {

@@ -44,7 +44,6 @@ public class FormMenuView implements GameView {
     private Runnable btnBackAction;
 
     private final StackPane overlay;
-    private Runnable erroreAction;
 
     public FormMenuView() {
 
@@ -92,10 +91,7 @@ public class FormMenuView implements GameView {
         Button btnBack = createImageButton("BACK");
         btnBack.setOnAction(e-> btnBackAction.run());
 
-        Button errorButton = createImageButton("ERROR");
-        errorButton.setOnAction(e-> erroreAction.run());
-
-        menuBox.getChildren().addAll( btnJoin, btnResults, errorButton, btnBack);
+        menuBox.getChildren().addAll( btnJoin, btnResults, btnBack);
 
         // Composizione Scena
         setBackgroundImage();
@@ -167,10 +163,6 @@ public class FormMenuView implements GameView {
             // Rendiamo finalmente visibile l'overlay
             overlay.setVisible(true);
         });
-    }
-
-    public void setErroreAction(Runnable erroreAction) {
-        this.erroreAction = erroreAction;
     }
 
     private void setBackgroundImage() {

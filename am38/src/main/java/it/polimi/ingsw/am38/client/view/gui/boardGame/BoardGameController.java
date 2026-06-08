@@ -221,7 +221,13 @@ public class BoardGameController {
         ObjectProperty<Notification> currentNotification = guiNotificationContext.getCurrentNotification();
 
         Subscription notification = currentNotification.subscribe(
-                (oldNot, newNot) -> view.showOverlay(newNot.getMessage())
+                (oldNot, newNot) -> view.showOverlay(
+                        List.of(
+                                newNot.getTitle(),
+                                newNot.getMessage(),
+                                String.valueOf(newNot.getTimestamp())
+                        )
+                )
         );
 
 

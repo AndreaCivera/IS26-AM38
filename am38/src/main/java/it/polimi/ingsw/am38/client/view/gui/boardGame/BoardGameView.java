@@ -32,9 +32,7 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.util.Duration;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
@@ -69,8 +67,6 @@ public class BoardGameView implements GameView {
     private final StringProperty gameNameProperty;
     private final IntegerProperty roundNumberProperty;
 
-
-
     private Runnable onConfirm;
     private Runnable onExitGame;
     private IntConsumer onPositionSelected;
@@ -86,6 +82,11 @@ public class BoardGameView implements GameView {
 
     private VBox playersPanel;
     private StackPane playersWrapper;
+
+
+    private final Queue<List<String>> notificationQueue = new LinkedList<>();
+    private boolean isNotificationShowing = false;
+
 
     private final Random random = new Random();
 
@@ -760,109 +761,135 @@ public class BoardGameView implements GameView {
         });
     }
 
-    public void showOverlay(String messaggio) {
-        // Ci assicuriamo che l'interfaccia venga aggiornata sul thread di JavaFX
+    public void showOverlay(List<String> notificationContent) {
         Platform.runLater(() -> {
-            // Puliamo l'overlay da eventuali residui precedenti
-            overlay.getChildren().clear();
+            notificationQueue.add(notificationContent);
 
-            // 1. Sfondo scuro semi-trasparente più morbido e cinematografico
-            overlay.setStyle("-fx-background-color: rgba(12, 10, 10, 0.82);");
-
-            // 2. Box centrale con più respiro (padding) e angoli arrotondati
-            VBox dialogBox = new VBox(30);
-            dialogBox.setAlignment(Pos.CENTER);
-            dialogBox.setPadding(new Insets(35, 45, 35, 45));
-            dialogBox.setMaxSize(480, 260);
-
-            // STILE ADVANCED: Gradiente scuro (stile brace/legno bruciato) e bordo sfumato fuoco
-            dialogBox.setStyle(
-                    "-fx-background-color: linear-gradient(to bottom right, #2d1f18, #140e0b); " +
-                            "-fx-background-radius: 18; " +
-                            "-fx-border-color: linear-gradient(to bottom, #d35400, #e67e22); " +
-                            "-fx-border-radius: 18; " +
-                            "-fx-border-width: 2.5;"
-            );
-
-            // Effetto di bagliore esterno (DropShadow) per far "staccare" il box dallo sfondo scuro
-            DropShadow boxGlow = new DropShadow();
-            boxGlow.setColor(Color.rgb(211, 84, 0, 0.35));
-            boxGlow.setRadius(25);
-            boxGlow.setSpread(0.2);
-            dialogBox.setEffect(boxGlow);
-
-            // 3. Testo del messaggio con FONT STATICO ("Georgia") e ombra di lettura
-            javafx.scene.text.Text txtMessaggio = new javafx.scene.text.Text(messaggio);
-            txtMessaggio.setFill(Color.web("#f5e6d3")); // Bianco caldo/crema
-            txtMessaggio.setFont(Font.font("Georgia", FontWeight.BOLD, 20)); // <-- Font statico qui
-            txtMessaggio.setWrappingWidth(390);
-            txtMessaggio.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
-
-            // Ombra nera netta dietro il testo per renderlo leggibilissimo su qualsiasi sfondo
-            DropShadow textShadow = new DropShadow(3, 2, 2, Color.BLACK);
-            txtMessaggio.setEffect(textShadow);
-
-            // 4. Bottone OK stilizzato da "gioco" (Arancio/Ambra) con FONT STATICO ("Georgia")
-            Button okBtn = new Button("OK");
-            okBtn.setFont(Font.font("Georgia", FontWeight.BOLD, 16)); // <-- Font statico qui
-
-            // Definiamo gli stili CSS per i vari stati del bottone
-            String normalBtnStyle =
-                    "-fx-background-color: linear-gradient(to bottom, #e67e22, #d35400); " +
-                            "-fx-background-radius: 8; " +
-                            "-fx-padding: 10 35 10 35; " +
-                            "-fx-text-fill: #ffffff; " +
-                            "-fx-cursor: hand;";
-
-            String hoverBtnStyle =
-                    "-fx-background-color: linear-gradient(to bottom, #f39c12, #e67e22); " +
-                            "-fx-background-radius: 8; " +
-                            "-fx-padding: 10 35 10 35; " +
-                            "-fx-text-fill: #ffffff; " +
-                            "-fx-cursor: hand;";
-
-            okBtn.setStyle(normalBtnStyle);
-
-            // Effetti grafici dinamici (senza toccare i listener logici)
-            okBtn.setOnMouseEntered(e -> {
-                okBtn.setStyle(hoverBtnStyle);
-                okBtn.setScaleX(1.05); // Micro-ingrandimento quando ci passi sopra
-                okBtn.setScaleY(1.05);
-            });
-            okBtn.setOnMouseExited(e -> {
-                okBtn.setStyle(normalBtnStyle);
-                okBtn.setScaleX(1.0);
-                okBtn.setScaleY(1.0);
-            });
-
-            // L'azione del bottone (Invariata)
-            okBtn.setOnAction(e -> {
-                overlay.setVisible(false);
-                overlay.getChildren().clear();
-            });
-
-            // 5. Assembliamo i componenti
-            dialogBox.getChildren().addAll(txtMessaggio, okBtn);
-            overlay.getChildren().add(dialogBox);
-            overlay.setVisible(true);
-
-            // 6. Animazione di comparsa fluida (Opacità + Zoom-in leggero)
-            dialogBox.setOpacity(0);
-            dialogBox.setScaleX(0.85);
-            dialogBox.setScaleY(0.85);
-
-            FadeTransition fadeIn = new FadeTransition(Duration.millis(200), dialogBox);
-            fadeIn.setToValue(1.0);
-
-            ScaleTransition scaleUp = new ScaleTransition(Duration.millis(200), dialogBox);
-            scaleUp.setToX(1.0);
-            scaleUp.setToY(1.0);
-
-            new ParallelTransition(fadeIn, scaleUp).play();
+            if (!isNotificationShowing) {
+                displayNextNotification();
+            }
         });
     }
 
+    private void displayNextNotification() {
+        if (notificationQueue.isEmpty()) {
+            isNotificationShowing = false;
+            overlay.setVisible(false);
+            overlay.getChildren().clear();
+            return;
+        }
 
+        isNotificationShowing = true;
+
+        List<String> currentNotification = notificationQueue.poll();
+        String titolo = currentNotification.get(0);
+        String messaggio = currentNotification.get(1);
+        String timeStamp = "Timestamp: " + currentNotification.get(2);
+
+        overlay.getChildren().clear();
+        overlay.setStyle("-fx-background-color: rgba(12, 10, 10, 0.82);");
+
+        VBox dialogBox = new VBox(22);
+        dialogBox.setAlignment(Pos.CENTER);
+
+        // MODIFICA 1: Ridotto il padding laterale a 35 per sfruttare meglio la larghezza
+        dialogBox.setPadding(new Insets(30, 35, 30, 35));
+
+        // MODIFICA 2: Allargato il box a 580px (prima era 500) per un look più cinematografico e disteso
+        dialogBox.setMaxSize(580, 350);
+
+        dialogBox.setStyle(
+                "-fx-background-color: linear-gradient(to bottom right, #2d1f18, #140e0b); " +
+                        "-fx-background-radius: 18; " +
+                        "-fx-border-color: linear-gradient(to bottom, #d35400, #e67e22); " +
+                        "-fx-border-radius: 18; " +
+                        "-fx-border-width: 2.5;"
+        );
+
+        DropShadow boxGlow = new DropShadow();
+        boxGlow.setColor(Color.rgb(211, 84, 0, 0.35));
+        boxGlow.setRadius(25);
+        boxGlow.setSpread(0.2);
+        dialogBox.setEffect(boxGlow);
+
+        // MODIFICA 3: Aumentato il wrapping width a 500 per permettere al testo di distendersi nel box
+        int textWrappingWidth = 500;
+
+        // 1. Elemento Grafico: TITOLO
+        javafx.scene.text.Text txtTitolo = new javafx.scene.text.Text(titolo);
+        txtTitolo.setFill(Color.web("#e67e22"));
+        txtTitolo.setFont(Font.font("Georgia", FontWeight.BOLD, 22));
+        txtTitolo.setWrappingWidth(textWrappingWidth);
+        txtTitolo.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
+        txtTitolo.setEffect(new DropShadow(3, 2, 2, Color.BLACK));
+
+        // 2. Elemento Grafico: MESSAGGIO
+        javafx.scene.text.Text txtMessaggio = new javafx.scene.text.Text(messaggio);
+        txtMessaggio.setFill(Color.web("#f5e6d3"));
+        txtMessaggio.setFont(Font.font("Georgia", FontWeight.NORMAL, 16));
+        txtMessaggio.setWrappingWidth(textWrappingWidth);
+        txtMessaggio.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
+        txtMessaggio.setEffect(new DropShadow(3, 2, 2, Color.BLACK));
+
+        // 3. Elemento Grafico: TIMESTAMP
+        javafx.scene.text.Text txtTimestamp = new javafx.scene.text.Text(timeStamp);
+        txtTimestamp.setFill(Color.web("#8c7a6b"));
+        txtTimestamp.setFont(Font.font("Georgia", FontWeight.BOLD, 12));
+        txtTimestamp.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
+
+        // 4. Bottone OK
+        Button okBtn = new Button("OK");
+        okBtn.setFont(Font.font("Georgia", FontWeight.BOLD, 15));
+
+        String normalBtnStyle =
+                "-fx-background-color: linear-gradient(to bottom, #e67e22, #d35400); " +
+                        "-fx-background-radius: 8; " +
+                        "-fx-padding: 8 32 8 32; " +
+                        "-fx-text-fill: #ffffff; " +
+                        "-fx-cursor: hand;";
+
+        String hoverBtnStyle =
+                "-fx-background-color: linear-gradient(to bottom, #f39c12, #e67e22); " +
+                        "-fx-background-radius: 8; " +
+                        "-fx-padding: 8 32 8 32; " +
+                        "-fx-text-fill: #ffffff; " +
+                        "-fx-cursor: hand;";
+
+        okBtn.setStyle(normalBtnStyle);
+
+        okBtn.setOnMouseEntered(e -> {
+            okBtn.setStyle(hoverBtnStyle);
+            okBtn.setScaleX(1.05);
+            okBtn.setScaleY(1.05);
+        });
+        okBtn.setOnMouseExited(e -> {
+            okBtn.setStyle(normalBtnStyle);
+            okBtn.setScaleX(1.0);
+            okBtn.setScaleY(1.0);
+        });
+
+        okBtn.setOnAction(e -> {
+            displayNextNotification();
+        });
+
+        dialogBox.getChildren().addAll(txtTitolo, txtMessaggio, txtTimestamp, okBtn);
+        overlay.getChildren().add(dialogBox);
+        overlay.setVisible(true);
+
+        // Animazioni finali
+        dialogBox.setOpacity(0);
+        dialogBox.setScaleX(0.85);
+        dialogBox.setScaleY(0.85);
+
+        FadeTransition fadeIn = new FadeTransition(Duration.millis(200), dialogBox);
+        fadeIn.setToValue(1.0);
+
+        ScaleTransition scaleUp = new ScaleTransition(Duration.millis(200), dialogBox);
+        scaleUp.setToX(1.0);
+        scaleUp.setToY(1.0);
+
+        new ParallelTransition(fadeIn, scaleUp).play();
+    }
 
     private StackPane wrapCard(CardView card) {
         StackPane wrapper = new StackPane(card);

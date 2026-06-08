@@ -46,10 +46,6 @@ public class JoinLobbyController {
                 (old, newE) -> view.showOverlay(newE.getTitle(), newE.getMessage(), newE.getTimestamp())
         );
 
-        view.setErroreAction(this::handleErroreAction);
-
-
-
 
         // --- BINDING BOTTONI DI SISTEMA ---
         view.setBackBtnAction(this::handleBack);
