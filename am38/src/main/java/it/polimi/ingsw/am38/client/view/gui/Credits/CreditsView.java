@@ -13,7 +13,9 @@ public class CreditsView implements GameView {
 
     private final StackPane root;
 
-    public CreditsView(CreditsController controller) {
+    private Runnable backBtnAction;
+
+    public CreditsView() {
         root = new StackPane();
         root.getStyleClass().add("credits-screen");
 
@@ -55,13 +57,17 @@ public class CreditsView implements GameView {
 
         // Bottone Back
         Button backBtn = new Button("RETURN TO CAMPFIRE");
+        backBtn.setOnAction(event -> backBtnAction.run());
         backBtn.getStyleClass().add("custom-button");
-        backBtn.setOnAction(e -> controller.backToMenu());
 
         glassPane.getChildren().addAll(title, sep1, namesBox, bottomInfo, backBtn);
         root.getChildren().add(glassPane);
 
         root.getStylesheets().add(getClass().getResource("/it/polimi/ingsw/am38/styles/CreditsStyle.css").toExternalForm());
+    }
+
+    public void setBackBtnAction(Runnable backBtnAction) {
+        this.backBtnAction = backBtnAction;
     }
 
     @Override

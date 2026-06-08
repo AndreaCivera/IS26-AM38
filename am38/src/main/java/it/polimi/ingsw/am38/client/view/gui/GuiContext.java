@@ -6,9 +6,8 @@ import it.polimi.ingsw.am38.client.view.ClientSessionContext;
 import it.polimi.ingsw.am38.client.view.gui.observablemodel.*;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
-import it.polimi.ingsw.am38.network.game.GameParameters;
+import it.polimi.ingsw.am38.network.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
-import it.polimi.ingsw.am38.client.view.gui.observablemodel.*;
 import javafx.application.Platform;
 import javafx.beans.property.*;
 import javafx.collections.FXCollections;
@@ -36,6 +35,15 @@ public class GuiContext extends ClientSessionContext {
     private final BooleanProperty runningProperty = new SimpleBooleanProperty(true);
 
     private final IntegerProperty positionProperty = new SimpleIntegerProperty();
+
+    public int getRoundNumberProperty() {
+        return roundNumberProperty.get();
+    }
+
+    public IntegerProperty roundNumberPropertyProperty() {
+        return roundNumberProperty;
+    }
+
     private final IntegerProperty roundNumberProperty = new SimpleIntegerProperty();
 
     private final ObservableMap<VirtualTotem, PlayerState> lobbyPlayersState =

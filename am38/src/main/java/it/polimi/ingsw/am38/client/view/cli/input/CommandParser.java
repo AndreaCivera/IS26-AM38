@@ -4,9 +4,8 @@ import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
 import it.polimi.ingsw.am38.model.board.playerHand.*;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardPickInput;
 import it.polimi.ingsw.am38.client.view.cli.CardRow;
-import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
 
-import it.polimi.ingsw.am38.network.game.GameParameters;
+import it.polimi.ingsw.am38.network.GameParameters;
 
 import java.util.ArrayList;
 import java.util.List;

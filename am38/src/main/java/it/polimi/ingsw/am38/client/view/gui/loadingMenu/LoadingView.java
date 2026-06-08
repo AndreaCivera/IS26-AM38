@@ -12,7 +12,7 @@ public class LoadingView implements GameView {
 
     private final StackPane root;
 
-    public LoadingView(LoadingController controller) {
+    public LoadingView() {
 
         root = new StackPane();
 

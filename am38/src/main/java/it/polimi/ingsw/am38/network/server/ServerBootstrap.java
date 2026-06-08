@@ -10,8 +10,28 @@ import java.rmi.server.UnicastRemoteObject;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+/**
+ * Server bootstrap utility responsible for starting server subsystems.
+ *
+ * <p>This class provides static helper methods used to start the server:
+ * - network discovery (UDP),
+ * - socket server,
+ * - RMI registry and RMI service binding.</p>
+ *
+ * <p>The {@link #start()} method reads configuration from {@code config.properties},
+ * initializes the {@link LobbyGameManager}, starts the socket server and registers
+ * the RMI service using the machine's local IP address.</p>
+ */
 public class ServerBootstrap {
 
+    /**
+     * Attempts to obtain the local host IP address by creating a UDP socket and
+     * connecting to a well-known external address (Google DNS). This avoids returning
+     * the loopback address on multi-homed hosts.
+     *
+     * @return the local host IP address as a string
+     * @throws IOException if an I/O error occurs while creating or using the socket
+     */
     public static String getLocalIp() throws IOException {
         try (java.net.DatagramSocket socket = new java.net.DatagramSocket()) {
             socket.connect(java.net.InetAddress.getByName("8.8.8.8"), 10002);
@@ -19,6 +39,20 @@ public class ServerBootstrap {
         }
     }
 
+    /**
+     * Starts the server components:
+     * <ul>
+     *   <li>UDP discovery thread</li>
+     *   <li>Loads configuration</li>
+     *   <li>Creates and starts {@link LobbyGameManager}</li>
+     *   <li>Starts the socket server in a dedicated thread pool</li>
+     *   <li>Creates the RMI registry, exports the {@code RmiClientHandler} and binds it</li>
+     * </ul>
+     *
+     * <p>The method logs network, socket and RMI configuration to the console after successful start.</p>
+     *
+     * @throws Exception if any initialization step fails (I/O, RMI setup, configuration errors)
+     */
     public static void start() throws Exception {
 
         // UDP discovery

@@ -29,8 +29,6 @@ public class BiddingCellObservable {
     // =========================
     // COSTRUTTORI
     // =========================
-    public BiddingCellObservable() {}
-
     public BiddingCellObservable(VirtualBiddingCell model) {
         setModel(model);
     }

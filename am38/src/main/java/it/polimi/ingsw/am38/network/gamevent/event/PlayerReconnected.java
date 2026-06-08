@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.network.game.gamevent.event;
+package it.polimi.ingsw.am38.network.gamevent.event;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;

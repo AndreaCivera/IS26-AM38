@@ -37,8 +37,12 @@ public class FormMenuView implements GameView {
 
     private String primitiveFontFamily = "Georgia";
 
+    private Runnable btnJoinAction;
+    private Runnable btnResultsAction;
+    private Runnable btnBackAction;
 
-    public FormMenuView(FormMenuController controller) {
+
+    public FormMenuView() {
 
         root = new StackPane();
 
@@ -73,9 +77,14 @@ public class FormMenuView implements GameView {
 
         // Creazione Bottoni
 
-        Button btnJoin = createImageButton("JOIN LOBBY", () -> controller.handleJoinLobby());
-        Button btnResults = createImageButton("RESULTS", () -> controller.handleResults());
-        Button btnBack = createImageButton("BACK", () -> controller.handleMenu());
+        Button btnJoin = createImageButton("JOIN LOBBY");
+        btnJoin.setOnAction(e-> btnJoinAction.run());
+
+        Button btnResults = createImageButton("RESULTS");
+        btnResults.setOnAction(e-> btnResultsAction.run());
+
+        Button btnBack = createImageButton("BACK");
+        btnBack.setOnAction(e-> btnBackAction.run());
 
         menuBox.getChildren().addAll( btnJoin, btnResults, btnBack);
 
@@ -129,7 +138,7 @@ public class FormMenuView implements GameView {
         } catch (Exception ignored) {}
     }
 
-    private Button createImageButton(String text, Runnable action) {
+    private Button createImageButton(String text) {
         Button btn = new Button(text);
 
         // Impostazioni Testo
@@ -159,9 +168,6 @@ public class FormMenuView implements GameView {
 
         // Aggiungiamo la classe CSS per gestire gli effetti hover
         btn.getStyleClass().add("image-button");
-
-        // Imposta l'azione al click
-        btn.setOnAction(e -> action.run());
 
         return btn;
     }
@@ -241,6 +247,19 @@ public class FormMenuView implements GameView {
 
         intro.setOnFinished(e -> runningAnimations.remove(intro));
         intro.play();
+    }
+
+
+    public void setBtnBackAction(Runnable btnBackAction) {
+        this.btnBackAction = btnBackAction;
+    }
+
+    public void setBtnJoinAction(Runnable btnJoinAction) {
+        this.btnJoinAction = btnJoinAction;
+    }
+
+    public void setBtnResultsAction(Runnable btnResultsAction) {
+        this.btnResultsAction = btnResultsAction;
     }
 
     @Override

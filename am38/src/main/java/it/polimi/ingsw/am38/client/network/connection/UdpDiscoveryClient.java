@@ -4,8 +4,33 @@ import java.io.IOException;
 import java.net.*;
 import java.util.Enumeration;
 
+/**
+ * Utility class that performs a simple UDP broadcast-based discovery of a
+ * running game server on the local network.
+ *
+ * <p>The discovery mechanism sends a broadcast datagram containing the
+ * literal "DISCOVER_SERVER" to port 8888 on all available network
+ * interfaces and also to the global broadcast address. It then waits for a
+ * reply and extracts the server IP address from the response.
+ *
+ * <p>Response format: the client expects a semicolon-separated response
+ * where the second field (index 1) contains the server IP address. For
+ * example: "GAMESERVER;192.168.1.10". If the response does not follow the
+ * expected format an {@link IOException} is thrown.
+ */
+
 public class UdpDiscoveryClient {
 
+    /**
+     * Discover a server by broadcasting a discovery message and waiting for a
+     * single response.
+     *
+     * @param timeoutMs maximum time to wait for a server response in
+     *                  milliseconds
+     * @return a {@link ServerInfo} containing the discovered server IP
+     * @throws IOException if no response is received within the timeout or if
+     *                     the response is malformed
+     */
     public static ServerInfo discover(int timeoutMs) throws IOException {
 
         try (DatagramSocket socket = new DatagramSocket()) {
@@ -50,7 +75,7 @@ public class UdpDiscoveryClient {
                 }
             }
 
-            // Ricezione risposta
+            // Receive single response
             byte[] buffer = new byte[256];
             DatagramPacket response = new DatagramPacket(buffer, buffer.length);
 

@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.network.game.gamestate;
+package it.polimi.ingsw.am38.gamestate;
 
 import it.polimi.ingsw.am38.DTO.*;
 import it.polimi.ingsw.am38.exceptions.GameException;

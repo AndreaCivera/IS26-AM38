@@ -430,6 +430,7 @@ public class CliController {
                 );
 
                 cliContext.refreshContext();
+                connectionToServer.disconnectFromPlay();
             }
 
             case LOBBY, START_GAME -> {

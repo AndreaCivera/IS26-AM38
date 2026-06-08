@@ -1,45 +1,81 @@
 package it.polimi.ingsw.am38.client.view.gui.gameresults;
 
 import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
+import it.polimi.ingsw.am38.client.view.gui.GuiContext;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.client.view.gui.GuiRouter;
 import it.polimi.ingsw.am38.client.view.gui.Screen;
+import javafx.application.Platform;
+import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 
 public class GameResultsController {
 
     private final GuiRouter router;
     private final IConnectionToServer server;
+    private final GameResultsView view;
+    private final GuiContext guiContext;
+    private final ObservableList<GameResultEntry> observableResults;
+    private ListChangeListener<GameResultEntry> listListener;
 
-    public GameResultsController(GuiRouter router) {
-        System.out.println("[DEBUG - Controller] Inizializzazione di GameResultsController");
+    private Integer currentSelection;
+
+    public GameResultsController(GuiRouter router, IConnectionToServer server, GuiContext guiContext, GameResultsView view) {
         this.router = router;
-        this.server = router.getConnectionToServer();
+        this.server = server;
+        this.view = view;
+        this.guiContext = guiContext;
+        this.observableResults = guiContext.getScoringResultsObservable();
+
+        initialize();
+    }
+
+    private void initialize() {
+        // --- BINDING BOTTONE BACK ---
+        view.setBackBtnAction(this::handleBack);
+
+        // --- BINDING SELEZIONE COMBOBOX ---
+        view.setLobbySelectionAction(numPlayers -> {
+            this.currentSelection = numPlayers;
+            System.out.println("[DEBUG - Controller] Scelta effettuata: " + numPlayers);
+
+            // 1. Richiesta di rete al server
+            handleChoice(numPlayers);
+
+            // 2. Feedback visivo immediato dicendo alla View cosa mostrare
+            view.showLoadingMessage(numPlayers);
+        });
+
+        // --- LISTENER REATTIVO SULLA LISTA DI RETE ---
+        this.listListener = change -> {
+            System.out.println("[DEBUG - Controller] Dati ricevuti dal server. Aggiorno la View.");
+            Platform.runLater(() -> {
+                // Passiamo i dati alla view affinché generi la tabella internamente
+                view.populateResultsTable(observableResults);
+
+                // Aggiorniamo il testo usando lo stato salvato nel controller
+                if (currentSelection != null) {
+                    view.showResultsMessage(currentSelection);
+                }
+            });
+        };
+
+        this.observableResults.addListener(listListener);
     }
 
     public void handleBack() {
-        System.out.println("[DEBUG - Controller] Click su pulsante Back, navigo verso FORM_MENU");
-        router.navigateTo(Screen.FORM_MENU);
+        // Rimozione del listener per evitare memory leak quando usciamo dalla schermata
+        if (observableResults != null && listListener != null) {
+            observableResults.removeListener(listListener);
+        }
+        router.navigateTo(Screen.MAIN_MENU);
     }
 
-    /**
-     * Invia la richiesta asincrona al server per ottenere la classifica
-     */
     public void handleChoice(Integer numPlayers) {
-        System.out.println("[DEBUG - Controller] Richiedo al server la leaderboard per " + numPlayers + " giocatori...");
         if (server != null) {
             server.showLeaderBoard(numPlayers);
-            System.out.println("[DEBUG - Controller] Messaggio inviato al server con successo.");
         } else {
             System.err.println("[DEBUG - Controller] ERRORE: Il riferimento al server è NULL!");
         }
-    }
-
-    /**
-     * Ritorna il riferimento alla lista osservabile presente nel GuiContext
-     */
-    public ObservableList<GameResultEntry> getScoringResults() {
-        System.out.println("[DEBUG - Controller] Recupero l'ObservableList dal GuiContext");
-        return router.getGuiContext().getScoringResultsObservable();
     }
 }

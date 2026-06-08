@@ -23,6 +23,9 @@ public class BoardGameController {
     private final GuiContext guiContext;
     private final IConnectionToServer server;
 
+    // =========================
+    // CODA LIMITATA
+    // =========================
     private final Deque<SelectedCard> selectedQueue = new ArrayDeque<>();
 
     private int maxUpperCards = 0;
@@ -30,12 +33,16 @@ public class BoardGameController {
 
     private IntegerProperty selectedPosition = new SimpleIntegerProperty(-1);
 
-    public BoardGameController(GuiRouter router, GuiContext guiContext) {
+    public BoardGameController(GuiRouter router, GuiContext guiContext, IConnectionToServer server, BoardGameView view) {
         this.router = router;
         this.guiContext = guiContext;
-        this.server = router.getConnectionToServer();
+        this.server = server;
+        bindView(view);
     }
 
+    // =========================
+    // WRAPPER CARTA
+    // =========================
     private static class SelectedCard {
         private final CardId cardId;
         private final CardRow row;
@@ -54,27 +61,36 @@ public class BoardGameController {
         }
     }
 
-
+    // =========================
+    // GETTER MODEL
+    // =========================
     public GameStateObservable getGameState() {
         return guiContext.getGameStateObservable();
     }
 
+    public ObservableValue<String> playerNameProperty() {
+        return guiContext.totemProperty()
+                .map(t -> t != null ? t.getPlayerName() : "");
+    }
 
+    public ObservableValue<String> scoreProperty() {
+        return guiContext.gameNameProperty();
+    }
 
     public int getCurrentRound() {
         return guiContext.roundNumberProperty().get();
     }
 
-
+    // =========================
+    // LOGICA CODA
+    // =========================
     private void addToQueue(CardId cardId, CardRow row) {
 
         selectedQueue.addLast(new SelectedCard(cardId, row));
 
-
         while (countCards(CardRow.UPPER) > maxUpperCards) {
             removeFirstOfRow(CardRow.UPPER);
         }
-
 
         while (countCards(CardRow.LOWER) > maxLowerCards) {
             removeFirstOfRow(CardRow.LOWER);
@@ -96,7 +112,9 @@ public class BoardGameController {
         }
     }
 
-
+    // =========================
+    // API PER VIEW
+    // =========================
     public void addChosenBuildingCard(CardId cardId, CardRow row) {
         addToQueue(cardId, row);
     }
@@ -105,7 +123,9 @@ public class BoardGameController {
         addToQueue(cardId, row);
     }
 
-
+    // =========================
+    // INVIO CARTE
+    // =========================
     public void sendSelectedCards() {
 
         List<CardDTO> characters = new ArrayList<>();
@@ -126,7 +146,9 @@ public class BoardGameController {
         return CardId.isBuilding(cardId);
     }
 
-
+    // =========================
+    // CELLA SELEZIONE
+    // =========================
     public void setSelectedPosition(int selectedPosition) {
         this.selectedPosition.set(selectedPosition);
         System.out.println("Posizione: " + selectedPositionProperty().get());
@@ -145,7 +167,9 @@ public class BoardGameController {
         return selectedPosition;
     }
 
-
+    // =========================
+    // ACTIONS
+    // =========================
     public void handleConfirm() {
 
         if (guiContext.getGuiState() == GuiState.CHOOSING_POSITION) {
@@ -158,9 +182,8 @@ public class BoardGameController {
 
         guiContext.setState(GuiState.WAITING_FOR_SERVER);
 
-        // reset totale
         selectedQueue.clear();
-        selectedPosition = new SimpleIntegerProperty();
+        selectedPosition.set(-1);
     }
 
     public void handleExitGame() {
@@ -184,4 +207,25 @@ public class BoardGameController {
         return guiContext.getGuiStateProperty();
     }
 
+
+    private void bindView(BoardGameView view) {
+        view.setOnConfirm(this::handleConfirm);
+        view.setOnExitGame(this::handleExitGame);
+
+        view.setOnPositionSelected(this::setSelectedPosition);
+
+        view.setOnSelectionLimitsDetected((maxUpper, maxLower) -> {
+            setMaxUpperCards(maxUpper);
+            setMaxLowerCards(maxLower);
+        });
+
+        view.setOnBuildingCardSelected(this::addChosenBuildingCard);
+        view.setOnCharacterCardSelected(this::addChosenCharacterCard);
+
+        view.setHasSelectedCellSupplier(this::hasSelectedCell);
+        view.setSelectedCardsSupplier(this::getSelectedCards);
+        view.setMyTotemSupplier(this::getMyTotem);
+
+        view.setSelectedPositionProperty(selectedPosition);
+    }
 }

@@ -1,60 +1,117 @@
 package it.polimi.ingsw.am38.client.view.gui.joinLobby;
 
 import it.polimi.ingsw.am38.client.view.gui.GameView;
-import it.polimi.ingsw.am38.network.game.GameParameters;
+import it.polimi.ingsw.am38.network.GameParameters;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.layout.*;
-import javafx.util.Subscription;
 
 import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 public class JoinLobbyView implements GameView {
 
     private final StackPane root;
     private final VBox listBox;
-    private final JoinLobbyController controller;
-
-    private Subscription availableGamesSubscription;
     private boolean destroyed = false;
+    private Runnable onDestroyAction;
 
-    public JoinLobbyView(JoinLobbyController controller) {
+    // Callback per il Controller
+    private Runnable refreshBtnAction;
+    private Runnable backBtnAction;
+    private BiConsumer<String, String> createBtnAction;
+    private BiConsumer<String, String> reconnectBtnAction;
+    private Consumer<GameParameters> joinLobbyAction;
 
-        this.controller = controller;
+    // Form Creazione
+    private final TextField tfPlayers;
+    private final TextField tfName;
+    private final Label createErrorLabel;
+
+    // Form Riconnessione
+    private final TextField tfGameId;
+    private final TextField tfPlayerName;
+    private final Label reconnectErrorLabel;
+
+    public JoinLobbyView() {
         this.root = new StackPane();
-
         BorderPane borderPane = new BorderPane();
 
-        String cssPath = getClass()
-                .getResource("/it/polimi/ingsw/am38/styles/JoinLobbyStyle.css")
-                .toExternalForm();
-
+        String cssPath = getClass().getResource("/it/polimi/ingsw/am38/styles/JoinLobbyStyle.css").toExternalForm();
         this.root.getStylesheets().add(cssPath);
 
-        // --- TITOLO ---
+        // Inizializzazione controlli Form Creazione
+        this.tfPlayers = createStyledField("Players (2-4)");
+        this.tfName = createStyledField("Game name");
+        this.createErrorLabel = new Label();
+        this.createErrorLabel.setStyle("-fx-text-fill: red;");
+
+        Button createBtn = new Button("Create");
+        createBtn.setOnAction(event -> {
+            if (createBtnAction != null) {
+                createBtnAction.accept(tfPlayers.getText(), tfName.getText());
+            }
+        });
+        createBtn.setPrefWidth(160);
+        createBtn.setMinHeight(42);
+        createBtn.getStyleClass().add("btn-create");
+
+        // Inizializzazione controlli Form Riconnessione
+        this.tfGameId = createStyledField("Game name");
+        this.tfPlayerName = createStyledField("Player name");
+        this.reconnectErrorLabel = new Label();
+        this.reconnectErrorLabel.setWrapText(true);
+        this.reconnectErrorLabel.setMaxWidth(250);
+        this.reconnectErrorLabel.setMaxHeight(40);
+        this.reconnectErrorLabel.getStyleClass().add("reconnect-error-label");
+
+        Button reconnectBtn = new Button("Reconnect");
+        reconnectBtn.setOnAction(event -> {
+            if (reconnectBtnAction != null) {
+                reconnectBtnAction.accept(tfGameId.getText(), tfPlayerName.getText());
+            }
+        });
+        reconnectBtn.setPrefWidth(160);
+        reconnectBtn.setMinHeight(42);
+        reconnectBtn.getStyleClass().add("btn-create");
+
+        // Inizializzazione bottoni di sistema
+        Button refreshBtn = new Button("Refresh List");
+        refreshBtn.setOnAction(event -> {
+            if (refreshBtnAction != null) {
+                refreshBtnAction.run();
+            }
+        });
+        refreshBtn.setPrefWidth(180);
+        refreshBtn.setMinHeight(42);
+        refreshBtn.getStyleClass().add("btn-system");
+
+        Button backBtn = new Button("Back to Menu");
+        backBtn.setOnAction(event -> {
+            if (backBtnAction != null) {
+                backBtnAction.run();
+            }
+        });
+        backBtn.setPrefWidth(180);
+        backBtn.setMinHeight(42);
+        backBtn.getStyleClass().add("btn-system");
+
+        // Layout
         Label title = new Label("Available Games");
         title.getStyleClass().add("lobby-title");
         BorderPane.setAlignment(title, Pos.CENTER);
 
-        // --- FORM CREAZIONE LOBBY ---
-        VBox createForm = createLobbyForm();
+        VBox createForm = buildLobbyForm(createBtn);
+        VBox reconnectForm = buildReconnectForm(reconnectBtn);
 
-        // --- FORM RICONNESSIONE ---
-        VBox reconnectForm = createReconnectForm();
-
-        System.out.println("CREO JoinLobbyView " + this);
-
-        /*
-         * Le due form sono affiancate.
-         */
         HBox formsBox = new HBox(30, createForm, reconnectForm);
         formsBox.setAlignment(Pos.CENTER);
         formsBox.setPadding(new Insets(0, 0, 10, 0));
 
-        // --- LISTA LOBBY SCROLLABILE ---
         listBox = new VBox(15);
         listBox.setAlignment(Pos.TOP_CENTER);
         listBox.setPadding(new Insets(20, 0, 20, 0));
@@ -63,189 +120,59 @@ public class JoinLobbyView implements GameView {
         scrollPane.setFitToWidth(true);
         scrollPane.getStyleClass().add("lobby-scroll-pane");
 
-        // --- LAYOUT CENTRALE ---
         VBox centerContent = new VBox(25, title, formsBox, scrollPane);
         centerContent.setAlignment(Pos.TOP_CENTER);
         VBox.setMargin(title, new Insets(10, 0, 20, 0));
 
         borderPane.setCenter(centerContent);
 
-        // --- BOTTONI DI SISTEMA ---
-        Button refresh = new Button("Refresh List");
-        refresh.setPrefWidth(180);
-        refresh.setMinHeight(42);
-        refresh.getStyleClass().add("btn-system");
-        refresh.setOnAction(e -> controller.refreshLobbyGame());
-
-        Button back = new Button("Back to Menu");
-        back.setPrefWidth(180);
-        back.setMinHeight(42);
-        back.getStyleClass().add("btn-system");
-        back.setOnAction(e -> controller.handleBack());
-
-        VBox bottom = new VBox(12, refresh, back);
+        VBox bottom = new VBox(12, refreshBtn, backBtn);
         bottom.setAlignment(Pos.CENTER);
         bottom.setPadding(new Insets(20, 0, 0, 0));
         borderPane.setBottom(bottom);
 
-        availableGamesSubscription =
-                controller.availableGamesObservable().subscribe(this::updateLobbyList);
-
         setBackgroundImage();
         root.getChildren().add(borderPane);
-        controller.refreshLobbyGame();
     }
 
-    private void setBackgroundImage() {
-        Image bgImage = new Image(
-                getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoLobby2.png")
-        );
+    // --- SETTERS PER SETTARE LE AZIONI DAL CONTROLLER ---
 
-        BackgroundSize backgroundSize = new BackgroundSize(
-                BackgroundSize.AUTO,
-                BackgroundSize.AUTO,
-                false,
-                false,
-                true,
-                true
-        );
-
-        BackgroundImage backgroundImage = new BackgroundImage(
-                bgImage,
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundPosition.CENTER,
-                backgroundSize
-        );
-
-        root.setBackground(new Background(backgroundImage));
+    public void setCreateBtnAction(BiConsumer<String, String> createBtnAction) {
+        this.createBtnAction = createBtnAction;
     }
 
-    // =========================
-    // FORM CREAZIONE LOBBY
-    // =========================
-
-    private VBox createLobbyForm() {
-
-        VBox card = new VBox(12);
-        card.setAlignment(Pos.CENTER);
-        card.setPadding(new Insets(20));
-        card.setPrefWidth(320);
-        card.setMaxWidth(320);
-        card.getStyleClass().add("lobby-card");
-
-        Label title = new Label("Create Lobby");
-        title.getStyleClass().add("lobby-form-title");
-
-        TextField tfPlayers = createStyledField("Players (2-4)");
-        TextField tfName = createStyledField("Game name");
-
-        Label errorLabel = new Label();
-        errorLabel.setStyle("-fx-text-fill: red;");
-
-        Button createButton = new Button("Create");
-        createButton.setPrefWidth(160);
-        createButton.setMinHeight(42);
-        createButton.getStyleClass().add("btn-create");
-
-        createButton.setOnAction(e ->
-                controller.handleCreateGame(tfPlayers.getText(), tfName.getText())
-        );
-
-        card.getChildren().addAll(title, tfPlayers, tfName, errorLabel, createButton);
-
-        return card;
+    public void setReconnectBtnAction(BiConsumer<String, String> reconnectBtnAction) {
+        this.reconnectBtnAction = reconnectBtnAction;
     }
 
-    // =========================
-    // FORM RICONNESSIONE
-    // =========================
-
-    private VBox createReconnectForm() {
-
-        VBox card = new VBox(12);
-        card.setAlignment(Pos.TOP_CENTER);
-        card.setPadding(new Insets(20));
-        card.setPrefWidth(320);
-        card.setMinWidth(320);
-        card.setMaxWidth(320);
-        card.setPrefHeight(260);
-        card.setMaxHeight(260);
-
-        card.getStyleClass().add("lobby-card");
-
-        Label title = new Label("Reconnect");
-        title.getStyleClass().add("lobby-form-title");
-
-        TextField tfGameId = createStyledField("Game name");
-        TextField tfPlayerName = createStyledField("Player name");
-
-        Label infoLabel = new Label(
-                "Fill in game name, player name and color to reconnect a specific session.\n" +
-                        "Or leave all fields empty and click Reconnect to use the last saved session."
-        );
-
-        infoLabel.setWrapText(true);
-        infoLabel.setMaxWidth(250);
-        infoLabel.setMinHeight(Region.USE_PREF_SIZE);
-        infoLabel.setMaxHeight(45);
-        infoLabel.getStyleClass().add("reconnect-info-label");
-
-        Label errorLabel = new Label();
-        errorLabel.setWrapText(true);
-        errorLabel.setMaxWidth(250);
-        errorLabel.setMaxHeight(40);
-        errorLabel.getStyleClass().add("reconnect-error-label");
-
-        Button reconnectButton = new Button("Reconnect");
-        reconnectButton.setPrefWidth(160);
-        reconnectButton.setMinHeight(42);
-        reconnectButton.getStyleClass().add("btn-create");
-
-        reconnectButton.setOnAction(e -> {
-            String gameId = tfGameId.getText();
-            String playerName = tfPlayerName.getText();
-
-            if (isBlank(gameId) || isBlank(playerName)) {
-                errorLabel.setText("Insert game name, player name and color.");
-                return;
-            }
-
-            errorLabel.setText("");
-            controller.handleReconnect(gameId.trim(), playerName.trim());
-        });
-
-        card.getChildren().addAll(
-                title,
-                tfGameId,
-                tfPlayerName,
-                infoLabel,
-                errorLabel,
-                reconnectButton
-        );
-
-        return card;
+    public void setJoinLobbyAction(Consumer<GameParameters> joinLobbyAction) {
+        this.joinLobbyAction = joinLobbyAction;
     }
 
-    private boolean isBlank(String value) {
-        return value == null || value.trim().isEmpty();
+    public void setBackBtnAction(Runnable backBtnAction) {
+        this.backBtnAction = backBtnAction;
     }
 
-    private TextField createStyledField(String placeholder) {
-
-        TextField tf = new TextField();
-        tf.setPromptText(placeholder);
-        tf.setPrefWidth(250);
-        tf.getStyleClass().add("lobby-textfield");
-
-        return tf;
+    public void setRefreshBtnAction(Runnable refreshBtnAction) {
+        this.refreshBtnAction = refreshBtnAction;
     }
 
-    private void updateLobbyList(List<GameParameters> games) {
+    public void setOnDestroyAction(Runnable action) {
+        this.onDestroyAction = action;
+    }
 
-        if (destroyed) {
-            return;
-        }
+    // --- METODI DI AGGIORNAMENTO GRAFICO DELLA LOBBY ---
+
+    public void setReconnectErrorLabel(String message) {
+        this.reconnectErrorLabel.setText(message);
+    }
+
+    public void clearReconnectErrorLabel() {
+        this.reconnectErrorLabel.setText("");
+    }
+
+    public void updateLobbyList(List<GameParameters> games) {
+        if (destroyed) return;
 
         listBox.getChildren().clear();
 
@@ -263,13 +190,10 @@ public class JoinLobbyView implements GameView {
             lobbyRow.getStyleClass().add("lobby-row");
 
             VBox infoBox = new VBox(5);
-
             Label nameLabel = new Label("Room: " + game.gameName());
             nameLabel.getStyleClass().add("lobby-name-label");
-
             Label playersLabel = new Label("NumPlayers: " + game.numberOfPlayers());
             playersLabel.getStyleClass().add("lobby-players-label");
-
             infoBox.getChildren().addAll(nameLabel, playersLabel);
 
             Button joinButton = new Button("Enter");
@@ -277,37 +201,99 @@ public class JoinLobbyView implements GameView {
             joinButton.setMinHeight(38);
             joinButton.getStyleClass().add("btn-join");
 
-            joinButton.setOnAction(e -> controller.handleSelectGame(game));
+            // Quando il bottone dinamico viene cliccato, notifica direttamente il consumer
+            joinButton.setOnAction(event -> {
+                if (joinLobbyAction != null) {
+                    joinLobbyAction.accept(game);
+                }
+            });
 
             HBox.setHgrow(infoBox, Priority.ALWAYS);
-
             lobbyRow.getChildren().addAll(infoBox, joinButton);
             listBox.getChildren().add(lobbyRow);
         }
     }
 
-    @Override
-    public void destroy() {
-        if (destroyed) {
-            return;
+    // --- METODI AUSILIARI DI COSTRUZIONE LAYOUT ---
+
+    private VBox buildLobbyForm(Button createBtn) {
+        VBox card = new VBox(12);
+        card.setAlignment(Pos.CENTER);
+        card.setPadding(new Insets(20));
+        card.setPrefWidth(320);
+        card.setMaxWidth(320);
+        card.getStyleClass().add("lobby-card");
+
+        Label title = new Label("Create Lobby");
+        title.getStyleClass().add("lobby-form-title");
+
+        card.getChildren().addAll(title, tfPlayers, tfName, createErrorLabel, createBtn);
+        return card;
+    }
+
+    private VBox buildReconnectForm(Button reconnectBtn) {
+        VBox card = new VBox(12);
+        card.setAlignment(Pos.TOP_CENTER);
+        card.setPadding(new Insets(20));
+        card.setPrefWidth(320);
+        card.setMinWidth(320);
+        card.setMaxWidth(320);
+        card.setPrefHeight(260);
+        card.setMaxHeight(260);
+        card.getStyleClass().add("lobby-card");
+
+        Label title = new Label("Reconnect");
+        title.getStyleClass().add("lobby-form-title");
+
+        Label infoLabel = new Label(
+                "Fill in game name, player name and color to reconnect a specific session.\n" +
+                        "Or leave all fields empty and click Reconnect to use the last saved session."
+        );
+        infoLabel.setWrapText(true);
+        infoLabel.setMaxWidth(250);
+        infoLabel.setMinHeight(Region.USE_PREF_SIZE);
+        infoLabel.setMaxHeight(45);
+        infoLabel.getStyleClass().add("reconnect-info-label");
+
+        card.getChildren().addAll(title, tfGameId, tfPlayerName, infoLabel, reconnectErrorLabel, reconnectBtn);
+        return card;
+    }
+
+    private TextField createStyledField(String placeholder) {
+        TextField tf = new TextField();
+        tf.setPromptText(placeholder);
+        tf.setPrefWidth(250);
+        tf.getStyleClass().add("lobby-textfield");
+        return tf;
+    }
+
+    private void setBackgroundImage() {
+        try {
+            Image bgImage = new Image(getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoLobby2.png"));
+            BackgroundSize backgroundSize = new BackgroundSize(BackgroundSize.AUTO, BackgroundSize.AUTO, false, false, true, true);
+            BackgroundImage backgroundImage = new BackgroundImage(bgImage, BackgroundRepeat.NO_REPEAT, BackgroundRepeat.NO_REPEAT, BackgroundPosition.CENTER, backgroundSize);
+            root.setBackground(new Background(backgroundImage));
+        } catch (Exception e) {
+            System.err.println("[DEBUG - View] Impossibile caricare lo sfondo: " + e.getMessage());
         }
-
-        System.out.println("Destroy JoinLobbyView " + this);
-
-        destroyed = true;
-
-        if (availableGamesSubscription != null) {
-            availableGamesSubscription.unsubscribe();
-            availableGamesSubscription = null;
-        }
-
-        listBox.getChildren().clear();
-        root.getChildren().clear();
-        root.setBackground(null);
     }
 
     @Override
     public Parent getRoot() {
         return root;
+    }
+
+    @Override
+    public void destroy() {
+        if (destroyed) return;
+        destroyed = true;
+
+        if (onDestroyAction != null) {
+            onDestroyAction.run();
+        }
+
+        listBox.getChildren().clear();
+        root.getChildren().clear();
+        root.setBackground(null);
     }
 }

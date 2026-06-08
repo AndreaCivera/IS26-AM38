@@ -4,15 +4,16 @@ import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.client.view.cli.CardRow;
 import it.polimi.ingsw.am38.client.view.cli.rendering.PlayerStats;
 import it.polimi.ingsw.am38.client.view.cli.rendering.PlayerStatsExtractor;
-import it.polimi.ingsw.am38.client.view.gui.CardView;
-import it.polimi.ingsw.am38.client.view.gui.GameView;
-import it.polimi.ingsw.am38.client.view.gui.GuiState;
 import it.polimi.ingsw.am38.client.view.gui.observablemodel.*;
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.model.card.CardId;
 import it.polimi.ingsw.am38.model.card.characters.CharacterType;
 import it.polimi.ingsw.am38.model.card.characters.Invention;
 import javafx.animation.*;
 import javafx.beans.binding.Bindings;
+import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.SimpleIntegerProperty;
+import javafx.beans.property.StringProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.ListChangeListener;
@@ -31,6 +32,13 @@ import javafx.util.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.function.BiConsumer;
+import java.util.function.IntConsumer;
+import java.util.function.Supplier;
+
+import it.polimi.ingsw.am38.client.view.gui.GameView;
+import it.polimi.ingsw.am38.client.view.gui.CardView;
+import it.polimi.ingsw.am38.client.view.gui.GuiState;
 
 public class BoardGameView implements GameView {
 
@@ -38,7 +46,6 @@ public class BoardGameView implements GameView {
 
     private final List<PlayerHandObservable> boundHands = new ArrayList<>();
     private final List<ScoringTableObservable> boundScoringTables = new ArrayList<>();
-
 
     private final StackPane root = new StackPane();
 
@@ -53,16 +60,41 @@ public class BoardGameView implements GameView {
 
     private final List<StackPane> biddingCellsUI = new ArrayList<>();
 
-    private final BoardGameController controller;
+    private final GameStateObservable gameState;
+    private final ObservableValue<GuiState> guiStateProperty;
+    private final StringProperty gameNameProperty;
+    private final IntegerProperty roundNumberProperty;
+
+
+
+    private Runnable onConfirm;
+    private Runnable onExitGame;
+    private IntConsumer onPositionSelected;
+    private BiConsumer<Integer, Integer> onSelectionLimitsDetected;
+    private BiConsumer<CardId, CardRow> onBuildingCardSelected;
+    private BiConsumer<CardId, CardRow> onCharacterCardSelected;
+
+    private Supplier<Boolean> hasSelectedCellSupplier = () -> false;
+    private Supplier<List<CardId>> selectedCardsSupplier = List::of;
+    private Supplier<Totem> myTotemSupplier = () -> null;
+    private IntegerProperty selectedPositionProperty;
+
 
     private VBox playersPanel;
     private StackPane playersWrapper;
 
     private final Random random = new Random();
 
-    public BoardGameView(BoardGameController controller) {
-
-        this.controller = controller;
+    public BoardGameView(
+            GameStateObservable gameState,
+            ObservableValue<GuiState> guiStateProperty,
+            StringProperty gameName,
+            IntegerProperty currentRound
+    ) {
+        this.gameState = gameState;
+        this.guiStateProperty = guiStateProperty;
+        this.gameNameProperty = gameName;
+        this.roundNumberProperty = currentRound;
 
         helpOverlay = createHelpOverlay();
         loadingOverlay = createLoadingOverlay();
@@ -70,26 +102,19 @@ public class BoardGameView implements GameView {
         BorderPane layout = setupLayout();
         bindView();
 
-
         root.setStyle("-fx-background-color: #000000;");
 
-
         root.getChildren().addAll(
-                //createParticles(),
                 layout,
                 helpOverlay,
                 loadingOverlay
         );
 
-
         layout.setPadding(new Insets(20));
-
 
         root.getStylesheets().add(getClass().getResource(
                 "/it/polimi/ingsw/am38/styles/BoardGameStyle.css"
         ).toExternalForm());
-
-
     }
 
 
@@ -122,9 +147,13 @@ public class BoardGameView implements GameView {
     private HBox createConfirmConteiner() {
 
         Button confirm = new Button("CONFERMA");
-        confirm.setOnAction(
-                event -> controller.handleConfirm()
-        );
+
+        confirm.setOnAction(event -> {
+            if (onConfirm != null) {
+                onConfirm.run();
+            }
+        });
+
         confirm.getStyleClass().add("confirmButton");
 
 
@@ -164,12 +193,13 @@ public class BoardGameView implements GameView {
     }
 
 
-    private HBox createLabelStateConteiner() {
+    private HBox createLabelStateContainer() {
         Label labelState = new Label();
 
         labelState.getStyleClass().add("labelState");
+
         labelState.textProperty().bind(Bindings.createStringBinding(() -> {
-            GuiState currentState = controller.getGuiPropertyState().get();
+            GuiState currentState = guiStateProperty.getValue();
 
             if (currentState == null) {
                 return "Nessuno stato";
@@ -182,7 +212,9 @@ public class BoardGameView implements GameView {
                 case CHOOSING_CARD -> "Scegli e conferma le carte";
                 default -> currentState.toString();
             };
-        }, controller.getGuiPropertyState()));
+        }, guiStateProperty));
+
+        cleanupActions.add(() -> labelState.textProperty().unbind());
 
         HBox labelContainer = new HBox();
         labelContainer.getStyleClass().add("labelContainer");
@@ -194,10 +226,31 @@ public class BoardGameView implements GameView {
 
     private HBox createHeader() {
 
-        Label title = new Label("Game : " + controller.getGameState().getGameName());
+        Label title = new Label();
         title.getStyleClass().add("title");
-        Label round = new Label("Round: " + controller.getCurrentRound());
+
+        title.textProperty().bind(
+                Bindings.concat("Game : ", gameNameProperty)
+        );
+
+        cleanupActions.add(() -> title.textProperty().unbind());
+
+        Label round = new Label();
         round.getStyleClass().add("round");
+
+        round.textProperty().bind(
+                Bindings.createStringBinding(() -> {
+                    int roundValue = roundNumberProperty.get();
+
+                    if (roundValue <= 0) {
+                        return "Round: -";
+                    }
+
+                    return "Round: " + roundValue;
+                }, roundNumberProperty)
+        );
+
+        cleanupActions.add(() -> round.textProperty().unbind());
 
         VBox box = new VBox(3, title, round);
         HBox header = new HBox(box);
@@ -210,7 +263,7 @@ public class BoardGameView implements GameView {
         VBox conteinerRows = createConteinerRows();
         conteinerRows.getStyleClass().add("conteinerRows");
         HBox confirmContainer = createConfirmConteiner();
-        HBox labelStateConteiner = createLabelStateConteiner();
+        HBox labelStateConteiner = createLabelStateContainer();
         VBox centerBorderPane = new VBox(10, conteinerRows, confirmContainer, labelStateConteiner);
         centerBorderPane.getStyleClass().add("centerBorderPane");
         return centerBorderPane;
@@ -260,7 +313,7 @@ public class BoardGameView implements GameView {
             panel.getChildren().subList(1, panel.getChildren().size()).clear();
         }
 
-        for (PlayerHandObservable p : controller.getGameState().getPlayerHands()) {
+        for (PlayerHandObservable p : gameState.getPlayerHands()) {
 
             VBox card = new VBox(8);
             card.setMaxWidth(Double.MAX_VALUE);
@@ -421,7 +474,7 @@ public class BoardGameView implements GameView {
         biddingTrail.getChildren().clear();
         biddingCellsUI.clear();
 
-        for (BiddingCellObservable cell : controller.getGameState()
+        for (BiddingCellObservable cell : gameState
                 .getBiddingTrail()
                 .getBiddingCells()) {
 
@@ -454,7 +507,6 @@ public class BoardGameView implements GameView {
         s.getChildren().addAll(back, front, totemLayer);
 
         Runnable refreshTotem = () -> {
-
             totemLayer.getChildren().clear();
 
             TotemObservable currentTotem = cell.getTotem();
@@ -468,14 +520,19 @@ public class BoardGameView implements GameView {
 
             totemLayer.getChildren().add(totemView);
 
-            if (currentTotem.compare(controller.getMyTotem())) {
-                controller.setMaxLowerCards(cell.getNumOfCardsFromBottomRow());
-                controller.setMaxUpperCards(cell.getNumOfCardsFromUpperRow());
+            Totem myTotem = myTotemSupplier.get();
+
+            if (myTotem != null && currentTotem.compare(myTotem)) {
+                if (onSelectionLimitsDetected != null) {
+                    onSelectionLimitsDetected.accept(
+                            cell.getNumOfCardsFromUpperRow(),
+                            cell.getNumOfCardsFromBottomRow()
+                    );
+                }
             }
         };
 
         refreshTotem.run();
-
 
         listenProperty(
                 cell.totemProperty(),
@@ -483,53 +540,60 @@ public class BoardGameView implements GameView {
         );
 
         s.setOnMouseClicked(e -> {
-
             if (cell.getTotem() != null) {
                 showWarning("Questa posizione è già occupata");
                 return;
             }
 
-            controller.setSelectedPosition(cell.getPosition());
-            controller.setMaxLowerCards(cell.getNumOfCardsFromBottomRow());
-            controller.setMaxUpperCards(cell.getNumOfCardsFromUpperRow());
+            if (onPositionSelected != null) {
+                onPositionSelected.accept(cell.getPosition());
+            }
+
+            if (onSelectionLimitsDetected != null) {
+                onSelectionLimitsDetected.accept(
+                        cell.getNumOfCardsFromUpperRow(),
+                        cell.getNumOfCardsFromBottomRow()
+                );
+            }
         });
 
         s.disableProperty().bind(
-                controller.getGuiPropertyState()
-                        .isNotEqualTo(GuiState.CHOOSING_POSITION)
+                Bindings.createBooleanBinding(
+                        () -> guiStateProperty.getValue() != GuiState.CHOOSING_POSITION,
+                        guiStateProperty
+                )
         );
 
         cleanupActions.add(() -> s.disableProperty().unbind());
 
-        s.styleProperty().bind(
-                Bindings.when(
-                                controller.selectedPositionProperty()
-                                        .isEqualTo(cell.getPosition())
-                        )
-                        .then("-fx-effect: dropshadow(three-pass-box, rgba(0,255,0,0.8), 15, 0.5, 0, 0);")
-                        .otherwise("")
-        );
+        if (selectedPositionProperty != null) {
 
-        cleanupActions.add(() -> s.styleProperty().unbind());
+            s.styleProperty().bind(
+                    Bindings.when(
+                                    Bindings.createBooleanBinding(
+                                            () -> selectedPositionProperty.getValue() != null
+                                                    && selectedPositionProperty.getValue() == cell.getPosition(),
+                                            selectedPositionProperty
+                                    )
+                            )
+                            .then("-fx-effect: dropshadow(three-pass-box, rgba(0,255,0,0.8), 15, 0.5, 0, 0);")
+                            .otherwise("")
+            );
+
+            cleanupActions.add(() -> s.styleProperty().unbind());
+        }
 
         addHoverAnimation(s);
 
         return s;
     }
 
-    StackPane s = new
 
-
-    StackPane();
-
-
-
-    // ✅ ROWS
     private void rebuildUpperRow() {
 
         upperRow.getChildren().clear();
 
-        var row = controller.getGameState()
+        var row = gameState
                 .getCardOnBoard()
                 .getUpperRow();
 
@@ -537,61 +601,81 @@ public class BoardGameView implements GameView {
 
         row.getBuildings().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
-            cardNode.setOnMouseClicked(event -> {
 
-                if (!controller.hasSelectedCell()) {
+            cardNode.setOnMouseClicked(event -> {
+                if (!hasSelectedCellSupplier.get()) {
                     showWarning("Seleziona prima una cella");
                     return;
                 }
-                controller.addChosenBuildingCard(c, CardRow.UPPER);
+
+                if (onBuildingCardSelected != null) {
+                    onBuildingCardSelected.accept(c, CardRow.UPPER);
+                }
 
                 refreshSelectionUI();
             });
+
             cardNode.disableProperty().bind(
-                    controller.getGuiPropertyState()
-                            .isNotEqualTo(GuiState.CHOOSING_CARD)
+                    Bindings.createBooleanBinding(
+                            () -> guiStateProperty.getValue() != GuiState.CHOOSING_CARD,
+                            guiStateProperty
+                    )
             );
+
+            cleanupActions.add(() -> cardNode.disableProperty().unbind());
 
             upperRow.getChildren().add(cardNode);
         });
 
-        // Aggiunta carte Character con evento click
         row.getCharacters().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
+
             cardNode.setOnMouseClicked(event -> {
-                if (!controller.hasSelectedCell()) {
+                if (!hasSelectedCellSupplier.get()) {
                     showWarning("Seleziona prima una cella");
                     return;
                 }
 
-                controller.addChosenCharacterCard(c, CardRow.UPPER);
+                if (onCharacterCardSelected != null) {
+                    onCharacterCardSelected.accept(c, CardRow.UPPER);
+                }
 
                 refreshSelectionUI();
             });
+
             cardNode.disableProperty().bind(
-                    controller.getGuiPropertyState()
-                            .isNotEqualTo(GuiState.CHOOSING_CARD)
+                    Bindings.createBooleanBinding(
+                            () -> guiStateProperty.getValue() != GuiState.CHOOSING_CARD,
+                            guiStateProperty
+                    )
             );
+
+            cleanupActions.add(() -> cardNode.disableProperty().unbind());
+
             upperRow.getChildren().add(cardNode);
         });
 
-        // Aggiunta carte Event con evento click
         row.getEvents().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
-            upperRow.getChildren().add(cardNode);
-            cardNode.disableProperty().bind(
-                    controller.getGuiPropertyState()
-                            .isNotEqualTo(GuiState.CHOOSING_CARD)
-            );
-        });
 
+            cardNode.disableProperty().bind(
+                    Bindings.createBooleanBinding(
+                            () -> guiStateProperty.getValue() != GuiState.CHOOSING_CARD,
+                            guiStateProperty
+                    )
+            );
+
+            cleanupActions.add(() -> cardNode.disableProperty().unbind());
+
+            upperRow.getChildren().add(cardNode);
+        });
     }
 
     private void rebuildBottomRow() {
 
         bottomRow.getChildren().clear();
 
-        var row = controller.getGameState()
+        var row = gameState
                 .getCardOnBoard()
                 .getBottomRow();
 
@@ -599,50 +683,73 @@ public class BoardGameView implements GameView {
 
         row.getBuildings().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
+
             cardNode.setOnMouseClicked(event -> {
-                if (!controller.hasSelectedCell()) {
+                if (!hasSelectedCellSupplier.get()) {
                     showWarning("Seleziona prima una cella");
                     return;
                 }
-                controller.addChosenBuildingCard(c, CardRow.LOWER);
+
+                if (onBuildingCardSelected != null) {
+                    onBuildingCardSelected.accept(c, CardRow.LOWER);
+                }
 
                 refreshSelectionUI();
             });
+
             cardNode.disableProperty().bind(
-                    controller.getGuiPropertyState()
-                            .isNotEqualTo(GuiState.CHOOSING_CARD)
+                    Bindings.createBooleanBinding(
+                            () -> guiStateProperty.getValue() != GuiState.CHOOSING_CARD,
+                            guiStateProperty
+                    )
             );
+
+            cleanupActions.add(() -> cardNode.disableProperty().unbind());
+
             bottomRow.getChildren().add(cardNode);
         });
 
-        // Aggiunta carte Character con evento click
         row.getCharacters().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
+
             cardNode.setOnMouseClicked(event -> {
-                // Inserisci qui la logica da eseguire al click
-                if (!controller.hasSelectedCell()) {
+                if (!hasSelectedCellSupplier.get()) {
                     showWarning("Seleziona prima una cella");
                     return;
                 }
-                controller.addChosenCharacterCard(c, CardRow.LOWER);
+
+                if (onCharacterCardSelected != null) {
+                    onCharacterCardSelected.accept(c, CardRow.LOWER);
+                }
 
                 refreshSelectionUI();
             });
+
             cardNode.disableProperty().bind(
-                    controller.getGuiPropertyState()
-                            .isNotEqualTo(GuiState.CHOOSING_CARD)
+                    Bindings.createBooleanBinding(
+                            () -> guiStateProperty.getValue() != GuiState.CHOOSING_CARD,
+                            guiStateProperty
+                    )
             );
+
+            cleanupActions.add(() -> cardNode.disableProperty().unbind());
+
             bottomRow.getChildren().add(cardNode);
         });
 
-        // Aggiunta carte Event con evento click
         row.getEvents().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
-            bottomRow.getChildren().add(cardNode);
+
             cardNode.disableProperty().bind(
-                    controller.getGuiPropertyState()
-                            .isNotEqualTo(GuiState.CHOOSING_CARD)
+                    Bindings.createBooleanBinding(
+                            () -> guiStateProperty.getValue() != GuiState.CHOOSING_CARD,
+                            guiStateProperty
+                    )
             );
+
+            cleanupActions.add(() -> cardNode.disableProperty().unbind());
+
+            bottomRow.getChildren().add(cardNode);
         });
     }
 
@@ -682,11 +789,12 @@ public class BoardGameView implements GameView {
         glow.setRadius(20);
         glow.setSpread(0.45);
 
-        if (controller.getMyTotem() != null){
-            if( controller.getMyTotem().getColor() == t.getColorType() ) {
+        Totem myTotem = myTotemSupplier.get();
+
+        if (myTotem != null) {
+            if (myTotem.getColor() == t.getColorType()) {
                 glow.setColor(Color.GREEN);
-            }
-            else {
+            } else {
                 glow.setColor(Color.DARKGREY);
             }
         }
@@ -702,7 +810,7 @@ public class BoardGameView implements GameView {
 
     private void bindView() {
 
-        GameStateObservable state = controller.getGameState();
+        GameStateObservable state = gameState;
 
         listenList(state.getPlayerHands(), change -> {
             rebuildPlayers(playersPanel);
@@ -932,7 +1040,6 @@ public class BoardGameView implements GameView {
 
         overlay.getChildren().add(container);
 
-        // ✅ chiusura robusta
         overlay.setOnMouseClicked(e -> overlay.setVisible(false));
         overlay.setVisible(false);
         overlay.setMouseTransparent(false); // ✅ AGGIUNGI QUESTO
@@ -960,11 +1067,11 @@ public class BoardGameView implements GameView {
 
         orderPathColumn.getChildren().clear();
 
-        int playerCount = controller.getGameState()
+        int playerCount = gameState
                 .getPlayerHands()
                 .size();
 
-        playerCount = Math.max(2, Math.min(playerCount, 5));
+        playerCount = Math.clamp(playerCount, 2, 5);
 
         ImageView cellImg = createOrderCellImage();
         double width = cellImg.getFitWidth();
@@ -984,7 +1091,7 @@ public class BoardGameView implements GameView {
 
         cell.getChildren().addAll(cellImg, totemLayer);
 
-        List<TotemObservable> order = controller.getGameState()
+        List<TotemObservable> order = gameState
                 .getOrderPath()
                 .getOrder();
 
@@ -1022,11 +1129,11 @@ public class BoardGameView implements GameView {
 
     private ImageView createOrderCellImage() {
 
-        int playerCount = controller.getGameState()
+        int playerCount = gameState
                 .getPlayerHands()
                 .size();
 
-        playerCount = Math.max(2, Math.min(playerCount, 5));
+        playerCount = Math.clamp(playerCount, 2, 5);
 
         String path = "/it/polimi/ingsw/am38/tokens/path_"
                 + playerCount + "player.png";
@@ -1086,7 +1193,6 @@ public class BoardGameView implements GameView {
 
         overlay.setMouseTransparent(false);
 
-        // ✅ Azioni
         yes.setOnAction(e -> {
             root.getChildren().remove(overlay);
             exitGame();
@@ -1094,7 +1200,6 @@ public class BoardGameView implements GameView {
 
         no.setOnAction(e -> root.getChildren().remove(overlay));
 
-        // ✅ aggiungi sopra tutto
         root.getChildren().add(overlay);
     }
 
@@ -1102,7 +1207,10 @@ public class BoardGameView implements GameView {
     private void exitGame() {
         loadingOverlay.setVisible(true);
         loadingOverlay.setMouseTransparent(false);
-        controller.handleExitGame();
+
+        if (onExitGame != null) {
+            onExitGame.run();
+        }
     }
 
 
@@ -1166,8 +1274,7 @@ public class BoardGameView implements GameView {
 
     private void refreshSelectionUI() {
 
-
-        List<CardId> selected = controller.getSelectedCards();
+        List<CardId> selected = selectedCardsSupplier.get();
 
         upperRow.getChildren().forEach(node -> {
             CardView card = (CardView) ((StackPane) node).getChildren().get(0);
@@ -1188,7 +1295,6 @@ public class BoardGameView implements GameView {
                 node.setStyle("");
             }
         });
-
     }
 
     private <T> void listenList(
@@ -1239,34 +1345,35 @@ public class BoardGameView implements GameView {
     private List<RelativePoint> getOrderPathPoints(int playerCount) {
         return switch (playerCount) {
             case 2 -> List.of(
-                    new RelativePoint(0.50, 0.28),
-                    new RelativePoint(0.50, 0.72)
+                    new RelativePoint(0.18, 0.17),
+                    new RelativePoint(0.85, 0.37)
             );
 
             case 3 -> List.of(
-                    new RelativePoint(0.50, 0.20),
-                    new RelativePoint(0.30, 0.50),
-                    new RelativePoint(0.50, 0.82)
+                    new RelativePoint(0.18, 0.13),
+                    new RelativePoint(0.85, 0.30),
+                    new RelativePoint(0.18, 0.47)
             );
 
             case 4 -> List.of(
-                    new RelativePoint(0.50, 0.16),
-                    new RelativePoint(0.28, 0.38),
-                    new RelativePoint(0.72, 0.62),
-                    new RelativePoint(0.50, 0.86)
+                    new RelativePoint(0.18, 0.10),
+                    new RelativePoint(0.85, 0.26),
+                    new RelativePoint(0.18, 0.43),
+                    new RelativePoint(0.85, 0.63)
             );
 
             case 5 -> List.of(
-                    new RelativePoint(0.50, 0.14),
-                    new RelativePoint(0.28, 0.30),
-                    new RelativePoint(0.72, 0.48),
-                    new RelativePoint(0.28, 0.68),
-                    new RelativePoint(0.50, 0.88)
+                    new RelativePoint(0.18, 0.03),
+                    new RelativePoint(0.85, 0.20),
+                    new RelativePoint(0.18, 0.37),
+                    new RelativePoint(0.85, 0.55),
+                    new RelativePoint(0.18, 0.71)
             );
 
             default -> List.of();
         };
     }
+
 
     private double getDisplayedHeight(ImageView view) {
         Image img = view.getImage();
@@ -1280,5 +1387,47 @@ public class BoardGameView implements GameView {
     @Override
     public Parent getRoot() {
         return root;
+    }
+
+
+    public void setOnConfirm(Runnable onConfirm) {
+        this.onConfirm = onConfirm;
+    }
+
+    public void setOnExitGame(Runnable onExitGame) {
+        this.onExitGame = onExitGame;
+    }
+
+    public void setOnPositionSelected(IntConsumer onPositionSelected) {
+        this.onPositionSelected = onPositionSelected;
+    }
+
+    public void setOnBuildingCardSelected(BiConsumer<CardId, CardRow> onBuildingCardSelected) {
+        this.onBuildingCardSelected = onBuildingCardSelected;
+    }
+
+    public void setOnSelectionLimitsDetected(BiConsumer<Integer, Integer> onSelectionLimitsDetected) {
+        this.onSelectionLimitsDetected = onSelectionLimitsDetected;
+    }
+
+    public void setOnCharacterCardSelected(BiConsumer<CardId, CardRow> onCharacterCardSelected) {
+        this.onCharacterCardSelected = onCharacterCardSelected;
+    }
+
+    public void setHasSelectedCellSupplier(Supplier<Boolean> hasSelectedCellSupplier) {
+        this.hasSelectedCellSupplier = hasSelectedCellSupplier;
+    }
+
+    public void setSelectedCardsSupplier(Supplier<List<CardId>> selectedCardsSupplier) {
+        this.selectedCardsSupplier = selectedCardsSupplier;
+    }
+
+    public void setMyTotemSupplier(Supplier<Totem> myTotemSupplier) {
+        this.myTotemSupplier = myTotemSupplier;
+    }
+
+    public void setSelectedPositionProperty(IntegerProperty selectedPositionProperty) {
+        this.selectedPositionProperty = selectedPositionProperty;
+        rebuildBiddingTrail();
     }
 }

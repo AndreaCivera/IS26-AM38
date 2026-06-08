@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.network.game;
+package it.polimi.ingsw.am38.network;
 
 import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
@@ -6,15 +6,15 @@ import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.*;
 import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
+import it.polimi.ingsw.am38.network.gamevent.event.*;
 import it.polimi.ingsw.am38.utlis.ConfigLoader;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.connection.ConnectionBroadcaster;
 import it.polimi.ingsw.am38.network.connection.PlayerSession;
 import it.polimi.ingsw.am38.network.connection.SessionManager;
 import it.polimi.ingsw.am38.network.connection.TimeoutManager;
-import it.polimi.ingsw.am38.network.game.gamevent.ClientActionApplier;
-import it.polimi.ingsw.am38.network.game.gamevent.IEventHandlerMethod;
-import it.polimi.ingsw.am38.network.game.gamevent.event.*;
+import it.polimi.ingsw.am38.network.gamevent.ClientActionApplier;
+import it.polimi.ingsw.am38.network.gamevent.IEventHandlerMethod;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.request.EventQueue;
 import it.polimi.ingsw.am38.network.request.IGameEventReceiver;
@@ -33,6 +33,19 @@ import java.math.BigInteger;
 import java.net.Socket;
 import java.util.*;
 
+/**
+ * Represents a single game lobby that accepts client events and runs the lobby/game loop.
+ *
+ * <p>A {@code LobbyGame} is Runnable and processes {@link GameEvent} instances produced
+ * by client handlers (socket/RMI). It maintains player sessions via {@link SessionManager},
+ * broadcasts updates through {@link ConnectionBroadcaster}, and pushes client events into an
+ * {@link EventQueue} for sequential processing. When all players are ready the lobby starts
+ * the actual game by creating a {@link GameConfiguration} and forwarding it to the
+ * {@link IGameEventReceiver} (controller).</p>
+ *
+ * <p>The class also handles reconnection flows and uses {@link TimeoutManager} to detect
+ * client timeouts during a started game.</p>
+ */
 public class LobbyGame implements Runnable {
 
     private SessionManager sessionManager;
@@ -48,6 +61,12 @@ public class LobbyGame implements Runnable {
 
     private Map<Class<? extends GameEvent>, IEventHandlerMethod<? extends GameEvent>> gameEventReceivers;
 
+    /**
+     * Constructs a LobbyGame for the given parameters and registers internal event handlers.
+     *
+     * @param gameParameters the parameters that identify this lobby (number of players, name)
+     * @param lobbyGameManager the manager that owns this lobby
+     */
     public LobbyGame(GameParameters gameParameters, LobbyGameManager lobbyGameManager) {
         this.lobbyGameManager = lobbyGameManager;
         this.sessionManager = new SessionManager();
@@ -59,6 +78,13 @@ public class LobbyGame implements Runnable {
         this.messageReceiver = new ClientActionApplier(connectionBroadcaster, sessionManager);
     }
 
+    /**
+     * Registers a handler for a specific GameEvent subtype.
+     *
+     * @param clazz the event class
+     * @param handler the handler to invoke for the event
+     * @param <E> the event type
+     */
     private <E extends GameEvent> void registerHandler(
             Class<E> clazz,
             IEventHandlerMethod<E> handler
@@ -66,6 +92,9 @@ public class LobbyGame implements Runnable {
         gameEventReceivers.put(clazz, handler);
     }
 
+    /**
+     * Initializes the map of supported game event receivers and their handlers.
+     */
     private void initGameEventReceiver() {
         gameEventReceivers.clear();
 
@@ -81,6 +110,13 @@ public class LobbyGame implements Runnable {
         registerHandler(PlayerReconnected.class, this::handleReconnection);
     }
 
+    /**
+     * Main loop: takes events from the internal {@link EventQueue} and dispatches them.
+     *
+     * <p>The loop exits if the thread is interrupted. I/O-related socket exceptions are
+     * handled by sending an error message back to the socket if possible. Unexpected
+     * exceptions destroy the lobby.</p>
+     */
     @Override
     public void run() {
         while (true) {
@@ -90,7 +126,20 @@ public class LobbyGame implements Runnable {
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 break;
-            } catch (SocketException e) {
+            }
+            catch (ConnectionException e) {
+                System.err.println("Connection error: " + e.getMessage());
+                break;
+            }
+            catch (RmiException e) {
+                Callback callback = e.getCallback();
+                try {
+                    callback.onError(new ConnectionException(e.getMessage(), e.getErrorType()));
+                } catch (Exception ex) {
+                    System.err.println("Error sending request to RMI client: " + ex.getMessage());
+                }
+            }
+            catch (SocketException e) {
                 Socket socket = e.getSocket();
                 try{
                     PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
@@ -106,10 +155,19 @@ public class LobbyGame implements Runnable {
         }
     }
 
+    /**
+     * Checks if the lobby has enough ready players to start the game.
+     *
+     * @return true if ready player count equals configured number of players
+     */
     private boolean readyToStartGame() {
         return sessionManager.readyToStartPlayers() == gameParameters.numberOfPlayers();
     }
 
+    /**
+     * Starts the actual game: builds a {@link GameConfiguration}, notifies the controller,
+     * starts the {@link TimeoutManager} and sets all sessions to IN_GAME.
+     */
     private void startGame() {
         List<Totem> players = sessionManager.getAllTotems();
 
@@ -138,6 +196,15 @@ public class LobbyGame implements Runnable {
         sessionManager.setAllInGame();
     }
 
+    /**
+     * Handles adding a socket-connected player to the lobby.
+     *
+     * <p>Validates lobby capacity and uniqueness of name/color, creates a {@link PlayerSession}
+     * that wraps a {@link TCPConnection}, registers it in {@link SessionManager} and notifies
+     * connected clients about the new player.</p>
+     *
+     * @param addSocketPlayer event describing the player to add
+     */
     private void addPlayer(AddSocketPlayer addSocketPlayer) {
         ColorType colorType = addSocketPlayer.getColor();
         String playerName  = addSocketPlayer.getPlayerName();
@@ -169,6 +236,14 @@ public class LobbyGame implements Runnable {
         connectionBroadcaster.updateNewPlayer(totem);
     }
 
+    /**
+     * Handles adding an RMI-connected player to the lobby.
+     *
+     * <p>Similar validation is performed as for socket players. On success the player's
+     * session is created with a {@link RMIConnection}.</p>
+     *
+     * @param addRmiPlayer event describing the RMI player to add
+     */
     private void addPlayer(AddRmiPlayer addRmiPlayer) {
         ColorType colorType = addRmiPlayer.getColor();
         String playerName = addRmiPlayer.getPlayerName();
@@ -208,6 +283,11 @@ public class LobbyGame implements Runnable {
         }
     }
 
+    /**
+     * Marks a player's session as alive when a ping is received.
+     *
+     * @param ping the ping event
+     */
     private void playerConnectionAlive(PingEvent ping) {
         Totem totem = ping.getTotem();
         PlayerSession session = sessionManager.getPlayerSession(totem);
@@ -218,6 +298,12 @@ public class LobbyGame implements Runnable {
 
     }
 
+    /**
+     * Handles a connect request for a socket client by validating capacity and returning the lobby info.
+     *
+     * @param e the connect socket player event
+     * @throws ConnectionException on capacity or validation errors
+     */
     private void connectLobby(ConnectSocketPlayer e) throws ConnectionException {
         if (sessionManager.size() >= gameParameters.numberOfPlayers()) {
             throw new SocketException("Lobby full", e.getSocketClientHandler().getSocket(),
@@ -226,6 +312,12 @@ public class LobbyGame implements Runnable {
         e.getSocketClientHandler().acceptLobby(this);
     }
 
+    /**
+     * Handles a connect request for an RMI client by validating capacity and returning the lobby info.
+     *
+     * @param e the connect RMI player event
+     * @throws ConnectionException on capacity or validation errors
+     */
     private void connectLobby(ConnectRmiPlayer e) throws ConnectionException {
         if (sessionManager.size() >= gameParameters.numberOfPlayers()) {
             throw new RmiException("Lobby full", e.getHandler().getCallback(),
@@ -234,6 +326,11 @@ public class LobbyGame implements Runnable {
         e.getHandler().acceptLobby(this);
     }
 
+    /**
+     * Sets a player as ready and triggers the startGame flow if all players are ready.
+     *
+     * @param e the ReadyToPlay event containing the player's totem
+     */
     private void setPlayerReady(ReadyToPlay e) {
         Totem totem = e.getTotem();
         sessionManager.setPlayerState(totem, PlayerState.READY_TO_PLAY);
@@ -249,22 +346,51 @@ public class LobbyGame implements Runnable {
         }
     }
 
+    /**
+     * Forwards a SetPosition event to the message receiver/controller.
+     *
+     * @param e the event containing the position change
+     */
     private void handleSetPosition(SetPosition e) {
         messageReceiver.handle(e);
     }
 
+    /**
+     * Forwards a ChooseCard event to the message receiver/controller.
+     *
+     * @param e the choose-card event
+     */
     private void handleChooseCard(ChooseCard e) {
         messageReceiver.handle(e);
     }
 
+    /**
+     * Handles player disconnection by forwarding the event to the controller.
+     *
+     * @param playerDisconnected the disconnection event
+     */
     private void handleDisconnection(PlayerDisconnected playerDisconnected) {
-       messageReceiver.handle(playerDisconnected);
+        messageReceiver.handle(playerDisconnected);
     }
 
+    /**
+     * Handles a reconnection event by forwarding it to the controller.
+     *
+     * @param playerReconnected the reconnection event
+     */
     private void handleReconnection(PlayerReconnected playerReconnected) {
         messageReceiver.handle(playerReconnected);
     }
 
+    /**
+     * Dispatches the given GameEvent to its registered handler.
+     *
+     * @param event the event to dispatch
+     * @throws ConnectionException if a connection-related validation fails
+     * @throws GameException if a game logic error occurs
+     * @throws SocketException if a socket-related error occurs
+     * @throws RmiException if an RMI-related error occurs
+     */
     private void dispatch(GameEvent event)
             throws ConnectionException, GameException, SocketException, RmiException {
 
@@ -290,10 +416,20 @@ public class LobbyGame implements Runnable {
         handler.handle((E) event);
     }
 
+    /**
+     * Adds a game event to the internal processing queue.
+     *
+     * @param gameEvent the event to enqueue
+     */
     public void addGameEvent(GameEvent gameEvent) {
         eventQueue.enqueue(gameEvent);
     }
 
+    /**
+     * Ends the current game and resets lobby state structures to allow reuse.
+     *
+     * <p>This method resets the internal EventQueue and SessionManager.</p>
+     */
     public synchronized void endGame() {
         if (gameStarted) {
             gameStarted = false;
@@ -302,6 +438,17 @@ public class LobbyGame implements Runnable {
         }
     }
 
+    /**
+     * Handles a player disconnection (triggered externally).
+     *
+     * <p>If the game is started the session is marked disconnected and a PlayerDisconnected event
+     * is enqueued. If the game has not started the player is removed from the session manager
+     * and other clients are notified that the player left the lobby.</p>
+     *
+     * <p>If no sessions remain the lobby is destroyed.</p>
+     *
+     * @param totem the disconnected player's totem
+     */
     public void onPlayerDisconnected(Totem totem){
         if (gameStarted) {
             sessionManager.makePlayerDisconnected(totem);
@@ -317,6 +464,10 @@ public class LobbyGame implements Runnable {
     }
 
 
+    /**
+     * Destroys this lobby: logs the removal, interrupts the running thread and
+     * stops the timeout manager if present, then requests removal from the manager.
+     */
     private void destroyLobby() {
         System.out.println("[LOBBY] Destroying lobby: " + gameParameters.gameName());
 
@@ -329,6 +480,15 @@ public class LobbyGame implements Runnable {
         lobbyGameManager.removeLobby(gameParameters);
     }
 
+    /**
+     * Handles the reconnection flow for a player by updating the underlying PlayerSession
+     * with a new {@link IConnection}, updating reconnection flags and enqueuing a
+     * {@link PlayerReconnected} event when required.
+     *
+     * @param totem the player's totem used to identify the session
+     * @param newConnection the new connection to associate with the session
+     * @throws ConnectionException if the reconnection cannot be performed (player not found or already connected)
+     */
     public void onPlayerReconnected(Totem totem, IConnection newConnection) throws ConnectionException {
         PlayerSession session = sessionManager.getPlayerSession(totem);
 
@@ -372,5 +532,10 @@ public class LobbyGame implements Runnable {
         newConnection.updatePlayerWaitingForReconnecting();
     }
 
+    /**
+     * Returns the current list of players and their lobby states.
+     *
+     * @return a snapshot list of {@link PlayerInLobbyDTO} representing players in the lobby
+     */
     public List<PlayerInLobbyDTO> getPlayers(){return sessionManager.getPlayerStateMap(); }
 }
