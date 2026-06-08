@@ -15,6 +15,8 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextAlignment;
 import javafx.util.Duration;
 
 import java.util.ArrayList;
@@ -41,10 +43,14 @@ public class FormMenuView implements GameView {
     private Runnable btnResultsAction;
     private Runnable btnBackAction;
 
+    private final StackPane overlay;
+    private Runnable erroreAction;
 
     public FormMenuView() {
 
         root = new StackPane();
+        this.overlay = new StackPane();
+        this.overlay.setVisible(false);
 
         loadPrimitiveFont();
 
@@ -59,12 +65,12 @@ public class FormMenuView implements GameView {
         cleanupActions.add(() -> background.fitHeightProperty().unbind());
 
         // Overlay scuro (Stile spostato completamente nel CSS!)
-        Region overlay = new Region();
-        overlay.getStyleClass().add("dark-overlay");
-        overlay.prefWidthProperty().bind(root.widthProperty());
-        overlay.prefHeightProperty().bind(root.heightProperty());
-        cleanupActions.add(() -> overlay.prefWidthProperty().unbind());
-        cleanupActions.add(() -> overlay.prefHeightProperty().unbind());
+        Region darkBackgroundOverlay = new Region();
+        darkBackgroundOverlay.getStyleClass().add("dark-overlay");
+        darkBackgroundOverlay.prefWidthProperty().bind(root.widthProperty());
+        darkBackgroundOverlay.prefHeightProperty().bind(root.heightProperty());
+        cleanupActions.add(() -> darkBackgroundOverlay.prefWidthProperty().unbind());
+        cleanupActions.add(() -> darkBackgroundOverlay.prefHeightProperty().unbind());
 
         // Particelle (Totem)
         Pane particlesLayer = createFloatingTotems();
@@ -86,17 +92,85 @@ public class FormMenuView implements GameView {
         Button btnBack = createImageButton("BACK");
         btnBack.setOnAction(e-> btnBackAction.run());
 
-        menuBox.getChildren().addAll( btnJoin, btnResults, btnBack);
+        Button errorButton = createImageButton("ERROR");
+        errorButton.setOnAction(e-> erroreAction.run());
+
+        menuBox.getChildren().addAll( btnJoin, btnResults, errorButton, btnBack);
 
         // Composizione Scena
         setBackgroundImage();
-        root.getChildren().addAll(/*background, overlay,*/ particlesLayer, menuBox);
+        root.getChildren().addAll(particlesLayer,/* darkBackgroundOverlay,*/ menuBox, this.overlay);
 
         root.getStylesheets().add(getClass().getResource(
                 "/it/polimi/ingsw/am38/styles/FormMenuStyle.css"
         ).toExternalForm());
 
         playIntro(menuBox);
+    }
+
+
+    public void showOverlay(String title, String message, long timestamp) {
+        // Ci assicuriamo che l'interfaccia venga aggiornata sul thread di JavaFX
+        Platform.runLater(() -> {
+            // Puliamo l'overlay da eventuali residui precedenti
+            overlay.getChildren().clear();
+
+            // 1. Sfondo scuro semi-trasparente leggermente più morbido per un effetto cinema
+            overlay.setStyle("-fx-background-color: rgba(0, 0, 0, 0.7);");
+
+            // 2. Box centrale che conterrà il messaggio e il bottone
+            VBox dialogBox = new VBox(22); // Spaziatura interna leggermente ridotta per equilibrare i pesi visivi
+            dialogBox.setAlignment(Pos.CENTER);
+            dialogBox.setPadding(new Insets(30));
+            dialogBox.setMaxSize(450, 260); // Adattato leggermente per accomodare i testi in sicurezza
+
+            // Stile del box centrale: colore più profondo, bordo più sottile ed elegante + ombra morbida (dropshadow)
+            dialogBox.setStyle(
+                    "-fx-background-color: #212121; " + // Grigio scuro moderno e profondo
+                            "-fx-background-radius: 16; " +
+                            "-fx-border-color: #ff4d4d; " +    // Rosso vibrante ma non saturo per gli errori
+                            "-fx-border-radius: 16; " +
+                            "-fx-border-width: 1.5; " +         // Bordo più sottile per un look più "clean"
+                            "-fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.5), 15, 0, 0, 6);" // Effetto profondità
+            );
+
+            // 3. Creazione e stilizzazione dei testi (Gerarchia Visiva)
+            Text titleOverlay = new Text(title);
+            titleOverlay.setFont(Font.font("Segoe UI", FontWeight.BOLD, 22));
+            titleOverlay.setFill(Color.valueOf("#ff4d4d")); // Colore coordinato al bordo per risaltare subito
+
+            // Testo del messaggio
+            Text txtMessaggio = new javafx.scene.text.Text(message);
+            txtMessaggio.setFill(Color.valueOf("#e0e0e0")); // Bianco sporco, molto più leggibile e meno stancante del bianco puro
+            txtMessaggio.setFont(Font.font("Segoe UI", FontWeight.NORMAL, 16)); // Rimosso il bold per staccare dal titolo
+            txtMessaggio.setWrappingWidth(390); // Ottimizzato per i margini interni
+            txtMessaggio.setTextAlignment(TextAlignment.CENTER);
+
+            // Testo del timestamp (visto come dato secondario)
+            Text timeOverlay = new Text("Timestamp: " + String.valueOf(timestamp));
+            timeOverlay.setFont(Font.font("Segoe UI", FontWeight.NORMAL, 13));
+            timeOverlay.setFill(Color.valueOf("#888888")); // Grigio neutro per non distrarre dal messaggio principale
+
+            // 4. Bottone OK per chiudere
+            Button okBtn = new Button("OK");
+
+            // L'azione del bottone nasconde l'overlay e libera la visuale della root
+            okBtn.setOnAction(e -> {
+                overlay.setVisible(false);
+                overlay.getChildren().clear(); // Svuota per liberare memoria
+            });
+
+            // Assembliamo il tutto
+            dialogBox.getChildren().addAll(titleOverlay, txtMessaggio, timeOverlay, okBtn);
+            overlay.getChildren().add(dialogBox);
+
+            // Rendiamo finalmente visibile l'overlay
+            overlay.setVisible(true);
+        });
+    }
+
+    public void setErroreAction(Runnable erroreAction) {
+        this.erroreAction = erroreAction;
     }
 
     private void setBackgroundImage() {

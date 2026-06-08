@@ -154,13 +154,19 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
+    // quando un altro joina
     @Override
     public void onNewPlayerConnected(VirtualTotem totem) {
+
+        System.out.println("entro onNewPlayerConnected");
 
         runFx(() -> {
             if (guiRouter.getCurrentScreen() == Screen.BOARD_GAME) {
                 return;
             }
+
+            guiModelContext.updatePlayerState(totem, PlayerState.WAITING_FOR_PLAY);
+
             System.out.println(totem.getPlayerName() + " joined lobby");
         });
     }
@@ -194,9 +200,14 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
+
+    //quando entro in joinLobby
     @Override
     public void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
+
         runFx(() -> {
+            System.out.println("entro in onShowPlayerInLobby");
+
             guiModelContext.setLobbyPlayersState(playerInLobby);
             if (guiRouter.getCurrentScreen() == null ||
                     guiRouter.getCurrentScreen() != Screen.LOBBY_DETAILS) {
@@ -404,11 +415,16 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
+    // quando da gui clicco su ready
     @Override
     public void onNewPlayerState(PlayerState playerState, VirtualTotem totem) {
 
+
+
+
         runFx(() -> {
             guiModelContext.updatePlayerState(totem, playerState);
+            System.out.println("entro onNewPlayerState");
 
             if (guiModelContext.isMyTotem(totem)) {
                 guiModelContext.setReady(playerState == PlayerState.READY_TO_PLAY);

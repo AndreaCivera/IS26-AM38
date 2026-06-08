@@ -3,11 +3,15 @@ package it.polimi.ingsw.am38.client.view.gui.lobbydetails;
 import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.client.view.gui.GuiContext;
+import it.polimi.ingsw.am38.client.view.gui.GuiNotificationContext;
 import it.polimi.ingsw.am38.client.view.gui.GuiRouter;
 import it.polimi.ingsw.am38.client.view.gui.GuiState;
+import it.polimi.ingsw.am38.client.view.gui.observableNotification.Notification;
 import it.polimi.ingsw.am38.network.message.PlayerState;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.MapChangeListener;
+import javafx.util.Subscription;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,9 +25,14 @@ public class LobbyDetailsController {
 
     private final List<Runnable> cleanupActions = new ArrayList<>();
 
-    public LobbyDetailsController(GuiRouter router, IConnectionToServer server, GuiContext context, LobbyDetailsView view) {
+    private final GuiNotificationContext guiNotificationContext;
+
+
+    public LobbyDetailsController(GuiRouter router, IConnectionToServer server, GuiContext context, GuiNotificationContext guiNotificationContext, LobbyDetailsView view) {
+
         this.router = router;
         this.context = context;
+        this.guiNotificationContext = guiNotificationContext;
         this.server = server;
         this.view = view;
 
@@ -31,6 +40,20 @@ public class LobbyDetailsController {
     }
 
     private void initialize() {
+
+        ObjectProperty<Notification> currentNotification = guiNotificationContext.getCurrentNotification();
+
+        Subscription notification = currentNotification.subscribe(
+                (old, newE) -> view.showOverlay(newE.getTitle(), newE.getMessage(), newE.getTimestamp())
+        );
+
+        view.setErroreAction(this::handleErroreAction);
+
+
+
+
+
+
         // --- 1. SETUP BINDINGS (Passati incapsulati alla View) ---
         view.setupButtonBindings(
                 context.getGuiStateProperty().isEqualTo(GuiState.WAITING_FOR_SERVER),
@@ -104,4 +127,12 @@ public class LobbyDetailsController {
         }
         cleanupActions.clear();
     }
+
+
+
+    public void handleErroreAction(){
+        guiNotificationContext.triggerNotification("INFOBOX", "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software including versions of Lorem Ipsum.");
+    }
+
+
 }

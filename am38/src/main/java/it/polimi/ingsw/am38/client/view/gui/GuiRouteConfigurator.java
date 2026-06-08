@@ -55,37 +55,37 @@ public class GuiRouteConfigurator {
 
         router.registerRoute(Screen.MAIN_MENU, routerRef -> {
             MainMenuView view = new MainMenuView();
-            new MainMenuController(routerRef, view);
+            new MainMenuController(routerRef, view, guiNotificationContext);
             return view;
         });
 
         router.registerRoute(Screen.FORM_MENU, routerRef -> {
             FormMenuView view = new FormMenuView();
-            new FormMenuController(routerRef, view);
+            new FormMenuController(routerRef, view, guiNotificationContext);
             return view;
         });
 
         router.registerRoute(Screen.CREDITS, routerRef -> {
             CreditsView view = new CreditsView();
-            new CreditsController(routerRef, view);
+            new CreditsController(routerRef, guiNotificationContext, view);
             return view;
         });
 
         router.registerRoute(Screen.JOIN_LOBBY, routerRef ->{
             JoinLobbyView view = new JoinLobbyView();
-            new JoinLobbyController(routerRef, connectionToServer, guiModelContext, view);
+            new JoinLobbyController(routerRef, connectionToServer, guiModelContext, guiNotificationContext, view);
             return view;
         });
 
         router.registerRoute(Screen.SCOREBOARD, routerRef ->{
             GameResultsView view = new GameResultsView();
-            new GameResultsController(router, connectionToServer, guiModelContext, view);
+            new GameResultsController(router, connectionToServer, guiModelContext, guiNotificationContext, view);
             return view;
         });
 
         router.registerRoute(Screen.LOBBY_DETAILS, routerRef ->{
             LobbyDetailsView view = new LobbyDetailsView();
-            new LobbyDetailsController(routerRef, connectionToServer, guiModelContext, view);
+            new LobbyDetailsController(routerRef, connectionToServer, guiModelContext, guiNotificationContext, view);
             return view;
         });
 
