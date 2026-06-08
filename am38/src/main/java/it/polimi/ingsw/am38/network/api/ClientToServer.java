@@ -34,5 +34,5 @@ public interface ClientToServer extends Remote {
 
     void quitFromGame() throws ConnectionException,RemoteException;
 
-    void handleDBScoring(Integer numOfPlayer) throws ConnectionException, RemoteException;
+    void handleDBScoring(Integer numOfPlayer, Callback callback) throws ConnectionException, RemoteException;
 }

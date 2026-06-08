@@ -191,7 +191,7 @@ public class RMIConnectionHandler implements IConnectionToServer {
     public void showLeaderBoard(Integer numOfPlayer){
         try {
             safeRun(() -> {
-                server.handleDBScoring(numOfPlayer);
+                server.handleDBScoring(numOfPlayer, clientCallback);
                 return null;
             });
         } catch (Exception e) {

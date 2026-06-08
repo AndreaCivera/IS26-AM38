@@ -18,16 +18,6 @@ import java.rmi.RemoteException;
 import java.sql.Connection;
 import java.util.List;
 
-/**
- * RMI-based client handler that implements {@link ClientToServer}.
- *
- * <p>This class adapts RMI client calls into lobby/game events and manages the
- * server-side representation of a connected RMI client (their assigned {@link Totem},
- * active {@link LobbyGame}, and {@link Callback} reference).</p>
- *
- * <p>It contains safety wrappers around callback invocations to handle {@link RemoteException}
- * and to transform client actions into internal events processed by the {@link LobbyGame}.</p>
- */
 public class RmiClientHandler implements ClientToServer {
 
     private final LobbyGameManager lobbyGameManager;
@@ -50,9 +40,10 @@ public class RmiClientHandler implements ClientToServer {
         this.callback = null;
     }
 
-    /**
-     * Functional interface for safe callback invocation that may throw {@link RemoteException}.
-     */
+    // =========================
+    // SAFE CALLBACK UTILS
+    // =========================
+
     @FunctionalInterface
     private interface CallbackCall {
         void call() throws RemoteException;
@@ -102,15 +93,6 @@ public class RmiClientHandler implements ClientToServer {
         return lobbyGameManager.getAllGamesAsList();
     }
 
-    /**
-     * Selects a lobby by name and registers the provided callback for asynchronous responses.
-     *
-     * <p>If the client is already connected (has a totem) a {@link ConnectionException} is thrown.</p>
-     *
-     * @param gameName the lobby game name to join
-     * @param callback the RMI callback object for server->client notifications
-     * @throws ConnectionException if the client is already connected or the lobby is not found
-     */
     @Override
     public void selectLobbyGame(String gameName, Callback callback)
             throws ConnectionException {
@@ -273,6 +255,13 @@ public class RmiClientHandler implements ClientToServer {
 
         RMIConnection newConnection = new RMIConnection(currentCallback);
 
+        /*
+         * La LobbyGame:
+         * - sostituisce la vecchia connessione RMI
+         * - mette disconnected = false
+         * - mette reconnectionPending = true
+         * - NON riattiva subito il player nei broadcast
+         */
         lobby.onPlayerReconnected(totem, newConnection);
 
         synchronized (lock) {
@@ -393,13 +382,13 @@ public class RmiClientHandler implements ClientToServer {
      *
      * @param numOfPlayer number of top players to return
      */
-    public void handleDBScoring(Integer numOfPlayer){
+    public void handleDBScoring(Integer numOfPlayer, Callback callbackDB){
         GameResultDAO gameResultDAO;
         try{
             Connection connection = DBManager.getInstance().getConnection();
             gameResultDAO = new GameResultDAO(connection);
             List<GameResultEntry> gameResultEntries = gameResultDAO.getLeaderboard(numOfPlayer);
-            safeCallback(() -> callback.onScoringDatabase(gameResultEntries));
+            safeCallback(() -> callbackDB.onScoringDatabase(gameResultEntries));
         } catch (Exception e) {
             handleConnectionError(new ConnectionException("DB connection failed", ConnectionErrorType.DB_CONNECTION_FAILURE));
         }
