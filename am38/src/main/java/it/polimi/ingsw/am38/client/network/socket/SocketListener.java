@@ -13,16 +13,17 @@ public class SocketListener implements Runnable {
 
     private final BufferedReader in;
     private final MessageServerQueue handler;
+    private final SocketConnectionHandler connectionHandler;
 
     private static final ObjectMapper objectMapper = new ObjectMapper()
             .registerModule(new JavaTimeModule())
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
 
-    public SocketListener(BufferedReader in,
-                          MessageServerQueue handler) {
+    public SocketListener(BufferedReader in, MessageServerQueue handler, SocketConnectionHandler connectionHandler) {
         this.in = in;
         this.handler = handler;
+        this.connectionHandler = connectionHandler;
     }
 
     @Override
@@ -42,16 +43,19 @@ public class SocketListener implements Runnable {
             }
 
             System.out.println("[INFO] Server disconnected");
+            connectionHandler.close();
 
         } catch (java.net.SocketException e) {
             if ("Socket closed".equals(e.getMessage())) {
                 System.out.println("[INFO] Connection closed");
             } else {
                 System.out.println("[ERROR] Socket problem: " + e.getMessage());
+                connectionHandler.close();
             }
         } catch (Exception e) {
             System.out.println("[ERROR] Unexpected error: " + e.getMessage());
             e.printStackTrace();
+            connectionHandler.close();
         } finally {
             try {
                 in.close();

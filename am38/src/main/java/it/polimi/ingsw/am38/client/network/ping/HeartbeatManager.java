@@ -69,7 +69,6 @@ public class HeartbeatManager {
      * already running has no effect.</p>
      */
     public synchronized void start() {
-
         if (running.get()) {
             return;
         }
@@ -87,6 +86,10 @@ public class HeartbeatManager {
         running.set(true);
 
         heartbeatTask = scheduler.scheduleWithFixedDelay(() -> {
+            if (!running.get()) {
+                return;
+            }
+
             try {
                 long now = System.currentTimeMillis();
 
@@ -97,8 +100,10 @@ public class HeartbeatManager {
                 }
 
             } catch (Exception e) {
-                System.err.println("Errore durante heartbeat: " + e.getMessage());
-                onConnectionLost();
+                if (running.get()) {
+                    System.err.println("Error during heartbeat: " + e.getMessage());
+                    onConnectionLost();
+                }
             }
         }, 0, timeoutMillis, TimeUnit.MILLISECONDS);
     }
@@ -110,11 +115,12 @@ public class HeartbeatManager {
      * shut down the scheduler. It is safe to call multiple times.</p>
      */
     public synchronized void stop() {
-
-        running.set(false);
+        if (!running.getAndSet(false)) {
+            return;
+        }
 
         if (heartbeatTask != null) {
-            heartbeatTask.cancel(false);
+            heartbeatTask.cancel(true);
             heartbeatTask = null;
         }
 
@@ -157,7 +163,7 @@ public class HeartbeatManager {
             return;
         }
 
-        System.err.println("Connessione persa con il server!");
+        System.err.println("Connection lost with the server!");
 
         try {
             view.onSocketConnectionError();

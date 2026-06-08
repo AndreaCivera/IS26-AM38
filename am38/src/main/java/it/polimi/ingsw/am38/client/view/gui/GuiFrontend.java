@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.client.view.gui;
 
+import it.polimi.ingsw.am38.ClientApplication;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualBiddingCell;

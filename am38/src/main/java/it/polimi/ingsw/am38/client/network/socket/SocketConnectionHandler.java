@@ -19,32 +19,79 @@ import java.util.List;
 
 
 public class SocketConnectionHandler implements IConnectionToServer {
+    private final Socket socket;
     private final BufferedWriter out;
     private final BufferedReader in;
+    private final Thread listenerThread;
+
+    private final Object lock = new Object();
+    private volatile boolean closed = false;
 
     public SocketConnectionHandler(Socket socket, MessageServerQueue handler) {
         try {
-            this.out = new BufferedWriter( new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
-            this.in = new BufferedReader( new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
-            Thread listener = new Thread(new SocketListener(in, handler));
-            listener.start();
+            this.socket = socket;
+            this.out = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
+            this.in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+            this.listenerThread = new Thread(new SocketListener(in, handler, this), "SocketListener");
+            this.listenerThread.setDaemon(true);
+            this.listenerThread.start();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
 
-    private synchronized void send(ClientMessage message) {
-        try {
-            String json = ClientRequestMapper.convertClientRequest(message);
-            out.write(json);
-            out.newLine();
-            out.flush();
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException("Errore invio messaggio Socket", e);
+    private void send(ClientMessage message) {
+        synchronized (lock) {
+            if (closed || socket.isClosed()) {
+                throw new RuntimeException("Connection already closed");
+            }
+
+            try {
+                String json = ClientRequestMapper.convertClientRequest(message);
+                out.write(json);
+                out.newLine();
+                out.flush();
+            } catch (IOException e) {
+                closed = true;
+                throw new RuntimeException("Socket message sending error", e);
+            } catch (Exception e) {
+                throw new RuntimeException("Socket message sending error", e);
+            }
         }
     }
 
+    public void close() {
+        synchronized (lock) {
+            if (closed) {
+                return;
+            }
+            closed = true;
+
+            try {
+                if (listenerThread != null && listenerThread.isAlive()) {
+                    listenerThread.interrupt();
+                }
+            } catch (Exception ignored) {}
+
+            try {
+                if (out != null) {
+                    out.close();
+                }
+            } catch (IOException ignored) {}
+
+            try {
+                if (in != null) {
+                    in.close();
+                }
+            } catch (IOException ignored) {}
+
+            try {
+                if (socket != null && !socket.isClosed()) {
+                    socket.close();
+                }
+            } catch (IOException ignored) {}
+        }
+    }
 
     @Override
     public void showGames() {
@@ -101,14 +148,18 @@ public class SocketConnectionHandler implements IConnectionToServer {
     }
 
     @Override
-    public void disconnectFromPlay(){
-        send(new QuitFromGameMessage());
+    public void disconnectFromPlay() {
+        if (closed || socket.isClosed()) {
+            return;
+        }
+        try {
+            send(new QuitFromGameMessage());
+        } catch (RuntimeException ignored) {}
     }
 
     @Override
     public void showLeaderBoard(Integer numOfPlayer){
         send(new DBScoringMessage(numOfPlayer));
     }
-
 }
 
