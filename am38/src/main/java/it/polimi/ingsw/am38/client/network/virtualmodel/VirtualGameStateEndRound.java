@@ -7,13 +7,45 @@ import it.polimi.ingsw.am38.model.card.CardId;
 import java.util.*;
 import java.util.stream.Stream;
 
+/**
+ * Represents the virtual game state data received at the end of a round.
+ * <p>
+ * This class stores the new upper and bottom card rows, computes the current
+ * era from the new cards, and exposes updated food and prestige points for
+ * each player.
+ */
 public class VirtualGameStateEndRound {
 
+    /**
+     * Card identifiers of the new upper row.
+     */
     private final List<CardId> newUpperRow;
+
+    /**
+     * Card identifiers of the new bottom row.
+     */
     private final List<CardId> newBottomRow;
+
+    /**
+     * Current era computed from the cards currently present in the new rows.
+     */
     private final OptionalInt currentEra;
+
+    /**
+     * Updated player point values received at the end of the round.
+     */
     private final List<PlayerPointDTO> playerPointDTOS;
 
+    /**
+     * Creates a new virtual end-round game state.
+     * <p>
+     * The received card DTOs are converted into card identifiers, and the
+     * current era is computed as the maximum era among all cards in the new rows.
+     *
+     * @param newUpperRowDTO the card DTOs of the new upper row
+     * @param newBottomRowDTO the card DTOs of the new bottom row
+     * @param playerPointDTOS the updated player point values
+     */
     public VirtualGameStateEndRound(
             List<CardDTO> newUpperRowDTO,
             List<CardDTO> newBottomRowDTO,
@@ -34,10 +66,20 @@ public class VirtualGameStateEndRound {
         this.playerPointDTOS = playerPointDTOS;
     }
 
+    /**
+     * Returns the current era computed from the new card rows.
+     *
+     * @return the current era, or an empty value if no cards are available
+     */
     public OptionalInt getCurrentEra() {
         return currentEra;
     }
 
+    /**
+     * Returns the updated food points for each player.
+     *
+     * @return a map associating each virtual totem with its new food points
+     */
     public Map<VirtualTotem, Integer> getNewFoodPoints() {
         Map<VirtualTotem, Integer> newFoodPoints = new HashMap<>();
 
@@ -51,6 +93,11 @@ public class VirtualGameStateEndRound {
         return newFoodPoints;
     }
 
+    /**
+     * Returns the updated prestige points for each player.
+     *
+     * @return a map associating each virtual totem with its new prestige points
+     */
     public Map<VirtualTotem, Integer> getNewPrestigePoints() {
         Map<VirtualTotem, Integer> newPrestigePoints = new HashMap<>();
 
@@ -64,36 +111,66 @@ public class VirtualGameStateEndRound {
         return newPrestigePoints;
     }
 
+    /**
+     * Returns the building cards in the new upper row.
+     *
+     * @return the upper-row building cards
+     */
     public List<CardId> getUpperBuildings() {
         return newUpperRow.stream()
                 .filter(CardId::isBuilding)
                 .toList();
     }
 
+    /**
+     * Returns the event cards in the new upper row.
+     *
+     * @return the upper-row event cards
+     */
     public List<CardId> getUpperEvents() {
         return newUpperRow.stream()
                 .filter(CardId::isEvent)
                 .toList();
     }
 
+    /**
+     * Returns the character cards in the new upper row.
+     *
+     * @return the upper-row character cards
+     */
     public List<CardId> getUpperCharacters() {
         return newUpperRow.stream()
                 .filter(CardId::isCharacter)
                 .toList();
     }
 
+    /**
+     * Returns the building cards in the new bottom row.
+     *
+     * @return the bottom-row building cards
+     */
     public List<CardId> getBottomBuildings() {
         return newBottomRow.stream()
                 .filter(CardId::isBuilding)
                 .toList();
     }
 
+    /**
+     * Returns the event cards in the new bottom row.
+     *
+     * @return the bottom-row event cards
+     */
     public List<CardId> getBottomEvents() {
         return newBottomRow.stream()
                 .filter(CardId::isEvent)
                 .toList();
     }
 
+    /**
+     * Returns the character cards in the new bottom row.
+     *
+     * @return the bottom-row character cards
+     */
     public List<CardId> getBottomCharacters() {
         return newBottomRow.stream()
                 .filter(CardId::isCharacter)

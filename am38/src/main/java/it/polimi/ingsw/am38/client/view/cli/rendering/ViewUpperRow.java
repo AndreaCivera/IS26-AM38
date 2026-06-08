@@ -3,8 +3,23 @@ package it.polimi.ingsw.am38.client.view.cli.rendering;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualCardOnBoard;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualUpperRow;
 
+/**
+ * Provides rendering utilities for displaying the upper row of cards in the CLI.
+ * <p>
+ * The upper row is printed by grouping cards into events, characters and
+ * buildings, while keeping a progressive card position across all groups.
+ */
 public class ViewUpperRow {
 
+    /**
+     * Prints the upper row of the given virtual card board.
+     * <p>
+     * Cards are printed in this order: events, characters and buildings.
+     * The numbering starts from {@code 1} and continues across all printed
+     * card groups.
+     *
+     * @param virtualCardOnBoard the virtual card board containing the upper row
+     */
     public static void print(VirtualCardOnBoard virtualCardOnBoard) {
 
         VirtualUpperRow row = virtualCardOnBoard.getVirtualUpperRow();

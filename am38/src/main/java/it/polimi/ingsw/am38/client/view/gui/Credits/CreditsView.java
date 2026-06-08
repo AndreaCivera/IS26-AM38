@@ -37,7 +37,7 @@ public class CreditsView implements GameView {
         // Contenitore Nomi
         VBox namesBox = new VBox(12);
         namesBox.setAlignment(Pos.CENTER);
-        String[] members = {"Bramati Aurora", "Cannella Marco",
+        String[] members = {"Bramunti Aurora", "Cannella Marco",
                             "Civera Andrea", "Danese Tommaso"};
 
         for (String name : members) {

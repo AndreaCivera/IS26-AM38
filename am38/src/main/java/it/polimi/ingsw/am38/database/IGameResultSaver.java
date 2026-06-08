@@ -3,19 +3,17 @@ package it.polimi.ingsw.am38.database;
 import it.polimi.ingsw.am38.model.observers.endgame.scoringresults.ScoringResults;
 
 /**
- * Defines a component responsible for saving game results.
- * <p>
- * Implementations of this interface handle the persistence of
- * {@link ScoringResults}, for example by storing them in a database
- * or in another storage system.
- * </p>
+ * Defines a contract for saving the results of a game.
+ * Implementations of this interface are responsible for
+ * persisting the provided {@link ScoringResults} in a
+ * specific storage system (e.g., database, file, etc.).
  */
 public interface IGameResultSaver {
 
     /**
-     * Saves the specified game results.
+     * Saves the given scoring results.
      *
-     * @param scoringResults the game results to save
+     * @param scoringResults the scoring results to be saved
      */
     void save(ScoringResults scoringResults);
 }
