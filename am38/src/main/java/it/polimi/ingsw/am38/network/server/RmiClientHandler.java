@@ -378,10 +378,23 @@ public class RmiClientHandler implements ClientToServer {
     }
 
     /**
-     * Retrieves leaderboard scoring from the database and sends it to the client callback.
+     * Retrieves the leaderboard scoring from the database and delivers it to the client
+     * through the provided callback. The method establishes a database connection,
+     * queries the top ranked players up to the specified limit, and safely invokes
+     * the callback with the retrieved results.
      *
-     * @param numOfPlayer number of top players to return
+     * <p>If an error occurs during the database connection or query execution,
+     * a connection error is handled internally.</p>
+     *
+     * @param numOfPlayer the maximum number of top-ranked players to retrieve;
+     *                    if null or invalid, the underlying DAO behavior applies
+     * @param callbackDB the callback used to return the leaderboard results to the client;
+     *                   its {@code onScoringDatabase(List<GameResultEntry>)} method
+     *                   will be invoked with the retrieved data
+     *
+     * @throws ConnectionException if a database connection failure occurs
      */
+
     public void handleDBScoring(Integer numOfPlayer, Callback callbackDB){
         GameResultDAO gameResultDAO;
         try{
