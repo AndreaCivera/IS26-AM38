@@ -7,6 +7,7 @@ public class PrestigePoint extends Currency {
         this.prestigeValue = prestigeValue;
     }
 
+    @Override
     public int getValue() {
         return prestigeValue;
     }
