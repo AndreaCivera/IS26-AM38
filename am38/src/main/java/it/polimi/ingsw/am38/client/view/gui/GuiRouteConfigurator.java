@@ -25,11 +25,14 @@ import it.polimi.ingsw.am38.client.view.gui.lobbydetails.LobbyDetailsView;
 public class GuiRouteConfigurator {
 
     private final IConnectionToServer connectionToServer;
-    private final GuiContext guiContext;
 
-    public GuiRouteConfigurator(IConnectionToServer connectionToServer, GuiContext guiContext) {
+    private final GuiContext guiModelContext;
+    private final GuiNotificationContext guiNotificationContext;
+
+    public GuiRouteConfigurator(IConnectionToServer connectionToServer, GuiContext guiContext, GuiNotificationContext guiNotificationContext) {
         this.connectionToServer = connectionToServer;
-        this.guiContext = guiContext;
+        this.guiModelContext = guiContext;
+        this.guiNotificationContext = guiNotificationContext;
     }
 
     public void configure(GuiRouter router) {
@@ -52,56 +55,56 @@ public class GuiRouteConfigurator {
 
         router.registerRoute(Screen.MAIN_MENU, routerRef -> {
             MainMenuView view = new MainMenuView();
-            new MainMenuController(routerRef, view);
+            new MainMenuController(routerRef, view, guiNotificationContext);
             return view;
         });
 
         router.registerRoute(Screen.FORM_MENU, routerRef -> {
             FormMenuView view = new FormMenuView();
-            new FormMenuController(routerRef, view);
+            new FormMenuController(routerRef, view, guiNotificationContext);
             return view;
         });
 
         router.registerRoute(Screen.CREDITS, routerRef -> {
             CreditsView view = new CreditsView();
-            new CreditsController(routerRef, view);
+            new CreditsController(routerRef, guiNotificationContext, view);
             return view;
         });
 
         router.registerRoute(Screen.JOIN_LOBBY, routerRef ->{
             JoinLobbyView view = new JoinLobbyView();
-            new JoinLobbyController(routerRef, connectionToServer, guiContext, view);
+            new JoinLobbyController(routerRef, connectionToServer, guiModelContext, guiNotificationContext, view);
             return view;
         });
 
         router.registerRoute(Screen.SCOREBOARD, routerRef ->{
             GameResultsView view = new GameResultsView();
-            new GameResultsController(router, connectionToServer, guiContext, view);
+            new GameResultsController(router, connectionToServer, guiModelContext, guiNotificationContext, view);
             return view;
         });
 
         router.registerRoute(Screen.LOBBY_DETAILS, routerRef ->{
             LobbyDetailsView view = new LobbyDetailsView();
-            new LobbyDetailsController(routerRef, connectionToServer, guiContext, view);
+            new LobbyDetailsController(routerRef, connectionToServer, guiModelContext, guiNotificationContext, view);
             return view;
         });
 
         router.registerRoute(Screen.BOARD_GAME, routerRef -> {
             BoardGameView view =
                     new BoardGameView(
-                            guiContext.getGameStateObservable(),
-                            guiContext.getGuiStateProperty(),
-                            guiContext.gameNameProperty(),
-                            guiContext.roundNumberPropertyProperty()
+                            guiModelContext.getGameStateObservable(),
+                            guiModelContext.getGuiStateProperty(),
+                            guiModelContext.gameNameProperty(),
+                            guiModelContext.roundNumberPropertyProperty()
                     );
-            new BoardGameController(routerRef, guiContext, connectionToServer, view);
+            new BoardGameController(routerRef, guiModelContext, guiNotificationContext, connectionToServer, view);
             return view;
         });
 
 
         router.registerRoute(Screen.LOADING, routerRef->{
             LoadingView view = new LoadingView();
-            LoadingController loadingController = new LoadingController(routerRef, connectionToServer, guiContext);
+            LoadingController loadingController = new LoadingController(routerRef, connectionToServer, guiModelContext);
             return view;
         });
     }

@@ -4,8 +4,10 @@ import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
 import it.polimi.ingsw.am38.client.view.cli.CardRow;
 import it.polimi.ingsw.am38.client.view.gui.GuiContext;
+import it.polimi.ingsw.am38.client.view.gui.GuiNotificationContext;
 import it.polimi.ingsw.am38.client.view.gui.GuiRouter;
 import it.polimi.ingsw.am38.client.view.gui.GuiState;
+import it.polimi.ingsw.am38.client.view.gui.observableNotification.Notification;
 import it.polimi.ingsw.am38.client.view.gui.observablemodel.GameStateObservable;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.model.card.CardId;
@@ -14,6 +16,7 @@ import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.value.ObservableValue;
+import javafx.util.Subscription;
 
 import java.util.*;
 
@@ -21,6 +24,7 @@ public class BoardGameController {
 
     private final GuiRouter router;
     private final GuiContext guiContext;
+    private final GuiNotificationContext guiNotificationContext;
     private final IConnectionToServer server;
 
     // =========================
@@ -33,9 +37,12 @@ public class BoardGameController {
 
     private IntegerProperty selectedPosition = new SimpleIntegerProperty(-1);
 
-    public BoardGameController(GuiRouter router, GuiContext guiContext, IConnectionToServer server, BoardGameView view) {
+
+
+    public BoardGameController(GuiRouter router, GuiContext guiContext, GuiNotificationContext guiNotificationContext, IConnectionToServer server, BoardGameView view) {
         this.router = router;
         this.guiContext = guiContext;
+        this.guiNotificationContext = guiNotificationContext;
         this.server = server;
         bindView(view);
     }
@@ -209,6 +216,15 @@ public class BoardGameController {
 
 
     private void bindView(BoardGameView view) {
+
+
+        ObjectProperty<Notification> currentNotification = guiNotificationContext.getCurrentNotification();
+
+        Subscription notification = currentNotification.subscribe(
+                (oldNot, newNot) -> view.showOverlay(newNot.getMessage())
+        );
+
+
         view.setOnConfirm(this::handleConfirm);
         view.setOnExitGame(this::handleExitGame);
 

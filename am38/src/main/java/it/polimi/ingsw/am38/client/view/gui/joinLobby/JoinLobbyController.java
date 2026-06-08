@@ -4,14 +4,13 @@ import it.polimi.ingsw.am38.client.network.reconnection.ConnectionToken;
 import it.polimi.ingsw.am38.client.network.reconnection.TokenLoader;
 import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
 import it.polimi.ingsw.am38.client.view.cli.console.CLIConsole;
+import it.polimi.ingsw.am38.client.view.gui.*;
+import it.polimi.ingsw.am38.client.view.gui.observableNotification.Notification;
 import it.polimi.ingsw.am38.exceptions.ConnectionException;
-import it.polimi.ingsw.am38.client.view.gui.GuiContext;
-import it.polimi.ingsw.am38.client.view.gui.GuiRouter;
-import it.polimi.ingsw.am38.client.view.gui.GuiState;
-import it.polimi.ingsw.am38.client.view.gui.Screen;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.network.GameParameters;
 import javafx.application.Platform;
+import javafx.beans.property.ObjectProperty;
 import javafx.scene.control.Alert;
 import javafx.util.Subscription;
 
@@ -22,19 +21,36 @@ public class JoinLobbyController {
     private final GuiRouter router;
     private final IConnectionToServer server;
     private final GuiContext guiContext;
+    private final GuiNotificationContext guiNotificationContext;
+
     private final JoinLobbyView view;
 
     private static final String SESSION_FILE = "session.json";
 
-    public JoinLobbyController(GuiRouter router, IConnectionToServer server, GuiContext guiContext, JoinLobbyView view) {
+    public JoinLobbyController(GuiRouter router, IConnectionToServer server, GuiContext guiContext, GuiNotificationContext guiNotificationContext, JoinLobbyView view) {
+
         this.router = router;
         this.guiContext = guiContext;
+        this.guiNotificationContext = guiNotificationContext;
         this.server = server;
         this.view = view;
+
         initialize();
     }
 
     private void initialize() {
+
+        ObjectProperty<Notification> currentNotification = guiNotificationContext.getCurrentNotification();
+
+        Subscription notification = currentNotification.subscribe(
+                (old, newE) -> view.showOverlay(newE.getTitle(), newE.getMessage(), newE.getTimestamp())
+        );
+
+        view.setErroreAction(this::handleErroreAction);
+
+
+
+
         // --- BINDING BOTTONI DI SISTEMA ---
         view.setBackBtnAction(this::handleBack);
         view.setRefreshBtnAction(this::refreshLobbyGame);
@@ -193,4 +209,11 @@ public class JoinLobbyController {
         alert.setContentText(message);
         alert.showAndWait();
     }
+
+
+    public void handleErroreAction(){
+        guiNotificationContext.triggerNotification("INFOBOX", "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software including versions of Lorem Ipsum.");
+    }
+
+
 }
