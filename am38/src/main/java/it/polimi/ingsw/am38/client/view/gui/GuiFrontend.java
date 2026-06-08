@@ -27,12 +27,20 @@ import java.util.Map;
 
 public class GuiFrontend implements ClientFrontend {
 
-    private GuiContext guiContext;
+    // le propriety di rete non vanno in GuiContext, in GuiContext
+    // ho solo le variabili del model -> Single Principle Responsability
+
+    // il GuiFrontend aggiorna solo le variabili del model.
+    // Non si occupa di cambiare scena
+
+    private GuiContext guiModelContext;
+    private GuiNotificationContext guiNotificationContext;
     private GuiRouter guiRouter;
 
-    public GuiFrontend(GuiRouter guiRouter, GuiContext guiContext) {
+    public GuiFrontend(GuiRouter guiRouter, GuiContext guiContext, GuiNotificationContext guiNotificationContext) {
         this.guiRouter = guiRouter;
-        this.guiContext = guiContext;
+        this.guiModelContext = guiContext;
+        this.guiNotificationContext = guiNotificationContext;
     }
 
     private void runFx(Runnable action) {
@@ -46,7 +54,7 @@ public class GuiFrontend implements ClientFrontend {
     @Override
     public void onConnectionToLobby(List<GameParameters> gameParameters) {
         runFx(() -> {
-            guiContext.setAvailableGames(gameParameters);
+            guiModelContext.setAvailableGames(gameParameters);
         });
     }
 
@@ -54,7 +62,7 @@ public class GuiFrontend implements ClientFrontend {
     @Override
     public void onSetPosition(VirtualTotem totem, Integer position) {
 
-        VirtualGameState gameState = guiContext.getVirtualGameState();
+        VirtualGameState gameState = guiModelContext.getVirtualGameState();
         GuiState state = GuiState.WAITING_TURN; // default
 
         List<VirtualTotem> order = gameState.getTotemsOrder();
@@ -63,7 +71,7 @@ public class GuiFrontend implements ClientFrontend {
 
             VirtualTotem current = order.get(0);
 
-            if (current.compare(guiContext.getTotem())) {
+            if (current.compare(guiModelContext.getTotem())) {
                 state = GuiState.CHOOSING_POSITION;
             }
 
@@ -81,7 +89,7 @@ public class GuiFrontend implements ClientFrontend {
             if (!newOrder.isEmpty()) {
                 VirtualTotem first = newOrder.get(0);
 
-                if (first.compare(guiContext.getTotem())) {
+                if (first.compare(guiModelContext.getTotem())) {
                     state = GuiState.CHOOSING_CARD;
                 }
             }
@@ -90,17 +98,17 @@ public class GuiFrontend implements ClientFrontend {
         GuiState finalState = state;
 
         runFx(() -> {
-            if(guiContext.getVirtualGameState().getTotemsOrder().isEmpty()) {
-                guiContext.getGameStateObservable().clearOrderPath();
+            if(guiModelContext.getVirtualGameState().getTotemsOrder().isEmpty()) {
+                guiModelContext.getGameStateObservable().clearOrderPath();
             }
 
-            guiContext.setState(finalState);
+            guiModelContext.setState(finalState);
 
-            if (guiContext.getGameStateObservable() != null &&
-                    guiContext.getGameStateObservable().getBiddingTrail() != null &&
-                    guiContext.getGameStateObservable().getBiddingTrail().getBiddingCells() != null) {
+            if (guiModelContext.getGameStateObservable() != null &&
+                    guiModelContext.getGameStateObservable().getBiddingTrail() != null &&
+                    guiModelContext.getGameStateObservable().getBiddingTrail().getBiddingCells() != null) {
 
-                guiContext.getGameStateObservable()
+                guiModelContext.getGameStateObservable()
                         .getBiddingTrail()
                         .getBiddingCells()
                         .stream()
@@ -116,11 +124,11 @@ public class GuiFrontend implements ClientFrontend {
 
         GuiState state;
         if (
-                guiContext
+                guiModelContext
                         .getVirtualGameState()
                         .getTotemsOrder()
                         .getFirst()
-                        .compare(guiContext.getTotem())
+                        .compare(guiModelContext.getTotem())
         ) {
 
             state = GuiState.CHOOSING_POSITION;
@@ -130,19 +138,19 @@ public class GuiFrontend implements ClientFrontend {
             state = GuiState.WAITING_TURN;
         }
         runFx(() -> {
-            guiContext.setState(state);
+            guiModelContext.setState(state);
 
-            guiContext.setRoundNumber(roundNumber);
+            guiModelContext.setRoundNumber(roundNumber);
 
-            guiContext.getGameStateObservable()
+            guiModelContext.getGameStateObservable()
                     .buildOrderPathFromBidding();
 
-            guiContext.getGameStateObservable()
+            guiModelContext.getGameStateObservable()
                     .getBiddingTrail()
                     .clearTrail();
 
-            guiContext.getGameStateObservable()
-                    .updateFromModel(guiContext.getVirtualGameState());
+            guiModelContext.getGameStateObservable()
+                    .updateFromModel(guiModelContext.getVirtualGameState());
         });
     }
 
@@ -159,7 +167,7 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onStartGame(VirtualGameState gameState) {
-        guiContext.setVirtualGameState(gameState);
+        guiModelContext.setVirtualGameState(gameState);
 
         GuiState state;
         List<VirtualTotem> order = gameState.getTotemsOrder();
@@ -171,7 +179,7 @@ public class GuiFrontend implements ClientFrontend {
 
         VirtualTotem firstTotem = order.get(0);
 
-        if (firstTotem.compare(guiContext.getTotem())) {
+        if (firstTotem.compare(guiModelContext.getTotem())) {
 
             state = GuiState.CHOOSING_POSITION;
 
@@ -180,8 +188,8 @@ public class GuiFrontend implements ClientFrontend {
         }
 
         runFx(() -> {
-            guiContext.setState(state);
-            guiContext.getGameStateObservable().setModel(gameState);
+            guiModelContext.setState(state);
+            guiModelContext.getGameStateObservable().setModel(gameState);
             guiRouter.navigateTo(Screen.BOARD_GAME);
         });
     }
@@ -189,7 +197,7 @@ public class GuiFrontend implements ClientFrontend {
     @Override
     public void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
         runFx(() -> {
-            guiContext.setLobbyPlayersState(playerInLobby);
+            guiModelContext.setLobbyPlayersState(playerInLobby);
             if (guiRouter.getCurrentScreen() == null ||
                     guiRouter.getCurrentScreen() != Screen.LOBBY_DETAILS) {
                 guiRouter.navigateTo(Screen.LOBBY_DETAILS);
@@ -200,8 +208,8 @@ public class GuiFrontend implements ClientFrontend {
     @Override
     public void onPlayerReconnected(VirtualTotem totem) {
         runFx(() -> {
-            guiContext.getGameStateObservable()
-                    .updateFromModel(guiContext.getVirtualGameState());
+            guiModelContext.getGameStateObservable()
+                    .updateFromModel(guiModelContext.getVirtualGameState());
 
             showInfoAlert("Riconnessione",
                     totem.getPlayerName() + " si è riconnesso! Sarà l'ultimo ad eseguire la prossima mossa");
@@ -226,16 +234,16 @@ public class GuiFrontend implements ClientFrontend {
 
     private void refreshAllPlayerScores() {
 
-        VirtualGameState virtualGameState = guiContext.getVirtualGameState();
+        VirtualGameState virtualGameState = guiModelContext.getVirtualGameState();
 
         if (virtualGameState == null
                 || virtualGameState.getPlayerHands() == null
-                || guiContext.getGameStateObservable() == null
-                || guiContext.getGameStateObservable().getPlayerHands() == null) {
+                || guiModelContext.getGameStateObservable() == null
+                || guiModelContext.getGameStateObservable().getPlayerHands() == null) {
             return;
         }
 
-        for (PlayerHandObservable observableHand : guiContext.getGameStateObservable().getPlayerHands()) {
+        for (PlayerHandObservable observableHand : guiModelContext.getGameStateObservable().getPlayerHands()) {
 
             if (observableHand == null || observableHand.getTotem() == null) {
                 continue;
@@ -274,7 +282,7 @@ public class GuiFrontend implements ClientFrontend {
                              Integer newPrestigePoint) {
 
         List<VirtualTotem> order =
-                guiContext.getVirtualGameState().getTotemsOrder();
+                guiModelContext.getVirtualGameState().getTotemsOrder();
 
         GuiState state;
 
@@ -282,7 +290,7 @@ public class GuiFrontend implements ClientFrontend {
 
             VirtualTotem current = order.get(0);
 
-            if (current.compare(guiContext.getTotem())) {
+            if (current.compare(guiModelContext.getTotem())) {
 
                 state = GuiState.CHOOSING_CARD;
 
@@ -298,7 +306,7 @@ public class GuiFrontend implements ClientFrontend {
 
         GuiState finalState = state;
 
-        VirtualGameState virtualGameState = guiContext.getVirtualGameState();
+        VirtualGameState virtualGameState = guiModelContext.getVirtualGameState();
 
         if (virtualGameState == null) {
             return;
@@ -312,18 +320,18 @@ public class GuiFrontend implements ClientFrontend {
                 .orElse(null);
 
         runFx(() -> {
-            guiContext.setState(finalState);
+            guiModelContext.setState(finalState);
 
             if (hand != null) {
-                guiContext.getGameStateObservable()
+                guiModelContext.getGameStateObservable()
                         .updateSinglePlayerHand(hand);
             }
 
-            if (guiContext.getGameStateObservable() != null &&
-                    guiContext.getGameStateObservable().getCardOnBoard() != null &&
+            if (guiModelContext.getGameStateObservable() != null &&
+                    guiModelContext.getGameStateObservable().getCardOnBoard() != null &&
                     virtualGameState.getCardOnBoard() != null) {
 
-                guiContext.getGameStateObservable()
+                guiModelContext.getGameStateObservable()
                         .getCardOnBoard()
                         .updateFromModel(virtualGameState.getCardOnBoard());
             }
@@ -337,8 +345,8 @@ public class GuiFrontend implements ClientFrontend {
     @Override
     public void onEndGame(Integer roundNumber, ScoringResultsDTO scoringResults) {
         runFx(() -> {
-            guiContext.setRoundNumber(roundNumber);
-            guiContext.setRunning(false);
+            guiModelContext.setRoundNumber(roundNumber);
+            guiModelContext.setRunning(false);
 
             showInfoAlert("Fine Partita",
                     "La partita è terminata! Controlla i risultati.");
@@ -349,7 +357,7 @@ public class GuiFrontend implements ClientFrontend {
     public void onDatabaseScoring(List<GameResultEntry> scoringResults) {
         runFx(() -> {
             System.out.println("[DEBUG - Network] Ricevuti " + scoringResults.size() + " elementi dal server!");
-            guiContext.setScoringResultsContext(scoringResults);
+            guiModelContext.setScoringResultsContext(scoringResults);
         });
     }
 
@@ -363,34 +371,34 @@ public class GuiFrontend implements ClientFrontend {
                 return;
             }
 
-            VirtualGameState gameState = guiContext.getVirtualGameState();
+            VirtualGameState gameState = guiModelContext.getVirtualGameState();
             List<VirtualTotem> order = gameState.getTotemsOrder();
 
             if (order == null || order.isEmpty()) {
                 showInfoAlert("Disconesione", "Il player "+ totem.getPlayerName()+" si è disconnesso dalla partita. Aspetta il turno di un altro giocatore.");
-                guiContext.setState(GuiState.WAITING_TURN);
+                guiModelContext.setState(GuiState.WAITING_TURN);
                 return;
             }
 
             VirtualTotem current = order.get(0);
 
-            if (current.compare(guiContext.getTotem())) {
+            if (current.compare(guiModelContext.getTotem())) {
 
                 if (gamePhase == GamePhase.POSITION) {
                     showInfoAlert("Disconesione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Adesso tocca scegliere a te la posizione.");
-                    guiContext.setState(GuiState.CHOOSING_POSITION);
+                    guiModelContext.setState(GuiState.CHOOSING_POSITION);
                 } else {
                     showInfoAlert("Disconesione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Adesso tocca a te scegliere le carte.");
-                    guiContext.setState(GuiState.CHOOSING_CARD);
+                    guiModelContext.setState(GuiState.CHOOSING_CARD);
                 }
 
             } else {
 
                 showInfoAlert("Disconesione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Aspetta il turno di un altro giocatore");
-                guiContext.setState(GuiState.WAITING_TURN);
+                guiModelContext.setState(GuiState.WAITING_TURN);
             }
 
-            guiContext.getGameStateObservable()
+            guiModelContext.getGameStateObservable()
                     .getBiddingTrail()
                     .updateFromModel(gameState.getBiddingTrail());
         });
@@ -400,17 +408,17 @@ public class GuiFrontend implements ClientFrontend {
     public void onNewPlayerState(PlayerState playerState, VirtualTotem totem) {
 
         runFx(() -> {
-            guiContext.updatePlayerState(totem, playerState);
+            guiModelContext.updatePlayerState(totem, playerState);
 
-            if (guiContext.isMyTotem(totem)) {
-                guiContext.setReady(playerState == PlayerState.READY_TO_PLAY);
+            if (guiModelContext.isMyTotem(totem)) {
+                guiModelContext.setReady(playerState == PlayerState.READY_TO_PLAY);
             }
         });
     }
 
     @Override
     public void onAcceptedConnection(Totem totem) {
-        runFx(() -> guiContext.setTotem(totem));
+        runFx(() -> guiModelContext.setTotem(totem));
     }
 
     // ==========================================
@@ -427,15 +435,15 @@ public class GuiFrontend implements ClientFrontend {
                 case NO_ACTION_ALLOWED ->{}
 
                 case NO_VALID_DRAWN_CARD, NOT_ENOUGH_FOOD_FOR_BUILDING -> {
-                    guiContext.setState(GuiState.CHOOSING_CARD);
+                    guiModelContext.setState(GuiState.CHOOSING_CARD);
                 }
 
                 case NO_CURRENT_PLAYER -> {
-                    guiContext.setState(GuiState.WAITING_TURN);
+                    guiModelContext.setState(GuiState.WAITING_TURN);
                 }
 
                 case NO_VALID_POSITION -> {
-                    guiContext.setState(GuiState.CHOOSING_POSITION);
+                    guiModelContext.setState(GuiState.CHOOSING_POSITION);
                 }
 
                 default -> System.err.println("Errore non gestito: " + gameException.getErrorType());
@@ -461,14 +469,14 @@ public class GuiFrontend implements ClientFrontend {
                 case PLAYER_ALREADY_CONNECTED,
                      PLAYER_PARAMETERS_ALREADY_CHOSEN,
                      PLAYER_NOT_IN_GAME -> {
-                    guiContext.setState(GuiState.LOBBY);
+                    guiModelContext.setState(GuiState.LOBBY);
                     guiRouter.navigateTo(Screen.LOBBY_DETAILS);
                 }
 
                 case LOBBY_FULL,
                      PLAYER_REQUEST_FAILED_SERVER_SIDE,
                      GAME_LOBBY_NOT_FOUND -> {
-                    guiContext.setState(GuiState.MAIN_MENU);
+                    guiModelContext.setState(GuiState.MAIN_MENU);
                     guiRouter.navigateTo(Screen.MAIN_MENU);
                 }
             }
@@ -483,26 +491,29 @@ public class GuiFrontend implements ClientFrontend {
 
 
     private void showErrorAlert(String title, String content) {
-        /*
+
         runFx(() ->
-                guiRouter.showOverlayDialog(title, content, "errorDialog")
+                guiNotificationContext.triggerNotification(title, content)
+
+                //guiRouter.showOverlayDialog(title, content, "errorDialog")
         );
-        */
+
     }
 
 
     private void showInfoAlert(String title, String content) {
-        /*
+
         runFx(() ->
-                guiRouter.showOverlayDialog(title, content, "infoDialog")
+                guiNotificationContext.triggerNotification(title, content)
+                //guiRouter.showOverlayDialog(title, content, "infoDialog")
         );
-        */
+
     }
 
     @Override
     public void onResetAfterDisconnection(){
         runFx(() -> {
-            guiContext.setState(GuiState.MAIN_MENU);
+            guiModelContext.setState(GuiState.MAIN_MENU);
             guiRouter.navigateTo(Screen.MAIN_MENU);
         });
     }
@@ -529,12 +540,12 @@ public class GuiFrontend implements ClientFrontend {
         GuiState finalNextState = nextState;
 
         runFx(() -> {
-            guiContext.setTotem(totem);
-            guiContext.setVirtualGameState(gameState);
-            guiContext.setState(finalNextState);
+            guiModelContext.setTotem(totem);
+            guiModelContext.setVirtualGameState(gameState);
+            guiModelContext.setState(finalNextState);
 
-            if (guiContext.getGameStateObservable() != null) {
-                guiContext.getGameStateObservable().setModel(gameState);
+            if (guiModelContext.getGameStateObservable() != null) {
+                guiModelContext.getGameStateObservable().setModel(gameState);
             }
 
             guiRouter.navigateTo(Screen.BOARD_GAME);
@@ -550,11 +561,16 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onReconnectionWaiting() {
-        /*
+
+
         runFx(() -> {
-                guiContext.setState(GuiState.WAITING_FOR_SERVER);
-                guiRouter.showOverlayDialog("Reconnection message", "Waiting for reconnection to server", "infoDialog");
+
+                guiModelContext.setState(GuiState.WAITING_FOR_SERVER);
+                guiNotificationContext.triggerNotification("Reconnection message", "Waiting for reconnection to server");
+
+                //guiRouter.showOverlayDialog("Reconnection message", "Waiting for reconnection to server", "infoDialog");
         });
-         */
+
+
     }
 }

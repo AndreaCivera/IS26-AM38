@@ -10,6 +10,7 @@ import it.polimi.ingsw.am38.model.card.CardId;
 import it.polimi.ingsw.am38.model.card.characters.CharacterType;
 import it.polimi.ingsw.am38.model.card.characters.Invention;
 import javafx.animation.*;
+import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -27,6 +28,8 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 import javafx.util.Duration;
 
 import java.util.ArrayList;
@@ -54,6 +57,7 @@ public class BoardGameView implements GameView {
     private final HBox biddingTrail = new HBox(18);
     private final HBox bottomRow = new HBox(12);
     private final VBox orderPathColumn = new VBox(10);
+    private final StackPane overlay;
 
     private StackPane loadingOverlay;
     private StackPane helpOverlay;
@@ -98,6 +102,8 @@ public class BoardGameView implements GameView {
 
         helpOverlay = createHelpOverlay();
         loadingOverlay = createLoadingOverlay();
+        overlay = new StackPane();
+        this.overlay.setVisible(false);
 
         BorderPane layout = setupLayout();
         bindView();
@@ -107,7 +113,8 @@ public class BoardGameView implements GameView {
         root.getChildren().addAll(
                 layout,
                 helpOverlay,
-                loadingOverlay
+                loadingOverlay,
+                overlay
         );
 
         layout.setPadding(new Insets(20));
@@ -752,6 +759,110 @@ public class BoardGameView implements GameView {
             bottomRow.getChildren().add(cardNode);
         });
     }
+
+    public void showOverlay(String messaggio) {
+        // Ci assicuriamo che l'interfaccia venga aggiornata sul thread di JavaFX
+        Platform.runLater(() -> {
+            // Puliamo l'overlay da eventuali residui precedenti
+            overlay.getChildren().clear();
+
+            // 1. Sfondo scuro semi-trasparente più morbido e cinematografico
+            overlay.setStyle("-fx-background-color: rgba(12, 10, 10, 0.82);");
+
+            // 2. Box centrale con più respiro (padding) e angoli arrotondati
+            VBox dialogBox = new VBox(30);
+            dialogBox.setAlignment(Pos.CENTER);
+            dialogBox.setPadding(new Insets(35, 45, 35, 45));
+            dialogBox.setMaxSize(480, 260);
+
+            // STILE ADVANCED: Gradiente scuro (stile brace/legno bruciato) e bordo sfumato fuoco
+            dialogBox.setStyle(
+                    "-fx-background-color: linear-gradient(to bottom right, #2d1f18, #140e0b); " +
+                            "-fx-background-radius: 18; " +
+                            "-fx-border-color: linear-gradient(to bottom, #d35400, #e67e22); " +
+                            "-fx-border-radius: 18; " +
+                            "-fx-border-width: 2.5;"
+            );
+
+            // Effetto di bagliore esterno (DropShadow) per far "staccare" il box dallo sfondo scuro
+            DropShadow boxGlow = new DropShadow();
+            boxGlow.setColor(Color.rgb(211, 84, 0, 0.35));
+            boxGlow.setRadius(25);
+            boxGlow.setSpread(0.2);
+            dialogBox.setEffect(boxGlow);
+
+            // 3. Testo del messaggio con FONT STATICO ("Georgia") e ombra di lettura
+            javafx.scene.text.Text txtMessaggio = new javafx.scene.text.Text(messaggio);
+            txtMessaggio.setFill(Color.web("#f5e6d3")); // Bianco caldo/crema
+            txtMessaggio.setFont(Font.font("Georgia", FontWeight.BOLD, 20)); // <-- Font statico qui
+            txtMessaggio.setWrappingWidth(390);
+            txtMessaggio.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
+
+            // Ombra nera netta dietro il testo per renderlo leggibilissimo su qualsiasi sfondo
+            DropShadow textShadow = new DropShadow(3, 2, 2, Color.BLACK);
+            txtMessaggio.setEffect(textShadow);
+
+            // 4. Bottone OK stilizzato da "gioco" (Arancio/Ambra) con FONT STATICO ("Georgia")
+            Button okBtn = new Button("OK");
+            okBtn.setFont(Font.font("Georgia", FontWeight.BOLD, 16)); // <-- Font statico qui
+
+            // Definiamo gli stili CSS per i vari stati del bottone
+            String normalBtnStyle =
+                    "-fx-background-color: linear-gradient(to bottom, #e67e22, #d35400); " +
+                            "-fx-background-radius: 8; " +
+                            "-fx-padding: 10 35 10 35; " +
+                            "-fx-text-fill: #ffffff; " +
+                            "-fx-cursor: hand;";
+
+            String hoverBtnStyle =
+                    "-fx-background-color: linear-gradient(to bottom, #f39c12, #e67e22); " +
+                            "-fx-background-radius: 8; " +
+                            "-fx-padding: 10 35 10 35; " +
+                            "-fx-text-fill: #ffffff; " +
+                            "-fx-cursor: hand;";
+
+            okBtn.setStyle(normalBtnStyle);
+
+            // Effetti grafici dinamici (senza toccare i listener logici)
+            okBtn.setOnMouseEntered(e -> {
+                okBtn.setStyle(hoverBtnStyle);
+                okBtn.setScaleX(1.05); // Micro-ingrandimento quando ci passi sopra
+                okBtn.setScaleY(1.05);
+            });
+            okBtn.setOnMouseExited(e -> {
+                okBtn.setStyle(normalBtnStyle);
+                okBtn.setScaleX(1.0);
+                okBtn.setScaleY(1.0);
+            });
+
+            // L'azione del bottone (Invariata)
+            okBtn.setOnAction(e -> {
+                overlay.setVisible(false);
+                overlay.getChildren().clear();
+            });
+
+            // 5. Assembliamo i componenti
+            dialogBox.getChildren().addAll(txtMessaggio, okBtn);
+            overlay.getChildren().add(dialogBox);
+            overlay.setVisible(true);
+
+            // 6. Animazione di comparsa fluida (Opacità + Zoom-in leggero)
+            dialogBox.setOpacity(0);
+            dialogBox.setScaleX(0.85);
+            dialogBox.setScaleY(0.85);
+
+            FadeTransition fadeIn = new FadeTransition(Duration.millis(200), dialogBox);
+            fadeIn.setToValue(1.0);
+
+            ScaleTransition scaleUp = new ScaleTransition(Duration.millis(200), dialogBox);
+            scaleUp.setToX(1.0);
+            scaleUp.setToY(1.0);
+
+            new ParallelTransition(fadeIn, scaleUp).play();
+        });
+    }
+
+
 
     private StackPane wrapCard(CardView card) {
         StackPane wrapper = new StackPane(card);

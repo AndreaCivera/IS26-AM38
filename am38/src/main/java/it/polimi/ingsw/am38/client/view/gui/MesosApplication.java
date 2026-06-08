@@ -22,13 +22,14 @@ public class MesosApplication extends Application {
 
         ConfigLoader loader = GuiBootstrap.getLoader();
 
-        GuiContext guiContext = new GuiContext();
+        GuiContext guiModelContext = new GuiContext();
+        GuiNotificationContext guiNotificationContext = new GuiNotificationContext();
 
         GuiRouter router = new GuiRouter(stage);
-        ClientFrontend frontend = new GuiFrontend(router, guiContext);
+        ClientFrontend frontend = new GuiFrontend(router, guiModelContext, guiNotificationContext);
 
         GameContext context = new GameContext(
-                guiContext,
+                guiModelContext,
                 frontend
         );
 
@@ -41,7 +42,8 @@ public class MesosApplication extends Application {
         }
 
         IConnectionToServer server = runtime.getConnectionToServer();
-        GuiRouteConfigurator configurator = new GuiRouteConfigurator(server, guiContext);
+
+        GuiRouteConfigurator configurator = new GuiRouteConfigurator(server, guiModelContext, guiNotificationContext);
         configurator.configure(router);
 
         router.navigateTo(Screen.MAIN_MENU);
