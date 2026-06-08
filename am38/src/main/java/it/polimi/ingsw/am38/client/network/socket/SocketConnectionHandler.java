@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.client.network.socket;
 
 
+import it.polimi.ingsw.am38.client.network.handlemessage.IView;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.network.handlemessage.MessageServerQueue;
@@ -12,6 +13,7 @@ import it.polimi.ingsw.am38.network.gamevent.ClientRequestMapper;
 import it.polimi.ingsw.am38.network.message.*;
 import it.polimi.ingsw.am38.DTO.CardDTO;
 
+import javax.swing.text.View;
 import java.io.*;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
@@ -27,12 +29,12 @@ public class SocketConnectionHandler implements IConnectionToServer {
     private final Object lock = new Object();
     private volatile boolean closed = false;
 
-    public SocketConnectionHandler(Socket socket, MessageServerQueue handler) {
+    public SocketConnectionHandler(Socket socket, MessageServerQueue handler, IView view) {
         try {
             this.socket = socket;
             this.out = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
             this.in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
-            this.listenerThread = new Thread(new SocketListener(in, handler, this), "SocketListener");
+            this.listenerThread = new Thread(new SocketListener(in, handler, this, view), "SocketListener");
             this.listenerThread.setDaemon(true);
             this.listenerThread.start();
         } catch (Exception e) {

@@ -30,7 +30,8 @@ public class ClientRuntime {
         this.connectionToServer = ConnectionFactory.createConnection(
                 options.connectionProtocol(),
                 configLoader,
-                messageServerQueue
+                messageServerQueue,
+                view
         );
 
         this.heartbeatManager = new HeartbeatManager(connectionToServer, view);

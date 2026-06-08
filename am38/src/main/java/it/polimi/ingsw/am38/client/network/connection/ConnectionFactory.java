@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.client.network.connection;
 
 import it.polimi.ingsw.am38.client.exceptions.FailedConnectionError;
+import it.polimi.ingsw.am38.client.network.handlemessage.IView;
 import it.polimi.ingsw.am38.client.network.handlemessage.MessageServerQueue;
 import it.polimi.ingsw.am38.client.network.rmi.RMIConnectionHandler;
 import it.polimi.ingsw.am38.client.network.socket.SocketConnectionHandler;
@@ -20,8 +21,7 @@ import java.rmi.Naming;
  * server on the local network (via {@link UdpDiscoveryClient}) and to
  * instantiate the appropriate connection handler (RMI or socket-based).
  *
- * <p>The public API exposes a single convenience method {@link
- * #createConnection(ConnectionProtocol, ConfigLoader, MessageServerQueue)}
+ * <p>The public API exposes a single convenience method {@link #createConnection}
  * which tries discovered hosts and common localhost addresses in order.
  */
 public class ConnectionFactory {
@@ -41,11 +41,12 @@ public class ConnectionFactory {
     public static IConnectionToServer createConnection(
             ConnectionProtocol protocol,
             ConfigLoader config,
-            MessageServerQueue messageServerQueue
+            MessageServerQueue messageServerQueue,
+            IView view
     ) {
         return switch (protocol) {
             case RMI -> createRMI(config, messageServerQueue);
-            case SOCKET -> createSocket(config, messageServerQueue);
+            case SOCKET -> createSocket(config, messageServerQueue, view);
             default -> throw new IllegalArgumentException("Protocol not supported");
         };
     }
@@ -95,7 +96,7 @@ public class ConnectionFactory {
      *
      * @throws FailedConnectionError when no reachable socket server is found
      */
-    private static IConnectionToServer createSocket( ConfigLoader config, MessageServerQueue messageServerQueue) throws FailedConnectionError {
+    private static IConnectionToServer createSocket( ConfigLoader config, MessageServerQueue messageServerQueue, IView iView) throws FailedConnectionError {
 
         int port = config.getInt("socket.server.port");
 
@@ -115,7 +116,7 @@ public class ConnectionFactory {
         for (String host : hosts) {
             try {
                 Socket socket = new Socket(host, port);
-                return new SocketConnectionHandler(socket, messageServerQueue);
+                return new SocketConnectionHandler(socket, messageServerQueue, iView);
             } catch (IOException ignored) {}
         }
 

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import it.polimi.ingsw.am38.client.network.handlemessage.IView;
 import it.polimi.ingsw.am38.client.network.handlemessage.MessageServerQueue;
 import it.polimi.ingsw.am38.network.servermessage.ServerMessage;
 
@@ -14,16 +15,18 @@ public class SocketListener implements Runnable {
     private final BufferedReader in;
     private final MessageServerQueue handler;
     private final SocketConnectionHandler connectionHandler;
+    private final IView view;
 
     private static final ObjectMapper objectMapper = new ObjectMapper()
             .registerModule(new JavaTimeModule())
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
 
-    public SocketListener(BufferedReader in, MessageServerQueue handler, SocketConnectionHandler connectionHandler) {
+    public SocketListener(BufferedReader in, MessageServerQueue handler, SocketConnectionHandler connectionHandler, IView view) {
         this.in = in;
         this.handler = handler;
         this.connectionHandler = connectionHandler;
+        this.view = view;
     }
 
     @Override
@@ -50,6 +53,7 @@ public class SocketListener implements Runnable {
                 System.out.println("[INFO] Connection closed");
             } else {
                 System.out.println("[ERROR] Socket problem: " + e.getMessage());
+                view.onSocketConnectionError();
                 connectionHandler.close();
             }
         } catch (Exception e) {

@@ -1,6 +1,5 @@
 package it.polimi.ingsw.am38.client.view.gui;
 
-import it.polimi.ingsw.am38.ClientApplication;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualBiddingCell;
@@ -22,6 +21,7 @@ import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import javafx.application.Platform;
 
+import java.io.File;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -471,9 +471,33 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onSocketConnectionError() {
-        showErrorAlert("Errore di Rete",
-                "Connessione al server persa improvvisamente.");
+
+        System.out.println("Connection lost → HARD RESTART (new JVM)");
+
+        try {
+            String javaHome = System.getProperty("java.home");
+            String javaBin = javaHome + File.separator + "bin" + File.separator + "java";
+
+            String modulePath = System.getProperty("jdk.module.path");
+            if (modulePath == null) {
+                modulePath = System.getProperty("java.class.path");
+            }
+
+            new ProcessBuilder(
+                    javaBin,
+                    "-p",
+                    modulePath,
+                    "-m",
+                    "it.polimi.ingsw.am38/it.polimi.ingsw.am38.ClientApplication"
+            ).inheritIO().start();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        System.exit(0);
     }
+
 
     @Override
     public void onConnectionError(ConnectionErrorType errorType) {
