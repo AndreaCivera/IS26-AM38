@@ -170,5 +170,10 @@ public class HeartbeatManager {
         } finally {
             stop();
         }
+        try {
+            view.onRmiConnectionError();
+        } finally {
+            stop();
+        }
     }
 }

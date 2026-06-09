@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.client.network.rmi;
 
 import it.polimi.ingsw.am38.DTO.*;
+import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.network.handlemessage.MessageServerQueue;
 import it.polimi.ingsw.am38.database.GameResultEntry;
@@ -144,5 +145,10 @@ public class CallBackHandler extends UnicastRemoteObject implements Callback {
     @Override
     public void onPlayerActivated(Totem totem, GameStateDTO gameStateDTO){
         queue.enqueue(new ReconnectionAcceptedUpdate(totem, gameStateDTO));
+    }
+
+    @Override
+    public void onRmiConnectionError() throws RemoteException {
+        queue.enqueue(new ErrorRmiConnectionMessage(ConnectionErrorType.RECONNECTION_FAILED));
     }
 }

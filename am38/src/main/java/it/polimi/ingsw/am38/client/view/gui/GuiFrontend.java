@@ -22,6 +22,7 @@ import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import javafx.application.Platform;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -493,6 +494,49 @@ public class GuiFrontend implements ClientFrontend {
         }
 
         System.exit(0);
+    }
+
+    @Override
+    public void onRmiConnectionError() {
+        System.out.println("Connessione RMI persa → HARD RESTART (new JVM)");
+
+        try {
+            restartClientJvm();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        System.exit(0);
+    }
+
+    private void restartClientJvm() throws IOException {
+        String javaHome = System.getProperty("java.home");
+        String javaBin = javaHome + File.separator + "bin" + File.separator + "java";
+
+        String modulePath = System.getProperty("jdk.module.path");
+        String classPath = System.getProperty("java.class.path");
+
+        ProcessBuilder builder;
+
+        if (modulePath != null && !modulePath.isBlank()) {
+            builder = new ProcessBuilder(
+                    javaBin,
+                    "-p",
+                    modulePath,
+                    "-m",
+                    "it.polimi.ingsw.am38/it.polimi.ingsw.am38.ClientApplication"
+            );
+        } else {
+            builder = new ProcessBuilder(
+                    javaBin,
+                    "-cp",
+                    classPath,
+                    "it.polimi.ingsw.am38.ClientApplication"
+            );
+        }
+
+        builder.inheritIO();
+        builder.start();
     }
 
 

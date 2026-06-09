@@ -403,6 +403,15 @@ public class CliFrontend implements ClientFrontend {
     }
 
     /**
+     * Handles an RMI connection error.
+     */
+    @Override
+    public void onRmiConnectionError() {
+        cliContext.setState(CliState.MAIN_MENU);
+        outPrinter.onConnectionServerFailed();
+    }
+
+    /**
      * Handles a connection error returned by the server.
      * <p>
      * The CLI state is moved either to the lobby or to the main menu depending

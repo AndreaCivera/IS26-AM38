@@ -454,6 +454,7 @@ public class LobbyGame implements Runnable {
             sessionManager.makePlayerDisconnected(totem);
             addGameEvent(new PlayerDisconnected(totem));
         } else {
+            System.out.println("Ciao");
             sessionManager.removePlayer(totem);
             connectionBroadcaster.updatePlayerDisconnected(new TotemDTO(totem), GamePhase.IN_LOBBY);
         }

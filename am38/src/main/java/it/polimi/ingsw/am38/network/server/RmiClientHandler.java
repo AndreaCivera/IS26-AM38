@@ -12,6 +12,10 @@ import it.polimi.ingsw.am38.network.GameParameters;
 import it.polimi.ingsw.am38.network.LobbyGame;
 import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.network.gamevent.event.*;
+import it.polimi.ingsw.am38.network.servermessage.ErrorConnectionMessage;
+import it.polimi.ingsw.am38.network.servermessage.QuitFromLobbyUpdate;
+import it.polimi.ingsw.am38.network.servermessage.ServerMessage;
+import it.polimi.ingsw.am38.network.servermessage.ServerUpdateMapper;
 import it.polimi.ingsw.am38.network.update.RMIConnection;
 
 import java.rmi.RemoteException;
@@ -148,15 +152,24 @@ public class RmiClientHandler implements ClientToServer {
     @Override
     public void readyToPlay() throws ConnectionException {
         synchronized (lock) {
-            if (!isPlayerReady()) {
-                throw new ConnectionException(
-                        "Player not ready",
-                        ConnectionErrorType.PLAYER_NOT_IN_GAME
-                );
+            try{
+                checkPlayer();
+            }
+            catch(ConnectionException e){
+                handleConnectionError(e);
             }
         }
 
         lobbyGame.addGameEvent(new ReadyToPlay(totem));
+    }
+
+    private void checkPlayer() throws ConnectionException {
+        if (totem == null || lobbyGame == null) {
+            throw new ConnectionException(
+                    "Player not ready",
+                    ConnectionErrorType.PLAYER_NOT_IN_GAME
+            );
+        }
     }
 
     /**
@@ -361,15 +374,14 @@ public class RmiClientHandler implements ClientToServer {
      */
     @Override
     public void quitFromGame() throws ConnectionException {
-        if(lobbyGame == null) {
-            throw new ConnectionException("Invalid Quit Request", ConnectionErrorType.QUIT_INVALID);
+        if(lobbyGame == null){
+            throw  new ConnectionException("Quit invalid command", ConnectionErrorType.QUIT_INVALID);
         }
 
-        synchronized (lock) {
-            if (lobbyGame != null && totem != null) {
-                lobbyGame.addGameEvent(new PlayerDisconnected(totem));
-            }
+        if (totem != null) {
+            lobbyGame.onPlayerDisconnected(totem);
         }
+
         lobbyGame = null;
         totem = null;
         safeCallback(() ->
@@ -415,5 +427,4 @@ public class RmiClientHandler implements ClientToServer {
     private void handleConnectionError(ConnectionException e) {
         safeCallback(() -> callback.onError(e));
     }
-
 }

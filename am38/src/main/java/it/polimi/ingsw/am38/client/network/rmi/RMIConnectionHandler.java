@@ -48,6 +48,10 @@ public class RMIConnectionHandler implements IConnectionToServer {
     private void handleDisconnection(Exception e) {
         if (!connected) return;
         connected = false;
+        try {
+            clientCallback.onRmiConnectionError();
+        } catch (RemoteException _) {
+        }
         System.err.println("RMI Connection lost!");
     }
 

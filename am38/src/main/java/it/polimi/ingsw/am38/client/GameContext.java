@@ -271,6 +271,11 @@ public class GameContext implements IView {
     }
 
     @Override
+    public void onRmiConnectionError() {
+        frontend.onRmiConnectionError();
+    }
+
+    @Override
     public void onConnectionError(ConnectionErrorType errorType) {
         frontend.onConnectionError(errorType);
     }

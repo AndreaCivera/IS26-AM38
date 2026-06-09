@@ -18,7 +18,7 @@ public interface ClientToServer extends Remote {
 
     void addPlayer(ColorType color, String name) throws RemoteException;
 
-    void readyToPlay() throws RemoteException;
+    void readyToPlay() throws RemoteException, ConnectionException;
 
     void setPosition(Integer position) throws RemoteException;
 
