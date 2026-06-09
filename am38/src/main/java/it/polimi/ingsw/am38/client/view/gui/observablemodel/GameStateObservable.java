@@ -105,6 +105,7 @@ public class GameStateObservable {
         // Liste
         updatePlayerHands(model.getPlayerHands());
         updateTotemOrder(model.getTotemsOrder());
+        buildOrderPathFromBidding();
     }
 
     // =========================
