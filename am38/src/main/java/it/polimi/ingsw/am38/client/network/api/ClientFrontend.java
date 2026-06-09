@@ -41,6 +41,7 @@ public interface ClientFrontend {
     void onNewPlayerState(PlayerState playerState, VirtualTotem totem);
 
     void onSocketConnectionError();
+    void onRmiConnectionError();
 
     void onConnectionError(ConnectionErrorType errorType);
 

@@ -223,6 +223,7 @@ public class GuiFrontend implements ClientFrontend {
             guiModelContext.getGameStateObservable()
                     .updateFromModel(guiModelContext.getVirtualGameState());
 
+
             showInfoAlert("Riconnessione",
                     totem.getPlayerName() + " si è riconnesso! Sarà l'ultimo ad eseguire la prossima mossa");
         });
@@ -419,10 +420,6 @@ public class GuiFrontend implements ClientFrontend {
     // quando da gui clicco su ready
     @Override
     public void onNewPlayerState(PlayerState playerState, VirtualTotem totem) {
-
-
-
-
         runFx(() -> {
             guiModelContext.updatePlayerState(totem, playerState);
             System.out.println("entro onNewPlayerState");
@@ -543,7 +540,6 @@ public class GuiFrontend implements ClientFrontend {
 
 
     private void showInfoAlert(String title, String content) {
-
         runFx(() ->
                 guiNotificationContext.triggerNotification(title, content)
                 //guiRouter.showOverlayDialog(title, content, "infoDialog")
@@ -602,8 +598,6 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onReconnectionWaiting() {
-
-
         runFx(() -> {
 
                 guiModelContext.setState(GuiState.WAITING_FOR_SERVER);
