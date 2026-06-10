@@ -212,7 +212,7 @@ public class CliPrinter implements UIUpdater {
             CLIConsole.println("    - " + totem.getPlayerName() + " [" + totem.getColorType() + "]");
         }
 
-        CLIConsole.println("type menu to return to the main menu");
+        CLIConsole.println("Type quit to return to the main menu");
     }
 
     /**
