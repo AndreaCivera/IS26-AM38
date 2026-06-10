@@ -104,7 +104,6 @@ public class CliPrinter implements UIUpdater {
      */
     @Override
     public void onSetPosition(VirtualTotem totem, Integer position) {
-
         if (totem.compare(cliContext.getTotem())) {
             CLIConsole.println("Your totem is set in position " + cellFromPosition(position));
         } else {

@@ -3,14 +3,17 @@ package it.polimi.ingsw.am38.model.observers.endgame;
 import it.polimi.ingsw.am38.database.DatabaseGameResultSaver;
 import it.polimi.ingsw.am38.database.IGameResultSaver;
 import it.polimi.ingsw.am38.model.API.IVirtualView;
+import it.polimi.ingsw.am38.model.board.cardOnBoard.CardOnBoard;
 import it.polimi.ingsw.am38.model.board.playerHand.*;
 import it.polimi.ingsw.am38.model.card.buildings.Building;
 import it.polimi.ingsw.am38.model.card.buildings.onendgame.BuildingOnEndGameEffect;
 import it.polimi.ingsw.am38.model.card.characters.CharacterType;
 import it.polimi.ingsw.am38.model.card.characters.Invention;
+import it.polimi.ingsw.am38.model.card.events.Event;
 import it.polimi.ingsw.am38.model.observers.endgame.scoringresults.ScoringResults;
 
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -23,6 +26,7 @@ public class EndGameObserver {
     private final List<Building> buildingOnEndGameEffect;
     private final List<PlayerHand> players;
     private final IVirtualView iView;
+    private CardOnBoard cardOnBoard;
     private final IGameResultSaver gameResultSaver;
 
     /**
@@ -103,6 +107,10 @@ public class EndGameObserver {
      */
     public void addPlayerListener(PlayerHand player) {
         players.add(player);
+    }
+
+    public void setCardOnBoard(CardOnBoard cardOnBoard) {
+        this.cardOnBoard = cardOnBoard;
     }
 
     /**

@@ -152,7 +152,6 @@ public class CliFrontend implements ClientFrontend {
         }
 
         CLIConsole.println("\nAll players have placed their totems. Now it's time to choose cards...");
-
         List<VirtualTotem> newOrder = new LinkedList<>();
 
         for (VirtualBiddingCell cell : gameState.getBiddingTrail().getBiddingCells()) {

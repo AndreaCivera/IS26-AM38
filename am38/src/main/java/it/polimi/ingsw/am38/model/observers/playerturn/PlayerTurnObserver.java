@@ -294,7 +294,7 @@ public class PlayerTurnObserver {
 
             int requiredFood = Math.max(
                     0,
-                    building.getRequiredFood().getValue() - builderDiscount
+                    building.getRequiredFood().getValue() + builderDiscount
             );
 
             if (requiredFood > availableFood) {

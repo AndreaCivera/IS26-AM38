@@ -501,7 +501,7 @@ public enum CardId {
         return "Painting → 🎨 ≤ " + artist +
                 ": -" + malus +
                 " | 🎨 > " + artist +
-                ": +" + bonus + "per 🎨";
+                ": +" + bonus + " per 🎨";
     }
 
     /**
@@ -535,4 +535,10 @@ public enum CardId {
         return 0;
     }
 
+    public boolean contains(String starvation) {
+        if (starvation == null || starvation.isBlank()) {
+            return false;
+        }
+        return this.name().toUpperCase().contains(starvation.toUpperCase());
+    }
 }

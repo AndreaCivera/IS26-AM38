@@ -175,6 +175,30 @@ public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventPar
         }
     }
 
+    public void applyFinalEvent(){
+        List<Event> events = cardOnBoard.getAllEvents();
+        if(events.isEmpty()){
+            return;
+        }
+        for(Event e: events){
+            this.applyEvent(e);
+
+            List<EventEffect> eventEffects = new LinkedList<>();
+
+            for(PlayerHand playerHand: observedPlayer){
+                eventEffects.add(
+                        new EventEffect(
+                                new TotemDTO(playerHand.getTotem()),
+                                playerHand.getScoringTable().getPrestigePoints().getValue(),
+                                playerHand.getScoringTable().getFoodPoints().getValue()
+                        )
+                );
+            }
+
+            virtualView.updateEventApplied(eventEffects, new CardDTO(e.getCardId()));
+        }
+    }
+
     /**
      * Registers the card on board as a listener.
      *
