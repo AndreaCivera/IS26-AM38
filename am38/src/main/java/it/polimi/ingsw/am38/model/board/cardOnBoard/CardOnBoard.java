@@ -242,7 +242,16 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
      */
     private void moveTribeCardsUpperToBottom() {
         cardFromBottomRow.getCharacters().addAll(cardFromUpperRow.getCharacters());
-        cardFromBottomRow.getEvents().addAll(cardFromUpperRow.getEvents());
+        List<Event> starvationEvents = new ArrayList<>();
+        for (Event event : cardFromUpperRow.getEvents()) {
+            if (event.getCardId() != null && event.getCardId().contains("STARVATION")) {
+                starvationEvents.add(event);
+            }
+            else{
+                cardFromBottomRow.getEvents().add(event);
+            }
+        }
+        cardFromBottomRow.getEvents().addAll(starvationEvents);
 
         cardFromUpperRow.getCharacters().clear();
         cardFromUpperRow.getEvents().clear();
@@ -704,5 +713,20 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
         private SelectedCardsByRow() {
             this(new ArrayList<>(), new ArrayList<>());
         }
+    }
+
+    public List<Event> getAllEvents(){
+        List<Event> starvationEvents = new ArrayList<>();
+        List<Event> finalEvents = new ArrayList<>();
+        for (Event event : cardFromUpperRow.getEvents()) {
+            if (event.getCardId() != null && event.getCardId().contains("STARVATION")) {
+                starvationEvents.add(event);
+            }
+            else{
+                finalEvents.add(event);
+            }
+        }
+        finalEvents.addAll(starvationEvents);
+        return finalEvents;
     }
 }

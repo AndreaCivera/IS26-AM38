@@ -64,7 +64,7 @@ public abstract class Building extends Card {
      * @throws NotEnoughFoodException if the player lacks sufficient food after discount
      */
     public void onDraw(PlayerHand player, IBuildingOnPlayVisitor buildingVisitor) throws NotEnoughFoodException {
-        int effectiveCost = requiredFood.getValue() - player.getModifierTable().get(ModifierKey.BUILDERDISCOUNT);
+        int effectiveCost = requiredFood.getValue() + player.getModifierTable().get(ModifierKey.BUILDERDISCOUNT);
         if (effectiveCost < 0){
             effectiveCost = 0;
         }

@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.model.board.cardOnBoard;
 import it.polimi.ingsw.am38.model.board.biddingTrail.Action;
 import it.polimi.ingsw.am38.model.card.buildings.Building;
 import it.polimi.ingsw.am38.exceptions.NoValidActionException;
+import it.polimi.ingsw.am38.model.card.events.Event;
 import it.polimi.ingsw.am38.model.observers.event.ICardOnBoardListeningToEvent;
 
 import it.polimi.ingsw.am38.model.observers.playerturn.ICardOnBoardListeningToPlayerTurn;
@@ -66,4 +67,6 @@ public interface ICardOnBoard extends ICardOnBoardListeningToEvent, ICardOnBoard
             List<Characters> selectedCharacters,
             List<Building> selectedBuildings
     ) throws NoValidActionException;
+
+    List<Event> getAllEvents();
 }
