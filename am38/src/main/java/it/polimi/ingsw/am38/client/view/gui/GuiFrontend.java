@@ -241,9 +241,34 @@ public class GuiFrontend implements ClientFrontend {
 
             showInfoAlert(
                     "Applicazione eventi",
-                    CardDescriptionCatalog.getDescription(cardId) + " è stato attivato!"
+                    buildEventAppliedMessage(events, cardId)
             );
         });
+    }
+
+    private String buildEventAppliedMessage(List<EventEffect> events, CardId cardId) {
+        StringBuilder message = new StringBuilder();
+
+        message.append(CardDescriptionCatalog.getDescription(cardId))
+                .append(" è stato attivato!");
+
+        if (events == null || events.isEmpty()) {
+            message.append("\n\nNessun effetto applicato.");
+            return message.toString();
+        }
+
+        message.append("\n\nRiepilogo punteggi:");
+
+        for (EventEffect event : events) {
+            message.append("\n- ")
+                    .append(event.getTotem().getPlayerName())
+                    .append(" -> Cibo: ")
+                    .append(event.getNewFoodPoint())
+                    .append(" | Prestigio: ")
+                    .append(event.getNewPrestigePoint());
+        }
+
+        return message.toString();
     }
 
     private void refreshAllPlayerScores() {
@@ -289,6 +314,53 @@ public class GuiFrontend implements ClientFrontend {
         }
     }
 
+    private Integer getReturningOrderPathFood() {
+        VirtualGameState gameState = guiModelContext.getVirtualGameState();
+
+        if (gameState == null
+                || gameState.getPlayerHands() == null
+                || gameState.getTotemsOrder() == null) {
+            return null;
+        }
+
+        int numberOfPlayers = gameState.getPlayerHands().size();
+        int remainingTotems = gameState.getTotemsOrder().size();
+
+        int returningPosition = numberOfPlayers - remainingTotems - 1;
+
+        return getOrderPathFoodByPosition(numberOfPlayers, returningPosition);
+    }
+
+    private Integer getOrderPathFoodByPosition(int numberOfPlayers, int position) {
+        return switch (numberOfPlayers) {
+            case 2 -> switch (position) {
+                case 0 -> 2;
+                case 1 -> -1;
+                default -> 0;
+            };
+            case 3 -> switch (position) {
+                case 0 -> 2;
+                case 1 -> 1;
+                case 2 -> -1;
+                default -> 0;
+            };
+            case 4 -> switch (position) {
+                case 0 -> 2;
+                case 1 -> 1;
+                case 3 -> -1;
+                default -> 0;
+            };
+            case 5 -> switch (position) {
+                case 0 -> 3;
+                case 1 -> 1;
+                case 4 -> -1;
+                default -> 0;
+            };
+            default -> 0;
+        };
+    }
+
+
     @Override
     public void onChooseCard(VirtualTotem totem,
                              List<CardId> cards,
@@ -326,6 +398,8 @@ public class GuiFrontend implements ClientFrontend {
             return;
         }
 
+        Integer orderPathFood = getReturningOrderPathFood();
+
         VirtualPlayerHand hand = virtualGameState
                 .getPlayerHands()
                 .stream()
@@ -349,7 +423,25 @@ public class GuiFrontend implements ClientFrontend {
                         .getCardOnBoard()
                         .updateFromModel(virtualGameState.getCardOnBoard());
             }
+
+            showOrderPathFoodNotification(totem, orderPathFood);
         });
+    }
+
+    private void showOrderPathFoodNotification(VirtualTotem totem, Integer food) {
+        if (food == null || food == 0) {
+            return;
+        }
+
+        String message;
+
+        if (food > 0) {
+            message = totem.getPlayerName() + " gained " + food + " food from the Order Path.";
+        } else {
+            message = totem.getPlayerName() + " paid " + Math.abs(food) + " food from the Order Path.";
+        }
+
+        showInfoAlert("Order Path", message);
     }
 
     // ==========================================

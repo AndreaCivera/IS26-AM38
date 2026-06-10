@@ -249,8 +249,96 @@ public class CliPrinter implements UIUpdater {
         }
 
         printCards(cardIds);
+
+        printReturningOrderPathFood(totem);
     }
 
+    /**
+     * Prints the food bonus or penalty gained from the Order Path.
+     *
+     * @param totem the totem of the player who returned to the Order Path
+     */
+    private void printReturningOrderPathFood(VirtualTotem totem) {
+        Integer food = getReturningOrderPathFood();
+
+        if (food == null || food == 0) {
+            return;
+        }
+
+        boolean isMe = totem.compare(cliContext.getTotem());
+
+        if (food > 0) {
+            CLIConsole.println(
+                    isMe
+                            ? "Order Path bonus: you gained " + food + " food."
+                            : "Order Path bonus: " + totem.getPlayerName() + " gained " + food + " food."
+            );
+        } else {
+            CLIConsole.println(
+                    isMe
+                            ? "Order Path penalty: you paid " + Math.abs(food) + " food."
+                            : "Order Path penalty: " + totem.getPlayerName() + " paid " + Math.abs(food) + " food."
+            );
+        }
+    }
+
+    /**
+     * Returns the food bonus or penalty for the player who has just returned to the Order Path.
+     *
+     * @return the food bonus or penalty, or {@code null} if unavailable
+     */
+    private Integer getReturningOrderPathFood() {
+        VirtualGameState gameState = cliContext.getVirtualGameState();
+
+        if (gameState == null
+                || gameState.getPlayerHands() == null
+                || gameState.getTotemsOrder() == null) {
+            return null;
+        }
+
+        int numberOfPlayers = gameState.getPlayerHands().size();
+        int remainingTotems = gameState.getTotemsOrder().size();
+
+        int returningPosition = numberOfPlayers - remainingTotems - 1;
+
+        return getOrderPathFoodByPosition(numberOfPlayers, returningPosition);
+    }
+
+    /**
+     * Returns the food bonus or penalty associated with an Order Path position.
+     *
+     * @param numberOfPlayers the number of players in the game
+     * @param position the zero-based Order Path position
+     * @return the food bonus or penalty for that position
+     */
+    private Integer getOrderPathFoodByPosition(int numberOfPlayers, int position) {
+        return switch (numberOfPlayers) {
+            case 2 -> switch (position) {
+                case 0 -> 2;
+                case 1 -> -1;
+                default -> 0;
+            };
+            case 3 -> switch (position) {
+                case 0 -> 2;
+                case 1 -> 1;
+                case 2 -> -1;
+                default -> 0;
+            };
+            case 4 -> switch (position) {
+                case 0 -> 2;
+                case 1 -> 1;
+                case 3 -> -1;
+                default -> 0;
+            };
+            case 5 -> switch (position) {
+                case 0 -> 3;
+                case 1 -> 1;
+                case 4 -> -1;
+                default -> 0;
+            };
+            default -> 0;
+        };
+    }
     /**
      * Prints a game exception message.
      *
