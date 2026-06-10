@@ -205,7 +205,6 @@ public class CliController {
             position <cell>                           choose a BiddingTrail cell
             pick <upper/lower> <n>                    pick a card
             scoring <numOfPlayers>                    show database leaderboard filtered by number of players
-            menu                                      return to main menu when allowed
             quit                                      exit current game
             reconnect                                 reconnect to last saved game
             reconnect <gameName> <playerName>         reconnect to a specific saved game

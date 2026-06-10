@@ -51,8 +51,6 @@ public class CommandParser {
             case "position", "pos" -> parsePosition(tokens);
             case "pick" -> parsePick(tokens);
 
-            case "menu", "back", "mainmenu" -> parseBackMenu(tokens);
-
             case "scoring", "dbscore", "ranking", "leaderboard" -> parseDBScoring(tokens);
 
             case "quit", "exit", "q" -> parseQuit(tokens);
@@ -382,19 +380,5 @@ public class CommandParser {
         }
 
         return new DBScoringCommand(numOfPlayers);
-    }
-
-    /**
-     * Parses the command used to return to the main menu.
-     *
-     * @param tokens the command tokens
-     * @return a {@link BackMenuCommand}, or an {@link InvalidCommand} if the syntax is invalid
-     */
-    private ParsedCommand parseBackMenu(String[] tokens) {
-        if (tokens.length != 1) {
-            return new InvalidCommand("Usage: menu");
-        }
-
-        return new BackMenuCommand();
     }
 }

@@ -1,6 +1,8 @@
 package it.polimi.ingsw.am38.client.view.gui;
 
+import it.polimi.ingsw.am38.DTO.PlayerPointDTO;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
+import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualBiddingCell;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualGameState;
@@ -454,10 +456,93 @@ public class GuiFrontend implements ClientFrontend {
             guiModelContext.setRoundNumber(roundNumber);
             guiModelContext.setRunning(false);
 
-            showInfoAlert("Fine Partita",
-                    "La partita è terminata! Controlla i risultati.");
+            showInfoAlert(
+                    "Fine Partita",
+                    buildEndGameMessage(scoringResults)
+            );
         });
     }
+
+    private String buildEndGameMessage(ScoringResultsDTO scoringResults) {
+        if (scoringResults == null) {
+            return "La partita è terminata, ma i risultati non sono disponibili.";
+        }
+
+        StringBuilder message = new StringBuilder();
+
+        message.append("La partita è terminata!");
+
+        message.append("\n\nVincitore/i: ");
+
+        if (scoringResults.winners() == null || scoringResults.winners().isEmpty()) {
+            message.append("non disponibile");
+        } else {
+            message.append(
+                    scoringResults.winners()
+                            .stream()
+                            .map(TotemDTO::getPlayerName)
+                            .toList()
+            );
+        }
+
+        message.append("\n\nPunteggi finali:");
+
+        if (scoringResults.order() == null || scoringResults.order().isEmpty()) {
+            message.append("\n- non disponibili");
+        } else {
+            for (TotemDTO totem : scoringResults.order()) {
+                Integer score = findFinalScore(scoringResults, totem);
+
+                message.append("\n- ")
+                        .append(totem.getPlayerName())
+                        .append(": ")
+                        .append(score)
+                        .append(" PP");
+            }
+        }
+
+        message.append("\n\nClassifica:");
+
+        if (scoringResults.order() == null || scoringResults.order().isEmpty()) {
+            message.append("\n- non disponibile");
+        } else {
+            int rank = 1;
+
+            for (TotemDTO totem : scoringResults.order().reversed()) {
+                message.append("\n")
+                        .append(rank++)
+                        .append(". ")
+                        .append(totem.getPlayerName())
+                        .append(" [")
+                        .append(totem.getColorType())
+                        .append("]");
+            }
+        }
+
+        return message.toString();
+    }
+
+    private Integer findFinalScore(ScoringResultsDTO scoringResults, TotemDTO totem) {
+        if (scoringResults == null || scoringResults.playerPointDTOS() == null) {
+            return 0;
+        }
+
+        return scoringResults.playerPointDTOS()
+                .stream()
+                .filter(playerPoint -> sameTotem(playerPoint.totem(), totem))
+                .map(PlayerPointDTO::newPrestigePoint)
+                .findFirst()
+                .orElse(0);
+    }
+
+
+    private boolean sameTotem(TotemDTO a, TotemDTO b) {
+        return a != null
+                && b != null
+                && a.getColorType() != null
+                && a.getColorType().equals(b.getColorType());
+    }
+
 
     @Override
     public void onDatabaseScoring(List<GameResultEntry> scoringResults) {
