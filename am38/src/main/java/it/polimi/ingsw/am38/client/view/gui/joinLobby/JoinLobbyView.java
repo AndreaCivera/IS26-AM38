@@ -60,7 +60,7 @@ public class JoinLobbyView implements GameView {
         this.root.getStylesheets().add(cssPath);
 
         // Inizializzazione controlli Form Creazione
-        this.tfPlayers = createStyledField("Players (2-4)");
+        this.tfPlayers = createStyledField("Players (2-5)");
         this.tfName = createStyledField("Game name");
         this.createErrorLabel = new Label();
         this.createErrorLabel.setStyle("-fx-text-fill: red;");

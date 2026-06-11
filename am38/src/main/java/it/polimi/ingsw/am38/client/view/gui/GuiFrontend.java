@@ -336,26 +336,25 @@ public class GuiFrontend implements ClientFrontend {
     private Integer getOrderPathFoodByPosition(int numberOfPlayers, int position) {
         return switch (numberOfPlayers) {
             case 2 -> switch (position) {
-                case 0 -> 2;
+                case 0 -> 1;
                 case 1 -> -1;
                 default -> 0;
             };
             case 3 -> switch (position) {
                 case 0 -> 2;
-                case 1 -> 1;
                 case 2 -> -1;
                 default -> 0;
             };
             case 4 -> switch (position) {
                 case 0 -> 2;
                 case 1 -> 1;
-                case 3 -> -1;
+                case 4 -> -1;
                 default -> 0;
             };
             case 5 -> switch (position) {
                 case 0 -> 3;
                 case 1 -> 1;
-                case 4 -> -1;
+                case 5 -> -1;
                 default -> 0;
             };
             default -> 0;
@@ -430,20 +429,28 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
+    /**
+     * Shows the food bonus or penalty gained from the Order Path.
+     *
+     * @param totem the totem of the player who returned to the Order Path
+     * @param food the food bonus or penalty
+     */
     private void showOrderPathFoodNotification(VirtualTotem totem, Integer food) {
         if (food == null || food == 0) {
             return;
         }
 
-        String message;
-
         if (food > 0) {
-            message = totem.getPlayerName() + " gained " + food + " food from the Order Path.";
+            showInfoAlert(
+                    "Order Path",
+                    totem.getPlayerName() + " gained " + food + " food from the Order Path."
+            );
         } else {
-            message = totem.getPlayerName() + " paid " + Math.abs(food) + " food from the Order Path.";
+            showInfoAlert(
+                    "Order Path",
+                    totem.getPlayerName() + " must pay 1 food. If they have no food, they lose 2 prestige points."
+            );
         }
-
-        showInfoAlert("Order Path", message);
     }
 
     // ==========================================

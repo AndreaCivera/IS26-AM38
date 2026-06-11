@@ -73,7 +73,7 @@ public class PlayerStatsExtractor {
 
                 switch (type) {
                     case SHAMAN -> {
-                        Integer stars = CardId.getShamannStars(cardId);
+                        Integer stars = CardId.getShamansStars(cardId);
                         if (stars != null) {
                             stats.shamanStars += stars;
                         }

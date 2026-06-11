@@ -211,8 +211,6 @@ public class CliPrinter implements UIUpdater {
         ){
             CLIConsole.println("    - " + totem.getPlayerName() + " [" + totem.getColorType() + "]");
         }
-
-        CLIConsole.println("type menu to return to the main menu");
     }
 
     /**
@@ -248,10 +246,8 @@ public class CliPrinter implements UIUpdater {
         }
 
         printCards(cardIds);
-
         printReturningOrderPathFood(totem);
     }
-
     /**
      * Prints the food bonus or penalty gained from the Order Path.
      *
@@ -275,12 +271,11 @@ public class CliPrinter implements UIUpdater {
         } else {
             CLIConsole.println(
                     isMe
-                            ? "Order Path penalty: you paid " + Math.abs(food) + " food."
-                            : "Order Path penalty: " + totem.getPlayerName() + " paid " + Math.abs(food) + " food."
+                            ? "Order Path penalty: you must pay 1 food. If you have no food, you lose 2 prestige points."
+                            : "Order Path penalty: " + totem.getPlayerName() + " must pay 1 food. If they have no food, they lose 2 prestige points."
             );
         }
     }
-
     /**
      * Returns the food bonus or penalty for the player who has just returned to the Order Path.
      *
@@ -303,6 +298,7 @@ public class CliPrinter implements UIUpdater {
         return getOrderPathFoodByPosition(numberOfPlayers, returningPosition);
     }
 
+
     /**
      * Returns the food bonus or penalty associated with an Order Path position.
      *
@@ -313,13 +309,12 @@ public class CliPrinter implements UIUpdater {
     private Integer getOrderPathFoodByPosition(int numberOfPlayers, int position) {
         return switch (numberOfPlayers) {
             case 2 -> switch (position) {
-                case 0 -> 2;
+                case 0 -> 1;
                 case 1 -> -1;
                 default -> 0;
             };
             case 3 -> switch (position) {
                 case 0 -> 2;
-                case 1 -> 1;
                 case 2 -> -1;
                 default -> 0;
             };

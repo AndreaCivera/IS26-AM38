@@ -76,7 +76,7 @@ public final class CardDescriptionCatalog {
         }
 
         if (type == CharacterType.SHAMAN) {
-            attrs.append(" | ✨ ").append(CardId.getShamannStars(id));
+            attrs.append(" | ✨ ").append(CardId.getShamansStars(id));
         }
 
         if (type == CharacterType.HUNTER) {
