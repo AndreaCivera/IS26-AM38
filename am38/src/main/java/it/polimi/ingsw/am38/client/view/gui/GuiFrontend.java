@@ -36,7 +36,6 @@ public class GuiFrontend implements ClientFrontend {
 
     // il GuiFrontend aggiorna solo le variabili del model.
     // Non si occupa di cambiare scena
-
     private GuiContext guiModelContext;
     private GuiNotificationContext guiNotificationContext;
     private GuiRouter guiRouter;
@@ -554,7 +553,6 @@ public class GuiFrontend implements ClientFrontend {
     @Override
     public void onDatabaseScoring(List<GameResultEntry> scoringResults) {
         runFx(() -> {
-            System.out.println("[DEBUG - Network] Ricevuti " + scoringResults.size() + " elementi dal server!");
             guiModelContext.setScoringResultsContext(scoringResults);
         });
     }
@@ -565,7 +563,7 @@ public class GuiFrontend implements ClientFrontend {
 
         runFx(() -> {
             if (gamePhase == GamePhase.IN_LOBBY) {
-                showInfoAlert("Disconesione", "Il player "+ totem.getPlayerName()+ " si è disconnesso dalla lobby.");
+                showInfoAlert("Disconnessione", "Il player "+ totem.getPlayerName()+ " si è disconnesso dalla lobby.");
                 return;
             }
 
@@ -573,7 +571,7 @@ public class GuiFrontend implements ClientFrontend {
             List<VirtualTotem> order = gameState.getTotemsOrder();
 
             if (order == null || order.isEmpty()) {
-                showInfoAlert("Disconesione", "Il player "+ totem.getPlayerName()+" si è disconnesso dalla partita. Aspetta il turno di un altro giocatore.");
+                showInfoAlert("Disconnessione", "Il player "+ totem.getPlayerName()+" si è disconnesso dalla partita. Aspetta il turno di un altro giocatore.");
                 guiModelContext.setState(GuiState.WAITING_TURN);
                 return;
             }
@@ -583,16 +581,16 @@ public class GuiFrontend implements ClientFrontend {
             if (current.compare(guiModelContext.getTotem())) {
 
                 if (gamePhase == GamePhase.POSITION) {
-                    showInfoAlert("Disconesione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Adesso tocca scegliere a te la posizione.");
+                    showInfoAlert("Disconnessione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Adesso tocca scegliere a te la posizione.");
                     guiModelContext.setState(GuiState.CHOOSING_POSITION);
                 } else {
-                    showInfoAlert("Disconesione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Adesso tocca a te scegliere le carte.");
+                    showInfoAlert("Disconnessione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Adesso tocca a te scegliere le carte.");
                     guiModelContext.setState(GuiState.CHOOSING_CARD);
                 }
 
             } else {
 
-                showInfoAlert("Disconesione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Aspetta il turno di un altro giocatore");
+                showInfoAlert("Disconnessione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Aspetta il turno di un altro giocatore");
                 guiModelContext.setState(GuiState.WAITING_TURN);
             }
 
@@ -607,7 +605,6 @@ public class GuiFrontend implements ClientFrontend {
     public void onNewPlayerState(PlayerState playerState, VirtualTotem totem) {
         runFx(() -> {
             guiModelContext.updatePlayerState(totem, playerState);
-            System.out.println("entro onNewPlayerState");
 
             if (guiModelContext.isMyTotem(totem)) {
                 guiModelContext.setReady(playerState == PlayerState.READY_TO_PLAY);
@@ -831,7 +828,6 @@ public class GuiFrontend implements ClientFrontend {
                 guiModelContext.setState(GuiState.WAITING_FOR_SERVER);
                 guiNotificationContext.triggerNotification("Reconnection message", "Waiting for reconnection to server");
 
-                //guiRouter.showOverlayDialog("Reconnection message", "Waiting for reconnection to server", "infoDialog");
         });
 
 

@@ -56,4 +56,5 @@ public class NextRoundObserver {
         cardOnBoard.setForNextRound();
         currentRound++;
     }
+
 }

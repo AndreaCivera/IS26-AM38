@@ -219,7 +219,7 @@ public class CliFrontend implements ClientFrontend {
             Integer roundNumber,
             ScoringResultsDTO scoringResults
     ) {
-        cliContext.setState(CliState.MAIN_MENU);
+        cliContext.setState(CliState.WAITING_SERVER);
         outPrinter.onEndGame(scoringResults);
     }
 

@@ -341,10 +341,15 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
      */
     @Override
     public void notifyEndRound() {
+
         playerOrder = biddingTrail.getTotemsOrder();
         if(!playerReconnected.isEmpty()) {
             playerOrder.addAll(playerReconnected);
             playerReconnected.clear();
+        }
+
+        if(nextRoundEnabler.getCurrentRound() == 9){
+                eventEnabler.applyFinalEvent();
         }
 
         nextRoundEnabler.applySetForNextRound();
@@ -386,7 +391,6 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
      */
     @Override
     public void notifyEndGame() {
-        eventEnabler.applyFinalEvent();
         ScoringResults results = endGameEnabler.applyEndGameScoring();
         view.updateEndGame(DTOMapper.getDTO(results, this));
     }
