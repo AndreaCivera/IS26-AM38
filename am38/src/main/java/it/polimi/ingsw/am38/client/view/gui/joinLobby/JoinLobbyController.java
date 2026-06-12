@@ -116,8 +116,8 @@ public class JoinLobbyController {
         try {
             int numberOfPlayers = Integer.parseInt(numeroText);
 
-            if (numberOfPlayers < 2 || numberOfPlayers > 4) {
-                showError("Numero giocatori deve essere tra 2 e 4");
+            if (numberOfPlayers < 2 || numberOfPlayers > 5) {
+                showError("Numero giocatori deve essere tra 2 e 5");
                 return;
             }
 

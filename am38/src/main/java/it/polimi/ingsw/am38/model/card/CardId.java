@@ -327,7 +327,7 @@ public enum CardId {
      * @param cardId the card ID to extract from
      * @return the number of stars, or {@code null} if the card is not a shaman
      */
-    public static Integer getShamannStars(CardId cardId) {
+    public static Integer getShamansStars(CardId cardId) {
         if (!isCharacter(cardId) || getCharacterType(cardId) != CharacterType.SHAMAN) {
             return null;
         }
@@ -514,7 +514,7 @@ public enum CardId {
         int food = extractValue(id, "FOOD");
         int prestige = extractValue(id, "PRESTIGE");
 
-        return "Starvation → -" + food + "🍖 -" + prestige + "⭐ per Picker";
+        return "Starvation → -" + food + "🍖 -" + prestige + "⭐ per Character";
     }
 
     /**

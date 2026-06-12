@@ -3,8 +3,11 @@ package it.polimi.ingsw.am38.model.board.deck;
 import it.polimi.ingsw.am38.exceptions.NoValidEraException;
 import it.polimi.ingsw.am38.model.card.Card;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Represents a deck of cards used in the game.
@@ -48,7 +51,22 @@ public class Deck {
      * Randomly shuffles the cards currently contained in the deck.
      */
     public void shuffle() {
-        Collections.shuffle(cardList);
+        List<Card> normalCards = new ArrayList<>(cardList.stream()
+                .filter(card -> !card.getCardId().name().contains("FINAL"))
+                .toList());
+
+        List<Card> finalCards = new ArrayList<>(cardList.stream()
+                .filter(card -> card.getCardId().name().contains("FINAL"))
+                .toList());
+
+        Collections.shuffle(normalCards);
+
+        finalCards.sort(Comparator.comparing(
+                card -> !card.getCardId().name().contains("SHAMANIC_RITUAL")
+        ));
+
+        normalCards.addAll(finalCards);
+        cardList = normalCards;
     }
 
     /**
