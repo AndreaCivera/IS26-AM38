@@ -19,7 +19,7 @@ import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.request.EventQueue;
 import it.polimi.ingsw.am38.network.request.IGameEventReceiver;
 import it.polimi.ingsw.am38.network.server.LobbyGameManager;
-import it.polimi.ingsw.am38.network.server.RmiClientHandler;
+import it.polimi.ingsw.am38.network.server.rmi.RmiClientHandler;
 import it.polimi.ingsw.am38.network.server.SocketClientHandler;
 import it.polimi.ingsw.am38.network.servermessage.ErrorConnectionMessage;
 import it.polimi.ingsw.am38.network.update.IConnection;

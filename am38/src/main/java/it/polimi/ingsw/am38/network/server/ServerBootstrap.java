@@ -1,5 +1,8 @@
 package it.polimi.ingsw.am38.network.server;
 
+import it.polimi.ingsw.am38.network.server.rmi.IRmiFactory;
+import it.polimi.ingsw.am38.network.server.rmi.RmiClientHandler;
+import it.polimi.ingsw.am38.network.server.rmi.RmiFactory;
 import it.polimi.ingsw.am38.utlis.ConfigLoader;
 import it.polimi.ingsw.am38.network.api.ClientToServer;
 
@@ -79,14 +82,16 @@ public class ServerBootstrap {
         String localIp = getLocalIp();
 
         System.setProperty("java.rmi.server.hostname", localIp);
-        System.setProperty("sun.rmi.transport.tcp.responseTimeout", config.getString("network.client.inactive"));
+        System.setProperty("sun.rmi.transport.tcp.responseTimeout",
+                config.getString("network.client.inactive"));
 
         LocateRegistry.createRegistry(config.getInt("rmi.registry.port"));
 
-        RmiClientHandler rmiServer = new RmiClientHandler(lobbyGameManager);
+        RmiFactory rmiFactory = new RmiFactory(lobbyGameManager);
 
-        ClientToServer stub = (ClientToServer) UnicastRemoteObject.exportObject(
-                rmiServer,
+// Esporto la factory sulla porta configurata: rmi.server.port = 6969
+        RmiFactory factoryStub = (RmiFactory) UnicastRemoteObject.exportObject(
+                rmiFactory,
                 config.getInt("rmi.server.port")
         );
 
@@ -94,7 +99,7 @@ public class ServerBootstrap {
                 "rmi://" + localIp + ":" +
                         config.getInt("rmi.registry.port") + "/" +
                         config.getString("rmi.service.name"),
-                stub
+                factoryStub
         );
 
         // LOG

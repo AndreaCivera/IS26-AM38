@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.network.server;
+package it.polimi.ingsw.am38.network.server.rmi;
 
 import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
 import it.polimi.ingsw.am38.database.*;
@@ -12,10 +12,7 @@ import it.polimi.ingsw.am38.network.GameParameters;
 import it.polimi.ingsw.am38.network.LobbyGame;
 import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.network.gamevent.event.*;
-import it.polimi.ingsw.am38.network.servermessage.ErrorConnectionMessage;
-import it.polimi.ingsw.am38.network.servermessage.QuitFromLobbyUpdate;
-import it.polimi.ingsw.am38.network.servermessage.ServerMessage;
-import it.polimi.ingsw.am38.network.servermessage.ServerUpdateMapper;
+import it.polimi.ingsw.am38.network.server.LobbyGameManager;
 import it.polimi.ingsw.am38.network.update.RMIConnection;
 
 import java.rmi.RemoteException;
