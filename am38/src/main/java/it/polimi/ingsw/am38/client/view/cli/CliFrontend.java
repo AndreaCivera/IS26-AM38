@@ -419,6 +419,11 @@ public class CliFrontend implements ClientFrontend {
      * @param errorType the received connection error type
      */
     @Override
+    public void onRmiConnectionError() {
+
+    }
+
+    @Override
     public void onConnectionError(ConnectionErrorType errorType) {
         switch (errorType) {
             case PLAYER_ALREADY_CONNECTED,

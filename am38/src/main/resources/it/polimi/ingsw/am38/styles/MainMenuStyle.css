@@ -1,5 +1,10 @@
 .image-button {
     -fx-cursor: hand;
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
 }
 
 .image-button:hover {
@@ -32,3 +37,7 @@
     -fx-border-width: 1.5;
     -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.5), 15, 0, 0, 6);
 }
+
+
+
+
