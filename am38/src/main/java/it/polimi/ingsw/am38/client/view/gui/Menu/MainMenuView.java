@@ -99,24 +99,20 @@ public class MainMenuView implements GameView {
             overlay.getStyleClass().add("overlay-pane");
 
             VBox dialogBox = new VBox(22);
-            dialogBox.setAlignment(Pos.CENTER);
-            dialogBox.setPadding(new Insets(30));
-            dialogBox.setMaxSize(450, 260);
             dialogBox.getStyleClass().add("dialog-box");
 
             Text titleOverlay = new Text(title);
             titleOverlay.setFont(Font.font(loadPrimitiveFont(), FontWeight.BOLD, 22));
-            titleOverlay.setFill(Color.valueOf("#ff4d4d"));
+            titleOverlay.getStyleClass().add("dialog-title");
+
 
             Text txtMessaggio = new javafx.scene.text.Text(message);
-            txtMessaggio.setFill(Color.valueOf("#e0e0e0"));
             txtMessaggio.setFont(Font.font(loadPrimitiveFont(), FontWeight.NORMAL, 16));
-            txtMessaggio.setWrappingWidth(390);
-            txtMessaggio.setTextAlignment(TextAlignment.CENTER);
+            txtMessaggio.getStyleClass().add("dialog-message");
 
             Text timeOverlay = new Text("Timestamp: " + String.valueOf(timestamp));
             timeOverlay.setFont(Font.font(loadPrimitiveFont(), FontWeight.NORMAL, 13));
-            timeOverlay.setFill(Color.valueOf("#888888"));
+            timeOverlay.getStyleClass().add("dialog-timestamp");
 
             Button okBtn = createImageButton("OK", loadPrimitiveFont());
 
@@ -256,13 +252,8 @@ public class MainMenuView implements GameView {
     }
 
     private VBox createMenu() {
-        VBox box = new VBox(32);
-        box.setAlignment(Pos.CENTER);
-        box.setPadding(new Insets(20));
-
-        StackPane.setAlignment(box, Pos.BOTTOM_CENTER);
-        StackPane.setMargin(box, new Insets(100, 0, 0, 0));
-
+        VBox box = new VBox();
+        box.getStyleClass().add("main-box");
         return box;
     }
 
