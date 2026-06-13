@@ -167,7 +167,7 @@ public class RMIConnectionHandler implements IConnectionToServer {
     public void reconnect(Totem totem, String gameId) {
         try {
             safeRun(() -> {
-                server.reconnect(totem, gameId);
+                server.reconnect(totem, gameId, clientCallback);
                 return null;
             });
         } catch (Exception e) {

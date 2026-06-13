@@ -245,36 +245,24 @@ public class RmiClientHandler implements ClientToServer {
      * @throws ConnectionException if the target lobby is not found or a callback is missing
      */
     @Override
-    public void reconnect(Totem totem, String gameId)
+    public void reconnect(Totem totem, String gameId, Callback callback)
             throws ConnectionException {
 
         LobbyGame lobby = lobbyGameManager.getGameById(gameId);
 
-        Callback currentCallback;
-
-        synchronized (lock) {
-            currentCallback = this.callback;
-        }
-
-        if (currentCallback == null) {
+        if (callback == null) {
             throw new ConnectionException(
                     "Reconnection failed: missing RMI callback",
                     ConnectionErrorType.RECONNECTION_FAILED
             );
         }
 
-        RMIConnection newConnection = new RMIConnection(currentCallback);
+        RMIConnection newConnection = new RMIConnection(callback);
 
-        /*
-         * La LobbyGame:
-         * - sostituisce la vecchia connessione RMI
-         * - mette disconnected = false
-         * - mette reconnectionPending = true
-         * - NON riattiva subito il player nei broadcast
-         */
         lobby.onPlayerReconnected(totem, newConnection);
 
         synchronized (lock) {
+            this.callback = callback;   // IMPORTANTISSIMO
             this.totem = totem;
             this.lobbyGame = lobby;
         }
