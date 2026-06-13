@@ -1,0 +1,18 @@
+.loading-root {
+    -fx-background-color: rgba(0, 0, 0, 0.7);
+}
+
+.loading-container {
+    -fx-spacing: 15;
+    -fx-alignment: center;
+}
+
+.loading-indicator {
+    -fx-max-width: 100;
+    -fx-max-height: 100;
+}
+
+.loading-label {
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}

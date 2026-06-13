@@ -15,24 +15,21 @@ public class LoadingView implements GameView {
     public LoadingView() {
 
         root = new StackPane();
+        root.getStyleClass().add("loading-root");
 
-        // La rotellina (indeterminate = gira sempre)
         ProgressIndicator progressIndicator = new ProgressIndicator();
+        progressIndicator.getStyleClass().add("loading-indicator");
 
-        // Opzionale: impostare una dimensione specifica
-        progressIndicator.setMaxSize(100, 100);
-
-        // Opzionale: aggiungi un testo sotto la rotellina
         Label label = new Label("Caricamento in corso...");
-        label.setStyle("-fx-font-weight: bold; -fx-text-fill: white;");
+        label.getStyleClass().add("loading-label");
 
-        VBox container = new VBox(15, progressIndicator, label);
-        container.setAlignment(Pos.CENTER);
+        VBox container = new VBox(progressIndicator, label);
+        container.getStyleClass().add("loading-container");
 
         root.getChildren().add(container);
 
-        // Sfondo scuro opzionale per far risaltare la rotellina
-        root.setStyle("-fx-background-color: rgba(0, 0, 0, 0.7);");
+        root.getStylesheets().add(getClass().getResource("/it/polimi/ingsw/am38/styles/LoadingStyle.css").toExternalForm());
+
 
     }
 
