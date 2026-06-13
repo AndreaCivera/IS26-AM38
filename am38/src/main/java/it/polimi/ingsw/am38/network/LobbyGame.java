@@ -309,6 +309,11 @@ public class LobbyGame implements Runnable {
             throw new SocketException("Lobby full", e.getSocketClientHandler().getSocket(),
                     ConnectionErrorType.LOBBY_FULL);
         }
+
+        if(gameStarted) {
+            throw new SocketException("Game already started", e.getSocketClientHandler().getSocket(),
+                    ConnectionErrorType.GAME_ALREADY_STARTED);
+        }
         e.getSocketClientHandler().acceptLobby(this);
     }
 
@@ -323,6 +328,12 @@ public class LobbyGame implements Runnable {
             throw new RmiException("Lobby full", e.getHandler().getCallback(),
                     ConnectionErrorType.LOBBY_FULL);
         }
+
+        if(gameStarted) {
+            throw new RmiException("Game already started", e.getHandler().getCallback(),
+                    ConnectionErrorType.GAME_ALREADY_STARTED);
+        }
+
         e.getHandler().acceptLobby(this);
     }
 
