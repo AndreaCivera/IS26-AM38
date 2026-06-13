@@ -39,25 +39,21 @@ public class CreditsView implements GameView {
 
         root.getStyleClass().add("credits-screen");
 
-        // Pannello centrale "Effetto Pergamena/Pietra"
         VBox glassPane = new VBox(25);
         glassPane.setAlignment(Pos.CENTER);
         glassPane.setMaxSize(700, 600);
         glassPane.getStyleClass().add("glass-container");
 
-        // Titolo con ombra portata
         Label title = new Label("CREDITS");
         title.getStyleClass().add("main-title");
 
-        // Separatore stilizzato
         Line sep1 = new Line(0, 0, 300, 0);
         sep1.setStroke(Color.web("#e67e22"));
         sep1.setStrokeWidth(2);
 
-        // Contenitore Nomi
         VBox namesBox = new VBox(12);
         namesBox.setAlignment(Pos.CENTER);
-        String[] members = {"Bramanti Aurora", "Cannella Marco",
+        String[] members = {"Bramati Aurora", "Cannella Marco",
                             "Civera Andrea", "Danese Tommaso"};
 
         for (String name : members) {
@@ -66,7 +62,6 @@ public class CreditsView implements GameView {
             namesBox.getChildren().add(n);
         }
 
-        // Sezione Gioco Originale
         VBox bottomInfo = new VBox(5);
         bottomInfo.setAlignment(Pos.CENTER);
         Label inspiredBy = new Label("Inspired by the board game by");
@@ -75,7 +70,6 @@ public class CreditsView implements GameView {
         authors.getStyleClass().add("author-names");
         bottomInfo.getChildren().addAll(inspiredBy, authors);
 
-        // Bottone Back
         Button backBtn = createImageButton("RETURN TO CAMPFIRE", loadPrimitiveFont());
         backBtn.setOnAction(event -> backBtnAction.run());
         backBtn.getStyleClass().add("custom-button");
@@ -84,12 +78,13 @@ public class CreditsView implements GameView {
         root.getChildren().addAll(glassPane, this.overlay);
 
         root.getStylesheets().add(getClass().getResource("/it/polimi/ingsw/am38/styles/CreditsStyle.css").toExternalForm());
+
     }
 
 
     private String loadPrimitiveFont() {
         String fontPath = "/it/polimi/ingsw/am38/fonts/primitive.ttf";
-        String fontFamily = "Georgia"; // Fallback di base
+        String fontFamily = "Georgia";
 
         try (InputStream stream = getClass().getResourceAsStream(fontPath)) {
             if (stream != null) {
@@ -103,13 +98,10 @@ public class CreditsView implements GameView {
         return fontFamily;
     }
 
-
-
     private Button createImageButton(String text, String fontFamily) {
         Button btn = new Button(text);
 
-        btn.setFont(Font.font(fontFamily, FontWeight.BOLD, 18));
-        btn.setTextFill(Color.WHITE);
+        btn.setStyle("-fx-font-family: '" + fontFamily + "';");
 
         try {
             String buttonImagePath = "/it/polimi/ingsw/am38/images/button.png";
@@ -125,75 +117,48 @@ public class CreditsView implements GameView {
             System.err.println("Immagine del bottone non trovata.");
         }
 
-        btn.setStyle("-fx-background-color: transparent; -fx-padding: 0;");
         btn.getStyleClass().add("image-button");
 
         return btn;
     }
 
-
-
-
-
     public void showOverlay(String title, String message, long timestamp) {
-        // Ci assicuriamo che l'interfaccia venga aggiornata sul thread di JavaFX
         Platform.runLater(() -> {
-            // Puliamo l'overlay da eventuali residui precedenti
+
             overlay.getChildren().clear();
+            overlay.getStyleClass().add("overlay-pane");
 
-            // 1. Sfondo scuro semi-trasparente leggermente più morbido per un effetto cinema
-            overlay.setStyle("-fx-background-color: rgba(0, 0, 0, 0.7);");
+            VBox dialogBox = new VBox();
+            dialogBox.getStyleClass().add("dialog-box");
 
-            // 2. Box centrale che conterrà il messaggio e il bottone
-            VBox dialogBox = new VBox(22); // Spaziatura interna leggermente ridotta per equilibrare i pesi visivi
-            dialogBox.setAlignment(Pos.CENTER);
-            dialogBox.setPadding(new Insets(30));
-            dialogBox.setMaxSize(450, 260); // Adattato leggermente per accomodare i testi in sicurezza
-
-            // Stile del box centrale: colore più profondo, bordo più sottile ed elegante + ombra morbida (dropshadow)
-            dialogBox.setStyle(
-                    "-fx-background-color: #212121; " + // Grigio scuro moderno e profondo
-                            "-fx-background-radius: 16; " +
-                            "-fx-border-color: #ff4d4d; " +    // Rosso vibrante ma non saturo per gli errori
-                            "-fx-border-radius: 16; " +
-                            "-fx-border-width: 1.5; " +         // Bordo più sottile per un look più "clean"
-                            "-fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.5), 15, 0, 0, 6);" // Effetto profondità
-            );
-
-            // 3. Creazione e stilizzazione dei testi (Gerarchia Visiva)
             Text titleOverlay = new Text(title);
-            titleOverlay.setFont(Font.font("Segoe UI", FontWeight.BOLD, 22));
-            titleOverlay.setFill(Color.valueOf("#ff4d4d")); // Colore coordinato al bordo per risaltare subito
+            titleOverlay.setFont(Font.font(loadPrimitiveFont(), FontWeight.BOLD, 22));
+            titleOverlay.getStyleClass().add("dialog-title");
 
-            // Testo del messaggio
+
             Text txtMessaggio = new javafx.scene.text.Text(message);
-            txtMessaggio.setFill(Color.valueOf("#e0e0e0")); // Bianco sporco, molto più leggibile e meno stancante del bianco puro
-            txtMessaggio.setFont(Font.font("Segoe UI", FontWeight.NORMAL, 16)); // Rimosso il bold per staccare dal titolo
-            txtMessaggio.setWrappingWidth(390); // Ottimizzato per i margini interni
-            txtMessaggio.setTextAlignment(TextAlignment.CENTER);
+            txtMessaggio.setFont(Font.font(loadPrimitiveFont(), FontWeight.NORMAL, 16));
+            txtMessaggio.getStyleClass().add("dialog-message");
 
-            // Testo del timestamp (visto come dato secondario)
             Text timeOverlay = new Text("Timestamp: " + String.valueOf(timestamp));
-            timeOverlay.setFont(Font.font("Segoe UI", FontWeight.NORMAL, 13));
-            timeOverlay.setFill(Color.valueOf("#888888")); // Grigio neutro per non distrarre dal messaggio principale
+            timeOverlay.setFont(Font.font(loadPrimitiveFont(), FontWeight.NORMAL, 13));
+            timeOverlay.getStyleClass().add("dialog-timestamp");
 
-            // 4. Bottone OK per chiudere
-            Button okBtn = new Button("OK");
+            Button okBtn = createImageButton("OK", loadPrimitiveFont());
 
-            // L'azione del bottone nasconde l'overlay e libera la visuale della root
             okBtn.setOnAction(e -> {
                 overlay.setVisible(false);
-                overlay.getChildren().clear(); // Svuota per liberare memoria
+                overlay.getChildren().clear();
             });
 
-            // Assembliamo il tutto
             dialogBox.getChildren().addAll(titleOverlay, txtMessaggio, timeOverlay, okBtn);
             overlay.getChildren().add(dialogBox);
 
-            // Rendiamo finalmente visibile l'overlay
             overlay.setVisible(true);
         });
     }
+
+
 
     public void setBackBtnAction(Runnable backBtnAction) {
         this.backBtnAction = backBtnAction;
