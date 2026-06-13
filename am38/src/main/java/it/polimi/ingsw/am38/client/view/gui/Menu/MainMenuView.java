@@ -98,7 +98,7 @@ public class MainMenuView implements GameView {
             overlay.getChildren().clear();
             overlay.getStyleClass().add("overlay-pane");
 
-            VBox dialogBox = new VBox(22);
+            VBox dialogBox = new VBox();
             dialogBox.getStyleClass().add("dialog-box");
 
             Text titleOverlay = new Text(title);

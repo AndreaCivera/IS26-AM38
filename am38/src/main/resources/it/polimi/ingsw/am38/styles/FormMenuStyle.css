@@ -13,9 +13,13 @@
 
 .image-button {
     -fx-cursor: hand;
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
 }
 
-/* Effetto di ingrandimento e ombra quando il mouse è sopra */
 .image-button:hover {
     -fx-scale-x: 1.05;
     -fx-scale-y: 1.05;
@@ -23,7 +27,6 @@
     -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.8), 20, 0, 0, 5);
 }
 
-/* Sfondo del box del menu (se decidi di usarlo) */
 .buttonBox {
     -fx-background-color: rgba(45, 35, 25, 0.72);
     -fx-background-radius: 20;
@@ -34,22 +37,41 @@
     -fx-background-color: rgba(0,0,0,0.7);
 }
 
-.dialog {
-    -fx-background-radius: 20;
-    -fx-padding: 20;
-    -fx-spacing: 10;
+.overlay-pane{
+    -fx-background-color: rgba(0, 0, 0, 0.7);
 }
 
-.errorDialog {
-    -fx-background-color: #2b1e1e;
-    -fx-border-color: #ff6b6b;
-    -fx-border-width: 2;
-    -fx-border-radius: 20;
+.dialog-box{
+    -fx-background-color: #212121;
+    -fx-background-radius: 16;
+    -fx-border-color: #ff4d4d;
+    -fx-border-radius: 16;
+    -fx-border-width: 1.5;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.5), 15, 0, 0, 6);
+
+    -fx-spacing: 22;
+    -fx-alignment: center;
+    -fx-padding: 30;
+    -fx-max-width: 450;
+    -fx-max-height: 260;
+
 }
 
-.infoDialog {
-    -fx-background-color: #1e2a2b;
-    -fx-border-color: #80cbc4;
-    -fx-border-width: 2;
-    -fx-border-radius: 20;
+.dialog-title {
+    -fx-font-family: "NomeDelTuoFont";
+    -fx-font-weight: bold;
+    -fx-font-size: 22px;
+    -fx-fill: #ff4d4d;
+}
+
+.dialog-message {
+    -fx-fill: #e0e0e0;
+    -fx-font-weight: normal;
+    -fx-font-size: 16px;
+    -fx-wrapping-width: 390;
+    -fx-text-alignment: center;
+}
+
+.dialog-timestamp {
+    -fx-fill: #888888;
 }
