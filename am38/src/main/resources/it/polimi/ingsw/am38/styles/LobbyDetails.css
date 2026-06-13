@@ -18,6 +18,10 @@
     -fx-border-width: 2.5;
     -fx-border-radius: 16;
     -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.15), 10, 0, 0, 5);
+    -fx-spacing: 10;
+    -fx-alignment: center;
+    -fx-padding: 20;
+    -fx-max-width: 320;
 }
 
 .lobby-card .label {
@@ -25,6 +29,24 @@
     -fx-font-weight: bold;
     -fx-text-fill: #4a3221;
 }
+
+.players-box {
+    -fx-spacing: 12;
+    -fx-alignment: top-center;
+    -fx-padding: 20;
+}
+
+.center-container {
+    -fx-spacing: 20;
+    -fx-alignment: top-center;
+}
+
+.bottom-box {
+    -fx-spacing: 10;
+    -fx-alignment: center;
+    -fx-padding: 20;
+}
+
 
 .text-field, .combo-box {
     -fx-background-color: #ffffff;
@@ -125,30 +147,88 @@
     -fx-font-style: italic;
 }
 
-/* --- ERROR & TOAST --- */
+
 .error-label {
     -fx-text-fill: #c0392b;
     -fx-font-size: 12px;
     -fx-font-weight: bold;
 }
 
-/* Progress Indicator (Caricamento) coerente col verde bosco */
 .progress-indicator {
     -fx-progress-color: #5f9e57;
 }
 
-/* --- ERROR OVERLAY SCHERMATA COMPLETA --- */
 .error-overlay {
-    -fx-background-color: rgba(0, 0, 0, 0.85); /* Nero profondo semi-trasparente */
+    -fx-background-color: rgba(0, 0, 0, 0.85);
 }
 
 .error-overlay-label {
-    -fx-text-fill: #ff6b6b; /* Rosso corallo acceso, molto visibile sul nero */
+    -fx-text-fill: #ff6b6b;
     -fx-font-size: 24px;
     -fx-font-weight: bold;
-    -fx-wrap-text: true; /* Permette al testo di andare a capo se il messaggio è lungo */
+    -fx-wrap-text: true;
     -fx-alignment: center;
     -fx-text-alignment: center;
-    -fx-padding: 0 40 0 40; /* Evita che il testo tocchi i bordi dello schermo */
+    -fx-padding: 0 40 0 40;
     -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.5), 5, 0, 0, 2);
+}
+
+
+
+
+.image-button {
+    -fx-cursor: hand;
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.image-button:hover {
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+    -fx-translate-y: -2px;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.8), 20, 0, 0, 5);
+}
+
+
+
+.overlay-pane{
+    -fx-background-color: rgba(0, 0, 0, 0.7);
+}
+
+.dialog-box{
+    -fx-background-color: #212121;
+    -fx-background-radius: 16;
+    -fx-border-color: #ff4d4d;
+    -fx-border-radius: 16;
+    -fx-border-width: 1.5;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.5), 15, 0, 0, 6);
+
+    -fx-spacing: 22;
+    -fx-alignment: center;
+    -fx-padding: 30;
+    -fx-max-width: 450;
+    -fx-max-height: 260;
+
+}
+
+.dialog-title {
+    -fx-font-family: "NomeDelTuoFont";
+    -fx-font-weight: bold;
+    -fx-font-size: 22px;
+    -fx-fill: #ff4d4d;
+}
+
+.dialog-message {
+    -fx-fill: #e0e0e0;
+    -fx-font-weight: normal;
+    -fx-font-size: 16px;
+    -fx-wrapping-width: 390;
+    -fx-text-alignment: center;
+}
+
+.dialog-timestamp {
+    -fx-fill: #888888;
 }

@@ -20,6 +20,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -28,6 +29,7 @@ import javafx.scene.text.Text;
 import javafx.scene.text.TextAlignment;
 import javafx.util.Duration;
 
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -40,7 +42,6 @@ public class LobbyDetailsView implements GameView {
     private final BorderPane content;
     private final VBox playersBox;
 
-    // Componenti della UI privati ed incapsulati
     private final TextField nameInput;
     private final ComboBox<ColorType> colorInput;
     private final Label errorLabel;
@@ -54,13 +55,11 @@ public class LobbyDetailsView implements GameView {
     private boolean destroyed = false;
     private Runnable onDestroyHook;
 
-    // Callbacks per il Controller
     private BiConsumer<String, ColorType> joinAction;
     private Runnable readyAction;
     private Runnable leaveAction;
     private Runnable refreshAction;
 
-    // Stato grafico interno (se l'utente locale si è unito alla lobby)
     private final BooleanProperty joined = new SimpleBooleanProperty(false);
 
 
@@ -70,23 +69,21 @@ public class LobbyDetailsView implements GameView {
     public LobbyDetailsView() {
 
         this.root = new StackPane();
+
         this.overlay = new StackPane();
         this.overlay.setVisible(false);
+
         this.content = new BorderPane();
         content.getStyleClass().add("lobby-root");
-        root.getChildren().addAll(content, overlay);
 
-        // TITLE
+        root.getChildren().addAll(content, this.overlay);
+
         Label title = new Label("Lobby");
         title.getStyleClass().add("lobby-title");
         BorderPane.setAlignment(title, Pos.CENTER);
         content.setTop(title);
 
-        // INIZIALIZZAZIONE FORM
-        VBox joinForm = new VBox(10);
-        joinForm.setAlignment(Pos.CENTER);
-        joinForm.setPadding(new Insets(20));
-        joinForm.setMaxWidth(320);
+        VBox joinForm = new VBox();
         joinForm.getStyleClass().add("lobby-card");
 
         Label formTitle = new Label("Join Lobby");
@@ -106,19 +103,17 @@ public class LobbyDetailsView implements GameView {
 
         joinForm.getChildren().addAll(formTitle, nameInput, colorInput, errorLabel, joinBtn);
 
-        // PLAYERS LIST
-        playersBox = new VBox(12);
-        playersBox.setAlignment(Pos.TOP_CENTER);
-        playersBox.setPadding(new Insets(20));
+        playersBox = new VBox();
+        playersBox.getStyleClass().add("players-box");
 
         ScrollPane scroll = new ScrollPane(playersBox);
         scroll.setFitToWidth(true);
 
-        VBox center = new VBox(20, joinForm, scroll);
-        center.setAlignment(Pos.TOP_CENTER);
+        VBox center = new VBox(joinForm, scroll);
+        center.getStyleClass().add("center-container");
+
         content.setCenter(center);
 
-        // INIZIALIZZAZIONE BOTTONI IN BASSO
         this.readyBtn = new Button("Confirm Ready");
         this.readyBtn.setOnAction(e -> {
             if (readyAction != null) {
@@ -141,83 +136,101 @@ public class LobbyDetailsView implements GameView {
         });
 
 
-        VBox bottomBox = new VBox(10, readyBtn, refreshBtn, leaveBtn);
-        bottomBox.setAlignment(Pos.CENTER);
-        bottomBox.setPadding(new Insets(20));
+        VBox bottomBox = new VBox(readyBtn, refreshBtn, leaveBtn);
+        bottomBox.getStyleClass().add("bottom-box");
         content.setBottom(bottomBox);
 
-        // STILI E SFONDO
         try {
             root.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/it/polimi/ingsw/am38/styles/LobbyDetails.css")).toExternalForm());
         } catch (NullPointerException e) {
             System.err.println("[DEBUG - View] Impossibile trovare LobbyDetails.css");
         }
         setBackgroundImage();
+
+        showOverlay("ciao", "cioa", 2);
     }
 
     public void showOverlay(String title, String message, long timestamp) {
-        // Ci assicuriamo che l'interfaccia venga aggiornata sul thread di JavaFX
         Platform.runLater(() -> {
-            // Puliamo l'overlay da eventuali residui precedenti
+
             overlay.getChildren().clear();
+            overlay.getStyleClass().add("overlay-pane");
 
-            // 1. Sfondo scuro semi-trasparente leggermente più morbido per un effetto cinema
-            overlay.setStyle("-fx-background-color: rgba(0, 0, 0, 0.7);");
+            VBox dialogBox = new VBox();
+            dialogBox.getStyleClass().add("dialog-box");
 
-            // 2. Box centrale che conterrà il messaggio e il bottone
-            VBox dialogBox = new VBox(22); // Spaziatura interna leggermente ridotta per equilibrare i pesi visivi
-            dialogBox.setAlignment(Pos.CENTER);
-            dialogBox.setPadding(new Insets(30));
-            dialogBox.setMaxSize(450, 260); // Adattato leggermente per accomodare i testi in sicurezza
-
-            // Stile del box centrale: colore più profondo, bordo più sottile ed elegante + ombra morbida (dropshadow)
-            dialogBox.setStyle(
-                    "-fx-background-color: #212121; " + // Grigio scuro moderno e profondo
-                            "-fx-background-radius: 16; " +
-                            "-fx-border-color: #ff4d4d; " +    // Rosso vibrante ma non saturo per gli errori
-                            "-fx-border-radius: 16; " +
-                            "-fx-border-width: 1.5; " +         // Bordo più sottile per un look più "clean"
-                            "-fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.5), 15, 0, 0, 6);" // Effetto profondità
-            );
-
-            // 3. Creazione e stilizzazione dei testi (Gerarchia Visiva)
             Text titleOverlay = new Text(title);
-            titleOverlay.setFont(Font.font("Segoe UI", FontWeight.BOLD, 22));
-            titleOverlay.setFill(Color.valueOf("#ff4d4d")); // Colore coordinato al bordo per risaltare subito
+            titleOverlay.setFont(Font.font(loadPrimitiveFont(), FontWeight.BOLD, 22));
+            titleOverlay.getStyleClass().add("dialog-title");
 
-            // Testo del messaggio
+
             Text txtMessaggio = new javafx.scene.text.Text(message);
-            txtMessaggio.setFill(Color.valueOf("#e0e0e0")); // Bianco sporco, molto più leggibile e meno stancante del bianco puro
-            txtMessaggio.setFont(Font.font("Segoe UI", FontWeight.NORMAL, 16)); // Rimosso il bold per staccare dal titolo
-            txtMessaggio.setWrappingWidth(390); // Ottimizzato per i margini interni
-            txtMessaggio.setTextAlignment(TextAlignment.CENTER);
+            txtMessaggio.setFont(Font.font(loadPrimitiveFont(), FontWeight.NORMAL, 16));
+            txtMessaggio.getStyleClass().add("dialog-message");
 
-            // Testo del timestamp (visto come dato secondario)
             Text timeOverlay = new Text("Timestamp: " + String.valueOf(timestamp));
-            timeOverlay.setFont(Font.font("Segoe UI", FontWeight.NORMAL, 13));
-            timeOverlay.setFill(Color.valueOf("#888888")); // Grigio neutro per non distrarre dal messaggio principale
+            timeOverlay.setFont(Font.font(loadPrimitiveFont(), FontWeight.NORMAL, 13));
+            timeOverlay.getStyleClass().add("dialog-timestamp");
 
-            // 4. Bottone OK per chiudere
-            Button okBtn = new Button("OK");
+            Button okBtn = createImageButton("OK", loadPrimitiveFont());
 
-            // L'azione del bottone nasconde l'overlay e libera la visuale della root
             okBtn.setOnAction(e -> {
                 overlay.setVisible(false);
-                overlay.getChildren().clear(); // Svuota per liberare memoria
+                overlay.getChildren().clear();
             });
 
-            // Assembliamo il tutto
             dialogBox.getChildren().addAll(titleOverlay, txtMessaggio, timeOverlay, okBtn);
             overlay.getChildren().add(dialogBox);
 
-            // Rendiamo finalmente visibile l'overlay
             overlay.setVisible(true);
         });
     }
 
 
 
-    // --- AZIONI INIETTATE DAL CONTROLLER ---
+    private String loadPrimitiveFont() {
+        String fontPath = "/it/polimi/ingsw/am38/fonts/primitive.ttf";
+        String fontFamily = "Georgia";
+
+        try (InputStream stream = getClass().getResourceAsStream(fontPath)) {
+            if (stream != null) {
+                Font font = Font.loadFont(stream, 18);
+                if (font != null) {
+                    fontFamily = font.getFamily();
+                }
+            }
+        } catch (Exception ignored) {}
+
+        return fontFamily;
+    }
+
+
+    private Button createImageButton(String text, String fontFamily) {
+        Button btn = new Button(text);
+
+        btn.setStyle("-fx-font-family: '" + fontFamily + "';");
+
+        try {
+            String buttonImagePath = "/it/polimi/ingsw/am38/images/button.png";
+            Image img = new Image(getClass().getResourceAsStream(buttonImagePath));
+            ImageView imgView = new ImageView(img);
+
+            imgView.setPreserveRatio(true);
+            imgView.setFitWidth(300);
+            btn.setGraphic(imgView);
+            btn.setContentDisplay(ContentDisplay.CENTER);
+
+        } catch (Exception e) {
+            System.err.println("Immagine del bottone non trovata.");
+        }
+
+        btn.getStyleClass().add("image-button");
+
+        return btn;
+    }
+
+
+
 
     public void setJoinAction(BiConsumer<String, ColorType> joinAction) {
         this.joinAction = joinAction;
@@ -239,7 +252,7 @@ public class LobbyDetailsView implements GameView {
         this.onDestroyHook = hook;
     }
 
-    // --- METODI DI AGGIORNAMENTO GRAFICO DELLO STATO ---
+
 
     public void setJoined(boolean isJoined) {
         this.joined.set(isJoined);
@@ -257,7 +270,7 @@ public class LobbyDetailsView implements GameView {
         this.readyBtn.setText(isReady ? "Ready ✅" : "Confirm Ready");
     }
 
-    // Gestione interna ed incapsulata dei binding reattivi per le disabilitazioni
+
     public void setupButtonBindings(ObservableBooleanValue waitingForServer, ObservableBooleanValue readyToPlay) {
         this.joinBtn.disableProperty().bind(Bindings.or(this.joined, waitingForServer));
         this.readyBtn.disableProperty().bind(Bindings.or(readyToPlay, waitingForServer));
@@ -270,7 +283,6 @@ public class LobbyDetailsView implements GameView {
         this.leaveBtn.disableProperty().unbind();
     }
 
-    // --- LOGICA SFONDO E OVERLAY (Invariata) ---
 
     private void setBackgroundImage() {
         try {
@@ -325,9 +337,7 @@ public class LobbyDetailsView implements GameView {
         ft.setOnFinished(e -> root.getChildren().remove(toast));
         ft.play();
     }
-
-    // --- UPDATE PLAYERS CON ANIMAZIONI (Invariata) ---
-
+    
     public void updatePlayers(Map<VirtualTotem, PlayerState> map, Predicate<VirtualTotem> isMePredicate) {
         if (destroyed) return;
 
