@@ -35,7 +35,6 @@ public class CreditsView implements GameView {
         this.overlay = new StackPane();
         this.overlay.setVisible(false);
 
-        root.getStyleClass().add("credits-screen");
 
         VBox glassPane = new VBox(25);
         glassPane.setAlignment(Pos.CENTER);
@@ -75,7 +74,7 @@ public class CreditsView implements GameView {
         root.getChildren().addAll(glassPane, this.overlay);
 
         root.getStylesheets().add(getClass().getResource("/it/polimi/ingsw/am38/styles/CreditsStyle.css").toExternalForm());
-
+        setBackgroundImage();
     }
 
 
@@ -153,6 +152,31 @@ public class CreditsView implements GameView {
 
             overlay.setVisible(true);
         });
+    }
+
+    private void setBackgroundImage() {
+        Image bgImage = new Image(
+                getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoCredits.png")
+        );
+
+        BackgroundSize backgroundSize = new BackgroundSize(
+                BackgroundSize.AUTO,
+                BackgroundSize.AUTO,
+                false,
+                false,
+                true,
+                true
+        );
+
+        BackgroundImage backgroundImage = new BackgroundImage(
+                bgImage,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundPosition.CENTER,
+                backgroundSize
+        );
+
+        root.setBackground(new Background(backgroundImage));
     }
 
 
