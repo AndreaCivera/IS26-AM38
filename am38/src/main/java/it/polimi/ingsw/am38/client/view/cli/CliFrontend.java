@@ -410,19 +410,6 @@ public class CliFrontend implements ClientFrontend {
         outPrinter.onConnectionServerFailed();
     }
 
-    /**
-     * Handles a connection error returned by the server.
-     * <p>
-     * The CLI state is moved either to the lobby or to the main menu depending
-     * on the type of connection error.
-     *
-     * @param errorType the received connection error type
-     */
-    @Override
-    public void onRmiConnectionError() {
-
-    }
-
     @Override
     public void onConnectionError(ConnectionErrorType errorType) {
         switch (errorType) {
