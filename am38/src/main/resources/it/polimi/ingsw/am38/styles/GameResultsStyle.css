@@ -1,10 +1,14 @@
+.root-scroll-pane {
+    -fx-fit-to-width: true;
+    -fx-fit-to-height: true;
+    -fx-pannable: true;
 
-/* Rende trasparente la viewport dello ScrollPane per vedere lo sfondo sotto */
+}
+
 .root-scroll-pane .viewport {
     -fx-background-color: transparent;
 }
 
-/* Personalizzazione della barra di scorrimento (Scrollbar) per renderla minimal */
 .root-scroll-pane .scroll-bar:vertical {
     -fx-background-color: transparent;
     -fx-width: 8px;
@@ -17,58 +21,80 @@
     -fx-background-color: #95a5a6;
 }
 
-/* ==========================================================================
-   CONTENITORI (LAYOUT)
-   ========================================================================== */
-
-/* StackPane esterno (rimosso il bordo blu, usato come area di centratura) */
 .content-pane {
     -fx-background-color: transparent;
+    -fx-alignment: top-center;
 }
 
-/* La scheda principale dei risultati (Card Design) */
 .selection-box {
-    -fx-background-color: #ffffff; /* Sfondo bianco pulito */
-    -fx-background-radius: 12px;   /* Angoli arrotondati */
-    -fx-padding: 30px;             /* Spazio interno */
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 12px;
 
-    /* Dimensioni fisse come da tua richiesta */
     -fx-pref-height: 300px;
-    -fx-pref-width: 500px;
     -fx-max-height: 300px;
-    -fx-max-width: 500px;
 
-    /* Effetto ombra (Drop Shadow) per dare profondità */
     -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.1), 15, 0, 0, 5);
+
+    -fx-spacing: 20;
+    -fx-alignment: top-center;
+    -fx-padding: 35;
+
+
+    -fx-min-width: 900;
+    -fx-pref-width: 900;
+    -fx-max-width: 900;
 }
 
-/* ==========================================================================
-   ELEMENTI DI TESTO
-   ========================================================================== */
 
-/* Titolo principale */
+
+.form-box {
+    -fx-spacing: 18;
+    -fx-alignment: center;
+    -fx-fill-width: true;
+    -fx-max-width: 520;
+}
+
+.results-placeholder {
+    -fx-alignment: top-center;
+    -fx-fill-width: true;
+    -fx-max-width: infinity;
+}
+
+.results-scroll-pane {
+    -fx-fit-to-width: true;
+    -fx-pannable: true;
+
+    -fx-hbar-policy: never;         /* equals to ScrollBarPolicy.NEVER */
+    -fx-vbar-policy: as-needed;     /* equals to ScrollBarPolicy.AS_NEEDED */
+
+    -fx-pref-viewport-height: 420;
+    -fx-min-height: 300;
+    -fx-pref-height: 420;
+    -fx-max-height: 420;
+}
+
+.back-button-container {
+    -fx-alignment: center;
+    -fx-padding: 10 0 0 0;
+}
+
 .title-label {
     -fx-font-family: "Segoe UI", Helvetica, Arial, sans-serif;
     -fx-font-size: 26px;
     -fx-font-weight: 700;
-    -fx-text-fill: #2c3e50; /* Blu notte scuro */
+    -fx-text-fill: #2c3e50;
     -fx-padding: 0 0 10px 0;
 }
 
-/* Testo del risultato della selezione */
 .result-label {
     -fx-font-family: "Segoe UI", Helvetica, Arial, sans-serif;
     -fx-font-size: 14px;
     -fx-font-weight: 500;
-    -fx-text-fill: #7f8c8d; /* Grigio neutro elegante */
+    -fx-text-fill: #7f8c8d;
     -fx-padding: 10px 0 0 0;
 }
 
-/* ==========================================================================
-   COMPONENTI (COMBOBOX)
-   ========================================================================== */
 
-/* Stile base della ComboBox */
 .combo-box {
     -fx-background-color: #ffffff;
     -fx-background-radius: 6px;
@@ -76,22 +102,19 @@
     -fx-border-radius: 6px;
     -fx-border-width: 1px;
     -fx-padding: 6px 12px;
-    -fx-pref-width: 350px; /* Larghezza fissa per renderla armoniosa */
+    -fx-pref-width: 350px;
 }
 
-/* Stato Hover (Mouse sopra) */
 .combo-box:hover {
-    -fx-border-color: #3498db; /* Bordo azzurro */
+    -fx-border-color: #3498db;
     -fx-cursor: hand;
 }
 
-/* Stato Focus (Selezionata/Aperta) */
 .combo-box:focused {
     -fx-border-color: #2980b9;
-    -fx-effect: readiness; /* Rimuove l'alone di focus standard di JavaFX */
+    -fx-effect: readiness;
 }
 
-/* La freccetta della ComboBox */
 .combo-box .arrow {
     -fx-background-color: #7f8c8d;
 }
@@ -99,59 +122,53 @@
     -fx-background-color: #3498db;
 }
 
-/* Lista a comparsa (Popup) della ComboBox */
 .combo-box-popup .list-view {
     -fx-background-color: #ffffff;
     -fx-background-radius: 6px;
     -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.15), 10, 0, 0, 4);
 }
 
-/* Singoli elementi della lista */
+
 .combo-box-popup .list-cell {
     -fx-padding: 10px;
     -fx-background-color: transparent;
     -fx-text-fill: #2c3e50;
 }
 
-/* Quando passi il mouse sopra una riga del menu a tendina */
 .combo-box-popup .list-cell:hover {
     -fx-background-color: #ecf0f1;
     -fx-text-fill: #2980b9;
 }
 
-/* Elemento attualmente selezionato nel menu a tendina */
 .combo-box-popup .list-cell:filled:selected {
     -fx-background-color: #3498db;
     -fx-text-fill: #ffffff;
 }
 
 .back-btn {
-    -fx-background-color: #2c3e50; /* Colore scuro coordinato con il titolo */
-    -fx-text-fill: #ffffff;         /* Testo bianco pulito */
+    -fx-background-color: #2c3e50;
+    -fx-text-fill: #ffffff;
     -fx-font-family: "Segoe UI", Helvetica, Arial, sans-serif;
     -fx-font-size: 14px;
-    -fx-font-weight: 600;           /* Testo leggermente in grassetto */
-    -fx-background-radius: 6px;    /* Angoli arrotondati coerenti con la ComboBox */
-    -fx-padding: 8px 24px;          /* Spazio interno per renderlo cliccabile */
-    -fx-pref-width: 150px;          /* Larghezza fissa per dare proporzione */
+    -fx-font-weight: 600;
+    -fx-background-radius: 6px;
+    -fx-padding: 8px 24px;
+    -fx-pref-width: 150px;
 
-    /* Effetto ombra leggero sul pulsante */
     -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.1), 5, 0, 0, 2);
 }
 
-/* Stato Hover (Quando passi il mouse sopra il pulsante) */
 .back-btn:hover {
-    -fx-background-color: #34495e; /* Si schiarisce leggermente */
-    -fx-cursor: hand;              /* Cambia il cursore in una mano */
+    -fx-background-color: #34495e;
+    -fx-cursor: hand;
 }
 
-/* Stato Pressed (Quando clicchi il pulsante) */
 .back-btn:pressed {
-    -fx-background-color: #1a252f; /* Diventa più scuro per dare feedback del click */
-    -fx-effect: none;               /* Rimuove l'ombra durante il click */
+    -fx-background-color: #1a252f;
+    -fx-effect: none;
 }
 
-/* Stato Focus (Rimuove il fastidioso alone di focus di default di JavaFX) */
+
 .back-btn:focused {
     -fx-border-color: #3498db;
     -fx-border-radius: 6px;
@@ -159,13 +176,8 @@
 }
 
 
-/* ==========================================================================
-   STRUTTURA TABELLA (VBox + HBox)
-   ========================================================================== */
-
-/* Contenitore esterno della tabella */
 .table-container {
-    -fx-background-color: rgba(255, 255, 255, 0.4); /* Sfondo semi-trasparente */
+    -fx-background-color: rgba(255, 255, 255, 0.4);
     -fx-background-radius: 8px;
     -fx-border-color: rgba(44, 62, 80, 0.2);
     -fx-border-radius: 8px;
@@ -173,57 +185,104 @@
     -fx-padding: 5px;
 }
 
-/* Riga di intestazione */
+
 .table-header {
-    -fx-background-color: #2c3e50; /* Colore scuro coordinato */
+    -fx-background-color: #2c3e50;
     -fx-background-radius: 6px 6px 0 0;
     -fx-padding: 10px;
+    -fx-alignment: center-left;
 }
 
-/* Testo dell'intestazione */
 .table-header .table-cell {
     -fx-text-fill: #ffffff;
     -fx-font-weight: bold;
 }
 
-/* Righe con i dati dei giocatori */
 .table-row {
     -fx-padding: 10px;
     -fx-border-color: rgba(44, 62, 80, 0.1);
-    -fx-border-width: 0 0 1px 0; /* Linea di divisione solo sotto */
+    -fx-border-width: 0 0 1px 0;
 }
 
-/* Effetto Hover sulla riga della tabella */
 .table-row:hover {
-    -fx-background-color: rgba(52, 152, 219, 0.15); /* Sfondo azzurrino trasparente */
+    -fx-background-color: rgba(52, 152, 219, 0.15);
 }
 
-/* ==========================================================================
-   GESTIONE COLONNE (ALLINEAMENTO E LARGHEZZA)
-   ========================================================================== */
-
-/* Regole comuni a tutte le celle */
 .table-cell {
     -fx-font-family: "Segoe UI", sans-serif;
     -fx-font-size: 14px;
     -fx-text-fill: #2c3e50;
 }
 
-/* Colonna Nome: più larga, allineata a sinistra */
 .col-name {
     -fx-pref-width: 200px;
     -fx-alignment: center-left;
 }
 
-/* Colonna Punteggio: centrata */
 .col-score {
     -fx-pref-width: 120px;
     -fx-alignment: center;
-    -fx-font-weight: 600; /* Mette in risalto il punteggio */
+    -fx-font-weight: 600;
 }
 
-/* Colonna Lobby: centrata */
 .col-lobby {
     -fx-pref-width: 100px;
     -fx-alignment: center;
+}
+
+
+
+.overlay-pane{
+    -fx-background-color: rgba(0, 0, 0, 0.7);
+}
+
+.dialog-box{
+    -fx-background-color: #212121;
+    -fx-background-radius: 16;
+    -fx-border-color: #ff4d4d;
+    -fx-border-radius: 16;
+    -fx-border-width: 1.5;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.5), 15, 0, 0, 6);
+
+    -fx-spacing: 22;
+    -fx-alignment: center;
+    -fx-padding: 30;
+    -fx-max-width: 450;
+    -fx-max-height: 260;
+
+}
+
+.dialog-title {
+    -fx-font-family: "NomeDelTuoFont";
+    -fx-font-weight: bold;
+    -fx-font-size: 22px;
+    -fx-fill: #ff4d4d;
+}
+
+.dialog-message {
+    -fx-fill: #e0e0e0;
+    -fx-font-weight: normal;
+    -fx-font-size: 16px;
+    -fx-wrapping-width: 390;
+    -fx-text-alignment: center;
+}
+
+.dialog-timestamp {
+    -fx-fill: #888888;
+}
+
+.image-button {
+    -fx-cursor: hand;
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.image-button:hover {
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+    -fx-translate-y: -2px;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.8), 20, 0, 0, 5);
 }

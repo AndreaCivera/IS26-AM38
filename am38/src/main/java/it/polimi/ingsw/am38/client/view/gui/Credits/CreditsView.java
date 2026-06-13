@@ -31,8 +31,6 @@ public class CreditsView implements GameView {
     public CreditsView() {
 
         root = new StackPane();
-        String primitiveFontFamily = loadPrimitiveFont();
-
 
         this.overlay = new StackPane();
         this.overlay.setVisible(false);
@@ -72,7 +70,6 @@ public class CreditsView implements GameView {
 
         Button backBtn = createImageButton("RETURN TO CAMPFIRE", loadPrimitiveFont());
         backBtn.setOnAction(event -> backBtnAction.run());
-        backBtn.getStyleClass().add("custom-button");
 
         glassPane.getChildren().addAll(title, sep1, namesBox, bottomInfo, backBtn);
         root.getChildren().addAll(glassPane, this.overlay);
