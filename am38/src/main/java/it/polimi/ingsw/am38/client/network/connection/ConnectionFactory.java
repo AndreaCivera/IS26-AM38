@@ -7,7 +7,7 @@ import it.polimi.ingsw.am38.client.network.rmi.RMIConnectionHandler;
 import it.polimi.ingsw.am38.client.network.socket.SocketConnectionHandler;
 import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
 import it.polimi.ingsw.am38.client.network.rmi.CallBackHandler;
-import it.polimi.ingsw.am38.network.server.rmi.RmiFactory;
+import it.polimi.ingsw.am38.network.server.rmi.IRmiFactory;
 import it.polimi.ingsw.am38.utlis.ConfigLoader;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.api.ClientToServer;
@@ -87,7 +87,7 @@ public class ConnectionFactory {
             try {
                 String url = "rmi://" + host + ":" + port + "/" + service;
 
-                RmiFactory factory = (RmiFactory) Naming.lookup(url);
+                IRmiFactory factory = (IRmiFactory) Naming.lookup(url);
 
                 ClientToServer stub = factory.connect();
 

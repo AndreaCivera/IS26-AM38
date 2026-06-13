@@ -1,10 +1,8 @@
 package it.polimi.ingsw.am38.network.server;
 
 import it.polimi.ingsw.am38.network.server.rmi.IRmiFactory;
-import it.polimi.ingsw.am38.network.server.rmi.RmiClientHandler;
 import it.polimi.ingsw.am38.network.server.rmi.RmiFactory;
 import it.polimi.ingsw.am38.utlis.ConfigLoader;
-import it.polimi.ingsw.am38.network.api.ClientToServer;
 
 import java.io.IOException;
 import java.rmi.Naming;
@@ -90,7 +88,7 @@ public class ServerBootstrap {
         RmiFactory rmiFactory = new RmiFactory(lobbyGameManager);
 
 // Esporto la factory sulla porta configurata: rmi.server.port = 6969
-        RmiFactory factoryStub = (RmiFactory) UnicastRemoteObject.exportObject(
+        IRmiFactory factoryStub = (IRmiFactory) UnicastRemoteObject.exportObject(
                 rmiFactory,
                 config.getInt("rmi.server.port")
         );
