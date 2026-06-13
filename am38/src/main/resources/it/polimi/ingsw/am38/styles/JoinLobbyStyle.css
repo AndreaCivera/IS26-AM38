@@ -81,12 +81,7 @@
 
 /* BOTTONE "ENTER" (Rosso Ruggine) */
 .btn-join {
-    -fx-background-color: linear-gradient(to bottom, #a1322b, #731e18);
-    -fx-text-fill: #ffffff;
-    -fx-font-weight: bold;
-    -fx-font-size: 14px;
     -fx-background-radius: 10;
-    -fx-border-color: #4a110d;
     -fx-border-radius: 10;
     -fx-border-width: 1;
     -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.5), 6, 0, 0, 2);
@@ -96,7 +91,7 @@
     -fx-background-color: linear-gradient(to bottom, #bf3f36, #8c2720);
     -fx-scale-x: 1.05;
     -fx-scale-y: 1.05;
-    -fx-effect: dropshadow(three-pass-box, rgba(161, 50, 43, 0.5), 10, 0, 0, 4);
+    -fx-effect: dropshadow(three-pass-box, rgba(214, 156, 58, 0.5), 10, 0, 0, 4);
 }
 
 .btn-join:pressed {
@@ -107,13 +102,7 @@
 
 /* BOTTONE "CREATE" (Giallo Ocra) - Sostituisce il verde per abbinarsi all'immagine */
 .btn-create {
-    -fx-background-color: linear-gradient(to bottom, #d69c3a, #ad7a26);
-    -fx-text-fill: #2b1f0d; /* Testo scuro per alto contrasto */
-    -fx-font-weight: bold;
-    -fx-font-size: 14px;
     -fx-background-radius: 10;
-    -fx-border-color: #5c4114;
-    -fx-border-width: 1;
     -fx-border-radius: 10;
     -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.4), 6, 0, 0, 2);
 }

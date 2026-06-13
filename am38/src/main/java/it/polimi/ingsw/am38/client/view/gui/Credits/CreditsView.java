@@ -6,7 +6,10 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
@@ -14,6 +17,8 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextAlignment;
+
+import java.io.InputStream;
 
 public class CreditsView implements GameView {
 
@@ -26,6 +31,9 @@ public class CreditsView implements GameView {
     public CreditsView() {
 
         root = new StackPane();
+        String primitiveFontFamily = loadPrimitiveFont();
+
+
         this.overlay = new StackPane();
         this.overlay.setVisible(false);
 
@@ -68,7 +76,7 @@ public class CreditsView implements GameView {
         bottomInfo.getChildren().addAll(inspiredBy, authors);
 
         // Bottone Back
-        Button backBtn = new Button("RETURN TO CAMPFIRE");
+        Button backBtn = createImageButton("RETURN TO CAMPFIRE", loadPrimitiveFont());
         backBtn.setOnAction(event -> backBtnAction.run());
         backBtn.getStyleClass().add("custom-button");
 
@@ -77,6 +85,53 @@ public class CreditsView implements GameView {
 
         root.getStylesheets().add(getClass().getResource("/it/polimi/ingsw/am38/styles/CreditsStyle.css").toExternalForm());
     }
+
+
+    private String loadPrimitiveFont() {
+        String fontPath = "/it/polimi/ingsw/am38/fonts/primitive.ttf";
+        String fontFamily = "Georgia"; // Fallback di base
+
+        try (InputStream stream = getClass().getResourceAsStream(fontPath)) {
+            if (stream != null) {
+                Font font = Font.loadFont(stream, 18);
+                if (font != null) {
+                    fontFamily = font.getFamily();
+                }
+            }
+        } catch (Exception ignored) {}
+
+        return fontFamily;
+    }
+
+
+
+    private Button createImageButton(String text, String fontFamily) {
+        Button btn = new Button(text);
+
+        btn.setFont(Font.font(fontFamily, FontWeight.BOLD, 18));
+        btn.setTextFill(Color.WHITE);
+
+        try {
+            String buttonImagePath = "/it/polimi/ingsw/am38/images/button.png";
+            Image img = new Image(getClass().getResourceAsStream(buttonImagePath));
+            ImageView imgView = new ImageView(img);
+
+            imgView.setPreserveRatio(true);
+            imgView.setFitWidth(300);
+            btn.setGraphic(imgView);
+            btn.setContentDisplay(ContentDisplay.CENTER);
+
+        } catch (Exception e) {
+            System.err.println("Immagine del bottone non trovata.");
+        }
+
+        btn.setStyle("-fx-background-color: transparent; -fx-padding: 0;");
+        btn.getStyleClass().add("image-button");
+
+        return btn;
+    }
+
+
 
 
 

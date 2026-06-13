@@ -8,6 +8,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -15,6 +16,7 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextAlignment;
 
+import java.io.InputStream;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -51,6 +53,9 @@ public class JoinLobbyView implements GameView {
 
         this.root = new StackPane();
 
+        String primitiveFontFamily = loadPrimitiveFont();
+
+
         this.overlay = new StackPane();
         this.overlay.setVisible(false);
 
@@ -65,7 +70,7 @@ public class JoinLobbyView implements GameView {
         this.createErrorLabel = new Label();
         this.createErrorLabel.setStyle("-fx-text-fill: red;");
 
-        Button createBtn = new Button("Create");
+        Button createBtn = createImageButton("Create", loadPrimitiveFont());
         createBtn.setOnAction(event -> {
             if (createBtnAction != null) {
                 createBtnAction.accept(tfPlayers.getText(), tfName.getText());
@@ -84,7 +89,7 @@ public class JoinLobbyView implements GameView {
         this.reconnectErrorLabel.setMaxHeight(40);
         this.reconnectErrorLabel.getStyleClass().add("reconnect-error-label");
 
-        Button reconnectBtn = new Button("Reconnect");
+        Button reconnectBtn = createImageButton("Reconnect", loadPrimitiveFont());
         reconnectBtn.setOnAction(event -> {
             if (reconnectBtnAction != null) {
                 reconnectBtnAction.accept(tfGameId.getText(), tfPlayerName.getText());
@@ -149,6 +154,55 @@ public class JoinLobbyView implements GameView {
         setBackgroundImage();
         root.getChildren().addAll(borderPane, this.overlay);
     }
+
+
+    private String loadPrimitiveFont() {
+        String fontPath = "/it/polimi/ingsw/am38/fonts/primitive.ttf";
+        String fontFamily = "Georgia"; // Fallback di base
+
+        try (InputStream stream = getClass().getResourceAsStream(fontPath)) {
+            if (stream != null) {
+                Font font = Font.loadFont(stream, 18);
+                if (font != null) {
+                    fontFamily = font.getFamily();
+                }
+            }
+        } catch (Exception ignored) {}
+
+        return fontFamily;
+    }
+
+
+
+    private Button createImageButton(String text, String fontFamily) {
+        Button btn = new Button(text);
+
+        btn.setFont(Font.font(fontFamily, FontWeight.BOLD, 18));
+        btn.setTextFill(Color.WHITE);
+
+        try {
+            String buttonImagePath = "/it/polimi/ingsw/am38/images/button.png";
+            Image img = new Image(getClass().getResourceAsStream(buttonImagePath));
+            ImageView imgView = new ImageView(img);
+
+            imgView.setPreserveRatio(true);
+            imgView.setFitWidth(200);
+            btn.setGraphic(imgView);
+            btn.setContentDisplay(ContentDisplay.CENTER);
+
+        } catch (Exception e) {
+            System.err.println("Immagine del bottone non trovata.");
+        }
+
+        btn.setStyle("-fx-background-color: transparent; -fx-padding: 0;");
+        btn.getStyleClass().add("image-button");
+
+        return btn;
+    }
+
+
+
+
 
     public void showOverlay(String title, String message, long timestamp) {
         // Ci assicuriamo che l'interfaccia venga aggiornata sul thread di JavaFX
@@ -273,7 +327,7 @@ public class JoinLobbyView implements GameView {
             playersLabel.getStyleClass().add("lobby-players-label");
             infoBox.getChildren().addAll(nameLabel, playersLabel);
 
-            Button joinButton = new Button("Enter");
+            Button joinButton = createImageButton("Enter", loadPrimitiveFont());
             joinButton.setPrefWidth(110);
             joinButton.setMinHeight(38);
             joinButton.getStyleClass().add("btn-join");

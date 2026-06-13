@@ -32,7 +32,8 @@ public class MainMenuView implements GameView {
     private Runnable playBtnAction;
     private Runnable creditsBtnAction;
 
-    public MainMenuView() {
+    public
+    MainMenuView() {
 
         root = new StackPane();
         root.getStyleClass().add("root");
@@ -40,7 +41,6 @@ public class MainMenuView implements GameView {
 
         String primitiveFontFamily = loadPrimitiveFont();
 
-        ImageView background = createBackground();
         Pane light = createFireLightLayer();
         Pane particles = createParticlesLayer();
 
@@ -63,6 +63,8 @@ public class MainMenuView implements GameView {
 
         Platform.runLater(() -> playIntro(btnBox));
     }
+
+
 
     private void setBackgroundImage() {
         Image bgImage = new Image(
@@ -91,61 +93,41 @@ public class MainMenuView implements GameView {
 
 
     public void showOverlay(String title, String message, long timestamp) {
-        // Ci assicuriamo che l'interfaccia venga aggiornata sul thread di JavaFX
         Platform.runLater(() -> {
-            // Puliamo l'overlay da eventuali residui precedenti
+
             overlay.getChildren().clear();
+            overlay.getStyleClass().add("overlay-pane");
 
-            // 1. Sfondo scuro semi-trasparente leggermente più morbido per un effetto cinema
-            overlay.setStyle("-fx-background-color: rgba(0, 0, 0, 0.7);");
-
-            // 2. Box centrale che conterrà il messaggio e il bottone
-            VBox dialogBox = new VBox(22); // Spaziatura interna leggermente ridotta per equilibrare i pesi visivi
+            VBox dialogBox = new VBox(22);
             dialogBox.setAlignment(Pos.CENTER);
             dialogBox.setPadding(new Insets(30));
-            dialogBox.setMaxSize(450, 260); // Adattato leggermente per accomodare i testi in sicurezza
+            dialogBox.setMaxSize(450, 260);
+            dialogBox.getStyleClass().add("dialog-box");
 
-            // Stile del box centrale: colore più profondo, bordo più sottile ed elegante + ombra morbida (dropshadow)
-            dialogBox.setStyle(
-                    "-fx-background-color: #212121; " + // Grigio scuro moderno e profondo
-                            "-fx-background-radius: 16; " +
-                            "-fx-border-color: #ff4d4d; " +    // Rosso vibrante ma non saturo per gli errori
-                            "-fx-border-radius: 16; " +
-                            "-fx-border-width: 1.5; " +         // Bordo più sottile per un look più "clean"
-                            "-fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.5), 15, 0, 0, 6);" // Effetto profondità
-            );
-
-            // 3. Creazione e stilizzazione dei testi (Gerarchia Visiva)
             Text titleOverlay = new Text(title);
             titleOverlay.setFont(Font.font(loadPrimitiveFont(), FontWeight.BOLD, 22));
-            titleOverlay.setFill(Color.valueOf("#ff4d4d")); // Colore coordinato al bordo per risaltare subito
+            titleOverlay.setFill(Color.valueOf("#ff4d4d"));
 
-            // Testo del messaggio
             Text txtMessaggio = new javafx.scene.text.Text(message);
-            txtMessaggio.setFill(Color.valueOf("#e0e0e0")); // Bianco sporco, molto più leggibile e meno stancante del bianco puro
-            txtMessaggio.setFont(Font.font(loadPrimitiveFont(), FontWeight.NORMAL, 16)); // Rimosso il bold per staccare dal titolo
-            txtMessaggio.setWrappingWidth(390); // Ottimizzato per i margini interni
+            txtMessaggio.setFill(Color.valueOf("#e0e0e0"));
+            txtMessaggio.setFont(Font.font(loadPrimitiveFont(), FontWeight.NORMAL, 16));
+            txtMessaggio.setWrappingWidth(390);
             txtMessaggio.setTextAlignment(TextAlignment.CENTER);
 
-            // Testo del timestamp (visto come dato secondario)
             Text timeOverlay = new Text("Timestamp: " + String.valueOf(timestamp));
             timeOverlay.setFont(Font.font(loadPrimitiveFont(), FontWeight.NORMAL, 13));
-            timeOverlay.setFill(Color.valueOf("#888888")); // Grigio neutro per non distrarre dal messaggio principale
+            timeOverlay.setFill(Color.valueOf("#888888"));
 
-            // 4. Bottone OK per chiudere
             Button okBtn = createImageButton("OK", loadPrimitiveFont());
 
-            // L'azione del bottone nasconde l'overlay e libera la visuale della root
             okBtn.setOnAction(e -> {
                 overlay.setVisible(false);
-                overlay.getChildren().clear(); // Svuota per liberare memoria
+                overlay.getChildren().clear();
             });
 
-            // Assembliamo il tutto
             dialogBox.getChildren().addAll(titleOverlay, txtMessaggio, timeOverlay, okBtn);
             overlay.getChildren().add(dialogBox);
 
-            // Rendiamo finalmente visibile l'overlay
             overlay.setVisible(true);
         });
     }
@@ -176,17 +158,6 @@ public class MainMenuView implements GameView {
         btn.getStyleClass().add("image-button");
 
         return btn;
-    }
-
-    private ImageView createBackground() {
-        ImageView bg = new ImageView(
-                new Image(getClass().getResourceAsStream(
-                        "/it/polimi/ingsw/am38/backgrounds/sfondoMenu.png")
-                )
-        );
-        bg.getStyleClass().add("bg");
-
-        return bg;
     }
 
     private Pane createFireLightLayer() {
