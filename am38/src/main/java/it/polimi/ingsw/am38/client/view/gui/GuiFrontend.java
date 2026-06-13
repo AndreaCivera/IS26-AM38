@@ -472,6 +472,11 @@ public class GuiFrontend implements ClientFrontend {
     }
 
     @Override
+    public void onRmiConnectionError() {
+
+    }
+
+    @Override
     public void onConnectionError(ConnectionErrorType errorType) {
         runFx(() -> {
             showErrorAlert("Errore di Connessione",

@@ -137,8 +137,7 @@ public class MainMenuView implements GameView {
     private Button createImageButton(String text, String fontFamily) {
         Button btn = new Button(text);
 
-        btn.setFont(Font.font(fontFamily, FontWeight.BOLD, 18));
-        btn.setTextFill(Color.WHITE);
+        btn.setStyle("-fx-font-family: '" + fontFamily + "';");
 
         try {
             String buttonImagePath = "/it/polimi/ingsw/am38/images/button.png";
@@ -154,7 +153,6 @@ public class MainMenuView implements GameView {
             System.err.println("Immagine del bottone non trovata.");
         }
 
-        btn.setStyle("-fx-background-color: transparent; -fx-padding: 0;");
         btn.getStyleClass().add("image-button");
 
         return btn;

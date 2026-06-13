@@ -290,6 +290,11 @@ public class CliFrontend implements ClientFrontend {
     }
 
     @Override
+    public void onRmiConnectionError() {
+
+    }
+
+    @Override
     public void onConnectionError(ConnectionErrorType errorType) {
         switch (errorType) {
             case PLAYER_ALREADY_CONNECTED,
