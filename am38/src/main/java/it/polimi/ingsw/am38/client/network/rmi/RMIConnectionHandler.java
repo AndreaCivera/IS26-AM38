@@ -1,25 +1,33 @@
 package it.polimi.ingsw.am38.client.network.rmi;
 
+import it.polimi.ingsw.am38.DTO.CardDTO;
+import it.polimi.ingsw.am38.client.exceptions.PingException;
+import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
+import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
-import it.polimi.ingsw.am38.client.exceptions.PingException;
-import it.polimi.ingsw.am38.exceptions.ConnectionException;
+import it.polimi.ingsw.am38.network.GameParameters;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.api.ClientToServer;
-import it.polimi.ingsw.am38.DTO.CardDTO;
-import it.polimi.ingsw.am38.network.GameParameters;
-import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
 
 import java.rmi.RemoteException;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class RMIConnectionHandler implements IConnectionToServer {
 
     private final ClientToServer server;
     private final Callback clientCallback;
-    private volatile boolean connected = true;
+    private final AtomicBoolean connected = new AtomicBoolean(true);
 
     public RMIConnectionHandler(ClientToServer server, Callback clientCallback) {
+        if (server == null) {
+            throw new IllegalArgumentException("server cannot be null");
+        }
+        if (clientCallback == null) {
+            throw new IllegalArgumentException("clientCallback cannot be null");
+        }
+
         this.server = server;
         this.clientCallback = clientCallback;
     }
@@ -29,48 +37,81 @@ public class RMIConnectionHandler implements IConnectionToServer {
         T call() throws RemoteException, ConnectionException;
     }
 
-    private <T> T safeCall(RemoteCall<T> action) throws RemoteException, ConnectionException {
-        if (!connected) {
+    private void ensureConnected() throws RemoteException {
+        if (!connected.get()) {
             throw new RemoteException("RMI connection already closed");
         }
+    }
+
+    /**
+     * Executes a remote call.
+     * - RemoteException => transport/network failure => marks connection as closed
+     * - ConnectionException => application/domain error => DO NOT close connection
+     */
+    private <T> T execute(RemoteCall<T> action) throws RemoteException, ConnectionException {
+        ensureConnected();
+
         try {
             return action.call();
-        } catch (ConnectionException | RemoteException e) {
-            handleDisconnection(e);
+        } catch (RemoteException e) {
+            handleRemoteDisconnection(e);
+            throw e;
+        } catch (ConnectionException e) {
             throw e;
         }
     }
 
-    private void safeRun(RemoteCall<Void> action) throws RemoteException, ConnectionException {
-        safeCall(action);
+    private void executeVoid(RemoteCall<Void> action) throws RemoteException, ConnectionException {
+        execute(action);
     }
 
-    private void handleDisconnection(Exception e) {
-        if (!connected) return;
-        connected = false;
+    /**
+     * Called only for real RMI/transport failures.
+     * compareAndSet avoids duplicate notifications from concurrent threads
+     * (e.g. heartbeat + user action failing nearly at the same time).
+     */
+    private void handleRemoteDisconnection(RemoteException e) {
+        if (!connected.compareAndSet(true, false)) {
+            return;
+        }
+
         try {
             clientCallback.onRmiConnectionError();
-        } catch (RemoteException _) {
+        } catch (RemoteException ignored) {
+            // Nothing else we can do here
         }
-        System.err.println("RMI Connection lost!");
+
+        System.err.println("RMI Connection lost! " + e.getMessage());
     }
 
+    /**
+     * Handles exceptions surfaced by public API methods.
+     * - RemoteException => connection failure
+     * - ConnectionException => semantic/application error
+     */
     private void handleException(Exception e) {
-        if (e instanceof RemoteException) {
-            handleDisconnection(e);
-        } else if (e instanceof ConnectionException) {
-            try {
-                clientCallback.onError((ConnectionException) e);
-            } catch (RemoteException ex) {
-                handleDisconnection(ex);
-            }
+        if (e instanceof RemoteException remoteException) {
+            handleRemoteDisconnection(remoteException);
+            return;
+        }
+
+        if (e instanceof ConnectionException connectionException) {
+            notifyApplicationError(connectionException);
+        }
+    }
+
+    private void notifyApplicationError(ConnectionException e) {
+        try {
+            clientCallback.onError(e);
+        } catch (RemoteException remoteException) {
+            handleRemoteDisconnection(remoteException);
         }
     }
 
     @Override
     public void addPlayer(ColorType color, String playerName) {
         try {
-            safeRun(() -> {
+            executeVoid(() -> {
                 server.addPlayer(color, playerName);
                 return null;
             });
@@ -82,7 +123,7 @@ public class RMIConnectionHandler implements IConnectionToServer {
     @Override
     public void showGames() {
         try {
-            List<GameParameters> games = safeCall(server::getGames);
+            List<GameParameters> games = execute(server::getGames);
             clientCallback.onSendGameParameters(games);
         } catch (Exception e) {
             handleException(e);
@@ -92,7 +133,7 @@ public class RMIConnectionHandler implements IConnectionToServer {
     @Override
     public void selectLobbyGame(String gameName) {
         try {
-            safeRun(() -> {
+            executeVoid(() -> {
                 server.selectLobbyGame(gameName, clientCallback);
                 return null;
             });
@@ -104,7 +145,7 @@ public class RMIConnectionHandler implements IConnectionToServer {
     @Override
     public void readyToPlay() {
         try {
-            safeRun(() -> {
+            executeVoid(() -> {
                 server.readyToPlay();
                 return null;
             });
@@ -116,7 +157,7 @@ public class RMIConnectionHandler implements IConnectionToServer {
     @Override
     public void setPosition(Integer position) {
         try {
-            safeRun(() -> {
+            executeVoid(() -> {
                 server.setPosition(position);
                 return null;
             });
@@ -126,10 +167,9 @@ public class RMIConnectionHandler implements IConnectionToServer {
     }
 
     @Override
-    public void chooseCard(List<CardDTO> selectedCharacters,
-                           List<CardDTO> selectedBuilding) {
+    public void chooseCard(List<CardDTO> selectedCharacters, List<CardDTO> selectedBuilding) {
         try {
-            safeRun(() -> {
+            executeVoid(() -> {
                 server.chooseCard(selectedCharacters, selectedBuilding);
                 return null;
             });
@@ -140,13 +180,11 @@ public class RMIConnectionHandler implements IConnectionToServer {
 
     @Override
     public void ping() throws PingException {
-        if (!connected) {
-            throw new PingException("Connection already closed");
-        }
         try {
+            ensureConnected();
             server.ping();
         } catch (RemoteException e) {
-            handleDisconnection(e);
+            handleRemoteDisconnection(e);
             throw new PingException("RMI connection lost");
         }
     }
@@ -154,7 +192,7 @@ public class RMIConnectionHandler implements IConnectionToServer {
     @Override
     public void addNewGameLobby(GameParameters gameParameters) {
         try {
-            safeRun(() -> {
+            executeVoid(() -> {
                 server.addNewGameLobby(gameParameters);
                 return null;
             });
@@ -166,7 +204,7 @@ public class RMIConnectionHandler implements IConnectionToServer {
     @Override
     public void reconnect(Totem totem, String gameId) {
         try {
-            safeRun(() -> {
+            executeVoid(() -> {
                 server.reconnect(totem, gameId, clientCallback);
                 return null;
             });
@@ -178,7 +216,7 @@ public class RMIConnectionHandler implements IConnectionToServer {
     @Override
     public void showPlayersInLobby() {
         try {
-            safeRun(() -> {
+            executeVoid(() -> {
                 server.showPlayerInLobby();
                 return null;
             });
@@ -188,9 +226,9 @@ public class RMIConnectionHandler implements IConnectionToServer {
     }
 
     @Override
-    public void disconnectFromPlay(){
+    public void disconnectFromPlay() {
         try {
-            safeRun(() -> {
+            executeVoid(() -> {
                 server.quitFromGame();
                 return null;
             });
@@ -200,14 +238,22 @@ public class RMIConnectionHandler implements IConnectionToServer {
     }
 
     @Override
-    public void showLeaderBoard(Integer numOfPlayer){
+    public void showLeaderBoard(Integer numOfPlayer) {
         try {
-            safeRun(() -> {
+            executeVoid(() -> {
                 server.handleDBScoring(numOfPlayer, clientCallback);
                 return null;
             });
         } catch (Exception e) {
             handleException(e);
         }
+    }
+
+    /**
+     * Optional utility method if somewhere else in the client
+     * you need to inspect connection state.
+     */
+    public boolean isConnected() {
+        return connected.get();
     }
 }

@@ -309,6 +309,9 @@ public class SocketClientHandler implements Runnable {
                     ConnectionErrorType.PLAYER_NOT_IN_GAME
             );
         }
+        if(totem != null){
+            throw new ConnectionException("Player already in lobby", ConnectionErrorType.PLAYER_ALREADY_CONNECTED);
+        }
     }
 
     /**

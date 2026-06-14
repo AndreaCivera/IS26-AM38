@@ -134,7 +134,6 @@ public class RmiClientHandler implements ClientToServer {
             throws ConnectionException {
 
         checkLobby();
-        ensureNotConnected();
 
         lobbyGame.addGameEvent(
                 new AddRmiPlayer(name, this, color, callback)
@@ -284,6 +283,10 @@ public class RmiClientHandler implements ClientToServer {
                     ConnectionErrorType.PLAYER_NOT_IN_GAME
             );
         }
+
+        if (totem != null){
+            throw new ConnectionException("Player already in lobby", ConnectionErrorType.PLAYER_ALREADY_CONNECTED);
+        }
     }
 
     /**
@@ -296,21 +299,6 @@ public class RmiClientHandler implements ClientToServer {
             return totem != null && lobbyGame != null;
         }
     }
-
-    /**
-     * Ensures the handler is not already associated with a player; otherwise throws.
-     *
-     * @throws ConnectionException if already connected as a player
-     */
-    private void ensureNotConnected() {
-        if (totem != null) {
-            throw new ConnectionException(
-                    "Already connected",
-                    ConnectionErrorType.PLAYER_ALREADY_CONNECTED
-            );
-        }
-    }
-
 
     /**
      * Accepts a successful connection by setting the server-side totem and callback.
