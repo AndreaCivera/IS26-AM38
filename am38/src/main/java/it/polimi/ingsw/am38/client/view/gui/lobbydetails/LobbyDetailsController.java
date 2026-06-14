@@ -62,9 +62,10 @@ public class LobbyDetailsController {
             }
 
             view.clearErrorText();
+
             server.addPlayer(color, name);
             server.showPlayersInLobby();
-            view.setJoined(true);
+
         });
 
         view.setReadyAction(() -> {

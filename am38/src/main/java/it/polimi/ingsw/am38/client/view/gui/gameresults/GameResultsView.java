@@ -62,7 +62,7 @@ public class GameResultsView implements GameView {
 
         VBox labelBox = createLabelBox();
 
-        ObservableList<Integer> lobbies = FXCollections.observableArrayList(2, 3, 4);
+        ObservableList<Integer> lobbies = FXCollections.observableArrayList(2, 3, 4, 5);
         this.chooseLobby = new ComboBox<>(lobbies);
         this.chooseLobby.setPromptText("Seleziona giocatori");
         this.chooseLobby.setMaxWidth(Double.MAX_VALUE);

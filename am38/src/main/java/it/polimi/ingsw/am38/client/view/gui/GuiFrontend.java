@@ -24,6 +24,7 @@ import javafx.application.Platform;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class GuiFrontend implements ClientFrontend {
 
@@ -158,8 +159,6 @@ public class GuiFrontend implements ClientFrontend {
     @Override
     public void onNewPlayerConnected(VirtualTotem totem) {
 
-        System.out.println("entro onNewPlayerConnected");
-
         runFx(() -> {
             if (guiRouter.getCurrentScreen() == Screen.BOARD_GAME) {
                 return;
@@ -206,7 +205,7 @@ public class GuiFrontend implements ClientFrontend {
     public void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
 
         runFx(() -> {
-            System.out.println("entro in onShowPlayerInLobby");
+            System.out.println("Clicco Refresh: entro in onShowPlayerInLobby");
 
             guiModelContext.setLobbyPlayersState(playerInLobby);
             if (guiRouter.getCurrentScreen() == null ||
@@ -332,6 +331,12 @@ public class GuiFrontend implements ClientFrontend {
                 .orElse(null);
 
         runFx(() -> {
+
+            showInfoAlert("PESCATA DEL PLAYER: " + totem.getPlayerName(),
+                    cards.stream()
+                            .map(CardId::name)
+                            .collect(Collectors.joining(", ")));
+
             guiModelContext.setState(finalState);
 
             if (hand != null) {
@@ -379,7 +384,10 @@ public class GuiFrontend implements ClientFrontend {
 
         runFx(() -> {
             if (gamePhase == GamePhase.IN_LOBBY) {
+
                 showInfoAlert("Disconesione", "Il player "+ totem.getPlayerName()+ " si è disconnesso dalla lobby.");
+
+
                 return;
             }
 
@@ -387,7 +395,9 @@ public class GuiFrontend implements ClientFrontend {
             List<VirtualTotem> order = gameState.getTotemsOrder();
 
             if (order == null || order.isEmpty()) {
+
                 showInfoAlert("Disconesione", "Il player "+ totem.getPlayerName()+" si è disconnesso dalla partita. Aspetta il turno di un altro giocatore.");
+
                 guiModelContext.setState(GuiState.WAITING_TURN);
                 return;
             }
@@ -397,9 +407,12 @@ public class GuiFrontend implements ClientFrontend {
             if (current.compare(guiModelContext.getTotem())) {
 
                 if (gamePhase == GamePhase.POSITION) {
+
                     showInfoAlert("Disconesione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Adesso tocca scegliere a te la posizione.");
                     guiModelContext.setState(GuiState.CHOOSING_POSITION);
-                } else {
+
+                }
+                else {
                     showInfoAlert("Disconesione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Adesso tocca a te scegliere le carte.");
                     guiModelContext.setState(GuiState.CHOOSING_CARD);
                 }
@@ -421,7 +434,6 @@ public class GuiFrontend implements ClientFrontend {
     public void onNewPlayerState(PlayerState playerState, VirtualTotem totem) {
         runFx(() -> {
             guiModelContext.updatePlayerState(totem, playerState);
-            System.out.println("entro onNewPlayerState");
 
             if (guiModelContext.isMyTotem(totem)) {
                 guiModelContext.setReady(playerState == PlayerState.READY_TO_PLAY);
@@ -512,8 +524,6 @@ public class GuiFrontend implements ClientFrontend {
 
         runFx(() ->
                 guiNotificationContext.triggerNotification(title, content)
-
-                //guiRouter.showOverlayDialog(title, content, "errorDialog")
         );
 
     }
@@ -522,7 +532,6 @@ public class GuiFrontend implements ClientFrontend {
     private void showInfoAlert(String title, String content) {
         runFx(() ->
                 guiNotificationContext.triggerNotification(title, content)
-                //guiRouter.showOverlayDialog(title, content, "infoDialog")
         );
 
     }
@@ -583,7 +592,6 @@ public class GuiFrontend implements ClientFrontend {
                 guiModelContext.setState(GuiState.WAITING_FOR_SERVER);
                 guiNotificationContext.triggerNotification("Reconnection message", "Waiting for reconnection to server");
 
-                //guiRouter.showOverlayDialog("Reconnection message", "Waiting for reconnection to server", "infoDialog");
         });
 
 
