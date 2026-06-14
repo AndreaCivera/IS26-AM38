@@ -738,7 +738,8 @@ public class GuiFrontend implements ClientFrontend {
 
                 case LOBBY_FULL,
                      PLAYER_REQUEST_FAILED_SERVER_SIDE,
-                     GAME_LOBBY_NOT_FOUND -> {
+                     GAME_LOBBY_NOT_FOUND,
+                     RECONNECTION_FAILED -> {
                     guiModelContext.setState(GuiState.MAIN_MENU);
                     guiRouter.navigateTo(Screen.MAIN_MENU);
                 }

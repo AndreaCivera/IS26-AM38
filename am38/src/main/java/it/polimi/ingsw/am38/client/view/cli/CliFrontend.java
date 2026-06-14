@@ -421,6 +421,7 @@ public class CliFrontend implements ClientFrontend {
 
             case LOBBY_FULL,
                  PLAYER_REQUEST_FAILED_SERVER_SIDE,
+                 RECONNECTION_FAILED,
                  GAME_LOBBY_NOT_FOUND ->
 
                     cliContext.setState(CliState.MAIN_MENU);

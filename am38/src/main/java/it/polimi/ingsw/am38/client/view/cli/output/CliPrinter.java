@@ -82,6 +82,7 @@ public class CliPrinter implements UIUpdater {
             case PLAYER_REQUEST_FAILED_SERVER_SIDE -> CLIConsole.println("Request failed server side.");
             case PLAYER_NOT_IN_GAME -> CLIConsole.println("Player is not in game.");
             case GAME_LOBBY_NOT_FOUND -> CLIConsole.println("Game lobby not found.");
+            case RECONNECTION_FAILED -> CLIConsole.println("Reconnection failed for invalid reconnection token.");
             default -> CLIConsole.println("Unknown connection error.");
         }
     }
