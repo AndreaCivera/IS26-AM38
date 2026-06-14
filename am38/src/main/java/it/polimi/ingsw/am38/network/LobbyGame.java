@@ -7,6 +7,7 @@ import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.*;
 import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
 import it.polimi.ingsw.am38.network.gamevent.event.*;
+import it.polimi.ingsw.am38.network.servermessage.ServerUpdateMapper;
 import it.polimi.ingsw.am38.utlis.ConfigLoader;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.connection.ConnectionBroadcaster;
@@ -143,7 +144,7 @@ public class LobbyGame implements Runnable {
                 Socket socket = e.getSocket();
                 try{
                     PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
-                    out.println(new ErrorConnectionMessage(new ConnectionException(e.getMessage(), e.getErrorType())));
+                    out.println(ServerUpdateMapper.convertServerMessage(new ErrorConnectionMessage(new ConnectionException(e.getMessage(), e.getErrorType()))));
                     out.flush();
                 } catch (IOException ex) {
                     System.err.println("Error sending request to socket: " + ex.getMessage());
