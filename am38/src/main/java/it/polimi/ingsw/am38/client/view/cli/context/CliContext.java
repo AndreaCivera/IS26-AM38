@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.client.view.cli.context;
 
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.view.ClientSessionContext;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualGameState;
@@ -131,5 +132,13 @@ public class CliContext {
      */
     public void refreshContext(){
         sessionContext.refreshContext();
+    }
+
+    public VirtualTotem getExtraTurnPlayer() {
+        return sessionContext.getExtraTurnPlayer();
+    }
+
+    public void setExtraTurnPlayer(VirtualTotem totem) {
+        sessionContext.setExtraTurnPlayer(totem);
     }
 }

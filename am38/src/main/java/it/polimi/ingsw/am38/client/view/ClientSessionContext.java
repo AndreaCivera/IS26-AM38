@@ -1,5 +1,7 @@
 package it.polimi.ingsw.am38.client.view;
 
+import it.polimi.ingsw.am38.client.network.api.ClientFrontend;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.ClientStateView;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualGameState;
@@ -13,6 +15,8 @@ public class ClientSessionContext implements ClientStateView {
     private AtomicReference<Totem> totem = new AtomicReference<>();
     private AtomicReference<String> gameName = new AtomicReference<>();
     private final AtomicBoolean running = new AtomicBoolean(true);
+
+    private final AtomicReference<VirtualTotem> extraTurnPlayer = new AtomicReference<>();
 
     public Totem getTotem() {
         return totem.get();
@@ -58,5 +62,13 @@ public class ClientSessionContext implements ClientStateView {
         totem = new AtomicReference<>();
         virtualGameState = new AtomicReference<>();
         gameName = new AtomicReference<>();
+    }
+
+    public VirtualTotem getExtraTurnPlayer() {
+        return extraTurnPlayer.get();
+    }
+
+    public void setExtraTurnPlayer(VirtualTotem totem) {
+        this.extraTurnPlayer.set(totem);
     }
 }

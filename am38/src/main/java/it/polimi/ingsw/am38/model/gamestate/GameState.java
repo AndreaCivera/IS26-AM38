@@ -55,7 +55,6 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     private List<Totem> playerReconnected;
 
     private Totem extraCardPlayer;
-    private boolean extraTurnActive;
 
     private final IVirtualView view;
 
@@ -80,7 +79,6 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         this.playerReconnected = new LinkedList<>();
 
         this.extraCardPlayer = null;
-        this.extraTurnActive = false;
 
         connectObservers();
     }
@@ -211,8 +209,6 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
                                  List<Building> buildings,
                                  Totem totem) {
         prepareNextTurnIfNeeded();
-
-
         validateTurn(totem);
 
         List<Characters> safeChars = (characters == null) ? new ArrayList<>() : characters;
@@ -228,16 +224,11 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
             }
 
             playerTurnEnabler.applyExtraCardTurn(safeChars, safeBuild, totem);
-
-            extraTurnActive = false;
-            extraCardPlayer = null;
         } else {
             playerTurnEnabler.applyPlayerTurn(safeChars, safeBuild, totem);
         }
-
         sendDTOUpdate(totem, safeChars, safeBuild);
         playerOrder.remove(0);
-
     }
 
     private void prepareNextTurnIfNeeded() {
@@ -245,6 +236,10 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         if (!playerOrder.isEmpty()) return;
 
         playerOrder = new ArrayList<>(biddingTrail.getTotemsOrder());
+
+        if(extraCardPlayer != null) {
+            playerOrder.add(extraCardPlayer);
+        }
 
         if (playerOrder.isEmpty()) {
             throw new GameException(
@@ -257,15 +252,10 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         for (PlayerHand p : players) {
             if (Boolean.TRUE.equals(
                     p.getModifierTable().get(ModifierKey.EXTRACARD))) {
-
                 extraCardPlayer = p.getTotem();
-                extraTurnActive = true;
                 return;
             }
         }
-
-        extraTurnActive = false;
-        extraCardPlayer = null;
     }
 
     private void validateTurn(Totem totem) {
@@ -288,9 +278,8 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     }
 
     private boolean isExtraTurn(Totem totem) {
-        return extraTurnActive &&
-                extraCardPlayer != null &&
-                extraCardPlayer.equals(totem);
+        PlayerHand player = players.stream().filter(p -> p.getTotem().equals(totem)).findFirst().orElse(null);
+        return playerOrder.size() == 1 && player.getModifierTable().get(ModifierKey.EXTRACARD).equals(Boolean.TRUE);
     }
 
     private boolean isValidExtraChoice(List<Characters> c, List<Building> b) {

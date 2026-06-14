@@ -30,10 +30,10 @@ public class GameContext implements IView {
 
     private final ClientSessionContext sessionContext;
     private final ClientFrontend frontend;
-
     private List<VirtualTotem> playerReconnected;
     private Integer currentRoundNumber;
     private VirtualGameState virtualGameState;
+
 
     public GameContext(ClientSessionContext sessionContext, ClientFrontend frontend) {
         if (sessionContext == null) {
@@ -84,29 +84,9 @@ public class GameContext implements IView {
 
     @Override
     public void onRoundEnded(VirtualGameStateEndRound gameState, Integer roundNumber) {
-        List<VirtualTotem> virtualTotems = new LinkedList<>();
-        List<VirtualBiddingCell> biddingCells = virtualGameState.getBiddingTrail().getBiddingCells();
-        if (biddingCells != null && !biddingCells.isEmpty()) {
-            for (VirtualBiddingCell biddingCell : biddingCells) {
-                if (biddingCell.getTotem() != null) {
-                    addTotemIfAbsent(virtualTotems, biddingCell.getTotem());
-                }
-            }
-        }
-        else{
-            for (VirtualPlayerHand playerHand : virtualGameState.getPlayerHands()){
-                addTotemIfAbsent(virtualTotems, playerHand.getTotem());
-            }
-        }
-
-        for (VirtualTotem reconnected : playerReconnected) {
-            addTotemIfAbsent(virtualTotems, reconnected);
-        }
-
+        List<VirtualTotem> virtualTotems = calculateNewTotemsOrder(true, null);
         playerReconnected.clear();
-
         this.currentRoundNumber = roundNumber;
-
         virtualGameState.setTotemsOrder(virtualTotems);
 
         virtualGameState.getBiddingTrail().clearBiddingCells();
@@ -144,6 +124,37 @@ public class GameContext implements IView {
         }
     }
 
+    private LinkedList<VirtualTotem> calculateNewTotemsOrder(boolean includePlayerReconnected, VirtualTotem exclude) {
+        LinkedList<VirtualTotem> newOrder = new LinkedList<>();
+
+        List<VirtualBiddingCell> biddingCells = null;
+        if (virtualGameState != null && virtualGameState.getBiddingTrail() != null) {
+            biddingCells = virtualGameState.getBiddingTrail().getBiddingCells();
+        }
+
+        if (biddingCells != null && !biddingCells.isEmpty()) {
+            // Delegate la costruzione dell'ordine alla VirtualBiddingTrail
+            newOrder.addAll(virtualGameState.getBiddingTrail().getTotemsOrderFromTrail(exclude));
+        } else if (virtualGameState != null && virtualGameState.getPlayerHands() != null) {
+            for (VirtualPlayerHand playerHand : virtualGameState.getPlayerHands()) {
+                VirtualTotem t = playerHand.getTotem();
+                if (t != null && (!t.equals(exclude))) {
+                    addTotemIfAbsent(newOrder, t);
+                }
+            }
+        }
+
+        if (includePlayerReconnected && playerReconnected != null) {
+            for (VirtualTotem recon : playerReconnected) {
+                if (recon != null && (!recon.equals(exclude))) {
+                    addTotemIfAbsent(newOrder, recon);
+                }
+            }
+        }
+
+        return newOrder;
+    }
+
     @Override
     public void onEndGame(ScoringResultsDTO scoringResults) {
         frontend.onEndGame(
@@ -154,17 +165,17 @@ public class GameContext implements IView {
 
     @Override
     public void onChooseCard(VirtualTotem totem, List<CardId> cards, Integer newFoodPoint, Integer newPrestigePoint) {
-
         if (virtualGameState.getTotemsOrder().isEmpty()) {
-            List<VirtualTotem> newOrder = new LinkedList<>();
-
-            for (VirtualBiddingCell cell : virtualGameState.getBiddingTrail().getBiddingCells()) {
-                if (cell.getTotem() != null) {
-                    newOrder.add(cell.getTotem());
-                }
+            virtualGameState.setTotemsOrder(calculateNewTotemsOrder(false, null));
+            if (sessionContext.getExtraTurnPlayer() != null) {
+                virtualGameState.getTotemsOrder().add(sessionContext.getExtraTurnPlayer());
             }
+        }
 
-            virtualGameState.setTotemsOrder(newOrder);
+        if(cards != null && !cards.isEmpty()) {
+            if(cards.contains(CardId.BUILDING_E3_EXTRA_CARD_ONDRAW_COST_0_PRESTIGE_3)){
+                sessionContext.setExtraTurnPlayer(totem);
+            }
         }
 
         VirtualPlayerHand playerHand = virtualGameState.getPlayerHands()
@@ -329,9 +340,6 @@ public class GameContext implements IView {
 
     @Override
     public void onPlayerDisconnected(VirtualTotem totem, GamePhase gamePhase) {
-
-        System.out.println(gamePhase);
-
         if (gamePhase == GamePhase.IN_LOBBY) {
             frontend.onPlayerDisconnected(totem, gamePhase);
             return;
@@ -340,17 +348,7 @@ public class GameContext implements IView {
         List<VirtualTotem> order = virtualGameState.getTotemsOrder();
 
         if (gamePhase == GamePhase.CHOOSE_CARD && (order == null || order.isEmpty())) {
-            List<VirtualTotem> newOrder = new LinkedList<>();
-
-            for (VirtualBiddingCell cell : virtualGameState.getBiddingTrail().getBiddingCells()) {
-                VirtualTotem cellTotem = cell.getTotem();
-
-                if (cellTotem != null && !totem.equals(cellTotem)) {
-                    newOrder.add(cellTotem);
-                }
-            }
-
-            virtualGameState.setTotemsOrder(newOrder);
+            virtualGameState.setTotemsOrder(calculateNewTotemsOrder(false, totem));
         } else if (order != null) {
             order.remove(totem);
         }

@@ -72,9 +72,7 @@ public class GameStateObservable {
         }
     }
 
-    // =========================
-    // UPDATE (🔥 QUESTO È IL CUORE)
-    // =========================
+
     public void updateFromModel(VirtualGameState model) {
         if (model == null) return;
 

@@ -5,6 +5,7 @@ import it.polimi.ingsw.am38.client.network.reconnection.ConnectionToken;
 import it.polimi.ingsw.am38.client.network.reconnection.TokenLoader;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualPlayerHand;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardPickInput;
 import it.polimi.ingsw.am38.client.view.cli.context.CliContext;
@@ -25,10 +26,8 @@ import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Consumer;
 
 /**
@@ -249,6 +248,11 @@ public class CliController {
         try {
             List<CardPickInput> picks = cmd.picks();
 
+            if (isExtraCardTurnForCurrentPlayer()) {
+                handleExtraCardPick(picks);
+                return;
+            }
+
             boolean canPick = cardPickPermissionResolver.hasAnyValidPickAvailable();
 
             if (canPick && (picks == null || picks.isEmpty())) {
@@ -272,14 +276,8 @@ public class CliController {
 
             List<CardDTO> selectedCharacters = new ArrayList<>();
             List<CardDTO> selectedBuildings = new ArrayList<>();
-            Set<CardPickInput> alreadyPicked = new HashSet<>();
 
             for (CardPickInput pick : picks) {
-                if (!alreadyPicked.add(pick)) {
-                    CLIConsole.error("You cannot pick the same card twice");
-                    return;
-                }
-
                 CardSelection selection = cardSelectionResolver.resolveCardSelection(
                         pick.row(),
                         pick.index()
@@ -295,6 +293,54 @@ public class CliController {
         } catch (IllegalArgumentException | IllegalStateException e) {
             CLIConsole.error("Invalid selection: " + e.getMessage());
         }
+    }
+
+    private boolean isExtraCardTurnForCurrentPlayer() {
+        Totem currentTotem = cliContext.getTotem();
+        VirtualTotem extraTurnPlayer = cliContext.getExtraTurnPlayer();
+
+        return currentTotem != null &&
+                extraTurnPlayer != null &&
+                extraTurnPlayer.compare(currentTotem);
+    }
+
+    private void handleExtraCardPick(List<CardPickInput> picks) {
+        boolean canPick = cardPickPermissionResolver.hasAnyValidExtraCardPickAvailable();
+
+        if (canPick && (picks == null || picks.isEmpty())) {
+            CLIConsole.error("You must pick exactly one card during the extra card turn.");
+            return;
+        }
+
+        if (!canPick) {
+            if (picks != null && !picks.isEmpty()) {
+                CLIConsole.error("No valid cards available in the upper row. You must pass.");
+                return;
+            }
+
+            CLIConsole.println("No valid cards available in the upper row. You get nothing.");
+            cliContext.setState(CliState.WAITING_SERVER);
+            cliContext.setExtraTurnPlayer(null);
+            connectionToServer.chooseCard(List.of(), List.of());
+            return;
+        }
+
+        cardPickPermissionResolver.validateExtraCardPick(picks);
+
+        CardPickInput pick = picks.getFirst();
+
+        CardSelection selection = cardSelectionResolver.resolveCardSelection(
+                pick.row(),
+                pick.index()
+        );
+
+        List<CardDTO> selectedCharacters = new ArrayList<>(selection.selectedCharacters());
+        List<CardDTO> selectedBuildings = new ArrayList<>(selection.selectedBuildings());
+
+        cliContext.setState(CliState.WAITING_SERVER);
+        cliContext.setExtraTurnPlayer(null);
+
+        connectionToServer.chooseCard(selectedCharacters, selectedBuildings);
     }
 
     /**

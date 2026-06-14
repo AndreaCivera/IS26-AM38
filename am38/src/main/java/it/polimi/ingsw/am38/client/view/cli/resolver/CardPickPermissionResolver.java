@@ -1,52 +1,30 @@
 package it.polimi.ingsw.am38.client.view.cli.resolver;
 
 import it.polimi.ingsw.am38.client.network.virtualmodel.*;
-import it.polimi.ingsw.am38.model.card.CardId;
-import it.polimi.ingsw.am38.model.card.characters.CharacterType;
 import it.polimi.ingsw.am38.client.view.ClientSessionContext;
 import it.polimi.ingsw.am38.client.view.cli.CardRow;
+import it.polimi.ingsw.am38.model.card.CardId;
+import it.polimi.ingsw.am38.model.card.characters.CharacterType;
 
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
-/**
- * Resolves and validates whether the current player can pick cards from the board.
- * <p>
- * This class checks the current player's bidding cell, the available card rows,
- * the player's food points, and builder discounts to determine whether a card
- * selection is allowed.
- */
 public class CardPickPermissionResolver {
 
-    /**
-     * Session context used to access the current game state and player totem.
-     */
     private final ClientSessionContext clientSessionContext;
 
-    /**
-     * Creates a new card pick permission resolver.
-     *
-     * @param clientSessionContext the session context used to access game and player data
-     */
     public CardPickPermissionResolver(ClientSessionContext clientSessionContext) {
         this.clientSessionContext = clientSessionContext;
     }
 
-    /**
-     * Validates a list of card picks against the current player's bidding cell.
-     * <p>
-     * The method checks whether the player is allowed to pick from the selected
-     * rows and whether the number of selected cards does not exceed the amount
-     * allowed by the bidding cell.
-     *
-     * @param picks the list of card picks to validate
-     * @throws IllegalArgumentException if the list is {@code null} or the picks are not allowed
-     * @throws IllegalStateException if the current game state or player position is not available
-     */
     public void validatePicks(List<CardPickInput> picks) {
         if (picks == null) {
             throw new IllegalArgumentException("List of picks cannot be null");
         }
+
+        validateNoDuplicatePicks(picks);
 
         VirtualBiddingCell currentCell = findCurrentPlayerBiddingCell();
 
@@ -76,17 +54,34 @@ public class CardPickPermissionResolver {
         if (lowerPicks > lowerAllowed) {
             throw new IllegalArgumentException("You cannot pick this many cards from the lower row");
         }
+
+        for (CardPickInput pick : picks) {
+            validateSingleSelectablePick(pick);
+        }
     }
 
-    /**
-     * Checks whether the current player has at least one valid card pick available.
-     * <p>
-     * A valid pick exists when the current bidding cell allows picking from a row
-     * and that row contains at least one selectable card.
-     *
-     * @return {@code true} if at least one selectable card is available, {@code false} otherwise
-     * @throws IllegalStateException if the current game state or player position is not available
-     */
+    public void validateExtraCardPick(List<CardPickInput> picks) {
+        if (picks == null) {
+            throw new IllegalArgumentException("List of picks cannot be null");
+        }
+
+        if (picks.size() != 1) {
+            throw new IllegalArgumentException("During the extra card turn you must pick exactly one card");
+        }
+
+        CardPickInput pick = picks.getFirst();
+
+        if (pick == null) {
+            throw new IllegalArgumentException("Card pick cannot be null");
+        }
+
+        if (pick.row() != CardRow.UPPER) {
+            throw new IllegalArgumentException("During the extra card turn you can only pick from the upper row");
+        }
+
+        validateSingleSelectablePick(pick);
+    }
+
     public boolean hasAnyValidPickAvailable() {
         VirtualBiddingCell currentCell = findCurrentPlayerBiddingCell();
 
@@ -97,19 +92,88 @@ public class CardPickPermissionResolver {
             return true;
         }
 
-        if (lowerAllowed > 0 && hasAnySelectableCardInRow(CardRow.LOWER)) {
-            return true;
-        }
-
-        return false;
+        return lowerAllowed > 0 && hasAnySelectableCardInRow(CardRow.LOWER);
     }
 
-    /**
-     * Checks whether a card row contains at least one selectable card.
-     *
-     * @param row the row to inspect
-     * @return {@code true} if the row contains at least one selectable card, {@code false} otherwise
-     */
+    public boolean hasAnyValidExtraCardPickAvailable() {
+        return hasAnySelectableCardInRow(CardRow.UPPER);
+    }
+
+    private void validateNoDuplicatePicks(List<CardPickInput> picks) {
+        Set<CardPickInput> alreadyPicked = new HashSet<>();
+
+        for (CardPickInput pick : picks) {
+            if (!alreadyPicked.add(pick)) {
+                throw new IllegalArgumentException("You cannot pick the same card twice");
+            }
+        }
+    }
+
+    private void validateSingleSelectablePick(CardPickInput pick) {
+        if (pick == null) {
+            throw new IllegalArgumentException("Card pick cannot be null");
+        }
+
+        if (pick.row() == null) {
+            throw new IllegalArgumentException("Card row is required");
+        }
+
+        if (pick.index() < 1) {
+            throw new IllegalArgumentException("Card index must be greater than 0");
+        }
+
+        CardId selectedCard = getCardIdFromPick(pick);
+
+        System.out.println("[DEBUG] selectedCard = " + selectedCard);
+        System.out.println("[DEBUG] isEvent = " + CardId.isEvent(selectedCard));
+        System.out.println("[DEBUG] isCharacter = " + CardId.isCharacter(selectedCard));
+        System.out.println("[DEBUG] isBuilding = " + CardId.isBuilding(selectedCard));
+
+        if (CardId.isBuilding(selectedCard)) {
+            System.out.println("[DEBUG] buildingCost = " + CardId.getBuildingFoodCost(selectedCard));
+            System.out.println("[DEBUG] playerFood = " + getCurrentPlayerFood());
+            System.out.println("[DEBUG] builderDiscount = " + getCurrentBuilderDiscount());
+        }
+
+        if (!isSelectable(selectedCard)) {
+            if (selectedCard != null && CardId.isEvent(selectedCard)) {
+                throw new IllegalArgumentException("Events cannot be picked");
+            }
+
+            /*if (selectedCard != null && CardId.isBuilding(selectedCard)) {
+                throw new IllegalArgumentException("Not enough food to pick this building");
+            }*/
+
+            throw new IllegalArgumentException("Selected card cannot be picked");
+        }
+    }
+
+    private CardId getCardIdFromPick(CardPickInput pick) {
+        RowCards rowCards = getRowCards(pick.row());
+
+        int eventCount = rowCards.events().size();
+        int characterCount = rowCards.characters().size();
+        int buildingCount = rowCards.buildings().size();
+
+        if (pick.index() <= eventCount) {
+            return rowCards.events().get(pick.index() - 1);
+        }
+
+        int characterIndex = pick.index() - eventCount - 1;
+
+        if (characterIndex >= 0 && characterIndex < characterCount) {
+            return rowCards.characters().get(characterIndex);
+        }
+
+        int buildingIndex = pick.index() - eventCount - characterCount - 1;
+
+        if (buildingIndex >= 0 && buildingIndex < buildingCount) {
+            return rowCards.buildings().get(buildingIndex);
+        }
+
+        throw new IllegalArgumentException("Invalid card index: " + pick.index());
+    }
+
     private boolean hasAnySelectableCardInRow(CardRow row) {
         RowCards rowCards = getRowCards(row);
 
@@ -128,15 +192,6 @@ public class CardPickPermissionResolver {
         return false;
     }
 
-    /**
-     * Checks whether a card can be selected by the current player.
-     * <p>
-     * Event cards cannot be selected, character cards are always selectable,
-     * and building cards are selectable only if the current player can afford them.
-     *
-     * @param cardId the card identifier to check
-     * @return {@code true} if the card is selectable, {@code false} otherwise
-     */
     private boolean isSelectable(CardId cardId) {
         if (cardId == null) {
             return false;
@@ -151,21 +206,13 @@ public class CardPickPermissionResolver {
         }
 
         if (CardId.isBuilding(cardId)) {
-            return canAffordBuilding(cardId);
+            //return canAffordBuilding(cardId);
+            return true;
         }
 
         return false;
     }
 
-    /**
-     * Checks whether the current player can afford a building card.
-     * <p>
-     * The final cost is computed by subtracting the player's builder discount
-     * from the building food cost, without going below zero.
-     *
-     * @param buildingId the building card identifier to check
-     * @return {@code true} if the current player can afford the building, {@code false} otherwise
-     */
     private boolean canAffordBuilding(CardId buildingId) {
         if (buildingId == null || !CardId.isBuilding(buildingId)) {
             return false;
@@ -180,12 +227,6 @@ public class CardPickPermissionResolver {
         return playerFood >= discountedCost;
     }
 
-    /**
-     * Returns the current player's food points.
-     *
-     * @return the current player's food points
-     * @throws IllegalStateException if the current player hand is not available
-     */
     private int getCurrentPlayerFood() {
         VirtualPlayerHand currentPlayerHand = getCurrentPlayerHand();
 
@@ -195,12 +236,6 @@ public class CardPickPermissionResolver {
                 .getValue();
     }
 
-    /**
-     * Computes the total builder discount owned by the current player.
-     *
-     * @return the total discount provided by the player's builder cards
-     * @throws IllegalStateException if the current player hand is not available
-     */
     private int getCurrentBuilderDiscount() {
         VirtualPlayerHand currentPlayerHand = getCurrentPlayerHand();
 
@@ -220,14 +255,6 @@ public class CardPickPermissionResolver {
         return totalDiscount;
     }
 
-    /**
-     * Retrieves the cards belonging to the requested board row.
-     *
-     * @param row the card row to retrieve
-     * @return the cards grouped by events, characters and buildings
-     * @throws IllegalStateException if the requested row or board is not available
-     * @throws IllegalArgumentException if the row is unknown
-     */
     private RowCards getRowCards(CardRow row) {
         VirtualCardOnBoard cardOnBoard = getCardOnBoard();
 
@@ -262,12 +289,6 @@ public class CardPickPermissionResolver {
         throw new IllegalArgumentException("Unknown card row: " + row);
     }
 
-    /**
-     * Returns the virtual card board from the current game state.
-     *
-     * @return the virtual card board
-     * @throws IllegalStateException if the game state or card board is not available
-     */
     private VirtualCardOnBoard getCardOnBoard() {
         VirtualGameState gameState = clientSessionContext.getVirtualGameState();
 
@@ -284,12 +305,6 @@ public class CardPickPermissionResolver {
         return cardOnBoard;
     }
 
-    /**
-     * Returns the virtual hand of the current player.
-     *
-     * @return the current player's virtual hand
-     * @throws IllegalStateException if the game state is not available or the current player hand is not found
-     */
     private VirtualPlayerHand getCurrentPlayerHand() {
         VirtualGameState gameState = clientSessionContext.getVirtualGameState();
 
@@ -304,12 +319,6 @@ public class CardPickPermissionResolver {
                 .orElseThrow(() -> new IllegalStateException("Current player hand not found"));
     }
 
-    /**
-     * Finds the bidding cell currently occupied by the current player's totem.
-     *
-     * @return the bidding cell occupied by the current player
-     * @throws IllegalStateException if the game state, totem, or bidding cell is not available
-     */
     private VirtualBiddingCell findCurrentPlayerBiddingCell() {
         VirtualGameState gameState = clientSessionContext.getVirtualGameState();
 
@@ -330,23 +339,10 @@ public class CardPickPermissionResolver {
                 .orElseThrow(() -> new IllegalStateException("Your totem is not on the bidding trail"));
     }
 
-    /**
-     * Returns an empty list when the given card list is {@code null}.
-     *
-     * @param cards the card list to check
-     * @return the original list, or an empty list if {@code cards} is {@code null}
-     */
     private List<CardId> safeList(List<CardId> cards) {
         return cards == null ? Collections.emptyList() : cards;
     }
 
-    /**
-     * Groups the cards contained in a board row.
-     *
-     * @param events the event cards in the row
-     * @param characters the character cards in the row
-     * @param buildings the building cards in the row
-     */
     private record RowCards(
             List<CardId> events,
             List<CardId> characters,

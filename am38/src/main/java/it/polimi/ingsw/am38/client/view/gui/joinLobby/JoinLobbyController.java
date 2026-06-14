@@ -122,7 +122,10 @@ public class JoinLobbyController {
             }
 
             GameParameters params = new GameParameters(numberOfPlayers, gameName);
-            Platform.runLater(() -> server.addNewGameLobby(params));
+            Platform.runLater(() -> {
+                server.addNewGameLobby(params);
+            });
+
             refreshLobbyGame();
 
         } catch (NumberFormatException e) {
