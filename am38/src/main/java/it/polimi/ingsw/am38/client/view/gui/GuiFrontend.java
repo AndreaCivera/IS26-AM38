@@ -37,7 +37,6 @@ public class GuiFrontend implements ClientFrontend {
 
     // il GuiFrontend aggiorna solo le variabili del model.
     // Non si occupa di cambiare scena
-
     private GuiContext guiModelContext;
     private GuiNotificationContext guiNotificationContext;
     private GuiRouter guiRouter;
@@ -163,8 +162,6 @@ public class GuiFrontend implements ClientFrontend {
     @Override
     public void onNewPlayerConnected(VirtualTotem totem) {
 
-        System.out.println("entro onNewPlayerConnected");
-
         runFx(() -> {
             if (guiRouter.getCurrentScreen() == Screen.BOARD_GAME) {
                 return;
@@ -211,7 +208,7 @@ public class GuiFrontend implements ClientFrontend {
     public void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
 
         runFx(() -> {
-            System.out.println("entro in onShowPlayerInLobby");
+            System.out.println("Clicco Refresh: entro in onShowPlayerInLobby");
 
             guiModelContext.setLobbyPlayersState(playerInLobby);
             if (guiRouter.getCurrentScreen() == null ||
@@ -561,7 +558,6 @@ public class GuiFrontend implements ClientFrontend {
     @Override
     public void onDatabaseScoring(List<GameResultEntry> scoringResults) {
         runFx(() -> {
-            System.out.println("[DEBUG - Network] Ricevuti " + scoringResults.size() + " elementi dal server!");
             guiModelContext.setScoringResultsContext(scoringResults);
         });
     }
@@ -572,9 +568,7 @@ public class GuiFrontend implements ClientFrontend {
 
         runFx(() -> {
             if (gamePhase == GamePhase.IN_LOBBY) {
-
-                showInfoAlert("Disconesione", "Il player "+ totem.getPlayerName()+ " si è disconnesso dalla lobby.");
-
+                showInfoAlert("Disconnessione", "Il player "+ totem.getPlayerName()+ " si è disconnesso dalla lobby.");
                 return;
             }
 
@@ -731,7 +725,6 @@ public class GuiFrontend implements ClientFrontend {
         builder.start();
     }
 
-
     @Override
     public void onConnectionError(ConnectionErrorType errorType) {
         runFx(() -> {
@@ -769,8 +762,6 @@ public class GuiFrontend implements ClientFrontend {
 
         runFx(() ->
                 guiNotificationContext.triggerNotification(title, content)
-
-                //guiRouter.showOverlayDialog(title, content, "errorDialog")
         );
 
     }
@@ -779,7 +770,6 @@ public class GuiFrontend implements ClientFrontend {
     private void showInfoAlert(String title, String content) {
         runFx(() ->
                 guiNotificationContext.triggerNotification(title, content)
-                //guiRouter.showOverlayDialog(title, content, "infoDialog")
         );
 
     }
