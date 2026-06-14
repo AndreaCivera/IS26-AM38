@@ -6,8 +6,23 @@ import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualBiddingTrail;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Provides rendering utilities for displaying the bidding trail in the CLI.
+ * <p>
+ * This class converts the virtual bidding trail into a list of printable box
+ * contents and delegates the actual box rendering to {@link BoxUtils}.
+ */
 public class BiddingTrailView {
 
+    /**
+     * Prints the given virtual bidding trail as a sequence of horizontal boxes.
+     * <p>
+     * Each bidding cell shows the player totem, if present, the number of cards
+     * taken from the upper row, the number of cards taken from the bottom row,
+     * and the cell letter.
+     *
+     * @param virtualBiddingTrail the virtual bidding trail to print
+     */
     public static void print(VirtualBiddingTrail virtualBiddingTrail) {
 
         List<VirtualBiddingCell> biddCells = virtualBiddingTrail.getBiddingCells();

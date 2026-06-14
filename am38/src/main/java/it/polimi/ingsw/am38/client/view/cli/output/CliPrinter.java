@@ -20,10 +20,25 @@ import it.polimi.ingsw.am38.model.card.CardId;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * CLI implementation of {@link UIUpdater}.
+ * <p>
+ * This class prints server updates, game events, lobby updates, scoring results
+ * and errors to the command-line interface using {@link CLIConsole}.
+ */
 public class CliPrinter implements UIUpdater {
 
+    /**
+     * CLI context used to access the current player/session information.
+     */
     private final CliContext cliContext;
 
+    /**
+     * Creates a new CLI printer.
+     *
+     * @param cliContext the CLI context used to retrieve session data
+     * @throws IllegalArgumentException if {@code cliContext} is {@code null}
+     */
     public CliPrinter(CliContext cliContext) {
         if (cliContext == null) {
             throw new IllegalArgumentException("cliContext cannot be null");
@@ -31,16 +46,30 @@ public class CliPrinter implements UIUpdater {
         this.cliContext = cliContext;
     }
 
+    /**
+     * Prints a message when the game starts.
+     *
+     * @param gameState the virtual game state received from the server
+     */
     @Override
     public void onStartGame(VirtualGameState gameState) {
         CLIConsole.println("Game started: " + safeGameName(gameState));
     }
 
+    /**
+     * Prints a message when the server accepts a reconnection request and the
+     * client is waiting for the next update.
+     */
     @Override
     public void onReconnectionWaiting() {
         CLIConsole.println("Server accepted reconnection wait for new turn update...");
     }
 
+    /**
+     * Prints a connection error message based on the received error type.
+     *
+     * @param errorType the connection error type
+     */
     @Override
     public void onConnectionException(ConnectionErrorType errorType) {
 
@@ -53,18 +82,29 @@ public class CliPrinter implements UIUpdater {
             case PLAYER_REQUEST_FAILED_SERVER_SIDE -> CLIConsole.println("Request failed server side.");
             case PLAYER_NOT_IN_GAME -> CLIConsole.println("Player is not in game.");
             case GAME_LOBBY_NOT_FOUND -> CLIConsole.println("Game lobby not found.");
+            case RECONNECTION_FAILED -> CLIConsole.println("Reconnection failed for invalid reconnection token.");
             default -> CLIConsole.println("Unknown connection error.");
         }
     }
 
+    /**
+     * Prints a message when the player is accepted into a game.
+     *
+     * @param totem the totem assigned to the player
+     */
     @Override
     public void onAcceptedInGame(Totem totem) {
         CLIConsole.println("Accepted in game as: " + totem.getPlayerName() + " " + totem.getColor());
     }
 
+    /**
+     * Prints the position chosen by a player on the bidding trail.
+     *
+     * @param totem the totem of the player who chose the position
+     * @param position the numeric position on the bidding trail
+     */
     @Override
     public void onSetPosition(VirtualTotem totem, Integer position) {
-
         if (totem.compare(cliContext.getTotem())) {
             CLIConsole.println("Your totem is set in position " + cellFromPosition(position));
         } else {
@@ -72,6 +112,13 @@ public class CliPrinter implements UIUpdater {
         }
     }
 
+    /**
+     * Converts a numeric bidding trail position into its corresponding cell letter.
+     *
+     * @param position the numeric position, from {@code 0} to {@code 6}
+     * @return the corresponding cell letter, from {@code a} to {@code g}
+     * @throws IllegalArgumentException if the position is not valid
+     */
     private char cellFromPosition(int position) {
         switch (position) {
             case 0:
@@ -92,6 +139,13 @@ public class CliPrinter implements UIUpdater {
                 throw new IllegalArgumentException("Invalid position: " + position);
         }
     }
+
+    /**
+     * Prints information about the end of a round and the new totem order.
+     *
+     * @param gameState the updated virtual game state
+     * @param roundNumber the number of the round that ended
+     */
     @Override
     public void onRoundEnded(VirtualGameState gameState, Integer roundNumber) {
 
@@ -126,6 +180,11 @@ public class CliPrinter implements UIUpdater {
         }
     }
 
+    /**
+     * Prints the final game results, including winners, final scores and ranking.
+     *
+     * @param scoringResults the scoring results received at the end of the game
+     */
     @Override
     public void onEndGame(ScoringResultsDTO scoringResults) {
         CLIConsole.println("Game ended.");
@@ -148,15 +207,21 @@ public class CliPrinter implements UIUpdater {
             CLIConsole.println("- " + totem.getPlayerName() + ": " + score + " PP");
         });
 
-        CLIConsole.println("Ranking: " +
-                scoringResults.order().stream()
-                        .map(TotemDTO::getPlayerName)
-                        .toList()
-        );
-
-        CLIConsole.println("type menu to return to the main menu");
+        CLIConsole.println("Ranking: ");
+        for(TotemDTO totem : scoringResults.order().reversed()
+        ){
+            CLIConsole.println("    - " + totem.getPlayerName() + " [" + totem.getColorType() + "]");
+        }
     }
 
+    /**
+     * Checks whether two totems represent the same player color.
+     *
+     * @param a the first totem
+     * @param b the second totem
+     * @return {@code true} if both totems are not null and have the same color type,
+     *         {@code false} otherwise
+     */
     private boolean sameTotem(TotemDTO a, TotemDTO b) {
         return a != null
                 && b != null
@@ -164,6 +229,14 @@ public class CliPrinter implements UIUpdater {
                 && a.getColorType().equals(b.getColorType());
     }
 
+    /**
+     * Prints the cards chosen by a player.
+     *
+     * @param totem the totem of the player who chose the cards
+     * @param cardIds the identifiers of the chosen cards
+     * @param food the updated food value
+     * @param prestige the updated prestige value
+     */
     @Override
     public void onChooseCard(VirtualTotem totem, List<CardId> cardIds, Integer food, Integer prestige) {
 
@@ -174,13 +247,108 @@ public class CliPrinter implements UIUpdater {
         }
 
         printCards(cardIds);
+        printReturningOrderPathFood(totem);
+    }
+    /**
+     * Prints the food bonus or penalty gained from the Order Path.
+     *
+     * @param totem the totem of the player who returned to the Order Path
+     */
+    private void printReturningOrderPathFood(VirtualTotem totem) {
+        Integer food = getReturningOrderPathFood();
+
+        if (food == null || food == 0) {
+            return;
+        }
+
+        boolean isMe = totem.compare(cliContext.getTotem());
+
+        if (food > 0) {
+            CLIConsole.println(
+                    isMe
+                            ? "Order Path bonus: you gained " + food + " food."
+                            : "Order Path bonus: " + totem.getPlayerName() + " gained " + food + " food."
+            );
+        } else {
+            CLIConsole.println(
+                    isMe
+                            ? "Order Path penalty: you must pay 1 food. If you have no food, you lose 2 prestige points."
+                            : "Order Path penalty: " + totem.getPlayerName() + " must pay 1 food. If they have no food, they lose 2 prestige points."
+            );
+        }
+    }
+    /**
+     * Returns the food bonus or penalty for the player who has just returned to the Order Path.
+     *
+     * @return the food bonus or penalty, or {@code null} if unavailable
+     */
+    private Integer getReturningOrderPathFood() {
+        VirtualGameState gameState = cliContext.getVirtualGameState();
+
+        if (gameState == null
+                || gameState.getPlayerHands() == null
+                || gameState.getTotemsOrder() == null) {
+            return null;
+        }
+
+        int numberOfPlayers = gameState.getPlayerHands().size();
+        int remainingTotems = gameState.getTotemsOrder().size();
+
+        int returningPosition = numberOfPlayers - remainingTotems - 1;
+
+        return getOrderPathFoodByPosition(numberOfPlayers, returningPosition);
     }
 
+
+    /**
+     * Returns the food bonus or penalty associated with an Order Path position.
+     *
+     * @param numberOfPlayers the number of players in the game
+     * @param position the zero-based Order Path position
+     * @return the food bonus or penalty for that position
+     */
+    private Integer getOrderPathFoodByPosition(int numberOfPlayers, int position) {
+        return switch (numberOfPlayers) {
+            case 2 -> switch (position) {
+                case 0 -> 1;
+                case 1 -> -1;
+                default -> 0;
+            };
+            case 3 -> switch (position) {
+                case 0 -> 2;
+                case 2 -> -1;
+                default -> 0;
+            };
+            case 4 -> switch (position) {
+                case 0 -> 2;
+                case 1 -> 1;
+                case 3 -> -1;
+                default -> 0;
+            };
+            case 5 -> switch (position) {
+                case 0 -> 3;
+                case 1 -> 1;
+                case 4 -> -1;
+                default -> 0;
+            };
+            default -> 0;
+        };
+    }
+    /**
+     * Prints a game exception message.
+     *
+     * @param gameException the game exception received from the server
+     */
     @Override
     public void onGameException(GameException gameException) {
         CLIConsole.error("Game error: " + gameException.getMessage());
     }
 
+    /**
+     * Prints the players currently connected to the lobby and their states.
+     *
+     * @param totems map associating each virtual totem with its player state
+     */
     @Override
     public void onConnectionToLobby(Map<VirtualTotem, PlayerState> totems) {
 
@@ -200,6 +368,11 @@ public class CliPrinter implements UIUpdater {
         }
     }
 
+    /**
+     * Prints a message when a new player connects.
+     *
+     * @param totem the totem of the connected player
+     */
     @Override
     public void onNewPlayerConnected(VirtualTotem totem) {
 
@@ -210,6 +383,11 @@ public class CliPrinter implements UIUpdater {
         }
     }
 
+    /**
+     * Prints a message when a player becomes ready.
+     *
+     * @param totem the totem of the ready player
+     */
     @Override
     public void onReadyToPlay(VirtualTotem totem) {
 
@@ -220,6 +398,11 @@ public class CliPrinter implements UIUpdater {
         }
     }
 
+    /**
+     * Prints a message when a player disconnects.
+     *
+     * @param totem the totem of the disconnected player
+     */
     @Override
     public void onPlayerDisconnected(VirtualTotem totem) {
 
@@ -231,6 +414,11 @@ public class CliPrinter implements UIUpdater {
         CLIConsole.println("Player disconnected: " + totem.getPlayerName());
     }
 
+    /**
+     * Prints a message when a player reconnects.
+     *
+     * @param totem the totem of the reconnected player
+     */
     @Override
     public void onPlayerReconnected(VirtualTotem totem) {
         if (totem.compare(cliContext.getTotem())) {
@@ -240,6 +428,11 @@ public class CliPrinter implements UIUpdater {
         }
     }
 
+    /**
+     * Prints the available game lobbies.
+     *
+     * @param list the list of available game parameters
+     */
     @Override
     public void onShowLobby(List<GameParameters> list) {
 
@@ -255,6 +448,12 @@ public class CliPrinter implements UIUpdater {
         }
     }
 
+    /**
+     * Prints the effects applied by an event card.
+     *
+     * @param events the list of event effects
+     * @param cardId the identifier of the event card
+     */
     @Override
     public void onEventApplied(List<EventEffect> events, CardId cardId) {
 
@@ -274,11 +473,19 @@ public class CliPrinter implements UIUpdater {
         }
     }
 
+    /**
+     * Prints a message when the connection to the server fails.
+     */
     @Override
     public void onConnectionServerFailed() {
         CLIConsole.error("Connection failed.");
     }
 
+    /**
+     * Prints card descriptions for the given card identifiers.
+     *
+     * @param cardIds the list of card identifiers to print
+     */
     private void printCards(List<CardId> cardIds) {
 
         if (cardIds == null || cardIds.isEmpty()) {
@@ -291,6 +498,12 @@ public class CliPrinter implements UIUpdater {
         }
     }
 
+    /**
+     * Safely retrieves the game name from a virtual game state.
+     *
+     * @param gameState the virtual game state
+     * @return the game name, or {@code <unknown>} if it is not available
+     */
     private String safeGameName(VirtualGameState gameState) {
         if (gameState == null || gameState.getGameName() == null) {
             return "<unknown>";
@@ -298,6 +511,11 @@ public class CliPrinter implements UIUpdater {
         return gameState.getGameName();
     }
 
+    /**
+     * Prints the database leaderboard results.
+     *
+     * @param results the leaderboard entries to print
+     */
     @Override
     public void onDatabaseScoring(List<GameResultEntry> results) {
 
@@ -314,6 +532,9 @@ public class CliPrinter implements UIUpdater {
         }
     }
 
+    /**
+     * Prints a message after the client has been reset because of a disconnection.
+     */
     @Override
     public void onResetAfterDisconnection(){
         CLIConsole.println("You've been disconnected from game");

@@ -7,6 +7,7 @@ import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.exceptions.*;
 import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
 import it.polimi.ingsw.am38.network.gamevent.event.*;
+import it.polimi.ingsw.am38.network.servermessage.ServerUpdateMapper;
 import it.polimi.ingsw.am38.utlis.ConfigLoader;
 import it.polimi.ingsw.am38.network.api.Callback;
 import it.polimi.ingsw.am38.network.connection.ConnectionBroadcaster;
@@ -19,7 +20,7 @@ import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.request.EventQueue;
 import it.polimi.ingsw.am38.network.request.IGameEventReceiver;
 import it.polimi.ingsw.am38.network.server.LobbyGameManager;
-import it.polimi.ingsw.am38.network.server.RmiClientHandler;
+import it.polimi.ingsw.am38.network.server.rmi.RmiClientHandler;
 import it.polimi.ingsw.am38.network.server.SocketClientHandler;
 import it.polimi.ingsw.am38.network.servermessage.ErrorConnectionMessage;
 import it.polimi.ingsw.am38.network.update.IConnection;
@@ -143,7 +144,7 @@ public class LobbyGame implements Runnable {
                 Socket socket = e.getSocket();
                 try{
                     PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
-                    out.println(new ErrorConnectionMessage(new ConnectionException(e.getMessage(), e.getErrorType())));
+                    out.println(ServerUpdateMapper.convertServerMessage(new ErrorConnectionMessage(new ConnectionException(e.getMessage(), e.getErrorType()))));
                     out.flush();
                 } catch (IOException ex) {
                     System.err.println("Error sending request to socket: " + ex.getMessage());
@@ -309,6 +310,11 @@ public class LobbyGame implements Runnable {
             throw new SocketException("Lobby full", e.getSocketClientHandler().getSocket(),
                     ConnectionErrorType.LOBBY_FULL);
         }
+
+        if(gameStarted) {
+            throw new SocketException("Game already started", e.getSocketClientHandler().getSocket(),
+                    ConnectionErrorType.GAME_ALREADY_STARTED);
+        }
         e.getSocketClientHandler().acceptLobby(this);
     }
 
@@ -323,6 +329,12 @@ public class LobbyGame implements Runnable {
             throw new RmiException("Lobby full", e.getHandler().getCallback(),
                     ConnectionErrorType.LOBBY_FULL);
         }
+
+        if(gameStarted) {
+            throw new RmiException("Game already started", e.getHandler().getCallback(),
+                    ConnectionErrorType.GAME_ALREADY_STARTED);
+        }
+
         e.getHandler().acceptLobby(this);
     }
 
@@ -454,6 +466,7 @@ public class LobbyGame implements Runnable {
             sessionManager.makePlayerDisconnected(totem);
             addGameEvent(new PlayerDisconnected(totem));
         } else {
+            System.out.println("Ciao");
             sessionManager.removePlayer(totem);
             connectionBroadcaster.updatePlayerDisconnected(new TotemDTO(totem), GamePhase.IN_LOBBY);
         }

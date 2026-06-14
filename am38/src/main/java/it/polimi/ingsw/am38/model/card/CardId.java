@@ -5,6 +5,13 @@ import it.polimi.ingsw.am38.model.card.characters.Invention;
 
 import java.util.*;
 
+/**
+ * Enumeration of all card identifiers in the game.
+ * <p>
+ * Each card ID uniquely identifies a specific card and encodes information about its type
+ * (character, event, or building), era, and specific properties. Utility methods allow extraction
+ * of card metadata from the ID name.
+ */
 public enum CardId {
 
     // === ERA 1 ===
@@ -181,19 +188,43 @@ public enum CardId {
         BUILDING_CARDS = Collections.unmodifiableSet(buildings);
     }
 
-
+    /**
+     * Checks whether the given card ID corresponds to a character card.
+     *
+     * @param cardId the card ID to check
+     * @return {@code true} if the card is a character, {@code false} otherwise
+     */
     public static boolean isCharacter(CardId cardId) {
         return CHARACTER_CARDS.contains(cardId);
     }
 
+    /**
+     * Checks whether the given card ID corresponds to an event card.
+     *
+     * @param cardId the card ID to check
+     * @return {@code true} if the card is an event, {@code false} otherwise
+     */
     public static boolean isEvent(CardId cardId) {
         return EVENT_CARDS.contains(cardId);
     }
 
+    /**
+     * Checks whether the given card ID corresponds to a building card.
+     *
+     * @param cardId the card ID to check
+     * @return {@code true} if the card is a building, {@code false} otherwise
+     */
     public static boolean isBuilding(CardId cardId) {
         return BUILDING_CARDS.contains(cardId);
     }
 
+    /**
+     * Extracts the character type from a character card ID.
+     *
+     * @param cardId the card ID to extract from
+     * @return the character type, or {@code null} if the card is not a character
+     * @throws IllegalArgumentException if the card ID is a character but the type is unknown
+     */
     public static CharacterType getCharacterType(CardId cardId) {
         if (!isCharacter(cardId)) {
             return null;
@@ -211,7 +242,13 @@ public enum CardId {
         throw new IllegalArgumentException("Unknown character type for: " + cardId);
     }
 
-
+    /**
+     * Extracts the invention symbol from an Inventor character card ID.
+     *
+     * @param cardId the card ID to extract from
+     * @return the invention type, or {@code null} if the card is not an inventor
+     * @throws IllegalArgumentException if the invention cannot be parsed from the ID
+     */
     public static Invention getInvention(CardId cardId) {
         if (!isCharacter(cardId) || getCharacterType(cardId) != CharacterType.INVENTOR) {
             return null;
@@ -228,6 +265,12 @@ public enum CardId {
         }
     }
 
+    /**
+     * Extracts the building discount food cost from a Builder character card ID.
+     *
+     * @param cardId the card ID to extract from
+     * @return the food discount amount, or 0 if the card is not a builder
+     */
     public static Integer getBuildingDiscountPoint(CardId cardId) {
         if (!isCharacter(cardId) || getCharacterType(cardId) != CharacterType.BUILDER) {
             return 0;
@@ -250,6 +293,12 @@ public enum CardId {
         return 0;
     }
 
+    /**
+     * Extracts the prestige point bonus from a Builder character card ID.
+     *
+     * @param cardId the card ID to extract from
+     * @return the prestige points, or {@code null} if the card is not a builder
+     */
     public static Integer getBuilderPrestigePoint(CardId cardId) {
         if (!isCharacter(cardId) || getCharacterType(cardId) != CharacterType.BUILDER) {
             return null;
@@ -272,7 +321,13 @@ public enum CardId {
         return 0;
     }
 
-    public static Integer getShamannStars(CardId cardId) {
+    /**
+     * Extracts the number of religion stars from a Shaman character card ID.
+     *
+     * @param cardId the card ID to extract from
+     * @return the number of stars, or {@code null} if the card is not a shaman
+     */
+    public static Integer getShamansStars(CardId cardId) {
         if (!isCharacter(cardId) || getCharacterType(cardId) != CharacterType.SHAMAN) {
             return null;
         }
@@ -293,6 +348,13 @@ public enum CardId {
         return 0;
     }
 
+    /**
+     * Determines whether a Hunter character card grants an immediate food bonus.
+     *
+     * @param cardId the card ID to check
+     * @return {@code true} if the hunter grants an immediate bonus, {@code false} otherwise,
+     *         or {@code null} if the card is not a hunter
+     */
     public static Boolean getHunterBonus(CardId cardId) {
         if (!isCharacter(cardId) || getCharacterType(cardId) != CharacterType.HUNTER) {
             return null;
@@ -300,6 +362,13 @@ public enum CardId {
         return cardId.name().contains("WITH");
     }
 
+    /**
+     * Extracts the era from any card ID.
+     *
+     * @param cardId the card ID to extract from
+     * @return the era number (1, 2, or 3)
+     * @throws IllegalArgumentException if the era cannot be found in the card ID
+     */
     public static int getEra(CardId cardId) {
         String[] parts = cardId.name().split("_");
 
@@ -313,6 +382,13 @@ public enum CardId {
         throw new IllegalArgumentException("ERA not found for: " + cardId);
     }
 
+    /**
+     * Extracts the food cost to build from a Building card ID.
+     *
+     * @param cardId the card ID to extract from
+     * @return the food cost required to build this building
+     * @throws IllegalArgumentException if the card is not a building or the cost is not defined
+     */
     public static int getBuildingFoodCost(CardId cardId) {
         if (!isBuilding(cardId)) {
             throw new IllegalArgumentException("Not a building: " + cardId);
@@ -328,6 +404,12 @@ public enum CardId {
         throw new IllegalArgumentException("Cost not defined for: " + cardId);
     }
 
+    /**
+     * Extracts the prestige point bonus from a Building card ID.
+     *
+     * @param id the card ID to extract from
+     * @return the prestige points granted at the end of game, or 0 if none
+     */
     public static Integer getBuildingPrestige(CardId id) {
         String[] parts = id.name().split("_");
 
@@ -350,6 +432,12 @@ public enum CardId {
         return 0;
     }
 
+    /**
+     * Builds a localized description of an event card from its card ID.
+     *
+     * @param id the event card ID
+     * @return a human-readable event description
+     */
     public static String buildEventDescription(CardId id) {
 
         String name = id.name();
@@ -373,6 +461,12 @@ public enum CardId {
         return "event";
     }
 
+    /**
+     * Builds the description for a Hunting event.
+     *
+     * @param id the Hunting event card ID
+     * @return a formatted description of the hunting event
+     */
     private static String buildHuntingEvent(CardId id) {
         int food = extractValue(id, "FOOD");
         int prestige = extractValue(id, "PRESTIGE");
@@ -380,6 +474,12 @@ public enum CardId {
         return "Hunting → +" + food + "🍖 +" + prestige + "⭐ per Hunter";
     }
 
+    /**
+     * Builds the description for a Shamanic Ritual event.
+     *
+     * @param id the Shamanic Ritual event card ID
+     * @return a formatted description of the shamanic ritual event
+     */
     private static String buildRitualEvent(CardId id) {
         int bonus = extractValue(id, "BONUS");
         int malus = extractValue(id, "MALUS");
@@ -387,6 +487,12 @@ public enum CardId {
         return "Ritual → max ⭐ +" + bonus + " | min ⭐ -" + malus;
     }
 
+    /**
+     * Builds the description for a Cave Painting event.
+     *
+     * @param id the Cave Painting event card ID
+     * @return a formatted description of the cave painting event
+     */
     private static String buildPaintingEvent(CardId id) {
         int artist = extractValue(id, "ARTIST");
         int bonus = extractValue(id, "BONUS");
@@ -395,16 +501,29 @@ public enum CardId {
         return "Painting → 🎨 ≤ " + artist +
                 ": -" + malus +
                 " | 🎨 > " + artist +
-                ": +" + bonus + "per 🎨";
+                ": +" + bonus + " per 🎨";
     }
 
+    /**
+     * Builds the description for a Starvation event.
+     *
+     * @param id the Starvation event card ID
+     * @return a formatted description of the starvation event
+     */
     private static String buildStarvationEvent(CardId id) {
         int food = extractValue(id, "FOOD");
         int prestige = extractValue(id, "PRESTIGE");
 
-        return "Starvation → -" + food + "🍖 -" + prestige + "⭐ per Picker";
+        return "Starvation → -" + food + "🍖 -" + prestige + "⭐ per Character";
     }
 
+    /**
+     * Extracts a numeric value from a card ID by key.
+     *
+     * @param id the card ID to extract from
+     * @param key the key to search for (e.g., "FOOD", "BONUS", "MALUS")
+     * @return the value following the key, or 0 if not found
+     */
     private static int extractValue(CardId id, String key) {
         String[] parts = id.name().split("_");
 
@@ -416,4 +535,10 @@ public enum CardId {
         return 0;
     }
 
+    public boolean contains(String starvation) {
+        if (starvation == null || starvation.isBlank()) {
+            return false;
+        }
+        return this.name().toUpperCase().contains(starvation.toUpperCase());
+    }
 }

@@ -10,8 +10,25 @@ import it.polimi.ingsw.am38.network.GameParameters;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Parses raw command-line input into {@link ParsedCommand} instances.
+ * <p>
+ * This class is responsible for recognizing supported CLI commands, validating
+ * their syntax, converting command arguments to the required types, and returning
+ * either the corresponding command object or an {@link InvalidCommand} when the
+ * input is not valid.
+ */
 public class CommandParser {
 
+    /**
+     * Parses a raw input string entered by the user.
+     * <p>
+     * The first token is interpreted as the command name, while the remaining
+     * tokens are passed to the specific parsing method for that command.
+     *
+     * @param input the raw input string entered in the CLI
+     * @return the parsed command, or an {@link InvalidCommand} if the input is invalid
+     */
     public ParsedCommand parse(String input) {
         if (input == null || input.isBlank()) {
             return new InvalidCommand("Empty command");
@@ -34,8 +51,6 @@ public class CommandParser {
             case "position", "pos" -> parsePosition(tokens);
             case "pick" -> parsePick(tokens);
 
-            case "menu", "back", "mainmenu" -> parseBackMenu(tokens);
-
             case "scoring", "dbscore", "ranking", "leaderboard" -> parseDBScoring(tokens);
 
             case "quit", "exit", "q" -> parseQuit(tokens);
@@ -46,6 +61,15 @@ public class CommandParser {
         };
     }
 
+    /**
+     * Parses a reconnect command.
+     * <p>
+     * The command can either reconnect to the last saved session or to a specific
+     * saved session identified by game name and player name.
+     *
+     * @param tokens the command tokens
+     * @return a {@link ReconnectLastCommand}, a {@link ReconnectCommand}, or an {@link InvalidCommand}
+     */
     private ParsedCommand parseReconnect(String[] tokens) {
         // reconnect → usa ultimo token salvato
         if (tokens.length == 1) {
@@ -60,6 +84,12 @@ public class CommandParser {
         return new InvalidCommand("Usage: reconnect OR reconnect <gameName> <playerName>");
     }
 
+    /**
+     * Parses the help command.
+     *
+     * @param tokens the command tokens
+     * @return a {@link HelpCommand}, or an {@link InvalidCommand} if the syntax is invalid
+     */
     private ParsedCommand parseHelp(String[] tokens) {
         if (tokens.length != 1) {
             return new InvalidCommand("Usage: help");
@@ -67,6 +97,12 @@ public class CommandParser {
         return new HelpCommand();
     }
 
+    /**
+     * Parses the board command.
+     *
+     * @param tokens the command tokens
+     * @return a {@link ShowBoardCommand}, or an {@link InvalidCommand} if the syntax is invalid
+     */
     private ParsedCommand parseBoard(String[] tokens) {
         if (tokens.length != 1) {
             return new InvalidCommand("Usage: board");
@@ -74,6 +110,12 @@ public class CommandParser {
         return new ShowBoardCommand();
     }
 
+    /**
+     * Parses the player command.
+     *
+     * @param tokens the command tokens
+     * @return a {@link ShowPlayerCommand}, or an {@link InvalidCommand} if the syntax is invalid
+     */
     private ParsedCommand parsePlayer(String[] tokens) {
         if (tokens.length != 2) {
             return new InvalidCommand("Usage: player <playerName>");
@@ -81,6 +123,14 @@ public class CommandParser {
         return new ShowPlayerCommand(tokens[1]);
     }
 
+    /**
+     * Parses the position command.
+     * <p>
+     * The selected cell must be a letter from {@code a} to {@code g}.
+     *
+     * @param tokens the command tokens
+     * @return a {@link PlaceTotemCommand}, or an {@link InvalidCommand} if the syntax is invalid
+     */
     private ParsedCommand parsePosition(String[] tokens) {
         if (tokens.length != 2) {
             return new InvalidCommand("Usage: position <cell>");
@@ -94,6 +144,13 @@ public class CommandParser {
         return new PlaceTotemCommand(cellPosition(cell));
     }
 
+    /**
+     * Converts a bidding trail cell letter into its numeric position.
+     *
+     * @param cell the cell letter, from {@code a} to {@code g}
+     * @return the numeric position corresponding to the cell
+     * @throws IllegalArgumentException if the cell is not valid
+     */
     private int cellPosition(char cell) {
         switch (cell) {
             case 'a':
@@ -115,6 +172,15 @@ public class CommandParser {
         }
     }
 
+    /**
+     * Parses the pick command.
+     * <p>
+     * The command accepts one or more pairs composed of a row name and a card
+     * index. Valid row names are {@code upper}, {@code lower}, and {@code bottom}.
+     *
+     * @param tokens the command tokens
+     * @return a {@link PickCardCommand}, or an {@link InvalidCommand} if the syntax is invalid
+     */
     private ParsedCommand parsePick(String[] tokens) {
 
         if (tokens.length < 3 || tokens.length % 2 == 0) {
@@ -156,6 +222,12 @@ public class CommandParser {
         return new PickCardCommand(picks);
     }
 
+    /**
+     * Parses the quit command.
+     *
+     * @param tokens the command tokens
+     * @return a {@link QuitCommand}, or an {@link InvalidCommand} if the syntax is invalid
+     */
     private ParsedCommand parseQuit(String[] tokens) {
         if (tokens.length != 1) {
             return new InvalidCommand("Usage: quit");
@@ -163,6 +235,14 @@ public class CommandParser {
         return new QuitCommand();
     }
 
+    /**
+     * Parses the join command.
+     * <p>
+     * The color argument is converted to a {@link ColorType}.
+     *
+     * @param tokens the command tokens
+     * @return a {@link JoinCommand}, or an {@link InvalidCommand} if the syntax or color is invalid
+     */
     private ParsedCommand parseJoin(String[] tokens) {
         if (tokens.length != 3) {
             return new InvalidCommand("Usage: join <playerName> <color>");
@@ -178,6 +258,12 @@ public class CommandParser {
         return new JoinCommand(tokens[1], color);
     }
 
+    /**
+     * Parses the games command.
+     *
+     * @param tokens the command tokens
+     * @return a {@link GamesCommand}, or an {@link InvalidCommand} if the syntax is invalid
+     */
     private ParsedCommand parseGames(String[] tokens) {
         if (tokens.length != 1) {
             return new InvalidCommand("Usage: games");
@@ -185,6 +271,12 @@ public class CommandParser {
         return new GamesCommand();
     }
 
+    /**
+     * Parses the select command.
+     *
+     * @param tokens the command tokens
+     * @return a {@link SelectGameCommand}, or an {@link InvalidCommand} if the syntax is invalid
+     */
     private ParsedCommand parseSelect(String[] tokens) {
         if (tokens.length != 3) {
             return new InvalidCommand("Usage: select game <gameName>");
@@ -192,6 +284,12 @@ public class CommandParser {
         return new SelectGameCommand(tokens[2]);
     }
 
+    /**
+     * Parses the command used to show players in the current lobby.
+     *
+     * @param tokens the command tokens
+     * @return a {@link ShowPlayersInLobbyCommand}, or an {@link InvalidCommand} if the syntax is invalid
+     */
     private ParsedCommand parseShowPlayersInLobby(String[] tokens) {
         if (tokens.length != 1) {
             return new InvalidCommand("Usage: players");
@@ -199,6 +297,12 @@ public class CommandParser {
         return new ShowPlayersInLobbyCommand();
     }
 
+    /**
+     * Parses the ready command.
+     *
+     * @param tokens the command tokens
+     * @return a {@link ReadyCommand}, or an {@link InvalidCommand} if the syntax is invalid
+     */
     private ParsedCommand parseReady(String[] tokens) {
         if (tokens.length != 1) {
             return new InvalidCommand("Usage: ready");
@@ -206,6 +310,15 @@ public class CommandParser {
         return new ReadyCommand();
     }
 
+    /**
+     * Parses the create command.
+     * <p>
+     * The command creates game parameters from the requested game name and
+     * number of players.
+     *
+     * @param tokens the command tokens
+     * @return an {@link AddNewGameParametersControl}, or an {@link InvalidCommand} if the syntax is invalid
+     */
     private ParsedCommand parseCreate(String[] tokens) {
         if (tokens.length != 4) {
             return new InvalidCommand("Usage: create game <gameName> <numberOfPlayers>");
@@ -215,6 +328,12 @@ public class CommandParser {
         return new AddNewGameParametersControl(new GameParameters(numberOfPlayers, tokens[2]));
     }
 
+    /**
+     * Parses the colors command.
+     *
+     * @param tokens the command tokens
+     * @return a {@link ColorsCommand}, or an {@link InvalidCommand} if the syntax is invalid
+     */
     private ParsedCommand parseColors(String[] tokens) {
         if (tokens.length != 1) {
             return new InvalidCommand("Usage: colors");
@@ -222,6 +341,12 @@ public class CommandParser {
         return new ColorsCommand();
     }
 
+    /**
+     * Parses the disconnect command.
+     *
+     * @param tokens the command tokens
+     * @return a {@link DisconnectCommand}, or an {@link InvalidCommand} if the syntax is invalid
+     */
     private ParsedCommand parseDisconnect(String[] tokens) {
         if (tokens.length != 1) {
             return new InvalidCommand("Usage: disconnect");
@@ -229,6 +354,14 @@ public class CommandParser {
         return new DisconnectCommand();
     }
 
+    /**
+     * Parses the database scoring command.
+     * <p>
+     * The number of players must be between 2 and 5.
+     *
+     * @param tokens the command tokens
+     * @return a {@link DBScoringCommand}, or an {@link InvalidCommand} if the syntax or number of players is invalid
+     */
     private ParsedCommand parseDBScoring(String[] tokens) {
         if (tokens.length != 2) {
             return new InvalidCommand("Usage: scoring <numOfPlayers>");
@@ -248,13 +381,4 @@ public class CommandParser {
 
         return new DBScoringCommand(numOfPlayers);
     }
-
-    private ParsedCommand parseBackMenu(String[] tokens) {
-        if (tokens.length != 1) {
-            return new InvalidCommand("Usage: menu");
-        }
-
-        return new BackMenuCommand();
-    }
 }
-

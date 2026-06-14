@@ -9,8 +9,25 @@ import it.polimi.ingsw.am38.model.card.characters.CharacterType;
 import java.util.HashMap;
 
 // Builds a PlayerStats object from the virtual player hand.
+/**
+ * Extracts {@link PlayerStats} data from player hand models.
+ * <p>
+ * This class converts a {@link VirtualPlayerHand} or a {@link PlayerHandObservable}
+ * into a {@link PlayerStats} object that can be used by the CLI rendering layer.
+ * It also computes extra derived values, such as shaman stars and builder
+ * discounts, from the player's cards.
+ */
 public class PlayerStatsExtractor {
 
+    /**
+     * Extracts player statistics from a virtual player hand.
+     * <p>
+     * If the hand or its scoring table is {@code null}, an empty
+     * {@link PlayerStats} object is returned.
+     *
+     * @param hand the virtual player hand from which statistics are extracted
+     * @return the extracted player statistics
+     */
     public static PlayerStats extract(VirtualPlayerHand hand) {
         PlayerStats stats = new PlayerStats();
 
@@ -56,7 +73,7 @@ public class PlayerStatsExtractor {
 
                 switch (type) {
                     case SHAMAN -> {
-                        Integer stars = CardId.getShamannStars(cardId);
+                        Integer stars = CardId.getShamansStars(cardId);
                         if (stars != null) {
                             stats.shamanStars += stars;
                         }
@@ -79,6 +96,16 @@ public class PlayerStatsExtractor {
         return stats;
     }
 
+    /**
+     * Extracts player statistics from a player hand observable.
+     * <p>
+     * The observable is converted to its underlying model before extracting the
+     * statistics. If the observable is {@code null}, an empty {@link PlayerStats}
+     * object is returned.
+     *
+     * @param observable the player hand observable from which statistics are extracted
+     * @return the extracted player statistics
+     */
     public static PlayerStats extract(PlayerHandObservable observable) {
         if (observable == null) {
             return new PlayerStats();
@@ -88,6 +115,17 @@ public class PlayerStatsExtractor {
     }
 
     // Reads point values without depending on the concrete point class.
+    /**
+     * Safely reads an integer value from a point-like object.
+     * <p>
+     * The method uses reflection to call a {@code getValue()} method without
+     * depending directly on the concrete point class. If the object is
+     * {@code null}, does not expose the expected method, or an error occurs,
+     * {@code 0} is returned.
+     *
+     * @param point the point-like object from which the value is read
+     * @return the extracted integer value, or {@code 0} if it cannot be read
+     */
     private static int safeValue(Object point) {
         if (point == null) return 0;
 

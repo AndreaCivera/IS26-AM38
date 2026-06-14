@@ -9,23 +9,47 @@ import it.polimi.ingsw.am38.model.observers.event.IBuildingEventParserVisitor;
 import it.polimi.ingsw.am38.model.card.CardId;
 
 import java.util.List;
-import java.util.Map;
 
+/**
+ * Represents the Shamanic Ritual event card.
+ * <p>
+ * This event rewards players with the most religion stars (multiplied by their modifier)
+ * and penalizes those with the fewest stars, unless they have Shaman immunity.
+ * Building effects are applied first.
+ */
 public class ShamanicRitual extends Event{
     private final PrestigePoint prestigePointBonus;
     private final PrestigePoint prestigePointMalus;
 
     private final EventType type = EventType.SHAMANICRITUAL;
 
+    /**
+     * Creates a new Shamanic Ritual event card.
+     *
+     * @param era the era in which the event belongs
+     * @param prestigePointBonus prestige points multiplied by the player's ritual multiplier for the winner
+     * @param prestigePointMalus prestige penalty for the player with fewest stars (if not immune)
+     * @param cardId the identifier of the card
+     */
     public ShamanicRitual(Integer era, Integer prestigePointBonus, Integer prestigePointMalus, CardId cardId) {
         super(era, cardId);
         this.prestigePointBonus = new PrestigePoint(prestigePointBonus);
         this.prestigePointMalus = new PrestigePoint(prestigePointMalus);
     }
+
+    /**
+     * Applies the Shamanic Ritual effect to all players.
+     * <p>
+     * First, building effects are applied. Then, the player with the most stars
+     * receives a prestige bonus, and the player with the fewest stars receives
+     * a prestige penalty (unless immune).
+     *
+     * @param players the list of players affected
+     * @param buildings the list of buildings to apply effects from
+     */
     @Override
     public void apply(List<PlayerHand> players, List<BuildingOnEventEffect> buildings){
 
-        //prima applico gli effetti delle building ON EVENT
 
         if(buildings != null && !buildings.isEmpty()){
             for(Building building : buildings){

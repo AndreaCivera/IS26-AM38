@@ -2,7 +2,7 @@ package it.polimi.ingsw.am38.network.gamevent.event;
 
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
 import it.polimi.ingsw.am38.network.api.Callback;
-import it.polimi.ingsw.am38.network.server.RmiClientHandler;
+import it.polimi.ingsw.am38.network.server.rmi.RmiClientHandler;
 
 public class AddRmiPlayer extends GameEvent {
     private final String playerName;

@@ -69,6 +69,7 @@ public class ClientUpdateHandler implements Runnable {
         register(QuitFromLobbyUpdate.class, this::handle);
         register(ReconnectionWaitingUpdate.class, this::handle);
         register(ReconnectionAcceptedUpdate.class, this::handle);
+        register(ErrorRmiConnectionMessage.class, this::handle);
     }
 
     /**
@@ -324,5 +325,9 @@ public class ClientUpdateHandler implements Runnable {
     private void handle(QuitFromLobbyUpdate update){
         heartbeatManager.stop();
         view.onResetAfterDisconnection();
+    }
+
+    private void handle(ErrorRmiConnectionMessage update){
+        view.onRmiConnectionError();
     }
 }

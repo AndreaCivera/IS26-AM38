@@ -10,14 +10,40 @@ import it.polimi.ingsw.am38.client.view.cli.CardRow;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Resolves a card selection made from the CLI into a {@link CardSelection}.
+ * <p>
+ * This class uses the current virtual game state to map a row and an index
+ * entered by the user to the corresponding card on the board. It rejects event
+ * cards, validates indexes, and checks whether building cards can be afforded
+ * by the current player.
+ */
 public class CardSelectionResolver {
 
+    /**
+     * Session context used to access the current game state and player data.
+     */
     private final ClientSessionContext clientSessionContext;
 
+    /**
+     * Creates a new card selection resolver.
+     *
+     * @param clientSessionContext the session context used to access game and player data
+     */
     public CardSelectionResolver(ClientSessionContext clientSessionContext) {
         this.clientSessionContext = clientSessionContext;
     }
 
+    /**
+     * Resolves a card selection using the current card board stored in the
+     * client session context.
+     *
+     * @param cardRow the row from which the card is selected
+     * @param index the visible CLI index of the selected card
+     * @return the resolved card selection
+     * @throws IllegalStateException if the game state or card board is not available
+     * @throws IllegalArgumentException if the selection is invalid
+     */
     public CardSelection resolveCardSelection(CardRow cardRow, int index) {
         VirtualGameState state = clientSessionContext.getVirtualGameState();
 
@@ -34,6 +60,18 @@ public class CardSelectionResolver {
         return resolveCardSelection(cardOnBoard, cardRow, index);
     }
 
+    /**
+     * Resolves a card selection from a specific card board, row and visible index.
+     * <p>
+     * Event cards cannot be picked. Character cards are returned directly, while
+     * building cards are returned only if the current player can afford them.
+     *
+     * @param cardOnBoard the card board containing the selected row
+     * @param cardRow the row from which the card is selected
+     * @param index the visible CLI index of the selected card
+     * @return the resolved card selection
+     * @throws IllegalArgumentException if the board, row, index or selected card is invalid
+     */
     public CardSelection resolveCardSelection(VirtualCardOnBoard cardOnBoard, CardRow cardRow, int index) {
         if (cardOnBoard == null) {
             throw new IllegalArgumentException("Card board is not available yet");
@@ -79,6 +117,15 @@ public class CardSelectionResolver {
         throw new IllegalArgumentException("Invalid card index: " + index);
     }
 
+    /**
+     * Checks whether the current player can afford the given building card.
+     * <p>
+     * The final cost is computed by subtracting the current builder discount
+     * from the building food cost, without going below zero.
+     *
+     * @param buildingId the building card identifier to check
+     * @return {@code true} if the player can afford the building, {@code false} otherwise
+     */
     private boolean canAffordBuilding(CardId buildingId) {
         if (buildingId == null || !CardId.isBuilding(buildingId)) {
             return false;
@@ -93,6 +140,12 @@ public class CardSelectionResolver {
         return playerFood >= discountedCost;
     }
 
+    /**
+     * Returns the current player's food points.
+     *
+     * @return the current player's food points
+     * @throws IllegalStateException if the current player hand is not available
+     */
     private int getCurrentPlayerFood() {
         VirtualPlayerHand currentPlayerHand = getCurrentPlayerHand();
 
@@ -102,6 +155,12 @@ public class CardSelectionResolver {
                 .getValue();
     }
 
+    /**
+     * Computes the total builder discount owned by the current player.
+     *
+     * @return the total discount provided by the player's builder cards
+     * @throws IllegalStateException if the current player hand is not available
+     */
     private int getCurrentBuilderDiscount() {
         VirtualPlayerHand currentPlayerHand = getCurrentPlayerHand();
 
@@ -121,6 +180,14 @@ public class CardSelectionResolver {
         return totalDiscount;
     }
 
+    /**
+     * Retrieves the cards belonging to the requested row.
+     *
+     * @param cardOnBoard the card board containing the row
+     * @param cardRow the row to retrieve
+     * @return the row cards grouped by events, characters and buildings
+     * @throws IllegalArgumentException if the row is unavailable or unknown
+     */
     private RowCards getRowCards(VirtualCardOnBoard cardOnBoard, CardRow cardRow) {
         if (cardRow == CardRow.UPPER) {
             VirtualUpperRow upperRow = cardOnBoard.getVirtualUpperRow();
@@ -153,6 +220,12 @@ public class CardSelectionResolver {
         throw new IllegalArgumentException("Unknown card row: " + cardRow);
     }
 
+    /**
+     * Returns the current player's virtual hand.
+     *
+     * @return the current player's virtual hand
+     * @throws IllegalStateException if the game state is not available or the current player hand is not found
+     */
     private VirtualPlayerHand getCurrentPlayerHand() {
         VirtualGameState state = clientSessionContext.getVirtualGameState();
 
@@ -167,10 +240,23 @@ public class CardSelectionResolver {
                 .orElseThrow(() -> new IllegalStateException("Current player hand not found"));
     }
 
+    /**
+     * Returns an empty list when the given card list is {@code null}.
+     *
+     * @param cards the card list to check
+     * @return the original list, or an empty list if {@code cards} is {@code null}
+     */
     private List<CardId> safeList(List<CardId> cards) {
         return cards == null ? Collections.emptyList() : cards;
     }
 
+    /**
+     * Groups the cards contained in a board row.
+     *
+     * @param events the event cards in the row
+     * @param characters the character cards in the row
+     * @param buildings the building cards in the row
+     */
     private record RowCards(
             List<CardId> events,
             List<CardId> characters,

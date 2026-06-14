@@ -54,6 +54,10 @@ public class BoardGameView implements GameView {
     private final HBox biddingRow = new HBox(18);
     private final HBox biddingTrail = new HBox(18);
     private final HBox bottomRow = new HBox(12);
+
+    private final ScrollPane upperRowScroll = createCardRowScroll(upperRow);
+    private final ScrollPane bottomRowScroll = createCardRowScroll(bottomRow);
+
     private final VBox orderPathColumn = new VBox(10);
     private final StackPane overlay;
 
@@ -86,6 +90,16 @@ public class BoardGameView implements GameView {
 
     private final Queue<List<String>> notificationQueue = new LinkedList<>();
     private boolean isNotificationShowing = false;
+
+
+    private static final double CARD_MAX_WIDTH = 90;
+    private static final double CARD_MEDIUM_WIDTH = 78;
+    private static final double CARD_SMALL_WIDTH = 66;
+    private static final double CARD_MIN_WIDTH = 56;
+
+    private static final double CARD_GAP_LARGE = 12;
+    private static final double CARD_GAP_MEDIUM = 8;
+    private static final double CARD_GAP_SMALL = 5;
 
 
     private final Random random = new Random();
@@ -147,9 +161,48 @@ public class BoardGameView implements GameView {
         upperRow.setAlignment(Pos.CENTER);
         bottomRow.setAlignment(Pos.CENTER);
         biddingTrail.setAlignment(Pos.CENTER);
+
+        biddingRow.getChildren().clear();
         biddingRow.getChildren().addAll(orderPathColumn, biddingTrail);
 
-        return new VBox(10, upperRow, biddingRow, bottomRow);
+        return new VBox(10, upperRowScroll, biddingRow, bottomRowScroll);
+    }
+
+    private void adaptCardRowLayout(HBox row) {
+        int count = row.getChildren().size();
+
+        double cardWidth;
+        double gap;
+
+        if (count <= 6) {
+            cardWidth = CARD_MAX_WIDTH;
+            gap = CARD_GAP_LARGE;
+        } else if (count <= 8) {
+            cardWidth = CARD_MEDIUM_WIDTH;
+            gap = CARD_GAP_MEDIUM;
+        } else if (count <= 10) {
+            cardWidth = CARD_SMALL_WIDTH;
+            gap = CARD_GAP_SMALL;
+        } else {
+            cardWidth = CARD_MIN_WIDTH;
+            gap = CARD_GAP_SMALL;
+        }
+
+        row.setSpacing(gap);
+
+        for (Node node : row.getChildren()) {
+            if (node instanceof StackPane wrapper && !wrapper.getChildren().isEmpty()) {
+                Node content = wrapper.getChildren().get(0);
+
+                if (content instanceof CardView card) {
+                    card.setPrefWidth(cardWidth);
+                    card.setMinWidth(cardWidth);
+                    card.setMaxWidth(cardWidth);
+
+                    wrapper.setPadding(new Insets(3));
+                }
+            }
+        }
     }
 
     private HBox createConfirmConteiner() {
@@ -312,6 +365,33 @@ public class BoardGameView implements GameView {
         help.setOnAction(e -> helpOverlay.setVisible(true));
 
         return help;
+    }
+
+    private ScrollPane createCardRowScroll(HBox row) {
+        row.setAlignment(Pos.CENTER);
+        row.setFillHeight(false);
+
+        StackPane holder = new StackPane(row);
+        holder.setAlignment(Pos.CENTER);
+
+        ScrollPane scroll = new ScrollPane(holder);
+        scroll.setFitToHeight(true);
+        scroll.setFitToWidth(true);
+        scroll.setPannable(true);
+
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+
+        scroll.setMinHeight(170);
+        scroll.setPrefHeight(170);
+        scroll.setMaxHeight(170);
+
+        scroll.setStyle("""
+        -fx-background-color: transparent;
+        -fx-background: transparent;
+    """);
+
+        return scroll;
     }
 
     private void rebuildPlayers(VBox panel) {

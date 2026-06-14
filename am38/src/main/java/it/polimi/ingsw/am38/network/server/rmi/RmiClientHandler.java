@@ -1,4 +1,4 @@
-package it.polimi.ingsw.am38.network.server;
+package it.polimi.ingsw.am38.network.server.rmi;
 
 import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
 import it.polimi.ingsw.am38.database.*;
@@ -12,6 +12,7 @@ import it.polimi.ingsw.am38.network.GameParameters;
 import it.polimi.ingsw.am38.network.LobbyGame;
 import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.network.gamevent.event.*;
+import it.polimi.ingsw.am38.network.server.LobbyGameManager;
 import it.polimi.ingsw.am38.network.update.RMIConnection;
 
 import java.rmi.RemoteException;
@@ -148,15 +149,24 @@ public class RmiClientHandler implements ClientToServer {
     @Override
     public void readyToPlay() throws ConnectionException {
         synchronized (lock) {
-            if (!isPlayerReady()) {
-                throw new ConnectionException(
-                        "Player not ready",
-                        ConnectionErrorType.PLAYER_NOT_IN_GAME
-                );
+            try{
+                checkPlayer();
+            }
+            catch(ConnectionException e){
+                handleConnectionError(e);
             }
         }
 
         lobbyGame.addGameEvent(new ReadyToPlay(totem));
+    }
+
+    private void checkPlayer() throws ConnectionException {
+        if (totem == null || lobbyGame == null) {
+            throw new ConnectionException(
+                    "Player not ready",
+                    ConnectionErrorType.PLAYER_NOT_IN_GAME
+            );
+        }
     }
 
     /**
@@ -235,36 +245,24 @@ public class RmiClientHandler implements ClientToServer {
      * @throws ConnectionException if the target lobby is not found or a callback is missing
      */
     @Override
-    public void reconnect(Totem totem, String gameId)
+    public void reconnect(Totem totem, String gameId, Callback callback)
             throws ConnectionException {
 
         LobbyGame lobby = lobbyGameManager.getGameById(gameId);
 
-        Callback currentCallback;
-
-        synchronized (lock) {
-            currentCallback = this.callback;
-        }
-
-        if (currentCallback == null) {
+        if (callback == null) {
             throw new ConnectionException(
                     "Reconnection failed: missing RMI callback",
                     ConnectionErrorType.RECONNECTION_FAILED
             );
         }
 
-        RMIConnection newConnection = new RMIConnection(currentCallback);
+        RMIConnection newConnection = new RMIConnection(callback);
 
-        /*
-         * La LobbyGame:
-         * - sostituisce la vecchia connessione RMI
-         * - mette disconnected = false
-         * - mette reconnectionPending = true
-         * - NON riattiva subito il player nei broadcast
-         */
         lobby.onPlayerReconnected(totem, newConnection);
 
         synchronized (lock) {
+            this.callback = callback;   // IMPORTANTISSIMO
             this.totem = totem;
             this.lobbyGame = lobby;
         }
@@ -361,15 +359,14 @@ public class RmiClientHandler implements ClientToServer {
      */
     @Override
     public void quitFromGame() throws ConnectionException {
-        if(lobbyGame == null) {
-            throw new ConnectionException("Invalid Quit Request", ConnectionErrorType.QUIT_INVALID);
+        if(lobbyGame == null){
+            throw  new ConnectionException("Quit invalid command", ConnectionErrorType.QUIT_INVALID);
         }
 
-        synchronized (lock) {
-            if (lobbyGame != null && totem != null) {
-                lobbyGame.addGameEvent(new PlayerDisconnected(totem));
-            }
+        if (totem != null) {
+            lobbyGame.onPlayerDisconnected(totem);
         }
+
         lobbyGame = null;
         totem = null;
         safeCallback(() ->
@@ -415,5 +412,4 @@ public class RmiClientHandler implements ClientToServer {
     private void handleConnectionError(ConnectionException e) {
         safeCallback(() -> callback.onError(e));
     }
-
 }

@@ -18,7 +18,7 @@ public interface ClientToServer extends Remote {
 
     void addPlayer(ColorType color, String name) throws RemoteException;
 
-    void readyToPlay() throws RemoteException;
+    void readyToPlay() throws RemoteException, ConnectionException;
 
     void setPosition(Integer position) throws RemoteException;
 
@@ -30,7 +30,7 @@ public interface ClientToServer extends Remote {
 
     void showPlayerInLobby() throws ConnectionException, RemoteException;
 
-    void reconnect(Totem totem, String gameId) throws ConnectionException, RemoteException;
+    void reconnect(Totem totem, String gameId, Callback callback) throws ConnectionException, RemoteException;
 
     void quitFromGame() throws ConnectionException,RemoteException;
 

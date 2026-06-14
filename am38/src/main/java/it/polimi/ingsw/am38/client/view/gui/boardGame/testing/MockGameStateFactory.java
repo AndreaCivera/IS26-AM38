@@ -23,14 +23,23 @@ public class MockGameStateFactory {
         // ======================
         VirtualUpperRow upper = new VirtualUpperRow(
                 List.of(
-                        CardId.BUILDING_E1_EXTRA_FOOD_ONDRAW_COST_3_PRESTIGE_3
+                        CardId.BUILDING_E1_EXTRA_FOOD_ONDRAW_COST_3_PRESTIGE_3,
+                        CardId.BUILDING_E1_ARTIST_COUNTER_STARVATION_COST_5_PRESTIGE_3,
+                        CardId.BUILDING_E1_ARTIST_COUNTER_STARVATION_COST_5_PRESTIGE_3,
+                        CardId.BUILDING_E1_ARTIST_COUNTER_STARVATION_COST_5_PRESTIGE_3,
+                        CardId.BUILDING_E3_SHAMAN_ENDGAME_COST_7_PRESTIGE_4
                 ),
                 List.of(
-                        CardId.EVENT_E1_CAVE_PAINTING_ARTIST_0_MALUS_2_BONUS_1
+                        CardId.EVENT_E1_CAVE_PAINTING_ARTIST_0_MALUS_2_BONUS_1,
+                        CardId.EVENT_E3_STARVATION_FINAL_FOOD_1_PRESTIGE_3
                 ),
                 List.of(
                         CardId.ARTIST_E1_MAN,
-                        CardId.HUNTER_E1_NO_BONUS_MAN
+                        CardId.HUNTER_E1_NO_BONUS_MAN,
+                        CardId.BUILDER_E2_FOOD_MINUS_1_PRESTIGE_4,
+                        CardId.BUILDING_E3_PICKER_ENDGAME_COST_7_PRESTIGE_6,
+                        CardId.BUILDER_E2_FOOD_MINUS_1_PRESTIGE_4,
+                        CardId.BUILDER_E2_FOOD_MINUS_1_PRESTIGE_4
                 )
         );
 

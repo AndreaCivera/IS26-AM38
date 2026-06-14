@@ -8,9 +8,27 @@ import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
+/**
+ * Utility class providing factory methods for creating the different decks
+ * used in the game.
+ * <p>
+ * This class contains methods to generate era-based play decks and building decks.
+ * Deck composition depends on the era and on the number of players.
+ * </p>
+ */
 public class DeckUtils {
 
     // ================= ERA 1 =================
+
+    /**
+     * Creates the base first-era play deck.
+     * <p>
+     * This deck contains the standard set of first-era cards shared by all
+     * supported player counts.
+     * </p>
+     *
+     * @return the base first-era deck
+     */
     private static List<Card> createBasicFirstEraDeck() {
         List<Card> deck = new LinkedList<>();
 
@@ -52,6 +70,15 @@ public class DeckUtils {
         return deck;
     }
 
+    /**
+     * Creates the complete first-era play deck for the specified number of players.
+     * <p>
+     * Additional cards are included depending on the player count.
+     * </p>
+     *
+     * @param players the number of players
+     * @return the first-era deck for the given number of players
+     */
     public static List<Card> createFirstEraDeck(Integer players) {
         List<Card> deck = createBasicFirstEraDeck();
 
@@ -80,6 +107,15 @@ public class DeckUtils {
 
     // ================= ERA 2 =================
 
+    /**
+     * Creates the base second-era play deck.
+     * <p>
+     * This deck contains the standard set of second-era cards shared by all
+     * supported player counts.
+     * </p>
+     *
+     * @return the base second-era deck
+     */
     private static List<Card> createBasicSecondEraDeck() {
         List<Card> deck = new LinkedList<>();
 
@@ -121,6 +157,15 @@ public class DeckUtils {
         return deck;
     }
 
+    /**
+     * Creates the complete second-era play deck for the specified number of players.
+     * <p>
+     * Additional cards are included depending on the player count.
+     * </p>
+     *
+     * @param players the number of players
+     * @return the second-era deck for the given number of players
+     */
     public static List<Card> createSecondEraDeck(Integer players) {
         List<Card> deck = createBasicSecondEraDeck();
 
@@ -149,6 +194,15 @@ public class DeckUtils {
 
     // ================= ERA 3 =================
 
+    /**
+     * Creates the base third-era play deck.
+     * <p>
+     * This deck contains the standard set of third-era cards shared by all
+     * supported player counts.
+     * </p>
+     *
+     * @return the base third-era deck
+     */
     private static List<Card> createBasicThirdEraDeck() {
         List<Card> deck = new LinkedList<>();
 
@@ -190,6 +244,15 @@ public class DeckUtils {
         return deck;
     }
 
+    /**
+     * Creates the complete third-era play deck for the specified number of players.
+     * <p>
+     * Additional cards are included depending on the player count.
+     * </p>
+     *
+     * @param players the number of players
+     * @return the third-era deck for the given number of players
+     */
     public static List<Card> createThirdEraDeck(Integer players) {
         List<Card> deck = createBasicThirdEraDeck();
 
@@ -217,6 +280,16 @@ public class DeckUtils {
 
     // ================= BUILDINGS =================
 
+    /**
+     * Creates the first-era building deck for the specified number of players.
+     * <p>
+     * The available building cards are shuffled, and only a subset is returned:
+     * one card for 2 players, two cards otherwise.
+     * </p>
+     *
+     * @param players the number of players
+     * @return the first-era building deck
+     */
     public static List<Card> createFirstBuildingEraDeck(Integer players) {
         List<Card> deck = new LinkedList<>();
 
@@ -231,6 +304,16 @@ public class DeckUtils {
         return deck.subList(0, players == 2 ? 1 : 2);
     }
 
+    /**
+     * Creates the second-era building deck for the specified number of players.
+     * <p>
+     * The available building cards are shuffled, and only a subset is returned:
+     * two cards for up to 3 players, three cards for 4 or more players.
+     * </p>
+     *
+     * @param players the number of players
+     * @return the second-era building deck
+     */
     public static List<Card> createSecondBuildingEraDeck(Integer players) {
         List<Card> deck = new LinkedList<>();
 
@@ -246,6 +329,21 @@ public class DeckUtils {
         return deck.subList(0, players >= 4 ? 3 : 2);
     }
 
+    /**
+     * Creates the third-era building deck for the specified number of players.
+     * <p>
+     * The available building cards are shuffled, and only a subset is returned:
+     * </p>
+     * <ul>
+     *     <li>3 cards for 2 players</li>
+     *     <li>4 cards for 3 or 4 players</li>
+     *     <li>5 cards for 5 players</li>
+     * </ul>
+     *
+     * @param players the number of players
+     * @return the third-era building deck
+     * @throws IllegalArgumentException if the number of players is not supported
+     */
     public static List<Card> createThirdBuildingEraDeck(Integer players) {
         List<Card> deck = new LinkedList<>();
 

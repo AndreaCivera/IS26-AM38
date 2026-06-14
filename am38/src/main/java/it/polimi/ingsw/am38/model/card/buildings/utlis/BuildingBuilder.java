@@ -8,10 +8,19 @@ import it.polimi.ingsw.am38.model.card.characters.CharacterType;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Utility class that creates and registers building effects.
+ * <p>
+ * This builder maintains a registry of all building effect implementations
+ * and provides factory methods to instantiate effects by name.
+ */
 public class BuildingBuilder {
     private Map<BuildingEffectName, BuildingEffect> eventEffect = null;
     private PlayerHand player;
 
+    /**
+     * Creates a new building builder with all effect implementations registered.
+     */
     public BuildingBuilder() {
         eventEffect = new HashMap<BuildingEffectName,BuildingEffect>();
 
@@ -45,6 +54,12 @@ public class BuildingBuilder {
         eventEffect.put(BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW, BuildingMethods::extraShamanStarEffect);
     }
 
+    /**
+     * Creates a building effect by name.
+     *
+     * @param effect the effect name to instantiate
+     * @return the corresponding effect implementation, or {@code null} if not registered
+     */
     public BuildingEffect createEventEffect(BuildingEffectName effect){
         return eventEffect.get(effect);
     }

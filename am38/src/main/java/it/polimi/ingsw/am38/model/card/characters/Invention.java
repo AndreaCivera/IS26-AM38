@@ -1,5 +1,8 @@
 package it.polimi.ingsw.am38.model.card.characters;
 
+/**
+ * Enumerates the invention symbols associated with the Inventor character.
+ */
 public enum Invention {
     NAVIGATION,
     FISHING,
@@ -10,5 +13,5 @@ public enum Invention {
     KNOTTING,
     MUSIC,
     BAKERY,
-    TOYMAKING;
+    TOYMAKING
 }
