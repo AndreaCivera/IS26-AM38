@@ -77,7 +77,7 @@ class CardIdTest {
 
             if (CardId.getCharacterType(id) != CharacterType.SHAMAN) continue;
 
-            Integer stars = CardId.getShamannStars(id);
+            Integer stars = CardId.getShamansStars(id);
 
             assertNotNull(stars);
             assertTrue(stars > 0, "Stars non validi per " + id);
@@ -208,7 +208,7 @@ class CardIdTest {
                     CardId.getInvention(id);
                     CardId.getBuildingDiscountPoint(id);
                     CardId.getBuilderPrestigePoint(id);
-                    CardId.getShamannStars(id);
+                    CardId.getShamansStars(id);
                     CardId.getHunterBonus(id);
                 }
 

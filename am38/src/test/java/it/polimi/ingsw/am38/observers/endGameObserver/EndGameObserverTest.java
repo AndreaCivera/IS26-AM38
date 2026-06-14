@@ -7,10 +7,9 @@ import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.model.API.IVirtualView;
-import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
-import it.polimi.ingsw.am38.model.board.playerHand.PlayerHand;
-import it.polimi.ingsw.am38.model.board.playerHand.PrestigePoint;
-import it.polimi.ingsw.am38.model.board.playerHand.Totem;
+import it.polimi.ingsw.am38.model.board.playerHand.*;
+import it.polimi.ingsw.am38.model.card.characters.CharacterType;
+import it.polimi.ingsw.am38.model.card.characters.Invention;
 import it.polimi.ingsw.am38.model.observers.endgame.EndGameObserver;
 import it.polimi.ingsw.am38.model.observers.endgame.scoringresults.ScoringResults;
 import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
@@ -115,6 +114,127 @@ class EndGameObserverTest {
         assertEquals(0, results.getResults().get(p3.getTotem()));
     }
 
+
+    // =============================
+    // TEST END GAME BONUSES
+    // =============================
+
+    @Test
+    void applyEndGameScoring_shouldAddBuildingPrintedPrestigeBonus() {
+        EndGameObserver observer = new EndGameObserver(new FakeVirtualView());
+
+        PlayerHand player = new PlayerHand(new Totem("P1", ColorType.BLACK));
+        player.getScoringTable().addPrestigePoints(new PrestigePoint(10));
+
+        PrestigePoint buildingBonus =
+                player.getModifierTable().get(ModifierKey.BONUSBUILDINGENDGAME);
+
+        buildingBonus.add(new PrestigePoint(8));
+
+        observer.addPlayerListener(player);
+
+        ScoringResults results = observer.applyEndGameScoring();
+
+        assertEquals(18, results.getResults().get(player.getTotem()));
+    }
+
+    @Test
+    void applyEndGameScoring_shouldAddTenPrestigeForEveryTwoArtists() {
+        EndGameObserver observer = new EndGameObserver(new FakeVirtualView());
+
+        PlayerHand player = new PlayerHand(new Totem("P1", ColorType.BLACK));
+        player.getScoringTable().addPrestigePoints(new PrestigePoint(10));
+
+        player.getScoringTable().incrementCharacters(CharacterType.ARTIST);
+        player.getScoringTable().incrementCharacters(CharacterType.ARTIST);
+        player.getScoringTable().incrementCharacters(CharacterType.ARTIST);
+
+        observer.addPlayerListener(player);
+
+        ScoringResults results = observer.applyEndGameScoring();
+
+        assertEquals(20, results.getResults().get(player.getTotem()));
+    }
+
+    @Test
+    void applyEndGameScoring_shouldAddInventorBonus() {
+        EndGameObserver observer = new EndGameObserver(new FakeVirtualView());
+
+        PlayerHand player = new PlayerHand(new Totem("P1", ColorType.BLACK));
+        player.getScoringTable().addPrestigePoints(new PrestigePoint(10));
+
+        player.getScoringTable().incrementCharacters(CharacterType.INVENTOR);
+        player.getScoringTable().incrementCharacters(CharacterType.INVENTOR);
+        player.getScoringTable().incrementCharacters(CharacterType.INVENTOR);
+
+        player.getScoringTable().incrementInventions(Invention.FISHING);
+        player.getScoringTable().incrementInventions(Invention.NAVIGATION);
+
+        observer.addPlayerListener(player);
+
+        ScoringResults results = observer.applyEndGameScoring();
+
+
+        assertEquals(16, results.getResults().get(player.getTotem()));
+    }
+
+    @Test
+    void applyEndGameScoring_shouldAddBuildersEndGameBonus() {
+        EndGameObserver observer = new EndGameObserver(new FakeVirtualView());
+
+        PlayerHand player = new PlayerHand(new Totem("P1", ColorType.BLACK));
+        player.getScoringTable().addPrestigePoints(new PrestigePoint(10));
+
+        PrestigePoint buildersBonus =
+                player.getModifierTable().get(ModifierKey.BUILDERSENDGAMEBONUS);
+
+        buildersBonus.add(new PrestigePoint(6));
+
+        observer.addPlayerListener(player);
+
+        ScoringResults results = observer.applyEndGameScoring();
+
+        assertEquals(16, results.getResults().get(player.getTotem()));
+    }
+
+    @Test
+    void applyEndGameScoring_shouldAddAllEndGameBonusesTogether() {
+        EndGameObserver observer = new EndGameObserver(new FakeVirtualView());
+
+        PlayerHand player = new PlayerHand(new Totem("P1", ColorType.BLACK));
+        player.getScoringTable().addPrestigePoints(new PrestigePoint(10));
+
+        PrestigePoint buildingBonus =
+                player.getModifierTable().get(ModifierKey.BONUSBUILDINGENDGAME);
+        buildingBonus.add(new PrestigePoint(8));
+
+        PrestigePoint buildersBonus =
+                player.getModifierTable().get(ModifierKey.BUILDERSENDGAMEBONUS);
+        buildersBonus.add(new PrestigePoint(6));
+
+        player.getScoringTable().incrementCharacters(CharacterType.ARTIST);
+        player.getScoringTable().incrementCharacters(CharacterType.ARTIST);
+
+        player.getScoringTable().incrementCharacters(CharacterType.INVENTOR);
+        player.getScoringTable().incrementCharacters(CharacterType.INVENTOR);
+
+        player.getScoringTable().incrementInventions(Invention.FISHING);
+        player.getScoringTable().incrementInventions(Invention.NAVIGATION);
+
+        observer.addPlayerListener(player);
+
+        ScoringResults results = observer.applyEndGameScoring();
+
+        /*
+         * Base: 10
+         * PP building stampati: +8
+         * Bonus builders: +6
+         * Artisti: 2 artisti = +10
+         * Inventori: 2 inventori * 2 invenzioni diverse = +4
+         * Totale = 38
+         */
+        assertEquals(38, results.getResults().get(player.getTotem()));
+    }
     // =============================
     // HELPERS
     // =============================
@@ -169,5 +289,8 @@ class EndGameObserverTest {
         @Override
         public void activateReconnectedPlayer(Totem totem, GameStateDTO gameStateDTO) {
         }
+
     }
+
+
 }

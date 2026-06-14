@@ -1,6 +1,8 @@
 package it.polimi.ingsw.am38.client.view.gui;
 
+import it.polimi.ingsw.am38.DTO.PlayerPointDTO;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
+import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualBiddingCell;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualGameState;
@@ -21,6 +23,8 @@ import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import javafx.application.Platform;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -159,6 +163,8 @@ public class GuiFrontend implements ClientFrontend {
     @Override
     public void onNewPlayerConnected(VirtualTotem totem) {
 
+        System.out.println("entro onNewPlayerConnected");
+
         runFx(() -> {
             if (guiRouter.getCurrentScreen() == Screen.BOARD_GAME) {
                 return;
@@ -205,7 +211,7 @@ public class GuiFrontend implements ClientFrontend {
     public void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
 
         runFx(() -> {
-            System.out.println("Clicco Refresh: entro in onShowPlayerInLobby");
+            System.out.println("entro in onShowPlayerInLobby");
 
             guiModelContext.setLobbyPlayersState(playerInLobby);
             if (guiRouter.getCurrentScreen() == null ||
@@ -238,9 +244,34 @@ public class GuiFrontend implements ClientFrontend {
 
             showInfoAlert(
                     "Applicazione eventi",
-                    CardDescriptionCatalog.getDescription(cardId) + " è stato attivato!"
+                    buildEventAppliedMessage(events, cardId)
             );
         });
+    }
+
+    private String buildEventAppliedMessage(List<EventEffect> events, CardId cardId) {
+        StringBuilder message = new StringBuilder();
+
+        message.append(CardDescriptionCatalog.getDescription(cardId))
+                .append(" è stato attivato!");
+
+        if (events == null || events.isEmpty()) {
+            message.append("\n\nNessun effetto applicato.");
+            return message.toString();
+        }
+
+        message.append("\n\nRiepilogo punteggi:");
+
+        for (EventEffect event : events) {
+            message.append("\n- ")
+                    .append(event.getTotem().getPlayerName())
+                    .append(" -> Cibo: ")
+                    .append(event.getNewFoodPoint())
+                    .append(" | Prestigio: ")
+                    .append(event.getNewPrestigePoint());
+        }
+
+        return message.toString();
     }
 
     private void refreshAllPlayerScores() {
@@ -286,6 +317,52 @@ public class GuiFrontend implements ClientFrontend {
         }
     }
 
+    private Integer getReturningOrderPathFood() {
+        VirtualGameState gameState = guiModelContext.getVirtualGameState();
+
+        if (gameState == null
+                || gameState.getPlayerHands() == null
+                || gameState.getTotemsOrder() == null) {
+            return null;
+        }
+
+        int numberOfPlayers = gameState.getPlayerHands().size();
+        int remainingTotems = gameState.getTotemsOrder().size();
+
+        int returningPosition = numberOfPlayers - remainingTotems - 1;
+
+        return getOrderPathFoodByPosition(numberOfPlayers, returningPosition);
+    }
+
+    private Integer getOrderPathFoodByPosition(int numberOfPlayers, int position) {
+        return switch (numberOfPlayers) {
+            case 2 -> switch (position) {
+                case 0 -> 1;
+                case 1 -> -1;
+                default -> 0;
+            };
+            case 3 -> switch (position) {
+                case 0 -> 2;
+                case 2 -> -1;
+                default -> 0;
+            };
+            case 4 -> switch (position) {
+                case 0 -> 2;
+                case 1 -> 1;
+                case 4 -> -1;
+                default -> 0;
+            };
+            case 5 -> switch (position) {
+                case 0 -> 3;
+                case 1 -> 1;
+                case 5 -> -1;
+                default -> 0;
+            };
+            default -> 0;
+        };
+    }
+
+
     @Override
     public void onChooseCard(VirtualTotem totem,
                              List<CardId> cards,
@@ -323,6 +400,8 @@ public class GuiFrontend implements ClientFrontend {
             return;
         }
 
+        Integer orderPathFood = getReturningOrderPathFood();
+
         VirtualPlayerHand hand = virtualGameState
                 .getPlayerHands()
                 .stream()
@@ -352,7 +431,33 @@ public class GuiFrontend implements ClientFrontend {
                         .getCardOnBoard()
                         .updateFromModel(virtualGameState.getCardOnBoard());
             }
+
+            showOrderPathFoodNotification(totem, orderPathFood);
         });
+    }
+
+    /**
+     * Shows the food bonus or penalty gained from the Order Path.
+     *
+     * @param totem the totem of the player who returned to the Order Path
+     * @param food the food bonus or penalty
+     */
+    private void showOrderPathFoodNotification(VirtualTotem totem, Integer food) {
+        if (food == null || food == 0) {
+            return;
+        }
+
+        if (food > 0) {
+            showInfoAlert(
+                    "Order Path",
+                    totem.getPlayerName() + " gained " + food + " food from the Order Path."
+            );
+        } else {
+            showInfoAlert(
+                    "Order Path",
+                    totem.getPlayerName() + " must pay 1 food. If they have no food, they lose 2 prestige points."
+            );
+        }
     }
 
     // ==========================================
@@ -365,10 +470,93 @@ public class GuiFrontend implements ClientFrontend {
             guiModelContext.setRoundNumber(roundNumber);
             guiModelContext.setRunning(false);
 
-            showInfoAlert("Fine Partita",
-                    "La partita è terminata! Controlla i risultati.");
+            showInfoAlert(
+                    "Fine Partita",
+                    buildEndGameMessage(scoringResults)
+            );
         });
     }
+
+    private String buildEndGameMessage(ScoringResultsDTO scoringResults) {
+        if (scoringResults == null) {
+            return "La partita è terminata, ma i risultati non sono disponibili.";
+        }
+
+        StringBuilder message = new StringBuilder();
+
+        message.append("La partita è terminata!");
+
+        message.append("\n\nVincitore/i: ");
+
+        if (scoringResults.winners() == null || scoringResults.winners().isEmpty()) {
+            message.append("non disponibile");
+        } else {
+            message.append(
+                    scoringResults.winners()
+                            .stream()
+                            .map(TotemDTO::getPlayerName)
+                            .toList()
+            );
+        }
+
+        message.append("\n\nPunteggi finali:");
+
+        if (scoringResults.order() == null || scoringResults.order().isEmpty()) {
+            message.append("\n- non disponibili");
+        } else {
+            for (TotemDTO totem : scoringResults.order()) {
+                Integer score = findFinalScore(scoringResults, totem);
+
+                message.append("\n- ")
+                        .append(totem.getPlayerName())
+                        .append(": ")
+                        .append(score)
+                        .append(" PP");
+            }
+        }
+
+        message.append("\n\nClassifica:");
+
+        if (scoringResults.order() == null || scoringResults.order().isEmpty()) {
+            message.append("\n- non disponibile");
+        } else {
+            int rank = 1;
+
+            for (TotemDTO totem : scoringResults.order().reversed()) {
+                message.append("\n")
+                        .append(rank++)
+                        .append(". ")
+                        .append(totem.getPlayerName())
+                        .append(" [")
+                        .append(totem.getColorType())
+                        .append("]");
+            }
+        }
+
+        return message.toString();
+    }
+
+    private Integer findFinalScore(ScoringResultsDTO scoringResults, TotemDTO totem) {
+        if (scoringResults == null || scoringResults.playerPointDTOS() == null) {
+            return 0;
+        }
+
+        return scoringResults.playerPointDTOS()
+                .stream()
+                .filter(playerPoint -> sameTotem(playerPoint.totem(), totem))
+                .map(PlayerPointDTO::newPrestigePoint)
+                .findFirst()
+                .orElse(0);
+    }
+
+
+    private boolean sameTotem(TotemDTO a, TotemDTO b) {
+        return a != null
+                && b != null
+                && a.getColorType() != null
+                && a.getColorType().equals(b.getColorType());
+    }
+
 
     @Override
     public void onDatabaseScoring(List<GameResultEntry> scoringResults) {
@@ -387,7 +575,6 @@ public class GuiFrontend implements ClientFrontend {
 
                 showInfoAlert("Disconesione", "Il player "+ totem.getPlayerName()+ " si è disconnesso dalla lobby.");
 
-
                 return;
             }
 
@@ -395,9 +582,7 @@ public class GuiFrontend implements ClientFrontend {
             List<VirtualTotem> order = gameState.getTotemsOrder();
 
             if (order == null || order.isEmpty()) {
-
-                showInfoAlert("Disconesione", "Il player "+ totem.getPlayerName()+" si è disconnesso dalla partita. Aspetta il turno di un altro giocatore.");
-
+                showInfoAlert("Disconnessione", "Il player "+ totem.getPlayerName()+" si è disconnesso dalla partita. Aspetta il turno di un altro giocatore.");
                 guiModelContext.setState(GuiState.WAITING_TURN);
                 return;
             }
@@ -407,19 +592,16 @@ public class GuiFrontend implements ClientFrontend {
             if (current.compare(guiModelContext.getTotem())) {
 
                 if (gamePhase == GamePhase.POSITION) {
-
-                    showInfoAlert("Disconesione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Adesso tocca scegliere a te la posizione.");
+                    showInfoAlert("Disconnessione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Adesso tocca scegliere a te la posizione.");
                     guiModelContext.setState(GuiState.CHOOSING_POSITION);
-
-                }
-                else {
-                    showInfoAlert("Disconesione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Adesso tocca a te scegliere le carte.");
+                } else {
+                    showInfoAlert("Disconnessione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Adesso tocca a te scegliere le carte.");
                     guiModelContext.setState(GuiState.CHOOSING_CARD);
                 }
 
             } else {
 
-                showInfoAlert("Disconesione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Aspetta il turno di un altro giocatore");
+                showInfoAlert("Disconnessione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Aspetta il turno di un altro giocatore");
                 guiModelContext.setState(GuiState.WAITING_TURN);
             }
 
@@ -479,14 +661,76 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onSocketConnectionError() {
-        showErrorAlert("Errore di Rete",
-                "Connessione al server persa improvvisamente.");
+
+        System.out.println("Connection lost → HARD RESTART (new JVM)");
+
+        try {
+            String javaHome = System.getProperty("java.home");
+            String javaBin = javaHome + File.separator + "bin" + File.separator + "java";
+
+            String modulePath = System.getProperty("jdk.module.path");
+            if (modulePath == null) {
+                modulePath = System.getProperty("java.class.path");
+            }
+
+            new ProcessBuilder(
+                    javaBin,
+                    "-p",
+                    modulePath,
+                    "-m",
+                    "it.polimi.ingsw.am38/it.polimi.ingsw.am38.ClientApplication"
+            ).inheritIO().start();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        System.exit(0);
     }
 
     @Override
     public void onRmiConnectionError() {
+        System.out.println("Connessione RMI persa → HARD RESTART (new JVM)");
 
+        try {
+            restartClientJvm();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        System.exit(0);
     }
+
+    private void restartClientJvm() throws IOException {
+        String javaHome = System.getProperty("java.home");
+        String javaBin = javaHome + File.separator + "bin" + File.separator + "java";
+
+        String modulePath = System.getProperty("jdk.module.path");
+        String classPath = System.getProperty("java.class.path");
+
+        ProcessBuilder builder;
+
+        if (modulePath != null && !modulePath.isBlank()) {
+            builder = new ProcessBuilder(
+                    javaBin,
+                    "-p",
+                    modulePath,
+                    "-m",
+                    "it.polimi.ingsw.am38/it.polimi.ingsw.am38.ClientApplication"
+            );
+        } else {
+            builder = new ProcessBuilder(
+                    javaBin,
+                    "-cp",
+                    classPath,
+                    "it.polimi.ingsw.am38.ClientApplication"
+            );
+        }
+
+        builder.inheritIO();
+        builder.start();
+    }
+
 
     @Override
     public void onConnectionError(ConnectionErrorType errorType) {
@@ -505,7 +749,8 @@ public class GuiFrontend implements ClientFrontend {
 
                 case LOBBY_FULL,
                      PLAYER_REQUEST_FAILED_SERVER_SIDE,
-                     GAME_LOBBY_NOT_FOUND -> {
+                     GAME_LOBBY_NOT_FOUND,
+                     RECONNECTION_FAILED -> {
                     guiModelContext.setState(GuiState.MAIN_MENU);
                     guiRouter.navigateTo(Screen.MAIN_MENU);
                 }
@@ -524,6 +769,8 @@ public class GuiFrontend implements ClientFrontend {
 
         runFx(() ->
                 guiNotificationContext.triggerNotification(title, content)
+
+                //guiRouter.showOverlayDialog(title, content, "errorDialog")
         );
 
     }
@@ -532,6 +779,7 @@ public class GuiFrontend implements ClientFrontend {
     private void showInfoAlert(String title, String content) {
         runFx(() ->
                 guiNotificationContext.triggerNotification(title, content)
+                //guiRouter.showOverlayDialog(title, content, "infoDialog")
         );
 
     }

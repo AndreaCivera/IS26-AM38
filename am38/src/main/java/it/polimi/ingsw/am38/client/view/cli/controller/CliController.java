@@ -31,19 +31,56 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
+/**
+ * Controls the command-line interface by handling parsed commands and
+ * forwarding the corresponding requests to the server connection layer.
+ * <p>
+ * This class keeps the CLI behavior centralized: it registers command handlers,
+ * validates the current CLI state when needed, updates the {@link CliContext},
+ * and invokes rendering utilities for local views.
+ */
 public class CliController {
 
     // File used to store saved reconnection sessions.
+    /**
+     * Name of the file used to store saved reconnection sessions.
+     */
     private static final String SESSION_FILE = "session.json";
 
+    /**
+     * CLI context containing the current CLI state and shared session data.
+     */
     private final CliContext cliContext;
+
+    /**
+     * Connection interface used to send commands and requests to the server.
+     */
     private final IConnectionToServer connectionToServer;
+
+    /**
+     * Resolver used to convert user card selections into selected card DTOs.
+     */
     private final CardSelectionResolver cardSelectionResolver;
+
+    /**
+     * Resolver used to check and validate whether card picks are allowed.
+     */
     private final CardPickPermissionResolver cardPickPermissionResolver;
 
     // Maps each parsed command type to its handler.
+    /**
+     * Map associating each parsed command type with its corresponding handler.
+     */
     private final Map<Class<? extends ParsedCommand>, Consumer<ParsedCommand>> handlers = new HashMap<>();
 
+    /**
+     * Creates a new CLI controller.
+     *
+     * @param cliContext the CLI context used to store state and session data
+     * @param connectionToServer the connection used to communicate with the server
+     * @param cardSelectionResolver the resolver used to resolve selected cards
+     * @param cardPickPermissionResolver the resolver used to validate card picking permissions
+     */
     public CliController(CliContext cliContext,
                          IConnectionToServer connectionToServer,
                          CardSelectionResolver cardSelectionResolver,
@@ -55,6 +92,13 @@ public class CliController {
         initHandlers();
     }
 
+    /**
+     * Handles a parsed command by invoking the registered handler for its type.
+     * <p>
+     * If no handler is registered for the command type, an error message is printed.
+     *
+     * @param parsedCommand the parsed command to handle
+     */
     public void handleCommand(ParsedCommand parsedCommand) {
         Consumer<ParsedCommand> handler = handlers.get(parsedCommand.getClass());
 
@@ -66,10 +110,24 @@ public class CliController {
     }
 
     // Keeps command registration type-safe while storing handlers in a common map.
+    /**
+     * Registers a handler for a command type in a type-safe way.
+     *
+     * @param commandType the command class to register
+     * @param handler the handler associated with the command type
+     * @param <T> the concrete parsed command type
+     */
     private <T extends ParsedCommand> void register(Class<T> commandType, Consumer<T> handler) {
         handlers.put(commandType, command -> handler.accept(commandType.cast(command)));
     }
 
+    /**
+     * Registers a handler for a command type that does not require access to
+     * the command instance.
+     *
+     * @param commandType the command class to register
+     * @param handler the runnable handler associated with the command type
+     */
     private void register(Class<? extends ParsedCommand> commandType, Runnable handler) {
         handlers.put(commandType, command -> {
             commandType.cast(command);
@@ -77,6 +135,9 @@ public class CliController {
         });
     }
 
+    /**
+     * Initializes all command handlers supported by the CLI controller.
+     */
     private void initHandlers() {
         register(InvalidCommand.class, cmd ->
                 CLIConsole.error(cmd.reason())
@@ -126,6 +187,9 @@ public class CliController {
         register(DBScoringCommand.class, this::handleDBScoring);
     }
 
+    /**
+     * Prints the list of commands supported by the CLI.
+     */
     private void showHelp() {
         CLIConsole.println("""
             help                                      show this help
@@ -141,7 +205,6 @@ public class CliController {
             position <cell>                           choose a BiddingTrail cell
             pick <upper/lower> <n>                    pick a card
             scoring <numOfPlayers>                    show database leaderboard filtered by number of players
-            menu                                      return to main menu when allowed
             quit                                      exit current game
             reconnect                                 reconnect to last saved game
             reconnect <gameName> <playerName>         reconnect to a specific saved game
@@ -149,6 +212,11 @@ public class CliController {
             """);
     }
 
+    /**
+     * Handles the command used to place the player's totem on the bidding trail.
+     *
+     * @param cmd the command containing the selected bidding cell position
+     */
     private void handlePlaceTotem(PlaceTotemCommand cmd) {
         if (cliContext.getTotem() == null) {
             CLIConsole.error("Totem is not set yet");
@@ -163,6 +231,15 @@ public class CliController {
         connectionToServer.setPosition(cmd.biddingCellPosition());
     }
 
+    /**
+     * Handles the command used to pick one or more cards from the board.
+     * <p>
+     * The method validates the current CLI state, checks whether card picking is
+     * possible, validates the selected picks, resolves them into character and
+     * building cards, and sends the final selection to the server.
+     *
+     * @param cmd the command containing the requested card picks
+     */
     private void handlePickCard(PickCardCommand cmd) {
         if (cliContext.getState() != CliState.CHOOSING_CARD) {
             CLIConsole.error("You cannot pick a card");
@@ -220,11 +297,18 @@ public class CliController {
         }
     }
 
+    /**
+     * Requests the list of available games from the server.
+     */
     private void handleShowGames() {
         cliContext.setState(CliState.WAITING_SERVER);
         connectionToServer.showGames();
     }
 
+    /**
+     * Prints the current board, including the bidding trail, upper row and
+     * bottom row.
+     */
     private void handleShowBoard() {
         VirtualGameState state = cliContext.getVirtualGameState();
 
@@ -243,6 +327,11 @@ public class CliController {
         ViewBottomRow.print(state.getCardOnBoard());
     }
 
+    /**
+     * Prints the tribe of a selected player.
+     *
+     * @param cmd the command containing the player name to display
+     */
     private void handleShowPlayer(ShowPlayerCommand cmd) {
         if (cliContext.getTotem() == null) {
             CLIConsole.error("Totem is not set yet");
@@ -270,11 +359,19 @@ public class CliController {
         new ViewPlayer().print(playerHand);
     }
 
+    /**
+     * Handles the command used to select a game lobby.
+     *
+     * @param cmd the command containing the selected game name
+     */
     private void handleSelectGame(SelectGameCommand cmd) {
         cliContext.setGameName(cmd.gameName());
         connectionToServer.selectLobbyGame(cmd.gameName());
     }
 
+    /**
+     * Requests the list of players currently present in the selected lobby.
+     */
     private void handleShowPlayersInLobby() {
         if (cliContext.getState() != CliState.LOBBY) {
             CLIConsole.error("You cannot see the other players connected");
@@ -284,6 +381,9 @@ public class CliController {
         connectionToServer.showPlayersInLobby();
     }
 
+    /**
+     * Marks the current player as ready to start the game.
+     */
     private void handleReady() {
         if (cliContext.getState() != CliState.LOBBY) {
             CLIConsole.error("You cannot set ready");
@@ -294,6 +394,11 @@ public class CliController {
         connectionToServer.readyToPlay();
     }
 
+    /**
+     * Handles the command used to create a new game lobby.
+     *
+     * @param cmd the command containing the new game configuration
+     */
     private void handleAddGameConfiguration(AddNewGameParametersControl cmd) {
         if (cliContext.getState() != CliState.MAIN_MENU) {
             CLIConsole.error("You cannot add game");
@@ -303,6 +408,9 @@ public class CliController {
         connectionToServer.addNewGameLobby(cmd.gameParameters());
     }
 
+    /**
+     * Prints the list of available player colors.
+     */
     private void handleColors() {
         CLIConsole.println("""
             Available colors:
@@ -314,6 +422,11 @@ public class CliController {
             """);
     }
 
+    /**
+     * Reconnects to a game using a saved connection token.
+     *
+     * @param token the saved connection token to use for reconnection
+     */
     private void reconnectWithToken(ConnectionToken token) {
         cliContext.setState(CliState.WAITING_SERVER);
         cliContext.setGameName(token.getGameId());
@@ -335,6 +448,11 @@ public class CliController {
                 + "as the last player.");
     }
 
+    /**
+     * Handles reconnection to a specific saved session.
+     *
+     * @param cmd the command containing the game name and player name to reconnect with
+     */
     private void handleReconnection(ReconnectCommand cmd) {
         try {
             List<ConnectionToken> tokens = TokenLoader.loadTokens(SESSION_FILE);
@@ -360,6 +478,9 @@ public class CliController {
         }
     }
 
+    /**
+     * Handles reconnection to the most recently saved session.
+     */
     private void handleReconnectLast() {
         try {
             List<ConnectionToken> tokens = TokenLoader.loadTokens(SESSION_FILE);
@@ -379,6 +500,9 @@ public class CliController {
         }
     }
 
+    /**
+     * Disconnects the player from the current game when allowed.
+     */
     private void handleDisconnect() {
         if (cliContext.getState() == CliState.LOBBY || cliContext.getState() == CliState.MAIN_MENU) {
             CLIConsole.error("You cannot disconnect from the game");
@@ -388,6 +512,9 @@ public class CliController {
         connectionToServer.disconnectFromPlay();
     }
 
+    /**
+     * Quits the current game when the player is inside a game session.
+     */
     private void handleQuitGame() {
         if (cliContext.getState() == CliState.MAIN_MENU) {
             CLIConsole.error("You cannot quit the game, because you are not in one yet");
@@ -398,6 +525,14 @@ public class CliController {
         connectionToServer.disconnectFromPlay();
     }
 
+    /**
+     * Handles the database scoring command.
+     * <p>
+     * The leaderboard can be requested only from the main menu or after the game
+     * is over, and only for a valid number of players.
+     *
+     * @param dbScoringCommand the command containing the requested number of players
+     */
     private void handleDBScoring(DBScoringCommand dbScoringCommand) {
         if (cliContext.getState() != CliState.MAIN_MENU &&
                 cliContext.getState() != CliState.GAME_OVER) {
@@ -415,6 +550,10 @@ public class CliController {
         connectionToServer.showLeaderBoard(dbScoringCommand.numOfPlayer());
     }
 
+    /**
+     * Handles the command used to return to the main menu when the current CLI
+     * state allows it.
+     */
     private void handleBackToMenu() {
         switch (cliContext.getState()) {
             case GAME_OVER -> {

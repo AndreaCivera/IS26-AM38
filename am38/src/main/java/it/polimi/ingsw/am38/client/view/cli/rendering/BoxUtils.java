@@ -2,8 +2,23 @@ package it.polimi.ingsw.am38.client.view.cli.rendering;
 
 import java.util.List;
 
+/**
+ * Provides utility methods for printing text boxes in the CLI.
+ * <p>
+ * This class is used to render multiple boxes horizontally, centering the text
+ * inside each box and drawing simple ASCII borders around the content.
+ */
 public class BoxUtils {
 
+    /**
+     * Prints a list of boxes arranged horizontally.
+     * <p>
+     * Each element of {@code data} represents a single box, while each string
+     * inside the array represents one row of text inside that box. Boxes may
+     * have different heights and widths.
+     *
+     * @param data the list of box contents to print
+     */
     public static void printHorizontalBoxes(List<String[]> data) {
 
         int maxDataRows = 0;
@@ -51,6 +66,15 @@ public class BoxUtils {
         }
     }
 
+    /**
+     * Generates an ASCII border with the given length.
+     * <p>
+     * The border alternates between {@code +} and {@code -} characters and is
+     * adjusted so that it always ends with {@code +}.
+     *
+     * @param length the length of the border to generate
+     * @return the generated border
+     */
     private static String generateBorder(int length) {
         StringBuilder sb = new StringBuilder();
 
@@ -66,6 +90,13 @@ public class BoxUtils {
         return sb.toString();
     }
 
+    /**
+     * Centers the given text within a field of the specified width.
+     *
+     * @param text the text to center
+     * @param width the target width
+     * @return the centered text padded with spaces
+     */
     private static String centerText(String text, int width) {
         int totalSpaces = width - text.length();
         int leftSpaces = totalSpaces / 2;

@@ -9,24 +9,58 @@ import it.polimi.ingsw.am38.exceptions.NoValidGameStartCallException;
 import it.polimi.ingsw.am38.model.gamestate.GameState;
 import it.polimi.ingsw.am38.model.API.IVirtualView;
 
-import java.util.ArrayList;
+
 import java.util.LinkedList;
 import java.util.List;
 
+/**
+ * Coordinates the game turn flow through a finite-state machine.
+ * <p>
+ * This class receives commands from the controller, delegates them to the
+ * current turn machine state, stores the active {@link GameState}, and manages
+ * pending player reconnections.
+ */
 public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextStateSetter {
 
+    /**
+     * Current state of the turn machine.
+     */
     private IControllerToTurnMachineState state;
+
+    /**
+     * Virtual view used to send updates and errors to the client layer.
+     */
     private final IVirtualView virtualView;
+
+    /**
+     * Current game state managed by the turn machine.
+     */
     private GameState gameState;
 
+    /**
+     * List of player totems waiting to be handled after reconnection.
+     */
     private final List<Totem> playerReconnected;
 
+    /**
+     * Creates a new turn machine in the idle state.
+     *
+     * @param virtualView the virtual view used to send game updates
+     */
     public TurnMachine(IVirtualView virtualView) {
         this.virtualView = virtualView;
         this.state = TurnMachineState.IDLE;
         this.playerReconnected = new LinkedList<>();
     }
 
+    /**
+     * Sets the current turn machine state.
+     * <p>
+     * If the new state is automatic, transitions are executed immediately until
+     * a non-automatic state is reached.
+     *
+     * @param newState the new state to set
+     */
     public void setState(TurnMachineState newState) {
         this.state = newState;
 
@@ -35,15 +69,33 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
         }
     }
 
+    /**
+     * Returns the current game state.
+     *
+     * @return the current game state
+     */
     public GameState getGameState() {
         return gameState;
     }
 
+    /**
+     * Returns the list of pending reconnected player totems.
+     *
+     * @return the pending reconnected totems
+     */
     @Override
     public List<Totem> getPendingTotems() {
         return playerReconnected;
     }
 
+    /**
+     * Starts a new game using the given configuration.
+     * <p>
+     * The method creates a new {@link GameState}, moves the turn machine to the
+     * initialization state, and delegates the start logic to the current state.
+     *
+     * @param gameConfiguration the configuration used to start the game
+     */
     @Override
     public void startGame(GameConfiguration gameConfiguration) {
         try {
@@ -57,6 +109,12 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
         }
     }
 
+    /**
+     * Handles a player's position selection.
+     *
+     * @param totem the totem of the player choosing the position
+     * @param position the selected position
+     */
     @Override
     public void setPosition(Totem totem, Integer position) {
         try {
@@ -66,6 +124,13 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
         }
     }
 
+    /**
+     * Handles a player's card selection.
+     *
+     * @param selectedCharacters the selected character cards
+     * @param selectedBuildings the selected building cards
+     * @param totem the totem of the player choosing the cards
+     */
     @Override
     public void chooseCard(
             List<Characters> selectedCharacters,
@@ -79,6 +144,15 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
         }
     }
 
+    /**
+     * Handles a player disconnection during active game phases.
+     * <p>
+     * The current turn machine state is mapped to the corresponding
+     * {@link GamePhase}. Disconnections outside supported active phases are
+     * ignored.
+     *
+     * @param totem the totem of the disconnected player
+     */
     @Override
     public void playerDisconnected(Totem totem) {
         if (gameState == null || totem == null) {
@@ -103,6 +177,14 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
         }
     }
 
+    /**
+     * Handles a player reconnection.
+     * <p>
+     * The reconnected totem is stored in the pending reconnection list if it is
+     * valid and not already present.
+     *
+     * @param totem the totem of the reconnected player
+     */
     @Override
     public void playerReconnected(Totem totem) {
         if (totem == null || gameState == null) {

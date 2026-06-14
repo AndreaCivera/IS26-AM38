@@ -153,6 +153,56 @@ class EventObserverTest {
     }
 
     // =============================
+    // TEST EVENT BUILDING FILTERING
+    // =============================
+
+    @Test
+    void selectBuildingOnEvent_forHunting_shouldNotReturnBuildingsFromOtherEvents() {
+        EventObserver eventObserver = new EventObserver(new FakeVirtualView());
+
+        BuildingOnStarvation starvationBuilding = new BuildingOnStarvation(
+                1,
+                new PrestigePoint(0),
+                BuildingEffectName.PICKER_COUNTER_STARVATION_EVENT,
+                new FoodPoint(2),
+                CardId.TEST_UNIT
+        );
+
+        eventObserver.addBuildingAsListener(starvationBuilding);
+
+        List<BuildingOnEventEffect> result =
+                eventObserver.selectBuildingOnEvent(
+                        new Hunting(1, 2, 2, CardId.TEST_UNIT)
+                );
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void selectBuildingOnEvent_forStarvation_shouldNotReturnBuildingsFromOtherEvents() {
+        EventObserver eventObserver = new EventObserver(new FakeVirtualView());
+
+        BuildingOnHunting huntingBuilding = new BuildingOnHunting(
+                1,
+                new PrestigePoint(0),
+                BuildingEffectName.HUNTING_EVENT,
+                new FoodPoint(2),
+                CardId.TEST_UNIT
+        );
+
+        eventObserver.addBuildingAsListener(huntingBuilding);
+
+        List<BuildingOnEventEffect> result =
+                eventObserver.selectBuildingOnEvent(
+                        new Starvation(1, 2, CardId.TEST_UNIT)
+                );
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    // =============================
     // TEST EVENT APPLICATION
     // =============================
 

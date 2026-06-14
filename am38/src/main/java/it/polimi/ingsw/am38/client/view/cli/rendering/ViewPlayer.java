@@ -12,10 +12,25 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Prints a player's hand and scoring information in the CLI.
+ * <p>
+ * This class renders the cards owned by a player, their scoring table summary,
+ * their character distribution, and additional card-specific attributes such as
+ * shaman stars and builder discounts.
+ */
 public class ViewPlayer {
 
+    /**
+     * Totem of the player currently being rendered.
+     */
     VirtualTotem totem;
 
+    /**
+     * Prints the complete CLI view of a player's hand.
+     *
+     * @param playerHand the virtual player hand to print
+     */
     public void print(VirtualPlayerHand playerHand) {
         totem =  playerHand.getTotem();
 
@@ -33,6 +48,11 @@ public class ViewPlayer {
         printCardAttributes(playerHand);
     }
 
+    /**
+     * Prints the main resource and score values of the scoring table.
+     *
+     * @param scoringTable the scoring table to print
+     */
     private static void printScoringTableSummary(VirtualScoringTable scoringTable) {
 
         System.out.println("\n=== RESOURCES AND SCORE ===");
@@ -44,6 +64,11 @@ public class ViewPlayer {
         printInventions(scoringTable);
     }
 
+    /**
+     * Prints the number and types of inventions owned by the player.
+     *
+     * @param scoringTable the scoring table containing invention data
+     */
     private static void printInventions(VirtualScoringTable scoringTable) {
 
         Map<Invention, Integer> inventions = scoringTable.getNumOfInventionsMap();
@@ -67,6 +92,11 @@ public class ViewPlayer {
         }
     }
 
+    /**
+     * Prints a boxed summary of the character types owned by the player.
+     *
+     * @param scoringTable the scoring table containing character data
+     */
     private void printCharactersSummary(VirtualScoringTable scoringTable) {
 
         System.out.println("\n=== CHARACTERS ===");
@@ -91,6 +121,14 @@ public class ViewPlayer {
     }
 
     // Aggregates card-specific bonuses shown separately from the scoring table.
+    /**
+     * Prints additional card-specific attributes that are not directly displayed
+     * in the scoring table.
+     * <p>
+     * Currently, this includes total shaman stars and total builder discounts.
+     *
+     * @param playerHand the player hand containing the cards to inspect
+     */
     private static void printCardAttributes(VirtualPlayerHand playerHand) {
 
         int totalShamanStars = 0;
@@ -110,7 +148,7 @@ public class ViewPlayer {
 
             switch (type) {
                 case SHAMAN -> {
-                    Integer stars = CardId.getShamannStars(cardId);
+                    Integer stars = CardId.getShamansStars(cardId);
                     if (stars != null) {
                         totalShamanStars += stars;
                     }
@@ -142,6 +180,12 @@ public class ViewPlayer {
         }
     }
 
+    /**
+     * Formats a character type using a human-readable plural label.
+     *
+     * @param type the character type to format
+     * @return the formatted character type label
+     */
     private static String formatCharacterType(CharacterType type) {
         return switch (type) {
             case SHAMAN -> "Shamans";

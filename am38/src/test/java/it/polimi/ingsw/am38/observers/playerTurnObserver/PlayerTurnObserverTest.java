@@ -607,6 +607,155 @@ public class PlayerTurnObserverTest {
     }
 
     @Test
+    void applyPlayerTurn_withMultipleBuildingsAndTotalCostExceedsFood_shouldThrowException() {
+        Totem totem = new Totem("P1", ColorType.BLACK);
+        PlayerHand player = new PlayerHand(totem);
+        player.getScoringTable().addFoodPoints(new FoodPoint(5));
+
+        TestBuildingVisitor visitor = new TestBuildingVisitor();
+        PlayerTurnObserver observer = new PlayerTurnObserver(visitor);
+        visitor.setPlayerTurnObserver(observer);
+
+        observer.addPlayerAsListener(player);
+        observer.addBiddingTrailAsListener(createBiddingTrailWithTotem(totem, 2, 2));
+        observer.addCardOnBoardAsListener(new FakeCardOnBoard());
+
+        Building firstBuilding = new BuildingOnDrawEffect(
+                1,
+                new PrestigePoint(0),
+                BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW,
+                new FoodPoint(3),
+                CardId.TEST_UNIT
+        );
+
+        Building secondBuilding = new BuildingOnDrawEffect(
+                1,
+                new PrestigePoint(0),
+                BuildingEffectName.EXTRA_CARD_BONUS_ONDRAW,
+                new FoodPoint(3),
+                CardId.TEST_UNIT
+        );
+
+        assertThrows(GameException.class, () ->
+                observer.applyPlayerTurn(
+                        new ArrayList<>(),
+                        new ArrayList<>(List.of(firstBuilding, secondBuilding)),
+                        totem
+                )
+        );
+    }
+
+    @Test
+    void applyExtraCardTurn_withMultipleBuildingsAndEnoughFood_shouldPayTotalCost() {
+        Totem totem = new Totem("P1", ColorType.BLACK);
+        PlayerHand player = new PlayerHand(totem);
+        player.getScoringTable().addFoodPoints(new FoodPoint(7));
+
+        TestBuildingVisitor visitor = new TestBuildingVisitor();
+        PlayerTurnObserver observer = new PlayerTurnObserver(visitor);
+        visitor.setPlayerTurnObserver(observer);
+
+        observer.addPlayerAsListener(player);
+        observer.addCardOnBoardAsListener(new FakeCardOnBoard());
+
+        Building firstBuilding = new BuildingOnDrawEffect(
+                1,
+                new PrestigePoint(0),
+                BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW,
+                new FoodPoint(3),
+                CardId.TEST_UNIT
+        );
+
+        Building secondBuilding = new BuildingOnDrawEffect(
+                1,
+                new PrestigePoint(0),
+                BuildingEffectName.EXTRA_CARD_BONUS_ONDRAW,
+                new FoodPoint(3),
+                CardId.TEST_UNIT
+        );
+
+        observer.applyExtraCardTurn(
+                new ArrayList<>(),
+                new ArrayList<>(List.of(firstBuilding, secondBuilding)),
+                totem
+        );
+
+        assertEquals(1, player.getScoringTable().getFoodPoints().getValue());
+    }
+
+    @Test
+    void applyExtraCardTurn_withMultipleBuildings_shouldApplyBuilderDiscountToEachBuilding() {
+        Totem totem = new Totem("P1", ColorType.BLACK);
+        PlayerHand player = new PlayerHand(totem);
+        player.getScoringTable().addFoodPoints(new FoodPoint(6));
+        player.getModifierTable().put(ModifierKey.BUILDERDISCOUNT, 2);
+
+        TestBuildingVisitor visitor = new TestBuildingVisitor();
+        PlayerTurnObserver observer = new PlayerTurnObserver(visitor);
+        visitor.setPlayerTurnObserver(observer);
+
+        observer.addPlayerAsListener(player);
+        observer.addCardOnBoardAsListener(new FakeCardOnBoard());
+
+        Building firstBuilding = new BuildingOnDrawEffect(
+                1,
+                new PrestigePoint(0),
+                BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW,
+                new FoodPoint(5),
+                CardId.TEST_UNIT
+        );
+
+        Building secondBuilding = new BuildingOnDrawEffect(
+                1,
+                new PrestigePoint(0),
+                BuildingEffectName.EXTRA_CARD_BONUS_ONDRAW,
+                new FoodPoint(4),
+                CardId.TEST_UNIT
+        );
+
+        observer.applyExtraCardTurn(
+                new ArrayList<>(),
+                new ArrayList<>(List.of(firstBuilding, secondBuilding)),
+                totem
+        );
+
+        // costi effettivi: 5 - 2 = 3, 4 - 2 = 2
+        // totale = 5, food finale = 6 - 5 = 1
+        assertEquals(1, player.getScoringTable().getFoodPoints().getValue());
+    }
+
+    @Test
+    void applyExtraCardTurn_whenBuilderDiscountIsHigherThanBuildingCost_shouldPayZeroFood() {
+        Totem totem = new Totem("P1", ColorType.BLACK);
+        PlayerHand player = new PlayerHand(totem);
+        player.getScoringTable().addFoodPoints(new FoodPoint(5));
+        player.getModifierTable().put(ModifierKey.BUILDERDISCOUNT, 10);
+
+        TestBuildingVisitor visitor = new TestBuildingVisitor();
+        PlayerTurnObserver observer = new PlayerTurnObserver(visitor);
+        visitor.setPlayerTurnObserver(observer);
+
+        observer.addPlayerAsListener(player);
+        observer.addCardOnBoardAsListener(new FakeCardOnBoard());
+
+        Building building = new BuildingOnDrawEffect(
+                1,
+                new PrestigePoint(0),
+                BuildingEffectName.EXTRA_CARD_BONUS_ONDRAW,
+                new FoodPoint(3),
+                CardId.TEST_UNIT
+        );
+
+        observer.applyExtraCardTurn(
+                new ArrayList<>(),
+                new ArrayList<>(List.of(building)),
+                totem
+        );
+
+        assertEquals(5, player.getScoringTable().getFoodPoints().getValue());
+    }
+
+    @Test
     void applyExtraCardTurn_withOnlyCharacterAndNoBuilding_shouldBeAllowed() {
         Totem totem = new Totem("P1", ColorType.BLACK);
         PlayerHand player = new PlayerHand(totem);

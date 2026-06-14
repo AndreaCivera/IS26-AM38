@@ -17,6 +17,7 @@ public class RMIConnectionHandler implements IConnectionToServer {
 
     private final ClientToServer server;
     private final Callback clientCallback;
+    private volatile boolean connected = true;
 
     public RMIConnectionHandler(ClientToServer server, Callback clientCallback) {
         this.server = server;
@@ -29,9 +30,12 @@ public class RMIConnectionHandler implements IConnectionToServer {
     }
 
     private <T> T safeCall(RemoteCall<T> action) throws RemoteException, ConnectionException {
+        if (!connected) {
+            throw new RemoteException("RMI connection already closed");
+        }
         try {
             return action.call();
-        } catch (RemoteException e) {
+        } catch (ConnectionException | RemoteException e) {
             handleDisconnection(e);
             throw e;
         }
@@ -42,8 +46,13 @@ public class RMIConnectionHandler implements IConnectionToServer {
     }
 
     private void handleDisconnection(Exception e) {
-        System.err.println("⚠ RMI Connection lost");
-        e.printStackTrace();
+        if (!connected) return;
+        connected = false;
+        try {
+            clientCallback.onRmiConnectionError();
+        } catch (RemoteException _) {
+        }
+        System.err.println("RMI Connection lost!");
     }
 
     private void handleException(Exception e) {
@@ -131,11 +140,14 @@ public class RMIConnectionHandler implements IConnectionToServer {
 
     @Override
     public void ping() throws PingException {
+        if (!connected) {
+            throw new PingException("Connection already closed");
+        }
         try {
             server.ping();
         } catch (RemoteException e) {
             handleDisconnection(e);
-            throw new PingException("Connection lost");
+            throw new PingException("RMI connection lost");
         }
     }
 
@@ -155,7 +167,7 @@ public class RMIConnectionHandler implements IConnectionToServer {
     public void reconnect(Totem totem, String gameId) {
         try {
             safeRun(() -> {
-                server.reconnect(totem, gameId);
+                server.reconnect(totem, gameId, clientCallback);
                 return null;
             });
         } catch (Exception e) {

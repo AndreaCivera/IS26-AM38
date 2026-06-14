@@ -42,6 +42,8 @@ public interface IView {
 
     void onSocketConnectionError();
 
+    void onRmiConnectionError();
+
     void onConnectionError(ConnectionErrorType errorType);
 
     void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby);

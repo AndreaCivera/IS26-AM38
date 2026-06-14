@@ -109,7 +109,6 @@ public class TCPConnection implements IConnection {
         String json = ServerUpdateMapper.convertServerMessage(chooseCardUpdate);
         out.println(json);
         out.flush();
-        System.out.println(json);
     }
 
     /**
@@ -212,7 +211,6 @@ public class TCPConnection implements IConnection {
     public void updatePlayerReconnected(TotemDTO totemDTO) {
         PlayerReconnectedUpdate playerReconnectedUpdate = new PlayerReconnectedUpdate(totemDTO);
         String json = ServerUpdateMapper.convertServerMessage(playerReconnectedUpdate);
-        System.out.println(json);
         out.println(json);
         out.flush();
     }

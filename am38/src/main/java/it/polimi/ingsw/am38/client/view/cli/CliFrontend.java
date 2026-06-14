@@ -23,13 +23,44 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * CLI implementation of {@link ClientFrontend}.
+ * <p>
+ * This class receives updates from the client networking layer, updates the
+ * current {@link CliContext}, delegates output rendering to {@link CliPrinter},
+ * and manages CLI state transitions during lobby, turn, reconnection,
+ * disconnection and game phases.
+ */
 public class CliFrontend implements ClientFrontend {
 
+    /**
+     * CLI context containing the current state, session data and virtual game state.
+     */
     private final CliContext cliContext;
+
+    /**
+     * Printer used to display server updates and game events in the CLI.
+     */
     private final CliPrinter outPrinter;
+
+    /**
+     * Connection used to send automatic requests to the server when needed.
+     */
     private  IConnectionToServer connectionToServer;
+
+    /**
+     * Resolver used to determine whether the current player has valid card picks available.
+     */
     private final CardPickPermissionResolver cardPickPermissionResolver;
 
+    /**
+     * Creates a new CLI frontend.
+     *
+     * @param cliContext the CLI context used to manage state and session data
+     * @param outPrinter the printer used to display messages in the CLI
+     * @param cardPickPermissionResolver the resolver used to check card picking permissions
+     * @throws IllegalArgumentException if any argument is {@code null}
+     */
     public CliFrontend(
             CliContext cliContext,
             CliPrinter outPrinter,
@@ -52,6 +83,15 @@ public class CliFrontend implements ClientFrontend {
         this.cardPickPermissionResolver = cardPickPermissionResolver;
     }
 
+    /**
+     * Handles the start of a game.
+     * <p>
+     * The method stores the received game state, prints the initial turn order
+     * and sets the CLI state depending on whether the current player must choose
+     * the first position.
+     *
+     * @param gameState the initial virtual game state
+     */
     @Override
     public void onStartGame(VirtualGameState gameState) {
         cliContext.setVirtualGameState(gameState);
@@ -78,6 +118,15 @@ public class CliFrontend implements ClientFrontend {
         }
     }
 
+    /**
+     * Handles a totem position update.
+     * <p>
+     * The method prints the chosen position, determines the next player, and
+     * updates the CLI state either for position choice, card choice, or waiting.
+     *
+     * @param totem the totem that has been placed
+     * @param position the selected bidding trail position
+     */
     @Override
     public void onSetPosition(VirtualTotem totem, Integer position) {
         outPrinter.onSetPosition(totem, position);
@@ -103,7 +152,6 @@ public class CliFrontend implements ClientFrontend {
         }
 
         CLIConsole.println("\nAll players have placed their totems. Now it's time to choose cards...");
-
         List<VirtualTotem> newOrder = new LinkedList<>();
 
         for (VirtualBiddingCell cell : gameState.getBiddingTrail().getBiddingCells()) {
@@ -130,6 +178,14 @@ public class CliFrontend implements ClientFrontend {
         cliContext.setState(CliState.WAITING_TURN);
     }
 
+    /**
+     * Handles the end of a round.
+     * <p>
+     * The method updates the CLI state according to the next turn and delegates
+     * the round summary printing to the CLI printer.
+     *
+     * @param roundNumber the number of the round that ended
+     */
     @Override
     public void onRoundEnded(Integer roundNumber) {
         if (
@@ -152,15 +208,33 @@ public class CliFrontend implements ClientFrontend {
         );
     }
 
+    /**
+     * Handles the end of the game.
+     *
+     * @param roundNumber the final round number
+     * @param scoringResults the final scoring results
+     */
     @Override
     public void onEndGame(
             Integer roundNumber,
             ScoringResultsDTO scoringResults
     ) {
-        cliContext.setState(CliState.MAIN_MENU);
+        cliContext.setState(CliState.WAITING_SERVER);
         outPrinter.onEndGame(scoringResults);
     }
 
+    /**
+     * Handles a card choice update.
+     * <p>
+     * The method prints the chosen cards, checks the next player in the turn
+     * order and either starts the local card choice phase or waits for another
+     * player.
+     *
+     * @param totem the totem of the player who chose cards
+     * @param cards the selected card identifiers
+     * @param newFoodPoints the updated food points of the player
+     * @param newPrestigePoints the updated prestige points of the player
+     */
     @Override
     public void onChooseCard(
             VirtualTotem totem,
@@ -212,6 +286,12 @@ public class CliFrontend implements ClientFrontend {
         );
     }
 
+    /**
+     * Handles the application of an event card effect.
+     *
+     * @param events the event effects applied to players
+     * @param cardId the identifier of the event card
+     */
     @Override
     public void onEventApplied(
             List<EventEffect> events,
@@ -220,6 +300,14 @@ public class CliFrontend implements ClientFrontend {
         outPrinter.onEventApplied(events, cardId);
     }
 
+    /**
+     * Handles game exceptions received from the server.
+     * <p>
+     * The CLI state is restored according to the specific error type so the user
+     * can retry the appropriate action when possible.
+     *
+     * @param gameException the game exception received from the server
+     */
     @Override
     public void onGameException(GameException gameException) {
         switch (gameException.getErrorType()) {
@@ -243,18 +331,33 @@ public class CliFrontend implements ClientFrontend {
         }
     }
 
+    /**
+     * Handles the list of available game lobbies.
+     *
+     * @param gameParameters the available game lobby parameters
+     */
     @Override
     public void onConnectionToLobby(List<GameParameters> gameParameters) {
         outPrinter.onShowLobby(gameParameters);
         cliContext.setState(CliState.MAIN_MENU);
     }
 
+    /**
+     * Handles notification of a new player connected to the lobby.
+     *
+     * @param totem the totem of the connected player
+     */
     @Override
     public void onNewPlayerConnected(VirtualTotem totem) {
         cliContext.setState(CliState.LOBBY);
         outPrinter.onNewPlayerConnected(totem);
     }
 
+    /**
+     * Handles successful acceptance of the current player into a lobby or game.
+     *
+     * @param totem the totem assigned to the current player
+     */
     @Override
     public void onAcceptedConnection(Totem totem) {
         cliContext.setTotem(totem);
@@ -262,6 +365,12 @@ public class CliFrontend implements ClientFrontend {
         outPrinter.onAcceptedInGame(totem);
     }
 
+    /**
+     * Handles a player state update inside the lobby.
+     *
+     * @param playerState the new player state
+     * @param totem the totem of the player whose state changed
+     */
     @Override
     public void onNewPlayerState(
             PlayerState playerState,
@@ -283,15 +392,22 @@ public class CliFrontend implements ClientFrontend {
         }
     }
 
+    /**
+     * Handles a socket connection error.
+     */
     @Override
     public void onSocketConnectionError() {
         cliContext.setState(CliState.MAIN_MENU);
         outPrinter.onConnectionServerFailed();
     }
 
+    /**
+     * Handles an RMI connection error.
+     */
     @Override
     public void onRmiConnectionError() {
-
+        cliContext.setState(CliState.MAIN_MENU);
+        outPrinter.onConnectionServerFailed();
     }
 
     @Override
@@ -305,6 +421,7 @@ public class CliFrontend implements ClientFrontend {
 
             case LOBBY_FULL,
                  PLAYER_REQUEST_FAILED_SERVER_SIDE,
+                 RECONNECTION_FAILED,
                  GAME_LOBBY_NOT_FOUND ->
 
                     cliContext.setState(CliState.MAIN_MENU);
@@ -313,6 +430,11 @@ public class CliFrontend implements ClientFrontend {
         outPrinter.onConnectionException(errorType);
     }
 
+    /**
+     * Handles the list of players currently present in the lobby.
+     *
+     * @param playerInLobby map associating each player totem with its lobby state
+     */
     @Override
     public void onShowPlayerInLobby(
             Map<VirtualTotem, PlayerState> playerInLobby
@@ -321,12 +443,26 @@ public class CliFrontend implements ClientFrontend {
         outPrinter.onConnectionToLobby(playerInLobby);
     }
 
+    /**
+     * Handles database leaderboard results.
+     *
+     * @param scoringResults the database scoring entries
+     */
     @Override
     public void onDatabaseScoring(List<GameResultEntry> scoringResults) {
         cliContext.setState(CliState.MAIN_MENU);
         outPrinter.onDatabaseScoring(scoringResults);
     }
 
+    /**
+     * Handles a player disconnection during lobby or game phases.
+     * <p>
+     * If the disconnection changes the current turn, the CLI state is updated
+     * so that the current player can act when it becomes their turn.
+     *
+     * @param totem the totem of the disconnected player
+     * @param gamePhase the game phase during which the disconnection happened
+     */
     @Override
     public void onPlayerDisconnected(VirtualTotem totem, GamePhase gamePhase) {
         if (gamePhase == GamePhase.IN_LOBBY) {
@@ -359,17 +495,34 @@ public class CliFrontend implements ClientFrontend {
         }
     }
 
+    /**
+     * Handles a player reconnection notification.
+     *
+     * @param totem the totem of the reconnected player
+     */
     @Override
     public void onPlayerReconnected(VirtualTotem totem) {
         outPrinter.onPlayerReconnected(totem);
     }
 
+    /**
+     * Handles reset after the current client is disconnected from the game.
+     */
     @Override
     public void onResetAfterDisconnection() {
         cliContext.setState(CliState.MAIN_MENU);
         outPrinter.onResetAfterDisconnection();
     }
 
+    /**
+     * Handles acceptance of a reconnection request.
+     * <p>
+     * The method restores the current player's totem, stores the received game
+     * state and updates the CLI state according to the current turn order.
+     *
+     * @param reconnectedTotem the totem assigned to the reconnected player
+     * @param gameState the restored virtual game state
+     */
     @Override
     public void onPlayerReconnectionAccepted(
             Totem reconnectedTotem,
@@ -416,12 +569,21 @@ public class CliFrontend implements ClientFrontend {
         }
     }
 
+    /**
+     * Handles the waiting state after a reconnection request.
+     */
     @Override
     public void onReconnectionWaiting() {
         cliContext.setState(CliState.WAITING_SERVER);
         outPrinter.onReconnectionWaiting();
     }
 
+    /**
+     * Starts the card choosing phase or automatically passes when no valid card
+     * can be selected.
+     *
+     * @param message the message to print before enabling card choice
+     */
     private void startCardChoiceOrAutoPass(String message) {
         if (!cardPickPermissionResolver.hasAnyValidPickAvailable()) {
             if (connectionToServer == null) {
@@ -443,6 +605,11 @@ public class CliFrontend implements ClientFrontend {
         cliContext.setState(CliState.CHOOSING_CARD);
     }
 
+    /**
+     * Prints the current turn order in the CLI.
+     *
+     * @param order the ordered list of virtual totems representing turn order
+     */
     private void printTurnOrder(List<VirtualTotem> order) {
         CLIConsole.println("\nTurn order:");
 
@@ -467,6 +634,12 @@ public class CliFrontend implements ClientFrontend {
         }
     }
 
+    /**
+     * Sets the server connection used by the CLI frontend.
+     *
+     * @param connectionToServer the connection used to send requests to the server
+     * @throws IllegalArgumentException if {@code connectionToServer} is {@code null}
+     */
     public void setConnectionToServer(IConnectionToServer connectionToServer) {
         if (connectionToServer == null) {
             throw new IllegalArgumentException("connectionToServer cannot be null");

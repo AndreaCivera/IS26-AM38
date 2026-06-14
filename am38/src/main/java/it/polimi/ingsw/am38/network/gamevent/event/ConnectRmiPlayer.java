@@ -1,6 +1,6 @@
 package it.polimi.ingsw.am38.network.gamevent.event;
 
-import it.polimi.ingsw.am38.network.server.RmiClientHandler;
+import it.polimi.ingsw.am38.network.server.rmi.RmiClientHandler;
 
 public class ConnectRmiPlayer extends GameEvent {
     private final RmiClientHandler handler;

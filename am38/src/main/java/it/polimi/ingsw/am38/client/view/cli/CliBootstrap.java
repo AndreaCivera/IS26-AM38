@@ -19,8 +19,26 @@ import it.polimi.ingsw.am38.utlis.ConfigLoader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 
+/**
+ * Bootstraps and runs the command-line client.
+ * <p>
+ * This class initializes the CLI context, frontend, printer, command parser,
+ * controller, runtime connection, and input loop used by the command-line
+ * interface.
+ */
 public class CliBootstrap {
 
+    /**
+     * Starts the CLI client.
+     * <p>
+     * The method creates the session context, initializes the runtime connection
+     * to the server, then continuously reads user input, parses it, and delegates
+     * command execution to the {@link CliController}. The runtime is stopped when
+     * the input loop ends.
+     *
+     * @param options the client launch options used to configure the runtime
+     * @param configLoader the configuration loader used by the client runtime
+     */
     public void start(ClientLaunchOptions options, ConfigLoader configLoader) {
 
         ClientSessionContext context = new ClientSessionContext();

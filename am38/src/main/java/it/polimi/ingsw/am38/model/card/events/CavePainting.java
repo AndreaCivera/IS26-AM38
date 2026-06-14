@@ -9,8 +9,14 @@ import it.polimi.ingsw.am38.model.observers.event.IBuildingEventParserVisitor;
 import it.polimi.ingsw.am38.model.card.CardId;
 
 import java.util.List;
-import java.util.Map;
 
+/**
+ * Represents the Cave Painting event card.
+ * <p>
+ * This event penalizes players with few Artist characters with a prestige penalty,
+ * while awarding a prestige bonus multiplied by the number of artists for those
+ * with many artists. It may also trigger building effects.
+ */
 public class CavePainting extends Event{
     private final PrestigePoint prestigePointBonus;
     private final PrestigePoint prestigePointMalus;
@@ -19,6 +25,16 @@ public class CavePainting extends Event{
 
     private final EventType type = EventType.CAVEPAINTING;
 
+    /**
+     * Creates a new Cave Painting event card.
+     *
+     * @param era the era in which the event belongs
+     * @param prestigePointBonus prestige points per artist for players meeting the bonus threshold
+     * @param prestigePointMalus prestige penalty for players not meeting the bonus threshold
+     * @param maxArtistsForMalus maximum artists to receive the malus effect
+     * @param minArtistsForBonus minimum artists needed to receive the bonus effect
+     * @param cardId the identifier of the card
+     */
     public CavePainting(
             Integer era,
             Integer prestigePointBonus, Integer prestigePointMalus,
