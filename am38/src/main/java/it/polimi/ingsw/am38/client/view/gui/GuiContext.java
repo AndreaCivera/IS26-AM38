@@ -59,9 +59,6 @@ public class GuiContext extends ClientSessionContext {
         super();
     }
 
-    // =========================
-    // ✅ ACCESSO OSSERVABILE
-    // =========================
     public GameStateObservable getGameStateObservable() {
         return gameStateObservable.get();
     }

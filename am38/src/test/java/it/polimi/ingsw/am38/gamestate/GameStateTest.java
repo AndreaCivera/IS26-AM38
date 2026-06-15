@@ -82,6 +82,11 @@ class GameStateTest {
         }
 
         @Override
+        public void updateNewPlayerOrder(List<PlayerTurnDTO> playerTurnDTOList) {
+
+        }
+
+        @Override
         public void activateReconnectedPlayer(Totem totem, GameStateDTO gameStateDTO) {
             reconnectedCalled = true;
         }

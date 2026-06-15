@@ -350,6 +350,11 @@ class EventObserverTest {
         }
 
         @Override
+        public void updateNewPlayerOrder(List<PlayerTurnDTO> playerTurnDTOList) {
+
+        }
+
+        @Override
         public void activateReconnectedPlayer(Totem totem, GameStateDTO gameStateDTO) {
 
         }

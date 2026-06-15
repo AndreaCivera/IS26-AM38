@@ -1,10 +1,6 @@
 package it.polimi.ingsw.am38.observers.endGameObserver;
 
-import it.polimi.ingsw.am38.DTO.CardDTO;
-import it.polimi.ingsw.am38.DTO.GameStateDTO;
-import it.polimi.ingsw.am38.DTO.GameStateEndRoundDTO;
-import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
-import it.polimi.ingsw.am38.DTO.TotemDTO;
+import it.polimi.ingsw.am38.DTO.*;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.model.API.IVirtualView;
 import it.polimi.ingsw.am38.model.board.playerHand.*;
@@ -284,6 +280,11 @@ class EndGameObserverTest {
 
         @Override
         public void updateEventApplied(List<EventEffect> eventEffects, CardDTO event) {
+        }
+
+        @Override
+        public void updateNewPlayerOrder(List<PlayerTurnDTO> playerTurnDTOList) {
+
         }
 
         @Override

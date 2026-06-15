@@ -30,7 +30,6 @@ import java.io.IOException;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 public class GuiFrontend implements ClientFrontend {
 
@@ -385,7 +384,7 @@ public class GuiFrontend implements ClientFrontend {
                     buildChosenCardsMessage(totem, cards, newFoodPoint, newPrestigePoint)
             );
 
-            if (nextState == GuiState.WAITING_FOR_SERVER) {
+            if (guiModelContext.getGuiState() == GuiState.WAITING_FOR_SERVER) {
                 guiModelContext.getGameStateObservable()
                         .buildOrderPathFromBidding();
             }
@@ -992,6 +991,7 @@ public class GuiFrontend implements ClientFrontend {
     @Override
     public void onNewPlayerOrder(List<VirtualPlayerTurn> playerOrder) {
         runFx(() -> {
+            guiModelContext.setState(GuiState.WAITING_FOR_SERVER);
             if (guiModelContext.getGameStateObservable() != null) {
                 guiModelContext.getGameStateObservable().setTotemsOrder(playerOrder.stream().map(VirtualPlayerTurn::getPlayerTotem).toList());
             }

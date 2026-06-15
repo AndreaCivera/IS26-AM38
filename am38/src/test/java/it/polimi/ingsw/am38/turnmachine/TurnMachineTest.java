@@ -59,6 +59,11 @@ public class TurnMachineTest {
         public void updateEventApplied(List<EventEffect> e, CardDTO c) {}
 
         @Override
+        public void updateNewPlayerOrder(List<PlayerTurnDTO> playerTurnDTOList) {
+
+        }
+
+        @Override
         public void activateReconnectedPlayer(Totem totem, GameStateDTO gameStateDTO) {
 
         }
