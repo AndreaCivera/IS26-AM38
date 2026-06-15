@@ -68,7 +68,7 @@ public class GameStateObservable {
             );
 
             setPlayerHands(model.getPlayerHands());
-            setTotemsOrder(model.getTotemsOrder());
+            setTotemsOrder(model.getTotemInOrder());
         }
     }
 
@@ -102,7 +102,7 @@ public class GameStateObservable {
 
         // Liste
         updatePlayerHands(model.getPlayerHands());
-        updateTotemOrder(model.getTotemsOrder());
+        updateTotemOrder(model.getTotemInOrder());
         buildOrderPathFromBidding();
     }
 
@@ -145,36 +145,6 @@ public class GameStateObservable {
                             .toList()
             );
         }
-    }
-
-    // =========================
-    // OBS -> MODEL
-    // =========================
-    public VirtualGameState toModel() {
-        VirtualGameState model = new VirtualGameState();
-
-        model.setGameName(getGameName());
-
-        model.setBiddingTrail(
-                getBiddingTrail() != null ? getBiddingTrail().toModel() : null
-        );
-
-        model.setCardOnBoard(
-                getCardOnBoard() != null ? getCardOnBoard().toModel() : null
-        );
-
-        model.setTotemsOrder(
-                totemsOrder.stream()
-                        .map(TotemObservable::toModel)
-                        .toList()
-        );
-
-        // PlayerHands
-        for (PlayerHandObservable hand : playerHands) {
-            model.getPlayerHands().add(hand.toModel());
-        }
-
-        return model;
     }
 
     // =========================

@@ -159,7 +159,7 @@ public class CliPrinter implements UIUpdater {
 
         CLIConsole.println("New Totem order:");
 
-        List<VirtualTotem> totems = gameState.getTotemsOrder();
+        List<VirtualTotem> totems = gameState.getTotemInOrder();
 
         if (totems == null || totems.isEmpty()) {
             CLIConsole.println("Order not available.");
@@ -287,12 +287,12 @@ public class CliPrinter implements UIUpdater {
 
         if (gameState == null
                 || gameState.getPlayerHands() == null
-                || gameState.getTotemsOrder() == null) {
+                || gameState.getPlayerTurnOrder() == null) {
             return null;
         }
 
         int numberOfPlayers = gameState.getPlayerHands().size();
-        int remainingTotems = gameState.getTotemsOrder().size();
+        int remainingTotems = gameState.getPlayerTurnOrder().size();
 
         int returningPosition = numberOfPlayers - remainingTotems - 1;
 

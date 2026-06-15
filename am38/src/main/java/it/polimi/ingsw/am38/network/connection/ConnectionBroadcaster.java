@@ -239,6 +239,12 @@ public class ConnectionBroadcaster implements IVirtualView {
                 connection.updateEventApplied(eventEffects, event));
     }
 
+    @Override
+    public void updateNewPlayerOrder(List<PlayerTurnDTO> playerTurnDTOList) {
+        broadcast(connection ->
+                connection.updateNewPlayerTurn(playerTurnDTOList));
+    }
+
     /**
      * Activates a reconnected player: performs local session activation checks and then
      * notifies all players about the reconnection.

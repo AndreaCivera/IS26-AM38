@@ -152,6 +152,14 @@ public class TCPConnection implements IConnection {
         out.flush();
     }
 
+    @Override
+    public void updateNewPlayerTurn(List<PlayerTurnDTO> playerTurns) {
+        NewPlayerTurnUpdate newPlayerTurnUpdate = new NewPlayerTurnUpdate(playerTurns);
+        String json = ServerUpdateMapper.convertServerMessage(newPlayerTurnUpdate);
+        out.println(json);
+        out.flush();
+    }
+
     /**
      * Sends leaderboard data retrieved from the database to the client.
      *

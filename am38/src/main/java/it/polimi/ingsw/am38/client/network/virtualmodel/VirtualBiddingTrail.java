@@ -1,7 +1,10 @@
 package it.polimi.ingsw.am38.client.network.virtualmodel;
 
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
+
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Utility methods related to the bidding trail (order calculation moved here from GameContext).
@@ -78,5 +81,44 @@ public class VirtualBiddingTrail {
         for (VirtualBiddingCell biddingCell : biddingCells) {
             biddingCell.setTotem(null);
         }
+    }
+
+    public void removeTotem(VirtualTotem totem) {
+        for (VirtualBiddingCell cell : getBiddingCells()) {
+            if (totem.equals(cell.getTotem())) {
+                cell.setTotem(null);
+            }
+        }
+    }
+
+    /**
+     * Returns the bidding cell that contains the given model {@link it.polimi.ingsw.am38.model.board.playerHand.Totem}.
+     * <p>
+     * The method searches the trail for a non-null virtual totem that compares equal
+     * to the provided model totem and returns the corresponding cell. If the totem
+     * is not present an IllegalStateException is thrown.
+     *
+     * @param totem the model totem to look for
+     * @return the bidding cell containing the totem
+     * @throws IllegalArgumentException if {@code totem} is null
+     * @throws IllegalStateException    if the bidding cells are not initialized or the totem is not on the trail
+     */
+    public Optional<VirtualBiddingCell> getCellForTotem(Totem totem) {
+        if (totem == null) {
+            throw new IllegalArgumentException("Totem cannot be null");
+        }
+
+        if (biddingCells == null) {
+            throw new IllegalStateException("Bidding cells not initialized");
+        }
+
+        return biddingCells.stream()
+                .filter(cell -> cell.getTotem() != null)
+                .filter(cell -> cell.getTotem().compare(totem))
+                .findFirst();
+    }
+
+    public VirtualBiddingCell getExtraTurnCell(Totem totem){
+        return new VirtualBiddingCell(-1, 1, 0, 0, new VirtualTotem(totem.getColor(), totem.getPlayerName()));
     }
 }

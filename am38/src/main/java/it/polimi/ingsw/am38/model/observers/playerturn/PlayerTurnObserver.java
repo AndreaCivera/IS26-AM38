@@ -42,6 +42,10 @@ public class PlayerTurnObserver {
      */
     private final IBuildingOnPlayVisitor visitor;
 
+
+
+    private ExtraPlayerTurnManager manager;
+
     /**
      * Bidding trail used to retrieve actions and update turn order.
      */
@@ -348,6 +352,10 @@ public class PlayerTurnObserver {
         for (Building building : selectedBuildings) {
             building.onDraw(player, visitor);
         }
+
+        if(player.getModifierTable().get(ModifierKey.EXTRACARD)){
+            manager.setExtraCardPlayer(player.getTotem());
+        }
     }
 
     /**
@@ -507,4 +515,9 @@ public class PlayerTurnObserver {
             }
         }
     }
+
+    public void setExtraPlayerTurnManager(ExtraPlayerTurnManager manager) {
+        this.manager = manager;
+    }
+
 }

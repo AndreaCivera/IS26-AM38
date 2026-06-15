@@ -33,7 +33,7 @@ public class VirtualGameState{
     /**
      * Current order of totems used to determine turns.
      */
-    private List<VirtualTotem>  totemsOrder;
+    private List<VirtualPlayerTurn>  totemsOrder;
 
     /**
      * Creates a virtual game state with the given game data.
@@ -144,7 +144,7 @@ public class VirtualGameState{
      *
      * @param totemsOrder the ordered list of virtual totems
      */
-    public void setTotemsOrder(List<VirtualTotem> totemsOrder) {
+    public void setTotemsOrder(List<VirtualPlayerTurn> totemsOrder) {
         this.totemsOrder = totemsOrder;
     }
 
@@ -153,7 +153,16 @@ public class VirtualGameState{
      *
      * @return the ordered list of virtual totems
      */
-    public List<VirtualTotem> getTotemsOrder() {
+    public List<VirtualPlayerTurn> getPlayerTurnOrder() {
         return totemsOrder;
+    }
+
+    public List<VirtualTotem> getTotemInOrder() {
+        List<VirtualTotem> totemsInOrder = new ArrayList<>();
+        if (totemsOrder == null) return totemsInOrder;
+        for (VirtualPlayerTurn playerTurn : totemsOrder) {
+            totemsInOrder.add(playerTurn.getPlayerTotem());
+        }
+        return totemsInOrder;
     }
 }

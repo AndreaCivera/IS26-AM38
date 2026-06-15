@@ -18,6 +18,7 @@ import it.polimi.ingsw.am38.model.observers.endgame.EndGameObserver;
 import it.polimi.ingsw.am38.model.observers.endgame.scoringresults.ScoringResults;
 import it.polimi.ingsw.am38.model.observers.event.EventObserver;
 import it.polimi.ingsw.am38.model.observers.nextround.NextRoundObserver;
+import it.polimi.ingsw.am38.model.observers.playerturn.ExtraPlayerTurnManager;
 import it.polimi.ingsw.am38.model.observers.playerturn.IBuildingOnPlayVisitor;
 import it.polimi.ingsw.am38.model.observers.playerturn.PlayerTurnObserver;
 import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;
@@ -29,6 +30,7 @@ import it.polimi.ingsw.am38.network.servermessage.messsageutils.ErrorType;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Central game state manager.
@@ -37,7 +39,7 @@ import java.util.List;
  * and coordinates all game phases from initialization through end-game scoring.
  * Implements the visitor pattern for building effects and integrates all observers.
  */
-public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisitor {
+public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisitor, ExtraPlayerTurnManager {
 
     private final List<PlayerHand> players;
     private final BiddingTrail biddingTrail;
@@ -50,7 +52,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     private final PlayerTurnObserver playerTurnEnabler;
     private final NextRoundObserver nextRoundEnabler;
 
-    private List<Totem> playerOrder;
+    private List<PlayerTurn> playerOrder;
 
     private List<Totem> playerReconnected;
 
@@ -91,6 +93,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
         playerTurnEnabler.addCardOnBoardAsListener(cardOnBoard);
         playerTurnEnabler.addBiddingTrailAsListener(biddingTrail);
+        playerTurnEnabler.setExtraPlayerTurnManager(this);
     }
 
     // =========================
@@ -113,7 +116,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         playerOrder.clear();
 
         for (Totem t : config.getTotems()) {
-            playerOrder.add(t);
+            playerOrder.add(new PlayerTurn(t, TurnType.REGULAR));
 
             PlayerHand hand = new PlayerHand(t);
             registerPlayer(hand);
@@ -170,7 +173,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
             );
         }
 
-        if (!totem.equals(playerOrder.getFirst())) {
+        if (!playerOrder.get(0).compareTotem(totem)) {
             throw new GameException(
                     "Not your turn",
                     ErrorType.NO_CURRENT_PLAYER,
@@ -179,9 +182,11 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         }
 
         biddingTrail.placeTotem(totem, position);
-        playerOrder.removeFirst();
+        playerOrder.remove(0);
 
         view.updateSetPosition(new TotemDTO(totem), position);
+
+        prepareNextTurnIfNeeded();
     }
 
     @Override
@@ -208,7 +213,6 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     public void notifyChooseCard(List<Characters> characters,
                                  List<Building> buildings,
                                  Totem totem) {
-        prepareNextTurnIfNeeded();
         validateTurn(totem);
 
         List<Characters> safeChars = (characters == null) ? new ArrayList<>() : characters;
@@ -232,13 +236,15 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     }
 
     private void prepareNextTurnIfNeeded() {
-
         if (!playerOrder.isEmpty()) return;
 
-        playerOrder = new ArrayList<>(biddingTrail.getTotemsOrder());
+        playerOrder = biddingTrail.getTotemsOrder()
+                .stream()
+                .map(t -> new PlayerTurn(t, TurnType.REGULAR))
+                .collect(Collectors.toCollection(LinkedList::new));
 
         if(extraCardPlayer != null) {
-            playerOrder.add(extraCardPlayer);
+            playerOrder.add(new PlayerTurn(extraCardPlayer, TurnType.EXTRA));
         }
 
         if (playerOrder.isEmpty()) {
@@ -256,6 +262,8 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
                 return;
             }
         }
+
+        view.updateNewPlayerOrder(DTOMapper.getDTO(playerOrder));
     }
 
     private void validateTurn(Totem totem) {
@@ -268,7 +276,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
             );
         }
 
-        if (!totem.equals(playerOrder.get(0))) {
+        if (!totem.equals(playerOrder.get(0).getTotem())) {
             throw new GameException(
                     "Not your turn",
                     ErrorType.NO_CURRENT_PLAYER,
@@ -278,8 +286,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     }
 
     private boolean isExtraTurn(Totem totem) {
-        PlayerHand player = players.stream().filter(p -> p.getTotem().equals(totem)).findFirst().orElse(null);
-        return playerOrder.size() == 1 && player.getModifierTable().get(ModifierKey.EXTRACARD).equals(Boolean.TRUE);
+        return playerOrder.getFirst().getTurnType() == TurnType.EXTRA && totem.equals(playerOrder.getFirst().getTotem());
     }
 
     private boolean isValidExtraChoice(List<Characters> c, List<Building> b) {
@@ -331,9 +338,12 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     @Override
     public void notifyEndRound() {
 
-        playerOrder = biddingTrail.getTotemsOrder();
+        playerOrder = biddingTrail.getTotemsOrder().stream()
+                .map(t -> new PlayerTurn(t, TurnType.REGULAR))
+                .collect(Collectors.toCollection(LinkedList::new));;
+
         if(!playerReconnected.isEmpty()) {
-            playerOrder.addAll(playerReconnected);
+            playerOrder.addAll(playerReconnected.stream().map(t -> new PlayerTurn(t, TurnType.RECONNECTED)).collect(Collectors.toCollection(LinkedList::new)));
             playerReconnected.clear();
         }
 
@@ -342,6 +352,9 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         }
 
         nextRoundEnabler.applySetForNextRound();
+
+        view.updateNewPlayerOrder(DTOMapper.getDTO(playerOrder));
+
         GameStateEndRoundDTO gameStateEndRoundDTO = DTOMapper.getEndRoundDTO(this);
         view.updateRoundEnded(gameStateEndRoundDTO,
                 nextRoundEnabler.getCurrentRound());
@@ -354,9 +367,10 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
      * @param gamePhase the game phase during which the disconnection occurred
      */
     @Override
-    public void notifyDisconnectedPlayer(Totem totem,  GamePhase gamePhase ) {
-        playerOrder.remove(totem);
+    public void notifyDisconnectedPlayer(Totem totem, GamePhase gamePhase) {
+        playerOrder.removeIf(pt -> pt.getTotem().equals(totem));
         biddingTrail.playerDisconnected(totem);
+        view.updateNewPlayerOrder(DTOMapper.getDTO(playerOrder));
         view.updatePlayerDisconnected(new TotemDTO(totem), gamePhase);
     }
 
@@ -457,5 +471,11 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
      */
     public void setCardOnBoard(CardOnBoard board) {
         this.cardOnBoard = board;
+    }
+
+    @Override
+    public void setExtraCardPlayer(Totem extraCardPlayer) {
+        if(extraCardPlayer.equals(this.extraCardPlayer)) return;
+        this.extraCardPlayer = extraCardPlayer;
     }
 }

@@ -156,4 +156,13 @@ public class DTOVirtualMapper {
     public static VirtualGameStateEndRound convertTo(GameStateEndRoundDTO gameStateEndRoundDTO) {
         return new VirtualGameStateEndRound(gameStateEndRoundDTO.newUpperRow(),gameStateEndRoundDTO.newBottomRow(),gameStateEndRoundDTO.playerPointDTOS());
     }
+
+    public static List<VirtualPlayerTurn>  convertTo(List<PlayerTurnDTO> playerTurnDTOS) {
+        List<VirtualPlayerTurn> virtualPlayerTurns = new ArrayList<>();
+        for(PlayerTurnDTO playerTurnDTO: playerTurnDTOS){
+            virtualPlayerTurns.add(new VirtualPlayerTurn(convertTo(playerTurnDTO.totem()), playerTurnDTO.turnType()));
+        }
+
+        return virtualPlayerTurns;
+    }
 }

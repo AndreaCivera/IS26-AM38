@@ -5,6 +5,7 @@ import it.polimi.ingsw.am38.client.view.ClientSessionContext;
 import it.polimi.ingsw.am38.client.view.cli.CardRow;
 import it.polimi.ingsw.am38.model.card.CardId;
 import it.polimi.ingsw.am38.model.card.characters.CharacterType;
+import it.polimi.ingsw.am38.model.gamestate.TurnType;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -140,9 +141,9 @@ public class CardPickPermissionResolver {
                 throw new IllegalArgumentException("Events cannot be picked");
             }
 
-            /*if (selectedCard != null && CardId.isBuilding(selectedCard)) {
+            if (selectedCard != null && CardId.isBuilding(selectedCard)) {
                 throw new IllegalArgumentException("Not enough food to pick this building");
-            }*/
+            }
 
             throw new IllegalArgumentException("Selected card cannot be picked");
         }
@@ -206,8 +207,7 @@ public class CardPickPermissionResolver {
         }
 
         if (CardId.isBuilding(cardId)) {
-            //return canAffordBuilding(cardId);
-            return true;
+            return canAffordBuilding(cardId);
         }
 
         return false;
@@ -330,13 +330,12 @@ public class CardPickPermissionResolver {
             throw new IllegalStateException("Totem is not set yet");
         }
 
-        return gameState.getBiddingTrail()
-                .getBiddingCells()
-                .stream()
-                .filter(cell -> cell.getTotem() != null)
-                .filter(cell -> cell.getTotem().compare(clientSessionContext.getTotem()))
-                .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Your totem is not on the bidding trail"));
+        if(gameState.getPlayerTurnOrder().get(0).getTurnType().equals(TurnType.EXTRA)){
+            return gameState.getBiddingTrail().getExtraTurnCell(clientSessionContext.getTotem());
+        }
+
+        return gameState.getBiddingTrail().getCellForTotem(clientSessionContext.getTotem())
+                .orElseThrow(() -> new IllegalStateException("Current player's bidding cell not found"));
     }
 
     private List<CardId> safeList(List<CardId> cards) {

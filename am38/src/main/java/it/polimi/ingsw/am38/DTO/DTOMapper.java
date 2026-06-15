@@ -14,6 +14,7 @@ import it.polimi.ingsw.am38.model.board.playerHand.ModifierTable;
 import it.polimi.ingsw.am38.model.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.model.board.playerHand.ScoringTable;
 import it.polimi.ingsw.am38.model.gamestate.GameState;
+import it.polimi.ingsw.am38.model.gamestate.PlayerTurn;
 import it.polimi.ingsw.am38.model.observers.endgame.scoringresults.ScoringResults;
 import it.polimi.ingsw.am38.model.card.characters.Invention;
 
@@ -159,5 +160,14 @@ public class DTOMapper {
         return cards.stream()
                 .map(card -> new CardDTO(card.getCardId()))
                 .toList();
+    }
+
+    public static List<PlayerTurnDTO> getDTO(List<PlayerTurn> playerTurns) {
+        List<PlayerTurnDTO> playerTurnDTOS = new ArrayList<>();
+        for (PlayerTurn player : playerTurns) {
+            playerTurnDTOS.add(new PlayerTurnDTO(new TotemDTO(player.getTotem()), player.getTurnType()));
+        }
+
+        return playerTurnDTOS;
     }
 }

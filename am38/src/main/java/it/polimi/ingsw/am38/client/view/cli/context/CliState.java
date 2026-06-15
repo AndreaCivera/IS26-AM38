@@ -45,5 +45,7 @@ public enum CliState {
     /**
      * The game has ended.
      */
-    GAME_OVER
+    GAME_OVER,
+
+    EXTRA_CARD
 }

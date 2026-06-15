@@ -24,6 +24,8 @@ public interface IConnection {
     void updatePlayerState(TotemDTO totemDTO, PlayerState playerState);
     void updateEventApplied(List<EventEffect> eventEffects, CardDTO eventCardDTO);
 
+    void updateNewPlayerTurn(List<PlayerTurnDTO> playerTurns);
+
     void updateScoringDatabase(List<GameResultEntry> leaderBoard);
     void updateError(GameException error);
     void updateError(ConnectionException error);

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.client.network.handlemessage;
 
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualPlayerTurn;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualGameStateEndRound;
@@ -59,4 +60,6 @@ public interface IView {
     void onReconnectionWaiting();
 
     void onResetAfterDisconnection();
+
+    void onNewPlayerOrder(List<VirtualPlayerTurn> playerTurns);
 }

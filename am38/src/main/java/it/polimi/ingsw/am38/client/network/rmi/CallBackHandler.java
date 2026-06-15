@@ -151,4 +151,9 @@ public class CallBackHandler extends UnicastRemoteObject implements Callback {
     public void onRmiConnectionError() throws RemoteException {
         queue.enqueue(new ErrorRmiConnectionMessage(ConnectionErrorType.RECONNECTION_FAILED));
     }
+
+    @Override
+    public void updateNewPlayerTurn(List<PlayerTurnDTO> playerTurns) {
+        queue.enqueue(new NewPlayerTurnUpdate(playerTurns));
+    }
 }

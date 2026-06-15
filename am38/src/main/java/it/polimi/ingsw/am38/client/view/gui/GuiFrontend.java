@@ -8,6 +8,7 @@ import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualBiddingCell;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualPlayerHand;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualPlayerTurn;
 import it.polimi.ingsw.am38.client.network.api.ClientFrontend;
 import it.polimi.ingsw.am38.client.view.gui.observablemodel.PlayerHandObservable;
 import it.polimi.ingsw.am38.database.GameResultEntry;
@@ -69,13 +70,13 @@ public class GuiFrontend implements ClientFrontend {
         VirtualGameState gameState = guiModelContext.getVirtualGameState();
         GuiState state = GuiState.WAITING_TURN; // default
 
-        List<VirtualTotem> order = gameState.getTotemsOrder();
+        List<VirtualPlayerTurn> order = gameState.getPlayerTurnOrder();
 
         if (order != null && !order.isEmpty()) {
 
-            VirtualTotem current = order.get(0);
+            VirtualPlayerTurn current = order.get(0);
 
-            if (current.compare(guiModelContext.getTotem())) {
+            if (current.getPlayerTotem().compare(guiModelContext.getTotem())) {
                 state = GuiState.CHOOSING_POSITION;
             }
 
@@ -102,7 +103,7 @@ public class GuiFrontend implements ClientFrontend {
         GuiState finalState = state;
 
         runFx(() -> {
-            if(guiModelContext.getVirtualGameState().getTotemsOrder().isEmpty()) {
+            if(guiModelContext.getVirtualGameState().getPlayerTurnOrder().isEmpty()) {
                 guiModelContext.getGameStateObservable().clearOrderPath();
             }
 
@@ -130,9 +131,9 @@ public class GuiFrontend implements ClientFrontend {
         if (
                 guiModelContext
                         .getVirtualGameState()
-                        .getTotemsOrder()
+                        .getPlayerTurnOrder()
                         .getFirst()
-                        .compare(guiModelContext.getTotem())
+                        .compareTotem(guiModelContext.getTotem())
         ) {
 
             state = GuiState.CHOOSING_POSITION;
@@ -178,19 +179,17 @@ public class GuiFrontend implements ClientFrontend {
         guiModelContext.setVirtualGameState(gameState);
 
         GuiState state;
-        List<VirtualTotem> order = gameState.getTotemsOrder();
+        List<VirtualPlayerTurn> order = gameState.getPlayerTurnOrder();
 
         if (order == null || order.isEmpty()) {
             state = GuiState.WAITING_TURN;
             throw new GuiFrontendInputException("The order is null or empty");
         }
 
-        VirtualTotem firstTotem = order.get(0);
+        VirtualPlayerTurn firstTurn = order.get(0);
 
-        if (firstTotem.compare(guiModelContext.getTotem())) {
-
+        if (firstTurn.getPlayerTotem().compare(guiModelContext.getTotem())) {
             state = GuiState.CHOOSING_POSITION;
-
         } else {
             state = GuiState.WAITING_TURN;
         }
@@ -319,12 +318,12 @@ public class GuiFrontend implements ClientFrontend {
 
         if (gameState == null
                 || gameState.getPlayerHands() == null
-                || gameState.getTotemsOrder() == null) {
+                || gameState.getPlayerTurnOrder() == null) {
             return null;
         }
 
         int numberOfPlayers = gameState.getPlayerHands().size();
-        int remainingTotems = gameState.getTotemsOrder().size();
+        int remainingTotems = gameState.getPlayerTurnOrder().size();
 
         int returningPosition = numberOfPlayers - remainingTotems - 1;
 
@@ -366,21 +365,18 @@ public class GuiFrontend implements ClientFrontend {
                              Integer newFoodPoint,
                              Integer newPrestigePoint) {
 
-        List<VirtualTotem> order =
-                guiModelContext.getVirtualGameState().getTotemsOrder();
+        List<VirtualPlayerTurn> order =
+                guiModelContext.getVirtualGameState().getPlayerTurnOrder();
 
         GuiState state;
 
         if (order != null && !order.isEmpty()) {
 
-            VirtualTotem current = order.get(0);
+            VirtualPlayerTurn current = order.get(0);
 
-            if (current.compare(guiModelContext.getTotem())) {
-
+            if (current.getPlayerTotem().compare(guiModelContext.getTotem())) {
                 state = GuiState.CHOOSING_CARD;
-
             } else {
-
                 state = GuiState.WAITING_TURN;
             }
 
@@ -573,7 +569,7 @@ public class GuiFrontend implements ClientFrontend {
             }
 
             VirtualGameState gameState = guiModelContext.getVirtualGameState();
-            List<VirtualTotem> order = gameState.getTotemsOrder();
+            List<VirtualPlayerTurn> order = gameState.getPlayerTurnOrder();
 
             if (order == null || order.isEmpty()) {
                 showInfoAlert("Disconnessione", "Il player "+ totem.getPlayerName()+" si è disconnesso dalla partita. Aspetta il turno di un altro giocatore.");
@@ -581,9 +577,9 @@ public class GuiFrontend implements ClientFrontend {
                 return;
             }
 
-            VirtualTotem current = order.get(0);
+            VirtualPlayerTurn current = order.get(0);
 
-            if (current.compare(guiModelContext.getTotem())) {
+            if (current.getPlayerTotem().compare(guiModelContext.getTotem())) {
 
                 if (gamePhase == GamePhase.POSITION) {
                     showInfoAlert("Disconnessione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Adesso tocca scegliere a te la posizione.");
@@ -791,12 +787,12 @@ public class GuiFrontend implements ClientFrontend {
 
         GuiState nextState = GuiState.WAITING_TURN;
 
-        List<VirtualTotem> order = gameState.getTotemsOrder();
+        List<VirtualPlayerTurn> order = gameState.getPlayerTurnOrder();
 
         if (order != null && !order.isEmpty()) {
-            VirtualTotem currentTotem = order.get(0);
+            VirtualPlayerTurn firstTurn = order.get(0);
 
-            if (currentTotem.compare(totem)) {
+            if (firstTurn.getPlayerTotem().compare(totem)) {
                 nextState = GuiState.CHOOSING_POSITION;
             }
         }

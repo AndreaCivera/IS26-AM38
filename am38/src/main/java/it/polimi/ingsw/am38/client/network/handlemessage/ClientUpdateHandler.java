@@ -70,6 +70,7 @@ public class ClientUpdateHandler implements Runnable {
         register(ReconnectionWaitingUpdate.class, this::handle);
         register(ReconnectionAcceptedUpdate.class, this::handle);
         register(ErrorRmiConnectionMessage.class, this::handle);
+        register(NewPlayerTurnUpdate.class, this:: handle);
     }
 
     /**
@@ -325,6 +326,10 @@ public class ClientUpdateHandler implements Runnable {
     private void handle(QuitFromLobbyUpdate update){
         heartbeatManager.stop();
         view.onResetAfterDisconnection();
+    }
+
+    private void handle(NewPlayerTurnUpdate update) {
+        view.onNewPlayerOrder(DTOVirtualMapper.convertTo(update.getPlayerTurns()));
     }
 
     private void handle(ErrorRmiConnectionMessage update){

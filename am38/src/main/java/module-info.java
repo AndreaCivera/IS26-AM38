@@ -94,6 +94,8 @@ module it.polimi.ingsw.am38 {
     opens it.polimi.ingsw.am38.network.message to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.network.servermessage to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.am38.network.servermessage.messsageutils to com.fasterxml.jackson.databind;
+    opens it.polimi.ingsw.am38.model.gamestate to com.fasterxml.jackson.databind;
+
 
 
     /*

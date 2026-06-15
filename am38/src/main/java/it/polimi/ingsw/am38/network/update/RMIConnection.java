@@ -233,6 +233,17 @@ public class RMIConnection implements IConnection {
         });
     }
 
+    @Override
+    public void updateNewPlayerTurn(List<PlayerTurnDTO> playerTurns) {
+        safeCall(() -> {
+            try {
+                callback.updateNewPlayerTurn(playerTurns);
+            } catch (RemoteException e) {
+                throw new RuntimeException(e);
+            }
+        });
+    }
+
     /**
      * Sends leaderboard data retrieved from the database to the client.
      *

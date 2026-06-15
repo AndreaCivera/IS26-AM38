@@ -83,6 +83,9 @@ public interface IVirtualView {
      */
     void updateEventApplied(List<EventEffect> eventEffects, CardDTO event);
 
+
+    void updateNewPlayerOrder(List<PlayerTurnDTO> playerTurnDTOList);
+
     /**
      * Reactivates a reconnected player and provides the current game state.
      *
