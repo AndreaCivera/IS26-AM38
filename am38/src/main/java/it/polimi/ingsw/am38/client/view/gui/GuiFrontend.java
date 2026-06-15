@@ -18,6 +18,7 @@ import it.polimi.ingsw.am38.exceptions.GuiFrontendInputException;
 import it.polimi.ingsw.am38.client.view.gui.observablemodel.TotemObservable;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.model.card.CardId;
+import it.polimi.ingsw.am38.model.gamestate.TurnType;
 import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
 import it.polimi.ingsw.am38.network.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
@@ -104,7 +105,7 @@ public class GuiFrontend implements ClientFrontend {
 
         runFx(() -> {
             if(guiModelContext.getVirtualGameState().getPlayerTurnOrder().isEmpty()) {
-                guiModelContext.getGameStateObservable().clearOrderPath();
+                guiModelContext.getGameStateObservable().buildOrderPathFromBidding();
             }
 
             guiModelContext.setState(finalState);
@@ -148,7 +149,7 @@ public class GuiFrontend implements ClientFrontend {
             guiModelContext.setRoundNumber(roundNumber);
 
             guiModelContext.getGameStateObservable()
-                    .buildOrderPathFromBidding();
+                    .clearOrderPath();
 
             guiModelContext.getGameStateObservable()
                     .getBiddingTrail()
@@ -345,13 +346,13 @@ public class GuiFrontend implements ClientFrontend {
             case 4 -> switch (position) {
                 case 0 -> 2;
                 case 1 -> 1;
-                case 4 -> -1;
+                case 3 -> -1;
                 default -> 0;
             };
             case 5 -> switch (position) {
                 case 0 -> 3;
                 case 1 -> 1;
-                case 5 -> -1;
+                case 4 -> -1;
                 default -> 0;
             };
             default -> 0;
@@ -365,68 +366,195 @@ public class GuiFrontend implements ClientFrontend {
                              Integer newFoodPoint,
                              Integer newPrestigePoint) {
 
-        List<VirtualPlayerTurn> order =
-                guiModelContext.getVirtualGameState().getPlayerTurnOrder();
-
-        GuiState state;
-
-        if (order != null && !order.isEmpty()) {
-
-            VirtualPlayerTurn current = order.get(0);
-
-            if (current.getPlayerTotem().compare(guiModelContext.getTotem())) {
-                state = GuiState.CHOOSING_CARD;
-            } else {
-                state = GuiState.WAITING_TURN;
-            }
-
-        } else {
-
-            state = GuiState.WAITING_TURN;
-        }
-
-        GuiState finalState = state;
-
         VirtualGameState virtualGameState = guiModelContext.getVirtualGameState();
 
         if (virtualGameState == null) {
             return;
         }
 
-        Integer orderPathFood = getReturningOrderPathFood();
+        GuiState nextState = resolveNextStateAfterCardChoice(virtualGameState);
 
-        VirtualPlayerHand hand = virtualGameState
-                .getPlayerHands()
-                .stream()
-                .filter(h -> h.getTotem().equals(totem))
-                .findFirst()
-                .orElse(null);
+        Integer orderPathFood = getOrderPathFoodForNotification();
+
+        VirtualPlayerHand updatedHand = findPlayerHand(virtualGameState, totem);
 
         runFx(() -> {
 
-            showInfoAlert("PESCATA DEL PLAYER: " + totem.getPlayerName(),
-                    cards.stream()
-                            .map(CardId::name)
-                            .collect(Collectors.joining(", ")));
+            showInfoAlert(
+                    buildChosenCardsTitle(totem),
+                    buildChosenCardsMessage(totem, cards, newFoodPoint, newPrestigePoint)
+            );
 
-            guiModelContext.setState(finalState);
-
-            if (hand != null) {
+            if (nextState == GuiState.WAITING_FOR_SERVER) {
                 guiModelContext.getGameStateObservable()
-                        .updateSinglePlayerHand(hand);
+                        .buildOrderPathFromBidding();
             }
 
-            if (guiModelContext.getGameStateObservable() != null &&
-                    guiModelContext.getGameStateObservable().getCardOnBoard() != null &&
-                    virtualGameState.getCardOnBoard() != null) {
+            guiModelContext.setState(nextState);
 
+            if (updatedHand != null) {
                 guiModelContext.getGameStateObservable()
-                        .getCardOnBoard()
-                        .updateFromModel(virtualGameState.getCardOnBoard());
+                        .updateSinglePlayerHand(updatedHand);
             }
+
+            updateCardsOnBoard(virtualGameState);
 
             showOrderPathFoodNotification(totem, orderPathFood);
         });
+    }
+
+    private GuiState resolveNextStateAfterCardChoice(VirtualGameState gameState) {
+        if (gameState == null || gameState.getPlayerTurnOrder() == null) {
+            return GuiState.WAITING_FOR_SERVER;
+        }
+
+        List<VirtualPlayerTurn> order = gameState.getPlayerTurnOrder();
+
+        if (order.isEmpty()) {
+            return GuiState.WAITING_FOR_SERVER;
+        }
+
+        VirtualPlayerTurn currentTurn = order.get(0);
+
+        if (currentTurn.getPlayerTotem().compare(guiModelContext.getTotem())) {
+            return resolveCardChoiceState(currentTurn.getTurnType());
+        }
+
+        return GuiState.WAITING_TURN;
+    }
+
+    private VirtualPlayerHand findPlayerHand(VirtualGameState gameState, VirtualTotem totem) {
+        if (gameState == null || gameState.getPlayerHands() == null || totem == null) {
+            return null;
+        }
+
+        return gameState.getPlayerHands()
+                .stream()
+                .filter(hand -> hand != null && hand.getTotem() != null)
+                .filter(hand -> hand.getTotem().equals(totem))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private void updateCardsOnBoard(VirtualGameState virtualGameState) {
+        if (virtualGameState == null
+                || virtualGameState.getCardOnBoard() == null
+                || guiModelContext.getGameStateObservable() == null
+                || guiModelContext.getGameStateObservable().getCardOnBoard() == null) {
+            return;
+        }
+
+        guiModelContext.getGameStateObservable()
+                .getCardOnBoard()
+                .updateFromModel(virtualGameState.getCardOnBoard());
+    }
+
+    private Integer getOrderPathFoodForNotification() {
+        if (hasAnyPlayerExtraTurnBuilding()) {
+            return null;
+        }
+
+        return getReturningOrderPathFood();
+    }
+
+    private boolean hasAnyPlayerExtraTurnBuilding() {
+        VirtualGameState gameState = guiModelContext.getVirtualGameState();
+
+        if (gameState == null || gameState.getPlayerHands() == null) {
+            return false;
+        }
+
+        return gameState.getPlayerHands()
+                .stream()
+                .filter(hand -> hand != null && hand.getPlayerCard() != null)
+                .anyMatch(this::hasExtraTurnBuilding);
+    }
+
+    private boolean hasExtraTurnBuilding(VirtualPlayerHand hand) {
+        if (hand == null || hand.getPlayerCard() == null) {
+            return false;
+        }
+
+        return hand.getPlayerCard()
+                .stream()
+                .anyMatch(CardId.BUILDING_E3_EXTRA_CARD_ONDRAW_COST_0_PRESTIGE_3::equals
+                );
+    }
+
+
+    private String buildChosenCardsTitle(VirtualTotem totem) {
+        if (totem != null && totem.compare(guiModelContext.getTotem())) {
+            return "Cards chosen";
+        }
+
+        return "Cards chosen by " + safePlayerName(totem);
+    }
+
+    private boolean hasUpdatedPoints(Integer newFoodPoint, Integer newPrestigePoint) {
+        return !newFoodPoint.equals(0) || !newPrestigePoint.equals(0);
+    }
+
+    private String buildChosenCardsMessage(VirtualTotem totem,
+                                           List<CardId> cards,
+                                           Integer newFoodPoint,
+                                           Integer newPrestigePoint) {
+
+        StringBuilder message = new StringBuilder();
+
+        VirtualPlayerHand playerHand = guiModelContext
+                .getVirtualGameState()
+                .getPlayerHands()
+                .stream()
+                .filter(hand -> hand.getTotem().equals(totem))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException(
+                        "No player hand found for totem: " + totem
+                ));
+
+        Integer deltaFood =
+                playerHand.getVirtualScoringTable().getFoodPoints().getValue()
+                        - newFoodPoint;
+
+        Integer deltaPrestige =
+                playerHand.getVirtualScoringTable().getPrestigePoints().getValue()
+                        - newPrestigePoint;
+
+        if (totem != null && totem.compare(guiModelContext.getTotem())) {
+            message.append("You chose:");
+        } else {
+            message.append(safePlayerName(totem)).append(" chose:");
+        }
+
+        if (cards == null || cards.isEmpty()) {
+            message.append("\n- No cards.");
+        } else {
+            for (CardId cardId : cards) {
+                message.append("\n- ")
+                        .append(CardDescriptionCatalog.getDescription(cardId));
+            }
+        }
+
+        if (hasUpdatedPoints(deltaFood, deltaPrestige)) {
+            message.append("\n\nUpdated points gained:");
+
+            if (newFoodPoint != 0) {
+                message.append("\nFood: ").append(newFoodPoint);
+            }
+
+            if (newPrestigePoint != 0) {
+                message.append("\nPrestige: ").append(newPrestigePoint);
+            }
+        }
+
+        return message.toString();
+    }
+
+    private String safePlayerName(VirtualTotem totem) {
+        if (totem == null || totem.getPlayerName() == null) {
+            return "Unknown player";
+        }
+
+        return totem.getPlayerName();
     }
 
     /**
@@ -580,13 +708,28 @@ public class GuiFrontend implements ClientFrontend {
             VirtualPlayerTurn current = order.get(0);
 
             if (current.getPlayerTotem().compare(guiModelContext.getTotem())) {
-
                 if (gamePhase == GamePhase.POSITION) {
-                    showInfoAlert("Disconnessione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Adesso tocca scegliere a te la posizione.");
+                    showInfoAlert(
+                            "Disconnessione",
+                            "Il player " + totem.getPlayerName()
+                                    + " si è disconnesso dalla partita. Adesso tocca scegliere a te la posizione."
+                    );
+
                     guiModelContext.setState(GuiState.CHOOSING_POSITION);
+
                 } else {
-                    showInfoAlert("Disconnessione","Il player " + totem.getPlayerName() + " si è disconnesso dalla partita. Adesso tocca a te scegliere le carte.");
-                    guiModelContext.setState(GuiState.CHOOSING_CARD);
+                    GuiState nextState = resolveCardChoiceState(current.getTurnType());
+
+                    showInfoAlert(
+                            "Disconnessione",
+                            nextState == GuiState.EXTRA_CARD_TURN
+                                    ? "Il player " + totem.getPlayerName()
+                                      + " si è disconnesso dalla partita. Adesso tocca a te: turno extra, puoi scegliere solo carte dalla riga superiore."
+                                    : "Il player " + totem.getPlayerName()
+                                      + " si è disconnesso dalla partita. Adesso tocca a te scegliere le carte."
+                    );
+
+                    guiModelContext.setState(nextState);
                 }
 
             } else {
@@ -632,7 +775,11 @@ public class GuiFrontend implements ClientFrontend {
                 case NO_ACTION_ALLOWED ->{}
 
                 case NO_VALID_DRAWN_CARD, NOT_ENOUGH_FOOD_FOR_BUILDING -> {
-                    guiModelContext.setState(GuiState.CHOOSING_CARD);
+                    if (isCurrentlyExtraCardTurn()) {
+                        guiModelContext.setState(GuiState.EXTRA_CARD_TURN);
+                    } else {
+                        guiModelContext.setState(GuiState.CHOOSING_CARD);
+                    }
                 }
 
                 case NO_CURRENT_PLAYER -> {
@@ -647,6 +794,18 @@ public class GuiFrontend implements ClientFrontend {
             }
         });
 
+    }
+
+    private boolean isCurrentlyExtraCardTurn() {
+        VirtualGameState gameState = guiModelContext.getVirtualGameState();
+
+        if (gameState == null || gameState.getPlayerTurnOrder() == null || gameState.getPlayerTurnOrder().isEmpty()) {
+            return false;
+        }
+
+        VirtualPlayerTurn currentTurn = gameState.getPlayerTurnOrder().get(0);
+
+        return currentTurn.getTurnType() == TurnType.EXTRA;
     }
 
     @Override
@@ -828,6 +987,23 @@ public class GuiFrontend implements ClientFrontend {
 
         });
 
+    }
 
+    @Override
+    public void onNewPlayerOrder(List<VirtualPlayerTurn> playerOrder) {
+        runFx(() -> {
+            if (guiModelContext.getGameStateObservable() != null) {
+                guiModelContext.getGameStateObservable().setTotemsOrder(playerOrder.stream().map(VirtualPlayerTurn::getPlayerTotem).toList());
+            }
+        });
+    }
+
+    private GuiState resolveCardChoiceState(TurnType turnType) {
+        if (turnType == TurnType.EXTRA) {
+            return GuiState.EXTRA_CARD_TURN;
+        }
+        else {
+            return GuiState.CHOOSING_CARD;
+        }
     }
 }

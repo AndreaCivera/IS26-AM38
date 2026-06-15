@@ -178,6 +178,10 @@ public class ViewPlayer {
         if (totalBuilderDiscount > 0) {
             System.out.println("- Total builder discount: " + totalBuilderDiscount);
         }
+
+        if (playerHand.hasExtraCard()) {
+            System.out.println("- Extra card: available");
+        }
     }
 
     /**

@@ -183,9 +183,14 @@ public class CommandParser {
      */
     private ParsedCommand parsePick(String[] tokens) {
 
+        if (tokens.length == 1) {
+            return new PickCardCommand(List.of());
+        }
+
         if (tokens.length < 3 || tokens.length % 2 == 0) {
             return new InvalidCommand(
-                    "Usage: pick <row> <index> (<row> <index> ...)\n" +
+                    "Usage: pick OR pick <row> <index> (<row> <index> ...)\n" +
+                            "Example: pick\n" +
                             "Example: pick upper 2 lower 1 upper 3"
             );
         }

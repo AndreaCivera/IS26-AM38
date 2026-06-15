@@ -93,6 +93,12 @@ public class BoardGameController {
     // =========================
     private void addToQueue(CardId cardId, CardRow row) {
 
+
+        if (guiContext.getGuiState() == GuiState.EXTRA_CARD_TURN
+                && row == CardRow.LOWER) {
+            return;
+        }
+
         selectedQueue.addLast(new SelectedCard(cardId, row));
 
         while (countCards(CardRow.UPPER) > maxUpperCards) {
@@ -179,11 +185,14 @@ public class BoardGameController {
     // =========================
     public void handleConfirm() {
 
-        if (guiContext.getGuiState() == GuiState.CHOOSING_POSITION) {
+        GuiState currentState = guiContext.getGuiState();
+
+        if (currentState == GuiState.CHOOSING_POSITION) {
             server.setPosition(selectedPosition.get());
         }
 
-        if (guiContext.getGuiState() == GuiState.CHOOSING_CARD) {
+        if (currentState == GuiState.CHOOSING_CARD
+                || currentState == GuiState.EXTRA_CARD_TURN) {
             sendSelectedCards();
         }
 

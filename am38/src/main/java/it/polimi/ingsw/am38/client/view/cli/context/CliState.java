@@ -11,6 +11,8 @@ public enum CliState {
      * The client is waiting for a response or update from the server.
      */
     WAITING_SERVER,
+    WAITING_SERVER_CHOOSE_CARD_ORDER,
+
 
     /**
      * The client is in the main menu.
@@ -47,5 +49,5 @@ public enum CliState {
      */
     GAME_OVER,
 
-    EXTRA_CARD
+    EXTRA_CARD_TURN
 }

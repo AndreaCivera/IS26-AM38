@@ -70,6 +70,7 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
             ctx.getGameState().notifySetPosition(totem, position);
 
             if (!ctx.getGameState().validRemainingPlayer()) {
+                ctx.getGameState().notifyNewOrder();
                 transitionToNextState(ctx);
             }
         }

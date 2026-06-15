@@ -106,19 +106,6 @@ public class GameContext implements IView {
         frontend.onRoundEnded(roundNumber);
     }
 
-    private void addTotemIfAbsent(List<VirtualTotem> list, VirtualTotem totem) {
-        if (totem == null) {
-            return;
-        }
-
-        boolean alreadyPresent = list.stream()
-                .anyMatch(existing -> existing.equals(totem));
-
-        if (!alreadyPresent) {
-            list.add(totem);
-        }
-    }
-
     @Override
     public void onEndGame(ScoringResultsDTO scoringResults) {
         frontend.onEndGame(
@@ -307,8 +294,7 @@ public class GameContext implements IView {
 
     @Override
     public void onNewPlayerOrder(List<VirtualPlayerTurn> playerTurns) {
-        playerTurns.forEach(System.out::println);
         virtualGameState.setTotemsOrder(playerTurns);
+        frontend.onNewPlayerOrder(playerTurns);
     }
-
 }

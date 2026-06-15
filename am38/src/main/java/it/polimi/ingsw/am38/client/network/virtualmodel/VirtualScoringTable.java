@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.client.network.virtualmodel;
 
 
+import it.polimi.ingsw.am38.model.board.playerHand.ModifierKey;
 import it.polimi.ingsw.am38.model.card.characters.CharacterType;
 import it.polimi.ingsw.am38.model.board.playerHand.FoodPoint;
 import it.polimi.ingsw.am38.model.board.playerHand.PrestigePoint;
@@ -147,6 +148,5 @@ public class VirtualScoringTable  {
     public void addCharacter(CharacterType type) {
         numOfCharacters.put(type, numOfCharacters.getOrDefault(type, 0) + 1);
     }
-
 
 }

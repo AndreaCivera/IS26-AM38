@@ -178,4 +178,9 @@ public class PlayerHandObservable {
             playerCards.addAll(cardIds);
         }
     }
+
+    public boolean hasExtraCard() {
+        return playerCards.stream()
+                .anyMatch(CardId::isExtraCard);
+    }
 }

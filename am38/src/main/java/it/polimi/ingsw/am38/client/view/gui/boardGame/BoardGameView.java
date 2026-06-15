@@ -271,8 +271,10 @@ public class BoardGameView implements GameView {
                 case WAITING_TURN -> "Attendi il tuo turno";
                 case CHOOSING_POSITION -> "Scegli e conferma la posizione del totem";
                 case CHOOSING_CARD -> "Scegli e conferma le carte";
+                case EXTRA_CARD_TURN -> "Turno extra: scegli solo carte dalla riga superiore";
                 default -> currentState.toString();
             };
+
         }, guiStateProperty));
 
         cleanupActions.add(() -> labelState.textProperty().unbind());
@@ -435,6 +437,12 @@ public class BoardGameView implements GameView {
                 Label b = new Label("🏗 Builder discount: " + stats.builderDiscount);
                 b.setStyle("-fx-text-fill: #a5d6a7;");
                 attributesBox.getChildren().add(b);
+            }
+
+            if (p.hasExtraCard()) {
+                Label extra = new Label("🎴 Extra card: available");
+                extra.setStyle("-fx-text-fill: #ffcc80;");
+                attributesBox.getChildren().add(extra);
             }
 
             // ✅ PERSONAGGI
@@ -705,7 +713,7 @@ public class BoardGameView implements GameView {
 
             cardNode.disableProperty().bind(
                     Bindings.createBooleanBinding(
-                            () -> guiStateProperty.getValue() != GuiState.CHOOSING_CARD,
+                            () -> !canSelectUpperCards(),
                             guiStateProperty
                     )
             );
@@ -733,7 +741,7 @@ public class BoardGameView implements GameView {
 
             cardNode.disableProperty().bind(
                     Bindings.createBooleanBinding(
-                            () -> guiStateProperty.getValue() != GuiState.CHOOSING_CARD,
+                            () -> !canSelectUpperCards(),
                             guiStateProperty
                     )
             );
@@ -745,15 +753,7 @@ public class BoardGameView implements GameView {
 
         row.getEvents().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
-
-            cardNode.disableProperty().bind(
-                    Bindings.createBooleanBinding(
-                            () -> guiStateProperty.getValue() != GuiState.CHOOSING_CARD,
-                            guiStateProperty
-                    )
-            );
-
-            cleanupActions.add(() -> cardNode.disableProperty().unbind());
+            cardNode.setOnMouseClicked(event -> event.consume());
 
             upperRow.getChildren().add(cardNode);
         });
@@ -787,7 +787,7 @@ public class BoardGameView implements GameView {
 
             cardNode.disableProperty().bind(
                     Bindings.createBooleanBinding(
-                            () -> guiStateProperty.getValue() != GuiState.CHOOSING_CARD,
+                            () -> !canSelectLowerCards(),
                             guiStateProperty
                     )
             );
@@ -1647,5 +1647,21 @@ public class BoardGameView implements GameView {
     public void setSelectedPositionProperty(IntegerProperty selectedPositionProperty) {
         this.selectedPositionProperty = selectedPositionProperty;
         rebuildBiddingTrail();
+    }
+
+    private boolean isNormalCardTurn() {
+        return guiStateProperty.getValue() == GuiState.CHOOSING_CARD;
+    }
+
+    private boolean isExtraCardTurn() {
+        return guiStateProperty.getValue() == GuiState.EXTRA_CARD_TURN;
+    }
+
+    private boolean canSelectUpperCards() {
+        return isNormalCardTurn() || isExtraCardTurn();
+    }
+
+    private boolean canSelectLowerCards() {
+        return isNormalCardTurn();
     }
 }

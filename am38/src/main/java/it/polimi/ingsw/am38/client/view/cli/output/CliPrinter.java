@@ -4,6 +4,7 @@ import it.polimi.ingsw.am38.DTO.PlayerPointDTO;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.client.view.cli.console.CLIConsole;
+import it.polimi.ingsw.am38.client.view.cli.context.CliState;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.client.view.cli.context.CliContext;
@@ -247,7 +248,14 @@ public class CliPrinter implements UIUpdater {
         }
 
         printCards(cardIds);
-        printReturningOrderPathFood(totem);
+
+        if (!isExtraCardTurn()) {
+            printReturningOrderPathFood(totem);
+        }
+    }
+
+    private boolean isExtraCardTurn() {
+        return cliContext.getState() == CliState.EXTRA_CARD_TURN;
     }
     /**
      * Prints the food bonus or penalty gained from the Order Path.

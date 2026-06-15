@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.client.network.api;
 
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualPlayerTurn;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
@@ -59,4 +60,7 @@ public interface ClientFrontend {
     void onPlayerReconnectionAccepted(Totem totem, VirtualGameState gameState);
 
     void onReconnectionWaiting();
+
+    void onNewPlayerOrder(List<VirtualPlayerTurn> playerOrder);
+
 }

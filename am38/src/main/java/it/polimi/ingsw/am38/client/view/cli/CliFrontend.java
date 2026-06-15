@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.client.view.cli;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.client.network.virtualmodel.*;
+import it.polimi.ingsw.am38.client.view.gui.GuiState;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
@@ -132,7 +133,6 @@ public class CliFrontend implements ClientFrontend {
         outPrinter.onSetPosition(totem, position);
 
         VirtualGameState gameState = cliContext.getVirtualGameState();
-
         List<VirtualTotem> order = gameState.getTotemInOrder();
 
         if (order != null && !order.isEmpty()) {
@@ -152,30 +152,8 @@ public class CliFrontend implements ClientFrontend {
         }
 
         CLIConsole.println("\nAll players have placed their totems. Now it's time to choose cards...");
-        List<VirtualTotem> newOrder = new LinkedList<>();
 
-        for (VirtualBiddingCell cell : gameState.getBiddingTrail().getBiddingCells()) {
-            if (cell.getTotem() != null) {
-                newOrder.add(cell.getTotem());
-            }
-        }
-
-        if (!newOrder.isEmpty()) {
-            VirtualTotem first = newOrder.getFirst();
-
-            CLIConsole.println("\nFirst player choosing cards: " + first.getPlayerName());
-
-            if (first.compare(cliContext.getTotem())) {
-                startCardChoiceOrAutoPass("\nChoose a card.", TurnType.REGULAR);
-            } else {
-                CLIConsole.println("\nWait for your turn to choose cards.");
-                cliContext.setState(CliState.WAITING_TURN);
-            }
-
-            return;
-        }
-
-        cliContext.setState(CliState.WAITING_TURN);
+        cliContext.setState(CliState.WAITING_SERVER_CHOOSE_CARD_ORDER);
     }
 
     /**
@@ -314,11 +292,6 @@ public class CliFrontend implements ClientFrontend {
             case NO_ACTION_ALLOWED ->
                     outPrinter.onGameException(gameException);
 
-            case NO_VALID_DRAWN_CARD -> {
-                outPrinter.onGameException(gameException);
-                cliContext.setState(CliState.CHOOSING_CARD);
-            }
-
             case NO_CURRENT_PLAYER -> {
                 outPrinter.onGameException(gameException);
                 cliContext.setState(CliState.WAITING_TURN);
@@ -328,8 +301,31 @@ public class CliFrontend implements ClientFrontend {
                 outPrinter.onGameException(gameException);
                 cliContext.setState(CliState.CHOOSING_POSITION);
             }
+
+            case NO_VALID_DRAWN_CARD, NOT_ENOUGH_FOOD_FOR_BUILDING -> {
+                if (isCurrentlyExtraCardTurn()) {
+                    outPrinter.onGameException(gameException);
+                    cliContext.setState(CliState.EXTRA_CARD_TURN);
+                } else {
+                    outPrinter.onGameException(gameException);
+                    cliContext.setState(CliState.CHOOSING_CARD);
+                }
+            }
         }
     }
+
+    private boolean isCurrentlyExtraCardTurn() {
+        VirtualGameState gameState = cliContext.getVirtualGameState();
+
+        if (gameState == null || gameState.getPlayerTurnOrder() == null || gameState.getPlayerTurnOrder().isEmpty()) {
+            return false;
+        }
+
+        VirtualPlayerTurn currentTurn = gameState.getPlayerTurnOrder().get(0);
+
+        return currentTurn.getTurnType() == TurnType.EXTRA;
+    }
+
 
     /**
      * Handles the list of available game lobbies.
@@ -577,6 +573,25 @@ public class CliFrontend implements ClientFrontend {
         outPrinter.onReconnectionWaiting();
     }
 
+    @Override
+    public void onNewPlayerOrder(List<VirtualPlayerTurn> playerOrder) {
+
+        if (Objects.equals(cliContext.getState(), CliState.WAITING_SERVER_CHOOSE_CARD_ORDER)) {
+            VirtualPlayerTurn first = playerOrder.getFirst();
+
+            CLIConsole.println("\nFirst player choosing cards: " + first.getPlayerTotem().getPlayerName());
+
+            if (first.compareTotem(cliContext.getTotem())) {
+                startCardChoiceOrAutoPass("\nChoose a card.", TurnType.REGULAR);
+            } else {
+                CLIConsole.println("\nWait for your turn to choose cards.");
+                cliContext.setState(CliState.WAITING_TURN);
+            }
+
+            return;
+        }
+    }
+
     /**
      * Starts the card choosing phase or automatically passes when no valid card
      * can be selected.
@@ -603,9 +618,9 @@ public class CliFrontend implements ClientFrontend {
 
         if(turnType.equals(TurnType.EXTRA)) {
             CLIConsole.println("This is an extra turn, you can only choose from the upper cards.");
-            cliContext.setState(CliState.EXTRA_CARD);
+            cliContext.setState(CliState.EXTRA_CARD_TURN);
         } else {
-             cliContext.setState(CliState.CHOOSING_CARD);
+            cliContext.setState(CliState.CHOOSING_CARD);
         }
     }
 

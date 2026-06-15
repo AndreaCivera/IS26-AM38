@@ -132,4 +132,8 @@ public class VirtualPlayerHand {
     public List<CardId> getPlayerCard() {
         return playerCard;
     }
+
+    public Boolean hasExtraCard() {
+        return playerCard.stream().anyMatch(CardId::isExtraCard);
+    }
 }

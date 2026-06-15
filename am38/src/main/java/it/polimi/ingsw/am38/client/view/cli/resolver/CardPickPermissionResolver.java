@@ -125,17 +125,6 @@ public class CardPickPermissionResolver {
 
         CardId selectedCard = getCardIdFromPick(pick);
 
-        System.out.println("[DEBUG] selectedCard = " + selectedCard);
-        System.out.println("[DEBUG] isEvent = " + CardId.isEvent(selectedCard));
-        System.out.println("[DEBUG] isCharacter = " + CardId.isCharacter(selectedCard));
-        System.out.println("[DEBUG] isBuilding = " + CardId.isBuilding(selectedCard));
-
-        if (CardId.isBuilding(selectedCard)) {
-            System.out.println("[DEBUG] buildingCost = " + CardId.getBuildingFoodCost(selectedCard));
-            System.out.println("[DEBUG] playerFood = " + getCurrentPlayerFood());
-            System.out.println("[DEBUG] builderDiscount = " + getCurrentBuilderDiscount());
-        }
-
         if (!isSelectable(selectedCard)) {
             if (selectedCard != null && CardId.isEvent(selectedCard)) {
                 throw new IllegalArgumentException("Events cannot be picked");
@@ -330,7 +319,9 @@ public class CardPickPermissionResolver {
             throw new IllegalStateException("Totem is not set yet");
         }
 
-        if(gameState.getPlayerTurnOrder().get(0).getTurnType().equals(TurnType.EXTRA)){
+        List<VirtualPlayerTurn> playerTurns = gameState.getPlayerTurnOrder();
+
+        if(playerTurns != null && !playerTurns.isEmpty() && playerTurns.get(0).getTurnType().equals(TurnType.EXTRA)){
             return gameState.getBiddingTrail().getExtraTurnCell(clientSessionContext.getTotem());
         }
 

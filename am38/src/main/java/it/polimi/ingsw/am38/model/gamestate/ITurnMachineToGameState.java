@@ -84,4 +84,6 @@ public interface ITurnMachineToGameState {
      * @param totem the totem of the reconnected player
      */
     void notifyReconnection(Totem totem);
+
+    void notifyNewOrder();
 }

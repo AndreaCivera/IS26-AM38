@@ -185,8 +185,6 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         playerOrder.remove(0);
 
         view.updateSetPosition(new TotemDTO(totem), position);
-
-        prepareNextTurnIfNeeded();
     }
 
     @Override
@@ -219,51 +217,12 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         List<Building> safeBuild = (buildings == null) ? new ArrayList<>() : buildings;
 
         if (isExtraTurn(totem)) {
-            if (!isValidExtraChoice(safeChars, safeBuild)) {
-                throw new GameException(
-                        "Invalid extra card choice",
-                        ErrorType.NO_ACTION_ALLOWED,
-                        totem
-                );
-            }
-
             playerTurnEnabler.applyExtraCardTurn(safeChars, safeBuild, totem);
         } else {
             playerTurnEnabler.applyPlayerTurn(safeChars, safeBuild, totem);
         }
         sendDTOUpdate(totem, safeChars, safeBuild);
         playerOrder.remove(0);
-    }
-
-    private void prepareNextTurnIfNeeded() {
-        if (!playerOrder.isEmpty()) return;
-
-        playerOrder = biddingTrail.getTotemsOrder()
-                .stream()
-                .map(t -> new PlayerTurn(t, TurnType.REGULAR))
-                .collect(Collectors.toCollection(LinkedList::new));
-
-        if(extraCardPlayer != null) {
-            playerOrder.add(new PlayerTurn(extraCardPlayer, TurnType.EXTRA));
-        }
-
-        if (playerOrder.isEmpty()) {
-            throw new GameException(
-                    "No players in bidding trail",
-                    ErrorType.NO_ACTION_ALLOWED,
-                    null
-            );
-        }
-
-        for (PlayerHand p : players) {
-            if (Boolean.TRUE.equals(
-                    p.getModifierTable().get(ModifierKey.EXTRACARD))) {
-                extraCardPlayer = p.getTotem();
-                return;
-            }
-        }
-
-        view.updateNewPlayerOrder(DTOMapper.getDTO(playerOrder));
     }
 
     private void validateTurn(Totem totem) {
@@ -287,10 +246,6 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
     private boolean isExtraTurn(Totem totem) {
         return playerOrder.getFirst().getTurnType() == TurnType.EXTRA && totem.equals(playerOrder.getFirst().getTotem());
-    }
-
-    private boolean isValidExtraChoice(List<Characters> c, List<Building> b) {
-        return c.size() + b.size() == 1;
     }
 
     private void sendDTOUpdate(Totem t,
@@ -357,7 +312,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
         GameStateEndRoundDTO gameStateEndRoundDTO = DTOMapper.getEndRoundDTO(this);
         view.updateRoundEnded(gameStateEndRoundDTO,
-                nextRoundEnabler.getCurrentRound());
+        nextRoundEnabler.getCurrentRound());
     }
 
     /**
@@ -369,6 +324,10 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     @Override
     public void notifyDisconnectedPlayer(Totem totem, GamePhase gamePhase) {
         playerOrder.removeIf(pt -> pt.getTotem().equals(totem));
+        if(totem.equals(extraCardPlayer)){
+            extraCardPlayer = null;
+        }
+
         biddingTrail.playerDisconnected(totem);
         view.updateNewPlayerOrder(DTOMapper.getDTO(playerOrder));
         view.updatePlayerDisconnected(new TotemDTO(totem), gamePhase);
@@ -382,6 +341,12 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     @Override
     public void notifyReconnection(Totem totem) {
         playerReconnected.add(totem);
+
+        PlayerHand playerHand = players.stream().filter(x -> x.getTotem().equals(totem)).findFirst().orElse(null);
+
+        if(playerHand.getModifierTable().get(ModifierKey.EXTRACARD).equals(true)){
+            extraCardPlayer = totem;
+        }
         view.activateReconnectedPlayer(totem, DTOMapper.getDTO(this));
     }
 
@@ -475,7 +440,31 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
     @Override
     public void setExtraCardPlayer(Totem extraCardPlayer) {
-        if(extraCardPlayer.equals(this.extraCardPlayer)) return;
+        if(this.extraCardPlayer != null) return;
         this.extraCardPlayer = extraCardPlayer;
+    }
+
+    @Override
+    public void notifyNewOrder(){
+        if (!playerOrder.isEmpty()) return;
+
+        playerOrder = biddingTrail.getTotemsOrder()
+                .stream()
+                .map(t -> new PlayerTurn(t, TurnType.REGULAR))
+                .collect(Collectors.toCollection(LinkedList::new));
+
+        if (playerOrder.isEmpty()) {
+            throw new GameException(
+                    "No players in bidding trail",
+                    ErrorType.NO_ACTION_ALLOWED,
+                    null
+            );
+        }
+
+        if(extraCardPlayer != null) {
+            playerOrder.add(new PlayerTurn(extraCardPlayer, TurnType.EXTRA));
+        }
+
+        view.updateNewPlayerOrder(DTOMapper.getDTO(playerOrder));
     }
 }

@@ -541,4 +541,8 @@ public enum CardId {
         }
         return this.name().toUpperCase().contains(starvation.toUpperCase());
     }
+
+    public static boolean isExtraCard(CardId cardId) {
+        return cardId != null && cardId.name().contains("EXTRA_CARD");
+    }
 }

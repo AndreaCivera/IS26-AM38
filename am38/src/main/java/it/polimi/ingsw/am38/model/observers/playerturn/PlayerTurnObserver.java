@@ -134,6 +134,7 @@ public class PlayerTurnObserver {
 
         validateSelectedBuildings(selectedBuildings, player, totem);
         drawSelectedCards(action, selectedCharacters, selectedBuildings, player, totem);
+
         applyOrderPathReturn(player);
     }
 
@@ -154,6 +155,10 @@ public class PlayerTurnObserver {
 
         selectedCharacters = normalizeCharacters(selectedCharacters);
         selectedBuildings = normalizeBuildings(selectedBuildings);
+
+        if(selectedBuildings.isEmpty() && selectedCharacters.isEmpty()){
+            return;
+        }
 
         PlayerHand player = getPlayerHandOrThrow(totem);
 
@@ -326,7 +331,6 @@ public class PlayerTurnObserver {
                                    List<Building> selectedBuildings,
                                    PlayerHand player,
                                    Totem totem) {
-
         try {
             cardOnBoard.drawSetOfCard(action, selectedCharacters, selectedBuildings);
         } catch (NoValidActionException e) {
@@ -338,7 +342,13 @@ public class PlayerTurnObserver {
         }
 
         drawBuildings(selectedBuildings, player);
+
         applyBuildingsOnDrawEffects();
+
+        if(player.getModifierTable().get(ModifierKey.EXTRACARD).equals(true)) {
+            manager.setExtraCardPlayer(player.getTotem());
+        }
+
         drawCharacters(selectedCharacters, player);
     }
 
@@ -353,9 +363,6 @@ public class PlayerTurnObserver {
             building.onDraw(player, visitor);
         }
 
-        if(player.getModifierTable().get(ModifierKey.EXTRACARD)){
-            manager.setExtraCardPlayer(player.getTotem());
-        }
     }
 
     /**

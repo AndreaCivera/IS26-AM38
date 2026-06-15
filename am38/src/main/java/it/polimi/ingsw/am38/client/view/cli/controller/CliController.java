@@ -5,7 +5,6 @@ import it.polimi.ingsw.am38.client.network.reconnection.ConnectionToken;
 import it.polimi.ingsw.am38.client.network.reconnection.TokenLoader;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualPlayerHand;
-import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardPickInput;
 import it.polimi.ingsw.am38.client.view.cli.context.CliContext;
@@ -202,6 +201,7 @@ public class CliController {
             board                                     show board
             player <playerName>                       show a player's tribe
             position <cell>                           choose a BiddingTrail cell
+            pick                                      take nothing, if no cards are available
             pick <upper/lower> <n>                    pick a card
             scoring <numOfPlayers>                    show database leaderboard filtered by number of players
             quit                                      exit current game
@@ -240,7 +240,8 @@ public class CliController {
      * @param cmd the command containing the requested card picks
      */
     private void handlePickCard(PickCardCommand cmd) {
-        if (cliContext.getState() != CliState.CHOOSING_CARD) {
+        if (!(cliContext.getState() == CliState.CHOOSING_CARD
+                || cliContext.getState() == CliState.EXTRA_CARD_TURN)) {
             CLIConsole.error("You cannot pick a card");
             return;
         }
@@ -248,27 +249,31 @@ public class CliController {
         try {
             List<CardPickInput> picks = cmd.picks();
 
-            if (isExtraCardTurnForCurrentPlayer()) {
+            if (picks == null) {
+                picks = List.of();
+            }
+
+            if (cliContext.getState() == CliState.EXTRA_CARD_TURN) {
                 handleExtraCardPick(picks);
                 return;
             }
 
             boolean canPick = cardPickPermissionResolver.hasAnyValidPickAvailable();
 
-            if (canPick && (picks == null || picks.isEmpty())) {
-                CLIConsole.error("You must pick at least one valid card.");
-                return;
-            }
-
             if (!canPick) {
-                if (picks != null && !picks.isEmpty()) {
-                    CLIConsole.error("No valid cards available. You must pass.");
+                if (!picks.isEmpty()) {
+                    CLIConsole.error("No valid cards available. Use 'pick' without arguments to get nothing.");
                     return;
                 }
 
                 CLIConsole.println("No valid cards available. You get nothing.");
                 cliContext.setState(CliState.WAITING_SERVER);
                 connectionToServer.chooseCard(List.of(), List.of());
+                return;
+            }
+
+            if (picks.isEmpty()) {
+                CLIConsole.error("You must pick at least one valid card.");
                 return;
             }
 
@@ -295,20 +300,12 @@ public class CliController {
         }
     }
 
-    private boolean isExtraCardTurnForCurrentPlayer() {
-        Totem currentTotem = cliContext.getTotem();
-        VirtualTotem extraTurnPlayer = cliContext.getExtraTurnPlayer();
-
-        return currentTotem != null &&
-                extraTurnPlayer != null &&
-                extraTurnPlayer.compare(currentTotem);
-    }
 
     private void handleExtraCardPick(List<CardPickInput> picks) {
         boolean canPick = cardPickPermissionResolver.hasAnyValidExtraCardPickAvailable();
 
         if (canPick && (picks == null || picks.isEmpty())) {
-            CLIConsole.error("You must pick exactly one card during the extra card turn.");
+            connectionToServer.chooseCard(List.of(), List.of());
             return;
         }
 

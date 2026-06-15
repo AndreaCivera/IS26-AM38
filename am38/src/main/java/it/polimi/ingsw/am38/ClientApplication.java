@@ -15,7 +15,7 @@ import java.io.InputStreamReader;
 
 public class ClientApplication {
 
-    public static void main(String[] args) {
+    static void main(String[] args) {
         new ClientApplication().start(args);
     }
 
