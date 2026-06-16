@@ -126,8 +126,12 @@ public class BiddingCellObservable {
         return totemProperty.get();
     }
 
-    public void setTotem(TotemObservable value) {
-        totemProperty.set(value);
+    public void setTotem(TotemObservable totem) {
+        System.out.println("[BIDDING CELL] setTotem pos=" + getPosition()
+                + ", old=" + (this.totemProperty.get() == null ? "null" : this.totemProperty.get().getPlayerName())
+                + ", new=" + (totem == null ? "null" : totem.getPlayerName()));
+
+        this.totemProperty.set(totem);
     }
 
     public void updateFromModel(VirtualBiddingCell model) {

@@ -80,14 +80,6 @@ public class BoardGameController {
                 .map(t -> t != null ? t.getPlayerName() : "");
     }
 
-    public ObservableValue<String> scoreProperty() {
-        return guiContext.gameNameProperty();
-    }
-
-    public int getCurrentRound() {
-        return guiContext.roundNumberProperty().get();
-    }
-
     // =========================
     // LOGICA CODA
     // =========================
@@ -184,10 +176,17 @@ public class BoardGameController {
     // ACTIONS
     // =========================
     public void handleConfirm() {
-
         GuiState currentState = guiContext.getGuiState();
 
+        System.out.println("[CTRL] handleConfirm state=" + currentState + ", selectedPosition=" + selectedPosition.get());
+
         if (currentState == GuiState.CHOOSING_POSITION) {
+            if (selectedPosition.get() < 0) {
+                System.out.println("[CTRL] Nessuna posizione selezionata!");
+                return;
+            }
+
+            System.out.println("[CTRL] Invio server.setPosition(" + selectedPosition.get() + ")");
             server.setPosition(selectedPosition.get());
         }
 

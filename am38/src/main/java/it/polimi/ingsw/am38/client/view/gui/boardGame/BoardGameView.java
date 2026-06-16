@@ -603,11 +603,15 @@ public class BoardGameView implements GameView {
         s.getChildren().addAll(back, front, totemLayer);
 
         Runnable refreshTotem = () -> {
+            System.out.println("[VIEW] refreshTotem cell=" + cell.getPosition()
+                    + ", currentTotem=" + (cell.getTotem() == null ? "null" : cell.getTotem().getPlayerName()));
+
             totemLayer.getChildren().clear();
 
             TotemObservable currentTotem = cell.getTotem();
 
             if (currentTotem == null) {
+                System.out.println("[VIEW] cell " + cell.getPosition() + " senza totem");
                 return;
             }
 
@@ -615,6 +619,8 @@ public class BoardGameView implements GameView {
             totemView.setTranslateY(-30);
 
             totemLayer.getChildren().add(totemView);
+
+            System.out.println("[VIEW] Totem aggiunto graficamente alla cella " + cell.getPosition());
 
             Totem myTotem = myTotemSupplier.get();
 
