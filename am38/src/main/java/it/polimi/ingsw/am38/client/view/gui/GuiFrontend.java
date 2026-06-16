@@ -452,9 +452,14 @@ public class GuiFrontend implements ClientFrontend {
             return;
         }
 
+        boolean extraCardTurn = isExtraCardTurn(totem);
+
         VirtualPlayerHand updatedHand = findPlayerHand(gameState, totem);
         GuiState nextState = resolveStateForCardPhase(gameState);
-        Integer orderPathFood = getOrderPathFoodForNotification();
+
+        Integer orderPathFood = extraCardTurn
+                ? null
+                : getReturningOrderPathFood();
 
         runFx(() -> {
             showInfoAlert(
@@ -473,7 +478,29 @@ public class GuiFrontend implements ClientFrontend {
             updateCardsOnBoard();
 
             showOrderPathFoodNotification(totem, orderPathFood);
+
+            if (extraCardTurn) {
+                guiModelContext.setExtraTurnPlayer(null);
+            }
         });
+    }
+
+    private boolean isExtraCardTurn(VirtualTotem totem) {
+        VirtualTotem extraTurnPlayer = guiModelContext.getExtraTurnPlayer();
+
+        if (extraTurnPlayer == null || totem == null) {
+            return false;
+        }
+
+        if (extraTurnPlayer.getColorType() != null
+                && totem.getColorType() != null
+                && extraTurnPlayer.getColorType().equals(totem.getColorType())) {
+            return true;
+        }
+
+        return extraTurnPlayer.getPlayerName() != null
+                && totem.getPlayerName() != null
+                && extraTurnPlayer.getPlayerName().equalsIgnoreCase(totem.getPlayerName());
     }
 
     @Override
@@ -911,6 +938,10 @@ public class GuiFrontend implements ClientFrontend {
 
         int returningPosition = numberOfPlayers - remainingTotems - 1;
 
+        if (returningPosition < 0 || returningPosition >= numberOfPlayers) {
+            return null;
+        }
+
         return getOrderPathFoodByPosition(numberOfPlayers, returningPosition);
     }
 
@@ -940,38 +971,6 @@ public class GuiFrontend implements ClientFrontend {
             };
             default -> 0;
         };
-    }
-
-    private Integer getOrderPathFoodForNotification() {
-        if (hasAnyPlayerExtraTurnBuilding()) {
-            return null;
-        }
-
-        return getReturningOrderPathFood();
-    }
-
-    private boolean hasAnyPlayerExtraTurnBuilding() {
-        VirtualGameState gameState = guiModelContext.getVirtualGameState();
-
-        if (gameState == null || gameState.getPlayerHands() == null) {
-            return false;
-        }
-
-        return gameState.getPlayerHands()
-                .stream()
-                .filter(Objects::nonNull)
-                .filter(hand -> hand.getPlayerCard() != null)
-                .anyMatch(this::hasExtraTurnBuilding);
-    }
-
-    private boolean hasExtraTurnBuilding(VirtualPlayerHand hand) {
-        if (hand == null || hand.getPlayerCard() == null) {
-            return false;
-        }
-
-        return hand.getPlayerCard()
-                .stream()
-                .anyMatch(CardId.BUILDING_E3_EXTRA_CARD_ONDRAW_COST_9_PRESTIGE_3::equals);
     }
 
     private void showOrderPathFoodNotification(VirtualTotem totem, Integer food) {
