@@ -44,6 +44,8 @@ public class TokenLoader {
     }
 
     public static List<ConnectionToken> loadTokens(String fileName) {
+        purgeExpired(fileName);
+
         File file = new File(fileName);
 
         try {

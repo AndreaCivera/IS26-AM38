@@ -261,7 +261,7 @@ public class RmiClientHandler implements ClientToServer {
         lobby.onPlayerReconnected(totem, newConnection);
 
         synchronized (lock) {
-            this.callback = callback;   // IMPORTANTISSIMO
+            this.callback = callback;
             this.totem = totem;
             this.lobbyGame = lobby;
         }

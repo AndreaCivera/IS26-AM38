@@ -199,6 +199,7 @@ public class CliFrontend implements ClientFrontend {
     ) {
         cliContext.setState(CliState.WAITING_SERVER);
         outPrinter.onEndGame(scoringResults);
+        connectionToServer.showLeaderBoard(scoringResults.playerPointDTOS().size());
     }
 
     /**
@@ -446,7 +447,9 @@ public class CliFrontend implements ClientFrontend {
      */
     @Override
     public void onDatabaseScoring(List<GameResultEntry> scoringResults) {
-        cliContext.setState(CliState.MAIN_MENU);
+        if(!cliContext.getState().equals(CliState.WAITING_SERVER)){
+            cliContext.setState(CliState.MAIN_MENU);
+        }
         outPrinter.onDatabaseScoring(scoringResults);
     }
 
