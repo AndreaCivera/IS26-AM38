@@ -861,6 +861,8 @@ public class GuiFrontend implements ClientFrontend {
             }
         }
 
+        message.append("\n\n\n--- Clicca il pulsante per andare alla schermata dei punteggi ---");
+
         return message.toString();
     }
 

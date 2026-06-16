@@ -147,6 +147,8 @@ public class LobbyDetailsView implements GameView {
         }
         setBackgroundImage();
 
+        showOverlay("ciao", "ciao", 2);
+
     }
 
     public void showOverlay(String title, String message, long timestamp) {
@@ -172,6 +174,8 @@ public class LobbyDetailsView implements GameView {
             timeOverlay.getStyleClass().add("dialog-timestamp");
 
             Button okBtn = createImageButton("OK", loadPrimitiveFont());
+            okBtn.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
+
 
             okBtn.setOnAction(e -> {
                 overlay.setVisible(false);

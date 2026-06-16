@@ -73,6 +73,7 @@ public class BoardGameView implements GameView {
 
     private Runnable onConfirm;
     private Runnable onExitGame;
+    private Runnable goScoringBtn;
     private IntConsumer onPositionSelected;
     private BiConsumer<Integer, Integer> onSelectionLimitsDetected;
     private BiConsumer<CardId, CardRow> onBuildingCardSelected;
@@ -761,6 +762,8 @@ public class BoardGameView implements GameView {
             var cardNode = wrapCard(new CardView(c));
             cardNode.setOnMouseClicked(event -> event.consume());
 
+            cardNode.setDisable(true);
+
             upperRow.getChildren().add(cardNode);
         });
     }
@@ -834,12 +837,7 @@ public class BoardGameView implements GameView {
         row.getEvents().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
 
-            cardNode.disableProperty().bind(
-                    Bindings.createBooleanBinding(
-                            () -> guiStateProperty.getValue() != GuiState.CHOOSING_CARD,
-                            guiStateProperty
-                    )
-            );
+            cardNode.setDisable(true);
 
             cleanupActions.add(() -> cardNode.disableProperty().unbind());
 
@@ -871,6 +869,7 @@ public class BoardGameView implements GameView {
         String titolo = currentNotification.get(0);
         String messaggio = currentNotification.get(1);
         String timeStamp = "Timestamp: " + currentNotification.get(2);
+
 
         overlay.getChildren().clear();
         overlay.setStyle("-fx-background-color: rgba(12, 10, 10, 0.82);");
@@ -954,9 +953,19 @@ public class BoardGameView implements GameView {
             okBtn.setScaleY(1.0);
         });
 
-        okBtn.setOnAction(e -> {
-            displayNextNotification();
-        });
+        if( titolo.equals("Fine Partita") ){
+            okBtn.setText("Schermata punteggi");
+            okBtn.setOnAction(e -> {
+                goScoringBtn.run();
+            });
+        }
+        else{
+            okBtn.setOnAction(e -> {
+                displayNextNotification();
+            });
+        }
+
+
 
         dialogBox.getChildren().addAll(txtTitolo, txtMessaggio, txtTimestamp, okBtn);
         overlay.getChildren().add(dialogBox);
@@ -984,6 +993,10 @@ public class BoardGameView implements GameView {
 
         addHoverAnimation(wrapper);
         return wrapper;
+    }
+
+    public void setGoScoringBtn(Runnable goScoringBtn) {
+        this.goScoringBtn = goScoringBtn;
     }
 
     // ✅ UTILS

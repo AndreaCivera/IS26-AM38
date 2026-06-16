@@ -3,10 +3,7 @@ package it.polimi.ingsw.am38.client.view.gui.boardGame;
 import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
 import it.polimi.ingsw.am38.client.view.cli.CardRow;
-import it.polimi.ingsw.am38.client.view.gui.GuiContext;
-import it.polimi.ingsw.am38.client.view.gui.GuiNotificationContext;
-import it.polimi.ingsw.am38.client.view.gui.GuiRouter;
-import it.polimi.ingsw.am38.client.view.gui.GuiState;
+import it.polimi.ingsw.am38.client.view.gui.*;
 import it.polimi.ingsw.am38.client.view.gui.observableNotification.Notification;
 import it.polimi.ingsw.am38.client.view.gui.observablemodel.GameStateObservable;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
@@ -206,6 +203,10 @@ public class BoardGameController {
         server.disconnectFromPlay();
     }
 
+    public void handleGoScoring(){
+        router.navigateTo(Screen.SCOREBOARD);
+    }
+
     public boolean hasSelectedCell() {
         return selectedPosition != null;
     }
@@ -225,7 +226,6 @@ public class BoardGameController {
 
     private void bindView(BoardGameView view) {
 
-
         ObjectProperty<Notification> currentNotification = guiNotificationContext.getCurrentNotification();
 
         Subscription notification = currentNotification.subscribe(
@@ -239,6 +239,7 @@ public class BoardGameController {
         );
 
 
+        view.setGoScoringBtn(this::handleGoScoring);
         view.setOnConfirm(this::handleConfirm);
         view.setOnExitGame(this::handleExitGame);
 

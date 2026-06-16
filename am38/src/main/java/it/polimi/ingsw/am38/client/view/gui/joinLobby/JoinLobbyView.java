@@ -153,6 +153,7 @@ public class JoinLobbyView implements GameView {
 
         setBackgroundImage();
         root.getChildren().addAll(borderPane, this.overlay);
+
     }
 
 
@@ -247,7 +248,7 @@ public class JoinLobbyView implements GameView {
             timeOverlay.setFill(Color.valueOf("#888888")); // Grigio neutro per non distrarre dal messaggio principale
 
             // 4. Bottone OK per chiudere
-            Button okBtn = new Button("OK");
+            Button okBtn = createImageButton("OK", loadPrimitiveFont());
 
             // L'azione del bottone nasconde l'overlay e libera la visuale della root
             okBtn.setOnAction(e -> {
@@ -263,6 +264,9 @@ public class JoinLobbyView implements GameView {
             overlay.setVisible(true);
         });
     }
+
+
+
 
 
 
