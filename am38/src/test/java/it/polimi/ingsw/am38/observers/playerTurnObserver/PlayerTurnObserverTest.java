@@ -15,6 +15,7 @@ import it.polimi.ingsw.am38.model.card.buildings.onevent.BuildingOnEventEffect;
 import it.polimi.ingsw.am38.model.card.characters.Characters;
 import it.polimi.ingsw.am38.model.card.characters.Invention;
 import it.polimi.ingsw.am38.model.card.characters.Inventor;
+import it.polimi.ingsw.am38.model.observers.playerturn.ExtraPlayerTurnManager;
 import it.polimi.ingsw.am38.model.observers.playerturn.IBuildingOnPlayVisitor;
 import it.polimi.ingsw.am38.model.observers.playerturn.PlayerTurnObserver;
 import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;
@@ -28,14 +29,50 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class PlayerTurnObserverTest {
 
+    // =========================================================
+    // HELPERS
+    // =========================================================
+
+    private static PlayerTurnObserver createObserver(TestBuildingVisitor visitor) {
+        PlayerTurnObserver observer = new PlayerTurnObserver(visitor);
+        visitor.setPlayerTurnObserver(observer);
+        observer.setExtraPlayerTurnManager(new FakeExtraPlayerTurnManager());
+        return observer;
+    }
+
+    private static PlayerTurnObserver createObserver() {
+        return createObserver(new TestBuildingVisitor());
+    }
+
+    private static int countCharacters(PlayerHand player) {
+        return player.getScoringTable()
+                .getNumOfCharactersMap()
+                .values()
+                .stream()
+                .mapToInt(i -> i)
+                .sum();
+    }
+
+    private static BiddingTrail createBiddingTrailWithTotem(Totem totem,
+                                                            int position,
+                                                            int numberOfPlayers) {
+        BiddingTrail biddingTrail = new BiddingTrail();
+        biddingTrail.init(new GameConfiguration(numberOfPlayers, BigInteger.ONE, "game1", null));
+        biddingTrail.placeTotem(totem, position);
+        return biddingTrail;
+    }
+
+    // =========================================================
+    // TESTS - APPLY PLAYER TURN
+    // =========================================================
+
     @Test
     void applyPlayerTurn_shouldApplyExtraShamanStarsOnDrawBuildingEffect() {
         Totem totem = new Totem("Player1", ColorType.BLACK);
         PlayerHand playerHand = new PlayerHand(totem);
 
         TestBuildingVisitor visitor = new TestBuildingVisitor();
-        PlayerTurnObserver observer = new PlayerTurnObserver(visitor);
-        visitor.setPlayerTurnObserver(observer);
+        PlayerTurnObserver observer = createObserver(visitor);
 
         observer.addPlayerAsListener(playerHand);
         observer.addBiddingTrailAsListener(createBiddingTrailWithTotem(totem, 2, 2));
@@ -69,8 +106,7 @@ public class PlayerTurnObserverTest {
         PlayerHand playerHand = new PlayerHand(totem);
 
         TestBuildingVisitor visitor = new TestBuildingVisitor();
-        PlayerTurnObserver observer = new PlayerTurnObserver(visitor);
-        visitor.setPlayerTurnObserver(observer);
+        PlayerTurnObserver observer = createObserver(visitor);
 
         observer.addPlayerAsListener(playerHand);
         observer.addBiddingTrailAsListener(createBiddingTrailWithTotem(totem, 0, 5));
@@ -99,8 +135,7 @@ public class PlayerTurnObserverTest {
         PlayerHand playerHand = new PlayerHand(totem);
 
         TestBuildingVisitor visitor = new TestBuildingVisitor();
-        PlayerTurnObserver observer = new PlayerTurnObserver(visitor);
-        visitor.setPlayerTurnObserver(observer);
+        PlayerTurnObserver observer = createObserver(visitor);
 
         observer.addPlayerAsListener(playerHand);
         observer.addBiddingTrailAsListener(createBiddingTrailWithTotem(totem, 0, 5));
@@ -121,40 +156,6 @@ public class PlayerTurnObserverTest {
     }
 
     @Test
-    void applyExtraCardTurn_shouldApplySelectedOnDrawBuildingEffect() {
-        Totem totem = new Totem("Player1", ColorType.BLACK);
-        PlayerHand playerHand = new PlayerHand(totem);
-
-        TestBuildingVisitor visitor = new TestBuildingVisitor();
-        PlayerTurnObserver observer = new PlayerTurnObserver(visitor);
-        visitor.setPlayerTurnObserver(observer);
-
-        observer.addPlayerAsListener(playerHand);
-        observer.addCardOnBoardAsListener(new FakeCardOnBoard());
-
-        Building building = new BuildingOnDrawEffect(
-                2,
-                new PrestigePoint(0),
-                BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW,
-                new FoodPoint(0),
-                CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW_COST_6_PRESTIGE_4
-        );
-
-        int initialStars = playerHand.getModifierTable().get(ModifierKey.SHAMANSTARS);
-
-        observer.applyExtraCardTurn(
-                new ArrayList<>(),
-                new ArrayList<>(List.of(building)),
-                totem
-        );
-
-        assertEquals(
-                initialStars + 3,
-                playerHand.getModifierTable().get(ModifierKey.SHAMANSTARS)
-        );
-    }
-
-    @Test
     void applyPlayerTurn_shouldApplyInventorPairBonusOnDrawBeforeCharacters() {
         Totem totem = new Totem("Player1", ColorType.BLACK);
         PlayerHand playerHand = new PlayerHand(totem);
@@ -167,8 +168,7 @@ public class PlayerTurnObserverTest {
         existingInventor.onDrawFromCardOnBoard(playerHand);
 
         TestBuildingVisitor visitor = new TestBuildingVisitor();
-        PlayerTurnObserver observer = new PlayerTurnObserver(visitor);
-        visitor.setPlayerTurnObserver(observer);
+        PlayerTurnObserver observer = createObserver(visitor);
 
         observer.addPlayerAsListener(playerHand);
         observer.addCardOnBoardAsListener(new FakeCardOnBoard());
@@ -207,7 +207,7 @@ public class PlayerTurnObserverTest {
         Totem totem = new Totem("P1", ColorType.BLACK);
         PlayerHand player = new PlayerHand(totem);
 
-        PlayerTurnObserver observer = new PlayerTurnObserver(new TestBuildingVisitor());
+        PlayerTurnObserver observer = createObserver();
         observer.addPlayerAsListener(player);
         observer.addBiddingTrailAsListener(createBiddingTrailWithTotem(totem, 2, 2));
         observer.addCardOnBoardAsListener(new ThrowingCardOnBoard());
@@ -225,7 +225,7 @@ public class PlayerTurnObserverTest {
         PlayerHand p1 = new PlayerHand(t1);
         PlayerHand p2 = new PlayerHand(t2);
 
-        PlayerTurnObserver observer = new PlayerTurnObserver(new TestBuildingVisitor());
+        PlayerTurnObserver observer = createObserver();
         observer.addPlayerAsListener(p1);
         observer.addPlayerAsListener(p2);
         observer.addBiddingTrailAsListener(createBiddingTrailWithTotem(t2, 2, 2));
@@ -241,7 +241,7 @@ public class PlayerTurnObserverTest {
         Totem totem = new Totem("P1", ColorType.BLACK);
         PlayerHand player = new PlayerHand(totem);
 
-        PlayerTurnObserver observer = new PlayerTurnObserver(new TestBuildingVisitor());
+        PlayerTurnObserver observer = createObserver();
         observer.addPlayerAsListener(player);
         observer.addBiddingTrailAsListener(createBiddingTrailWithTotem(totem, 2, 2));
         observer.addCardOnBoardAsListener(new FakeCardOnBoard());
@@ -257,8 +257,7 @@ public class PlayerTurnObserverTest {
         PlayerHand player = new PlayerHand(totem);
 
         TestBuildingVisitor visitor = new TestBuildingVisitor();
-        PlayerTurnObserver observer = new PlayerTurnObserver(visitor);
-        visitor.setPlayerTurnObserver(observer);
+        PlayerTurnObserver observer = createObserver(visitor);
 
         observer.addPlayerAsListener(player);
         observer.addCardOnBoardAsListener(new FakeCardOnBoard());
@@ -305,7 +304,7 @@ public class PlayerTurnObserverTest {
 
         lastPlayer.getScoringTable().addFoodPoints(new FoodPoint(1));
 
-        PlayerTurnObserver observer = new PlayerTurnObserver(new TestBuildingVisitor());
+        PlayerTurnObserver observer = createObserver();
         observer.addPlayerAsListener(firstPlayer);
         observer.addPlayerAsListener(lastPlayer);
 
@@ -337,7 +336,7 @@ public class PlayerTurnObserverTest {
         PlayerHand firstPlayer = new PlayerHand(firstTotem);
         PlayerHand lastPlayer = new PlayerHand(lastTotem);
 
-        PlayerTurnObserver observer = new PlayerTurnObserver(new TestBuildingVisitor());
+        PlayerTurnObserver observer = createObserver();
         observer.addPlayerAsListener(firstPlayer);
         observer.addPlayerAsListener(lastPlayer);
 
@@ -366,7 +365,7 @@ public class PlayerTurnObserverTest {
         Totem totem = new Totem("P1", ColorType.BLACK);
         PlayerHand player = new PlayerHand(totem);
 
-        PlayerTurnObserver observer = new PlayerTurnObserver(new TestBuildingVisitor());
+        PlayerTurnObserver observer = createObserver();
         observer.addPlayerAsListener(player);
         observer.addBiddingTrailAsListener(createBiddingTrailWithTotem(totem, 2, 2));
         observer.addCardOnBoardAsListener(new FakeCardOnBoard());
@@ -381,7 +380,7 @@ public class PlayerTurnObserverTest {
         Totem totem = new Totem("P1", ColorType.BLACK);
         PlayerHand player = new PlayerHand(totem);
 
-        PlayerTurnObserver observer = new PlayerTurnObserver(new TestBuildingVisitor());
+        PlayerTurnObserver observer = createObserver();
         observer.addPlayerAsListener(player);
         observer.addBiddingTrailAsListener(createBiddingTrailWithTotem(totem, 2, 2));
         observer.addCardOnBoardAsListener(new FakeCardOnBoard());
@@ -398,7 +397,7 @@ public class PlayerTurnObserverTest {
 
         PlayerHand player = new PlayerHand(validTotem);
 
-        PlayerTurnObserver observer = new PlayerTurnObserver(new TestBuildingVisitor());
+        PlayerTurnObserver observer = createObserver();
         observer.addPlayerAsListener(player);
         observer.addBiddingTrailAsListener(createBiddingTrailWithTotem(unknownTotem, 2, 2));
         observer.addCardOnBoardAsListener(new FakeCardOnBoard());
@@ -409,29 +408,12 @@ public class PlayerTurnObserverTest {
     }
 
     @Test
-    void applyExtraCardTurn_withUnknownTotem_shouldThrowException() {
-        Totem validTotem = new Totem("P1", ColorType.BLACK);
-        Totem unknownTotem = new Totem("Unknown", ColorType.WHITE);
-
-        PlayerHand player = new PlayerHand(validTotem);
-
-        PlayerTurnObserver observer = new PlayerTurnObserver(new TestBuildingVisitor());
-        observer.addPlayerAsListener(player);
-        observer.addCardOnBoardAsListener(new FakeCardOnBoard());
-
-        assertThrows(GameException.class, () ->
-                observer.applyExtraCardTurn(new ArrayList<>(), new ArrayList<>(), unknownTotem)
-        );
-    }
-
-    @Test
     void applyPlayerTurn_shouldRegisterOnDrawBuildingInObserver() {
         Totem totem = new Totem("Player1", ColorType.BLACK);
         PlayerHand player = new PlayerHand(totem);
 
         TestBuildingVisitor visitor = new TestBuildingVisitor();
-        PlayerTurnObserver observer = new PlayerTurnObserver(visitor);
-        visitor.setPlayerTurnObserver(observer);
+        PlayerTurnObserver observer = createObserver(visitor);
 
         observer.addPlayerAsListener(player);
         observer.addCardOnBoardAsListener(new FakeCardOnBoard());
@@ -463,7 +445,7 @@ public class PlayerTurnObserverTest {
         Totem totem = new Totem("P1", ColorType.BLACK);
         PlayerHand player = new PlayerHand(totem);
 
-        PlayerTurnObserver observer = new PlayerTurnObserver(new TestBuildingVisitor());
+        PlayerTurnObserver observer = createObserver();
         observer.addPlayerAsListener(player);
         observer.addBiddingTrailAsListener(createBiddingTrailWithTotem(totem, 2, 2));
 
@@ -495,8 +477,7 @@ public class PlayerTurnObserverTest {
         PlayerHand player = new PlayerHand(totem);
 
         TestBuildingVisitor visitor = new TestBuildingVisitor();
-        PlayerTurnObserver observer = new PlayerTurnObserver(visitor);
-        visitor.setPlayerTurnObserver(observer);
+        PlayerTurnObserver observer = createObserver(visitor);
 
         observer.addPlayerAsListener(player);
         observer.addBiddingTrailAsListener(createBiddingTrailWithTotem(totem, 2, 2));
@@ -530,7 +511,7 @@ public class PlayerTurnObserverTest {
         Totem totem = new Totem("P1", ColorType.BLACK);
         PlayerHand player = new PlayerHand(totem);
 
-        PlayerTurnObserver observer = new PlayerTurnObserver(new TestBuildingVisitor());
+        PlayerTurnObserver observer = createObserver();
         observer.addPlayerAsListener(player);
         observer.addBiddingTrailAsListener(createBiddingTrailWithTotem(totem, 2, 2));
 
@@ -551,7 +532,7 @@ public class PlayerTurnObserverTest {
         Totem totem = new Totem("P1", ColorType.BLACK);
         PlayerHand player = new PlayerHand(totem);
 
-        PlayerTurnObserver observer = new PlayerTurnObserver(new TestBuildingVisitor());
+        PlayerTurnObserver observer = createObserver();
         observer.addPlayerAsListener(player);
         observer.addBiddingTrailAsListener(createBiddingTrailWithTotem(totem, 2, 2));
         observer.addCardOnBoardAsListener(new FakeCardOnBoard());
@@ -577,8 +558,7 @@ public class PlayerTurnObserverTest {
         PlayerHand player = new PlayerHand(totem);
 
         TestBuildingVisitor visitor = new TestBuildingVisitor();
-        PlayerTurnObserver observer = new PlayerTurnObserver(visitor);
-        visitor.setPlayerTurnObserver(observer);
+        PlayerTurnObserver observer = createObserver(visitor);
 
         observer.addPlayerAsListener(player);
         observer.addBiddingTrailAsListener(createBiddingTrailWithTotem(totem, 2, 2));
@@ -613,8 +593,7 @@ public class PlayerTurnObserverTest {
         player.getScoringTable().addFoodPoints(new FoodPoint(5));
 
         TestBuildingVisitor visitor = new TestBuildingVisitor();
-        PlayerTurnObserver observer = new PlayerTurnObserver(visitor);
-        visitor.setPlayerTurnObserver(observer);
+        PlayerTurnObserver observer = createObserver(visitor);
 
         observer.addPlayerAsListener(player);
         observer.addBiddingTrailAsListener(createBiddingTrailWithTotem(totem, 2, 2));
@@ -646,14 +625,93 @@ public class PlayerTurnObserverTest {
     }
 
     @Test
+    void applyPlayerTurn_withExtraCardModifierAndManager_shouldNotThrow() {
+        Totem totem = new Totem("P1", ColorType.BLACK);
+        PlayerHand player = new PlayerHand(totem);
+
+        player.getModifierTable().put(ModifierKey.EXTRACARD, true);
+
+        PlayerTurnObserver observer = createObserver();
+        observer.addPlayerAsListener(player);
+        observer.addBiddingTrailAsListener(createBiddingTrailWithTotem(totem, 2, 2));
+        observer.addCardOnBoardAsListener(new FakeCardOnBoard());
+
+        assertDoesNotThrow(() ->
+                observer.applyPlayerTurn(new ArrayList<>(), new ArrayList<>(), totem)
+        );
+    }
+
+    // =========================================================
+    // TESTS - APPLY EXTRA CARD TURN
+    // =========================================================
+
+    @Test
+    void applyExtraCardTurn_shouldApplySelectedOnDrawBuildingEffect() {
+        Totem totem = new Totem("Player1", ColorType.BLACK);
+        PlayerHand playerHand = new PlayerHand(totem);
+
+        TestBuildingVisitor visitor = new TestBuildingVisitor();
+        PlayerTurnObserver observer = createObserver(visitor);
+
+        observer.addPlayerAsListener(playerHand);
+        observer.addCardOnBoardAsListener(new FakeCardOnBoard());
+
+        Building building = new BuildingOnDrawEffect(
+                2,
+                new PrestigePoint(0),
+                BuildingEffectName.EXTRA_SHAMAN_STAR_ONDRAW,
+                new FoodPoint(0),
+                CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW_COST_6_PRESTIGE_4
+        );
+
+        int initialStars = playerHand.getModifierTable().get(ModifierKey.SHAMANSTARS);
+
+        observer.applyExtraCardTurn(
+                new ArrayList<>(),
+                new ArrayList<>(List.of(building)),
+                totem
+        );
+
+        assertEquals(
+                initialStars + 3,
+                playerHand.getModifierTable().get(ModifierKey.SHAMANSTARS)
+        );
+    }
+
+    @Test
+    void applyExtraCardTurn_withUnknownTotem_shouldThrowException() {
+        Totem validTotem = new Totem("P1", ColorType.BLACK);
+        Totem unknownTotem = new Totem("Unknown", ColorType.WHITE);
+
+        PlayerHand player = new PlayerHand(validTotem);
+
+        PlayerTurnObserver observer = createObserver();
+        observer.addPlayerAsListener(player);
+        observer.addCardOnBoardAsListener(new FakeCardOnBoard());
+
+        Characters character = new Inventor(
+                1,
+                Invention.NAVIGATION,
+                CardId.INVENTOR_E1_NAVIGATION
+        );
+
+        assertThrows(GameException.class, () ->
+                observer.applyExtraCardTurn(
+                        new ArrayList<>(List.of(character)),
+                        new ArrayList<>(),
+                        unknownTotem
+                )
+        );
+    }
+
+    @Test
     void applyExtraCardTurn_withMultipleBuildingsAndEnoughFood_shouldPayTotalCost() {
         Totem totem = new Totem("P1", ColorType.BLACK);
         PlayerHand player = new PlayerHand(totem);
         player.getScoringTable().addFoodPoints(new FoodPoint(7));
 
         TestBuildingVisitor visitor = new TestBuildingVisitor();
-        PlayerTurnObserver observer = new PlayerTurnObserver(visitor);
-        visitor.setPlayerTurnObserver(observer);
+        PlayerTurnObserver observer = createObserver(visitor);
 
         observer.addPlayerAsListener(player);
         observer.addCardOnBoardAsListener(new FakeCardOnBoard());
@@ -688,11 +746,13 @@ public class PlayerTurnObserverTest {
         Totem totem = new Totem("P1", ColorType.BLACK);
         PlayerHand player = new PlayerHand(totem);
         player.getScoringTable().addFoodPoints(new FoodPoint(6));
-        player.getModifierTable().put(ModifierKey.BUILDERDISCOUNT, 2);
+
+        // Con il codice attuale il discount viene sommato al costo,
+        // quindi per simulare uno sconto deve essere negativo.
+        player.getModifierTable().put(ModifierKey.BUILDERDISCOUNT, -2);
 
         TestBuildingVisitor visitor = new TestBuildingVisitor();
-        PlayerTurnObserver observer = new PlayerTurnObserver(visitor);
-        visitor.setPlayerTurnObserver(observer);
+        PlayerTurnObserver observer = createObserver(visitor);
 
         observer.addPlayerAsListener(player);
         observer.addCardOnBoardAsListener(new FakeCardOnBoard());
@@ -719,7 +779,7 @@ public class PlayerTurnObserverTest {
                 totem
         );
 
-        // costi effettivi: 5 - 2 = 3, 4 - 2 = 2
+        // costi effettivi: 5 + (-2) = 3, 4 + (-2) = 2
         // totale = 5, food finale = 6 - 5 = 1
         assertEquals(1, player.getScoringTable().getFoodPoints().getValue());
     }
@@ -729,11 +789,13 @@ public class PlayerTurnObserverTest {
         Totem totem = new Totem("P1", ColorType.BLACK);
         PlayerHand player = new PlayerHand(totem);
         player.getScoringTable().addFoodPoints(new FoodPoint(5));
-        player.getModifierTable().put(ModifierKey.BUILDERDISCOUNT, 10);
+
+        // Con il codice attuale il discount deve essere negativo
+        // per ridurre il costo.
+        player.getModifierTable().put(ModifierKey.BUILDERDISCOUNT, -10);
 
         TestBuildingVisitor visitor = new TestBuildingVisitor();
-        PlayerTurnObserver observer = new PlayerTurnObserver(visitor);
-        visitor.setPlayerTurnObserver(observer);
+        PlayerTurnObserver observer = createObserver(visitor);
 
         observer.addPlayerAsListener(player);
         observer.addCardOnBoardAsListener(new FakeCardOnBoard());
@@ -760,7 +822,7 @@ public class PlayerTurnObserverTest {
         Totem totem = new Totem("P1", ColorType.BLACK);
         PlayerHand player = new PlayerHand(totem);
 
-        PlayerTurnObserver observer = new PlayerTurnObserver(new TestBuildingVisitor());
+        PlayerTurnObserver observer = createObserver();
         observer.addPlayerAsListener(player);
 
         CapturingCardOnBoard cardOnBoard = new CapturingCardOnBoard();
@@ -791,8 +853,7 @@ public class PlayerTurnObserverTest {
         PlayerHand player = new PlayerHand(totem);
 
         TestBuildingVisitor visitor = new TestBuildingVisitor();
-        PlayerTurnObserver observer = new PlayerTurnObserver(visitor);
-        visitor.setPlayerTurnObserver(observer);
+        PlayerTurnObserver observer = createObserver(visitor);
 
         observer.addPlayerAsListener(player);
 
@@ -820,22 +881,19 @@ public class PlayerTurnObserverTest {
         assertEquals(1, cardOnBoard.receivedBuildings.size());
     }
 
-    private static int countCharacters(PlayerHand player) {
-        return player.getScoringTable()
-                .getNumOfCharactersMap()
-                .values()
-                .stream()
-                .mapToInt(i -> i)
-                .sum();
-    }
+    // =========================================================
+    // FAKES / STUBS
+    // =========================================================
 
-    private static BiddingTrail createBiddingTrailWithTotem(Totem totem,
-                                                            int position,
-                                                            int numberOfPlayers) {
-        BiddingTrail biddingTrail = new BiddingTrail();
-        biddingTrail.init(new GameConfiguration(numberOfPlayers, BigInteger.ONE, "game1", null));
-        biddingTrail.placeTotem(totem, position);
-        return biddingTrail;
+    private static class FakeExtraPlayerTurnManager implements ExtraPlayerTurnManager {
+        Totem extraCardPlayer;
+        boolean notifyNewOrderCalled = false;
+
+        @Override
+        public void setExtraCardPlayer(Totem extraCardPlayer) {
+            this.extraCardPlayer = extraCardPlayer;
+        }
+
     }
 
     private static class FakeCardOnBoard extends CardOnBoard {

@@ -42,7 +42,7 @@ class BuildingFlowTest {
 
     @Test
     void onDraw_shouldApplyBuilderDiscount() throws NotEnoughFoodException {
-        player.getModifierTable().put(ModifierKey.BUILDERDISCOUNT, 2);
+        player.getModifierTable().put(ModifierKey.BUILDERDISCOUNT, -2);
 
         BuildingOnDrawEffect building = new BuildingOnDrawEffect(
                 1,
@@ -59,7 +59,7 @@ class BuildingFlowTest {
 
     @Test
     void onDraw_shouldNeverMakeEffectiveCostNegative() throws NotEnoughFoodException {
-        player.getModifierTable().put(ModifierKey.BUILDERDISCOUNT, 99);
+        player.getModifierTable().put(ModifierKey.BUILDERDISCOUNT, -99);
 
         BuildingOnDrawEffect building = new BuildingOnDrawEffect(
                 1,

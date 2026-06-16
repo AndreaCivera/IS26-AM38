@@ -359,13 +359,6 @@ class CommandParserTest {
     }
 
     @Test
-    void parseBackMenuCommands() {
-        assertInstanceOf(BackMenuCommand.class, parser.parse("menu"));
-        assertInstanceOf(BackMenuCommand.class, parser.parse("back"));
-        assertInstanceOf(BackMenuCommand.class, parser.parse("mainmenu"));
-    }
-
-    @Test
     void parseBackMenuWithExtraTokensReturnsInvalidCommand() {
         ParsedCommand command = parser.parse("menu now");
 

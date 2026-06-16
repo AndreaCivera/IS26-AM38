@@ -502,12 +502,12 @@ public final class CardCatalog {
                         new FoodPoint(7),
                         CardId.BUILDING_E3_SHAMAN_ENDGAME_COST_7_PRESTIGE_4));
 
-        CARDS.put(CardId.BUILDING_E3_EXTRA_CARD_ONDRAW_COST_0_PRESTIGE_3,
-                new BuildingOnDrawEffect(1,
+        CARDS.put(CardId.BUILDING_E3_EXTRA_CARD_ONDRAW_COST_9_PRESTIGE_3,
+                new BuildingOnDrawEffect(3,
                         new PrestigePoint(3),
                         BuildingEffectName.EXTRA_CARD_BONUS_ONDRAW,
-                        new FoodPoint(0),
-                        CardId.BUILDING_E3_EXTRA_CARD_ONDRAW_COST_0_PRESTIGE_3));
+                        new FoodPoint(9),
+                        CardId.BUILDING_E3_EXTRA_CARD_ONDRAW_COST_9_PRESTIGE_3));
     }
 
     private CardCatalog() {}

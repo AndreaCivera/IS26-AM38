@@ -476,7 +476,7 @@ public class GuiFrontend implements ClientFrontend {
 
         return hand.getPlayerCard()
                 .stream()
-                .anyMatch(CardId.BUILDING_E3_EXTRA_CARD_ONDRAW_COST_0_PRESTIGE_3::equals
+                .anyMatch(CardId.BUILDING_E3_EXTRA_CARD_ONDRAW_COST_9_PRESTIGE_3::equals
                 );
     }
 

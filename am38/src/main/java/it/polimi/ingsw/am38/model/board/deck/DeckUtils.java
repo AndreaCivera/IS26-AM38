@@ -293,16 +293,13 @@ public class DeckUtils {
     public static List<Card> createFirstBuildingEraDeck(Integer players) {
         List<Card> deck = new LinkedList<>();
 
-        /*
+
         deck.add(CardCatalog.get(CardId.BUILDING_E1_IMMUNITY_SHAMANIC_ONDRAW_COST_5_PRESTIGE_2));
         deck.add(CardCatalog.get(CardId.BUILDING_E1_EXTRA_FOOD_ONDRAW_COST_3_PRESTIGE_3));
         deck.add(CardCatalog.get(CardId.BUILDING_E1_CHARACTER_SET_ONDRAW_COST_4_PRESTIGE_3));
         deck.add(CardCatalog.get(CardId.BUILDING_E1_COUPLE_INVENTORS_ONDRAW_COST_3_PRESTIGE_4));
         deck.add(CardCatalog.get(CardId.BUILDING_E1_ARTIST_COUNTER_STARVATION_COST_5_PRESTIGE_3));
         deck.add(CardCatalog.get(CardId.BUILDING_E1_PICKER_COUNTER_STARVATION_COST_4_PRESTIGE_4));
-        */
-
-        deck.add(CardCatalog.get(CardId.BUILDING_E3_EXTRA_CARD_ONDRAW_COST_0_PRESTIGE_3));
 
         Collections.shuffle(deck);
         return deck.subList(0, players == 2 ? 1 : 2);
@@ -358,7 +355,7 @@ public class DeckUtils {
         deck.add(CardCatalog.get(CardId.BUILDING_E3_HUNTER_ENDGAME_COST_8_PRESTIGE_8));
         deck.add(CardCatalog.get(CardId.BUILDING_E3_BUILDER_ENDGAME_COST_6_PRESTIGE_3));
         deck.add(CardCatalog.get(CardId.BUILDING_E3_SHAMAN_ENDGAME_COST_7_PRESTIGE_4));
-        //deck.add(CardCatalog.get(CardId.BUILDING_E3_EXTRA_CARD_ONDRAW_COST_0_PRESTIGE_3));
+        deck.add(CardCatalog.get(CardId.BUILDING_E3_EXTRA_CARD_ONDRAW_COST_9_PRESTIGE_3));
 
 
         Collections.shuffle(deck);

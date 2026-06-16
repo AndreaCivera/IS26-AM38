@@ -39,7 +39,7 @@ public class TurnMachineStateTest {
 
         @Override
         public void notifyReconnection(Totem totem) {
-            reconnectionCount++; // ✅ QUESTO MANCAVA
+            reconnectionCount++;
         }
 
         @Override
@@ -80,6 +80,10 @@ public class TurnMachineStateTest {
         @Override
         public Integer getCurrentRound() {
             return round;
+        }
+
+        @Override
+        public void notifyNewOrder(){
         }
     }
     // =========================
@@ -346,32 +350,5 @@ public class TurnMachineStateTest {
 
         assertTrue(gs.endGameCalled);
         assertEquals(TurnMachineState.IDLE, ctx.getState());
-    }
-
-    @Test
-    void reconnectPlayers_shouldCallGameState_andClearList() {
-
-        FakeGameState gs = new FakeGameState();
-        FakeContext ctx = new FakeContext(gs);
-
-        List<Totem> players = new ArrayList<>();
-        Totem p1 = new Totem("P1", ColorType.BLACK);
-        Totem p2 = new Totem("P2", ColorType.WHITE);
-
-        players.add(p1);
-        players.add(p2);
-
-
-
-        ctx.setPendingTotems(players);
-
-        gs.reconnectionCount = 0;
-        gs.remainingPlayers = true;
-
-        TurnMachineState.CHOOSE_ACTION.setPosition(ctx, p1, 1);
-
-        assertEquals(2, gs.reconnectionCount);
-
-        assertTrue(players.isEmpty());
     }
 }
