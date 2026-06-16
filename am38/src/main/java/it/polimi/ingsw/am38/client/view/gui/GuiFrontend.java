@@ -103,10 +103,6 @@ public class GuiFrontend implements ClientFrontend {
         GuiState finalState = state;
 
         runFx(() -> {
-            if(guiModelContext.getVirtualGameState().getPlayerTurnOrder().isEmpty()) {
-                guiModelContext.getGameStateObservable().buildOrderPathFromBidding();
-            }
-
             guiModelContext.setState(finalState);
 
             if (guiModelContext.getGameStateObservable() != null &&
@@ -120,6 +116,10 @@ public class GuiFrontend implements ClientFrontend {
                         .filter(cell -> cell.getPosition() == position)
                         .findFirst()
                         .ifPresent(cell -> cell.setTotem(new TotemObservable(totem)));
+            }
+
+            if(guiModelContext.getVirtualGameState().getPlayerTurnOrder().isEmpty()) {
+                guiModelContext.getGameStateObservable().buildOrderPathFromBidding();
             }
         });
     }
@@ -196,8 +196,10 @@ public class GuiFrontend implements ClientFrontend {
 
         runFx(() -> {
             guiModelContext.setState(state);
-            guiModelContext.getGameStateObservable().setModel(gameState);
+
             guiRouter.navigateTo(Screen.BOARD_GAME);
+
+            guiModelContext.getGameStateObservable().setModel(gameState);
         });
     }
 
