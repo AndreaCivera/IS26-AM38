@@ -28,7 +28,7 @@ public class DBManager {
      */
     public static synchronized ConnectionDBHandler getInstance() throws Exception {
         if (instance == null) {
-            DatabaseConfig config = DatabaseConfigFactory.fromProperties("config.properties");
+            DatabaseConfig config = DatabaseConfigFactory.fromProperties(".env");
             instance = new ConnectionDBHandler(config);
         }
         return instance;
