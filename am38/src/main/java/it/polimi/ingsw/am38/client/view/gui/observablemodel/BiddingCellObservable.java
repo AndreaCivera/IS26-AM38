@@ -6,6 +6,8 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleObjectProperty;
 
+import java.util.Objects;
+
 public class BiddingCellObservable {
 
     // =========================
@@ -127,10 +129,9 @@ public class BiddingCellObservable {
     }
 
     public void setTotem(TotemObservable totem) {
-        System.out.println("[BIDDING CELL] setTotem pos=" + getPosition()
-                + ", old=" + (this.totemProperty.get() == null ? "null" : this.totemProperty.get().getPlayerName())
-                + ", new=" + (totem == null ? "null" : totem.getPlayerName()));
-
+        if (Objects.equals(this.totemProperty.get(), totem)) {
+            return;
+        }
         this.totemProperty.set(totem);
     }
 

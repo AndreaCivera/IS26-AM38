@@ -301,7 +301,7 @@ public class DeckUtils {
         deck.add(CardCatalog.get(CardId.BUILDING_E1_ARTIST_COUNTER_STARVATION_COST_5_PRESTIGE_3));
         deck.add(CardCatalog.get(CardId.BUILDING_E1_PICKER_COUNTER_STARVATION_COST_4_PRESTIGE_4));
         deck.add(CardCatalog.get(CardId.BUILDING_E1_EXTRA_FOOD_ONDRAW_COST_3_PRESTIGE_3));
-        deck.add(CardCatalog.get(CardId.BUILDING_E3_EXTRA_CARD_ONDRAW_COST_9_PRESTIGE_3));
+
 
         Collections.shuffle(deck);
         return deck.subList(0, players == 2 ? 1 : 2);
@@ -358,7 +358,6 @@ public class DeckUtils {
         deck.add(CardCatalog.get(CardId.BUILDING_E3_BUILDER_ENDGAME_COST_6_PRESTIGE_3));
         deck.add(CardCatalog.get(CardId.BUILDING_E3_SHAMAN_ENDGAME_COST_7_PRESTIGE_4));
         deck.add(CardCatalog.get(CardId.BUILDING_E3_EXTRA_CARD_ONDRAW_COST_9_PRESTIGE_3));
-
 
         Collections.shuffle(deck);
         return deck.subList(0, switch (players) {

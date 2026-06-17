@@ -43,16 +43,15 @@ public class DatabaseGameResultSaver implements IGameResultSaver {
      * @param scoringResults the object containing the final results to save
      */
     @Override
-    public void save(ScoringResults scoringResults) {
+    public void save(Map<Totem, Integer> scoringResults) {
         try (Connection conn = DBManager.getInstance().getConnection()) {
             GameResultDAO dao = new GameResultDAO(conn);
-            Map<Totem, Integer> scoring = scoringResults.getBestResults();
 
-            for (Map.Entry<Totem, Integer> entry : scoring.entrySet()) {
+            for (Map.Entry<Totem, Integer> entry : scoringResults.entrySet()) {
                 GameResultEntry gameResultEntry = new GameResultEntry(
                         entry.getKey().getPlayerName(),
                         entry.getValue(),
-                        scoring.size()
+                        scoringResults.size()
                 );
 
                 dao.save(gameResultEntry);

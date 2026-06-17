@@ -61,8 +61,8 @@ public class BoardGameView implements GameView {
     private final VBox orderPathColumn = new VBox(10);
     private final StackPane overlay;
 
-    private StackPane loadingOverlay;
-    private StackPane helpOverlay;
+    private final StackPane loadingOverlay;
+    private final StackPane helpOverlay;
 
     private final List<StackPane> biddingCellsUI = new ArrayList<>();
 
@@ -79,19 +79,18 @@ public class BoardGameView implements GameView {
     private BiConsumer<CardId, CardRow> onBuildingCardSelected;
     private BiConsumer<CardId, CardRow> onCharacterCardSelected;
 
-    private Supplier<Boolean> hasSelectedCellSupplier = () -> false;
     private Supplier<List<CardId>> selectedCardsSupplier = List::of;
     private Supplier<Totem> myTotemSupplier = () -> null;
     private IntegerProperty selectedPositionProperty;
 
 
     private VBox playersPanel;
-    private StackPane playersWrapper;
 
 
     private final Queue<List<String>> notificationQueue = new LinkedList<>();
     private boolean isNotificationShowing = false;
 
+    private static final Map<String, Image> IMAGE_CACHE = new HashMap<>();
 
     private static final double CARD_MAX_WIDTH = 90;
     private static final double CARD_MEDIUM_WIDTH = 78;
@@ -101,9 +100,6 @@ public class BoardGameView implements GameView {
     private static final double CARD_GAP_LARGE = 12;
     private static final double CARD_GAP_MEDIUM = 8;
     private static final double CARD_GAP_SMALL = 5;
-
-
-    private final Random random = new Random();
 
     public BoardGameView(
             GameStateObservable gameState,
@@ -135,29 +131,34 @@ public class BoardGameView implements GameView {
 
         layout.setPadding(new Insets(20));
 
-        root.getStylesheets().add(getClass().getResource(
+        root.getStylesheets().add(Objects.requireNonNull(getClass().getResource(
                 "/it/polimi/ingsw/am38/styles/BoardGameStyle.css"
-        ).toExternalForm());
+        )).toExternalForm());
     }
+
+
+    private Image getCachedImage(String path) {
+        return IMAGE_CACHE.computeIfAbsent(path, p ->
+                new Image(Objects.requireNonNull(getClass().getResourceAsStream(p)))
+        );
+    }
+
 
 
     private BorderPane setupLayout() {
 
         BorderPane layout = new BorderPane();
 
-        //-------------CENTER BORDERPANE-------------
-        layout.setCenter(createCenterBorderPaneContainer());   //lo metto al centro del BorderPane
+        layout.setCenter(createCenterBorderPaneContainer());
 
-        //-------------TOP BORDERPANE-------------
-        layout.setTop(createTopBorderPane());  // Metto in alto del BorderPane round e nome gioco
+        layout.setTop(createTopBorderPane());
 
-        //-------------RIGHT BORDERPANE-------------
-        layout.setRight(createRightBorderPane());    //la metto a destra del BorderPane
+        layout.setRight(createRightBorderPane());
 
         return layout;
     }
 
-    private VBox createConteinerRows() {
+    private VBox createContainerRows() {
 
         upperRow.setAlignment(Pos.CENTER);
         bottomRow.setAlignment(Pos.CENTER);
@@ -182,15 +183,15 @@ public class BoardGameView implements GameView {
         confirm.getStyleClass().add("confirmButton");
 
 
-        HBox confirmConteiner = new HBox(confirm);
-        confirmConteiner.getStyleClass().add("confirmConteiner");
-        return confirmConteiner;
+        HBox confirmContainer = new HBox(confirm);
+        confirmContainer.getStyleClass().add("confirmContainer");
+        return confirmContainer;
     }
 
     private static final double PLAYERS_PANEL_WIDTH = 420;
 
     private StackPane createRightBorderPane() {
-        playersWrapper = new StackPane(createScrollContainer());
+        StackPane playersWrapper = new StackPane(createScrollContainer());
         playersWrapper.getStyleClass().add("playersWrapper");
 
         playersWrapper.setPrefWidth(PLAYERS_PANEL_WIDTH);
@@ -287,7 +288,7 @@ public class BoardGameView implements GameView {
     }
 
     private VBox createCenterBorderPaneContainer() {
-        VBox containerRows = createConteinerRows();
+        VBox containerRows = createContainerRows();
         containerRows.getStyleClass().add("containerRows");
         HBox confirmContainer = createConfirmContainer();
         HBox labelStateContainer = createLabelStateContainer();
@@ -476,7 +477,7 @@ public class BoardGameView implements GameView {
             handScroll.setStyle("""
                 -fx-background: transparent;
                 -fx-background-color: transparent;
-                                """);
+                               \s""");
 
             card.getChildren().addAll(
                     header,
@@ -543,10 +544,10 @@ public class BoardGameView implements GameView {
         ImageView front = createCellImage(mapCell(cell.getPosition()));
 
         ImageView back = new ImageView(
-                new Image(getClass().getResourceAsStream(
+                new Image(Objects.requireNonNull(getClass().getResourceAsStream(
                         "/it/polimi/ingsw/am38/tokens/cell_"
                                 + mapCell(cell.getPosition()) + "_back.png"
-                ))
+                )))
         );
 
         back.setFitWidth(115);
@@ -558,33 +559,29 @@ public class BoardGameView implements GameView {
 
         s.getChildren().addAll(back, front, totemLayer);
 
-        Runnable refreshTotem = () -> {
-            System.out.println("[VIEW] refreshTotem cell=" + cell.getPosition()
-                    + ", currentTotem=" + (cell.getTotem() == null ? "null" : cell.getTotem().getPlayerName()));
+        ImageView totemView = new ImageView();
+        totemView.setFitWidth(65);
+        totemView.setPreserveRatio(true);
+        totemView.setTranslateY(-30);
 
-            totemLayer.getChildren().clear();
+        totemLayer.getChildren().add(totemView);
+
+        Runnable refreshTotem = () -> {
 
             TotemObservable currentTotem = cell.getTotem();
 
             if (currentTotem == null) {
-                System.out.println("[VIEW] cell " + cell.getPosition() + " senza totem");
+                totemView.setImage(null);
                 return;
             }
 
-            ImageView totemView = createTotemImage(currentTotem);
-            totemView.setTranslateY(-30);
+            String path = "/it/polimi/ingsw/am38/tokens/totem_" +
+                    currentTotem.getColorType().name().toLowerCase() + "_side.png";
 
-            totemLayer.getChildren().add(totemView);
+            Image img = getCachedImage(path);
 
-            Totem myTotem = myTotemSupplier.get();
-
-            if (myTotem != null && currentTotem.compare(myTotem)) {
-                if (onSelectionLimitsDetected != null) {
-                    onSelectionLimitsDetected.accept(
-                            cell.getNumOfCardsFromUpperRow(),
-                            cell.getNumOfCardsFromBottomRow()
-                    );
-                }
+            if (totemView.getImage() != img) {
+                totemView.setImage(img);
             }
         };
 
@@ -592,7 +589,12 @@ public class BoardGameView implements GameView {
 
         listenProperty(
                 cell.totemProperty(),
-                (obs, oldTotem, newTotem) -> refreshTotem.run()
+                (obs, oldTotem, newTotem) -> {
+                    if (Objects.equals(oldTotem, newTotem)) {
+                        return;
+                    }
+                    refreshTotem.run();
+                }
         );
 
         s.setOnMouseClicked(e -> {
@@ -938,9 +940,10 @@ public class BoardGameView implements GameView {
 
     private ImageView createTotemImage(TotemObservable t) {
 
-        Image img = new Image(Objects.requireNonNull(getClass().getResourceAsStream(
-                "/it/polimi/ingsw/am38/tokens/totem_" +
-                        t.getColorType().name().toLowerCase() + "_side.png")));
+        String path = "/it/polimi/ingsw/am38/tokens/totem_" +
+                t.getColorType().name().toLowerCase() + "_side.png";
+
+        Image img = getCachedImage(path);
 
         ImageView view = new ImageView(img);
         view.setFitWidth(65);
@@ -953,11 +956,11 @@ public class BoardGameView implements GameView {
         Totem myTotem = myTotemSupplier.get();
 
         if (myTotem != null) {
-            if (myTotem.getColor() == t.getColorType()) {
-                glow.setColor(Color.GREEN);
-            } else {
-                glow.setColor(Color.DARKGREY);
-            }
+            glow.setColor(
+                    myTotem.getColor() == t.getColorType()
+                            ? Color.GREEN
+                            : Color.DARKGREY
+            );
         }
 
         view.setEffect(glow);
@@ -1267,10 +1270,9 @@ public class BoardGameView implements GameView {
             totem.setPreserveRatio(true);
 
             double totemWidth = totem.getFitWidth();
-            double totemHeight = totemWidth;
 
             double x = width * p.xRatio - (totemWidth / 2.0);
-            double y = height * p.yRatio - (totemHeight / 2.0);
+            double y = height * p.yRatio - (totemWidth / 2.0);
 
             totem.setLayoutX(x);
             totem.setLayoutY(y);
@@ -1561,7 +1563,6 @@ public class BoardGameView implements GameView {
     }
 
     public void setHasSelectedCellSupplier(Supplier<Boolean> hasSelectedCellSupplier) {
-        this.hasSelectedCellSupplier = hasSelectedCellSupplier;
     }
 
     public void setSelectedCardsSupplier(Supplier<List<CardId>> selectedCardsSupplier) {

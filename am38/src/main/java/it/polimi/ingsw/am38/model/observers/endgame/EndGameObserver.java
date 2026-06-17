@@ -6,13 +6,16 @@ import it.polimi.ingsw.am38.model.API.IVirtualView;
 import it.polimi.ingsw.am38.model.board.playerHand.ModifierKey;
 import it.polimi.ingsw.am38.model.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.model.board.playerHand.PrestigePoint;
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.model.card.buildings.onendgame.BuildingOnEndGameEffect;
 import it.polimi.ingsw.am38.model.card.characters.CharacterType;
 import it.polimi.ingsw.am38.model.card.characters.Invention;
 import it.polimi.ingsw.am38.model.observers.endgame.scoringresults.ScoringResults;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Handles the end-game scoring phase.
@@ -64,10 +67,13 @@ public class EndGameObserver {
         applyBuildingEndGameEffects();
         applyPlayerEndGameBonuses();
 
-        ScoringResults scoringResults = new ScoringResults(players);
-        gameResultSaver.save(scoringResults);
+        Map<Totem, Integer> results = new HashMap<>();
+        for (PlayerHand player : players) {
+            results.put(player.getTotem(), player.getScoringTable().getPrestigePoints().getValue());
+        }
+        gameResultSaver.save(results);
 
-        return scoringResults;
+        return new ScoringResults(players);
     }
 
     /**

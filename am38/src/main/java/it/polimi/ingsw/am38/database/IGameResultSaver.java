@@ -1,6 +1,9 @@
 package it.polimi.ingsw.am38.database;
 
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.model.observers.endgame.scoringresults.ScoringResults;
+
+import java.util.Map;
 
 /**
  * Defines a contract for saving the results of a game.
@@ -15,5 +18,5 @@ public interface IGameResultSaver {
      *
      * @param scoringResults the scoring results to be saved
      */
-    void save(ScoringResults scoringResults);
+    void save(Map<Totem,Integer> scoringResults);
 }
