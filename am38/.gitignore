@@ -40,3 +40,4 @@ build/
 
 ### Games file ###
 session.json
+.env
