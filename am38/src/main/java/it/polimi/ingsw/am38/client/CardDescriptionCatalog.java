@@ -121,7 +121,7 @@ public final class CardDescriptionCatalog {
             Map.entry(CardId.BUILDING_E3_HUNTER_ENDGAME_COST_8_PRESTIGE_8, "endgame → +3⭐ times 🏹"),
             Map.entry(CardId.BUILDING_E3_BUILDER_ENDGAME_COST_6_PRESTIGE_3, "endgame → +4⭐ times 👷"),
             Map.entry(CardId.BUILDING_E3_SHAMAN_ENDGAME_COST_7_PRESTIGE_4, "endgame → +4⭐ times 🧙"),
-            Map.entry(CardId.BUILDING_E1_EXTRA_CARD_ONDRAW_COST_0_PRESTIGE_3, "draw → +1 upper card")
+            Map.entry(CardId.BUILDING_E3_EXTRA_CARD_ONDRAW_COST_9_PRESTIGE_3, "draw → +1 upper card")
     );
 
     /**

@@ -6,7 +6,6 @@ import it.polimi.ingsw.am38.model.card.characters.Shaman;
 import it.polimi.ingsw.am38.model.card.CardId;
 import org.junit.jupiter.api.Test;
 
-import static java.lang.IO.println;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class ShamanicRitualTest extends BaseEventTest{
