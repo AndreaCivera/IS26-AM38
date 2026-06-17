@@ -5,7 +5,6 @@ import it.polimi.ingsw.am38.client.network.reconnection.ConnectionToken;
 import it.polimi.ingsw.am38.client.network.reconnection.TokenLoader;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualPlayerHand;
-import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.client.view.cli.input.commands.*;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardPickInput;
 import it.polimi.ingsw.am38.client.view.cli.context.CliContext;
@@ -306,8 +305,6 @@ public class CliController {
         boolean canPick = cardPickPermissionResolver.hasAnyValidExtraCardPickAvailable();
 
         if (canPick && (picks == null || picks.isEmpty())) {
-            markCurrentPlayerAsExtraTurnPlayer();
-            cliContext.setState(CliState.WAITING_SERVER);
             connectionToServer.chooseCard(List.of(), List.of());
             return;
         }
@@ -319,8 +316,8 @@ public class CliController {
             }
 
             CLIConsole.println("No valid cards available in the upper row. You get nothing.");
-            markCurrentPlayerAsExtraTurnPlayer();
             cliContext.setState(CliState.WAITING_SERVER);
+            cliContext.setExtraTurnPlayer(null);
             connectionToServer.chooseCard(List.of(), List.of());
             return;
         }
@@ -337,32 +334,11 @@ public class CliController {
         List<CardDTO> selectedCharacters = new ArrayList<>(selection.selectedCharacters());
         List<CardDTO> selectedBuildings = new ArrayList<>(selection.selectedBuildings());
 
-        markCurrentPlayerAsExtraTurnPlayer();
         cliContext.setState(CliState.WAITING_SERVER);
+        cliContext.setExtraTurnPlayer(null);
+
         connectionToServer.chooseCard(selectedCharacters, selectedBuildings);
     }
-
-    private void markCurrentPlayerAsExtraTurnPlayer() {
-        if (cliContext.getExtraTurnPlayer() != null) {
-            return;
-        }
-
-        VirtualGameState gameState = cliContext.getVirtualGameState();
-
-        if (gameState == null || gameState.getPlayerHands() == null || cliContext.getTotem() == null) {
-            return;
-        }
-
-        VirtualTotem currentPlayerTotem = gameState.getPlayerHands()
-                .stream()
-                .map(VirtualPlayerHand::getTotem)
-                .filter(virtualTotem -> virtualTotem.compare(cliContext.getTotem()))
-                .findFirst()
-                .orElse(null);
-
-        cliContext.setExtraTurnPlayer(currentPlayerTotem);
-    }
-
 
     /**
      * Requests the list of available games from the server.

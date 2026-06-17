@@ -241,8 +241,6 @@ public class CliPrinter implements UIUpdater {
     @Override
     public void onChooseCard(VirtualTotem totem, List<CardId> cardIds, Integer food, Integer prestige) {
 
-        boolean extraCardTurn = isExtraCardTurn(totem);
-
         if (totem.compare(cliContext.getTotem())) {
             CLIConsole.println("You chose cards:");
         } else {
@@ -251,31 +249,14 @@ public class CliPrinter implements UIUpdater {
 
         printCards(cardIds);
 
-        if (!extraCardTurn) {
+        if (!isExtraCardTurn()) {
             printReturningOrderPathFood(totem);
-        } else {
-            cliContext.setExtraTurnPlayer(null);
         }
     }
 
-    private boolean isExtraCardTurn(VirtualTotem totem) {
-        VirtualTotem extraTurnPlayer = cliContext.getExtraTurnPlayer();
-
-        if (extraTurnPlayer == null || totem == null) {
-            return false;
-        }
-
-        if (extraTurnPlayer.getColorType() != null
-                && totem.getColorType() != null
-                && extraTurnPlayer.getColorType().equals(totem.getColorType())) {
-            return true;
-        }
-
-        return extraTurnPlayer.getPlayerName() != null
-                && totem.getPlayerName() != null
-                && extraTurnPlayer.getPlayerName().equalsIgnoreCase(totem.getPlayerName());
+    private boolean isExtraCardTurn() {
+        return cliContext.getState() == CliState.EXTRA_CARD_TURN;
     }
-
     /**
      * Prints the food bonus or penalty gained from the Order Path.
      *

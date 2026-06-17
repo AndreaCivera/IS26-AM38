@@ -134,24 +134,20 @@ public class JoinLobbyController {
     }
 
     public void handleReconnect(String gameId, String playerName) {
-        System.out.println(gameId + playerName);
         try {
             List<ConnectionToken> tokens = TokenLoader.loadTokens(SESSION_FILE);
 
             ConnectionToken selected = tokens.stream()
-                    .filter(t ->
-                            t.getGameId().equalsIgnoreCase(gameId) &&
-                                    t.getPlayerName().equalsIgnoreCase(playerName)
-                    )
+                    .filter(t -> t.getGameId().equalsIgnoreCase(gameId) &&
+                            t.getPlayerName().equalsIgnoreCase(playerName))
                     .findFirst()
                     .orElse(null);
 
             if (selected == null) {
-                showError("Sessione non trovata. Controlla i dati inseriti.");
+                showReconnectError("No saved session found for this player.");
                 return;
             }
 
-            System.out.println("Riconnessione chiamata");
             reconnectWithToken(selected);
 
         } catch (ConnectionException e) {
@@ -168,7 +164,6 @@ public class JoinLobbyController {
                 token.getTokenId()
         );
 
-        System.out.println("Riconnessione chiamata con token: " + token.getGameId() + ", " + token.getPlayerName() + ", " + token.getColorType());
         guiContext.setWaitingReconnection(true);
         if (server != null) {
             server.reconnect(totem, token.getGameId());

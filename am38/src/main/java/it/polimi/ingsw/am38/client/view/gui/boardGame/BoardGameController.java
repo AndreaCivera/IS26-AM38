@@ -2,7 +2,6 @@ package it.polimi.ingsw.am38.client.view.gui.boardGame;
 
 import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
-import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.client.view.cli.CardRow;
 import it.polimi.ingsw.am38.client.view.gui.*;
 import it.polimi.ingsw.am38.client.view.gui.observableNotification.Notification;
@@ -76,14 +75,6 @@ public class BoardGameController {
     public ObservableValue<String> playerNameProperty() {
         return guiContext.totemProperty()
                 .map(t -> t != null ? t.getPlayerName() : "");
-    }
-
-    public ObservableValue<String> scoreProperty() {
-        return guiContext.gameNameProperty();
-    }
-
-    public int getCurrentRound() {
-        return guiContext.roundNumberProperty().get();
     }
 
     // =========================
@@ -182,20 +173,22 @@ public class BoardGameController {
     // ACTIONS
     // =========================
     public void handleConfirm() {
-
         GuiState currentState = guiContext.getGuiState();
 
+        System.out.println("[CTRL] handleConfirm state=" + currentState + ", selectedPosition=" + selectedPosition.get());
+
         if (currentState == GuiState.CHOOSING_POSITION) {
+            if (selectedPosition.get() < 0) {
+                System.out.println("[CTRL] Nessuna posizione selezionata!");
+                return;
+            }
+
+            System.out.println("[CTRL] Invio server.setPosition(" + selectedPosition.get() + ")");
             server.setPosition(selectedPosition.get());
         }
 
         if (currentState == GuiState.CHOOSING_CARD
                 || currentState == GuiState.EXTRA_CARD_TURN) {
-
-            if (currentState == GuiState.EXTRA_CARD_TURN) {
-                markCurrentPlayerAsExtraTurnPlayer();
-            }
-
             sendSelectedCards();
         }
 
@@ -203,26 +196,6 @@ public class BoardGameController {
 
         selectedQueue.clear();
         selectedPosition.set(-1);
-    }
-
-    private void markCurrentPlayerAsExtraTurnPlayer() {
-        if (guiContext.getVirtualGameState() == null
-                || guiContext.getVirtualGameState().getPlayerHands() == null
-                || guiContext.getTotem() == null) {
-            guiContext.setExtraTurnPlayer(null);
-            return;
-        }
-
-        VirtualTotem currentPlayerTotem = guiContext.getVirtualGameState()
-                .getPlayerHands()
-                .stream()
-                .map(hand -> hand.getTotem())
-                .filter(virtualTotem -> virtualTotem != null
-                        && virtualTotem.compare(guiContext.getTotem()))
-                .findFirst()
-                .orElse(null);
-
-        guiContext.setExtraTurnPlayer(currentPlayerTotem);
     }
 
     public void handleExitGame() {

@@ -7,14 +7,14 @@ import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualGameState;
 
 import java.util.concurrent.atomic.AtomicReference;
 
+// Holds the current CLI state and delegates shared session data to ClientSessionContext.
 /**
- * Context used by the command-line interface.
+ * Represents the context used by the command-line interface.
  * <p>
- * This class stores the current {@link CliState} of the CLI and delegates shared
+ * This class keeps track of the current {@link CliState} and delegates shared
  * session-related data and operations to the underlying {@link ClientSessionContext}.
- * <p>
- * The CLI state is stored inside an {@link AtomicReference}, allowing it to be
- * safely read and updated by multiple threads.
+ * The CLI state is stored in an {@link AtomicReference} so that it can be safely
+ * read and updated by different threads.
  */
 public class CliContext {
     /**
@@ -22,6 +22,7 @@ public class CliContext {
      */
     private final ClientSessionContext sessionContext;
 
+    // Allows the CLI state to be safely updated/read across different threads.
     /**
      * Thread-safe reference to the current CLI state.
      */
@@ -30,7 +31,7 @@ public class CliContext {
     /**
      * Creates a new CLI context with the given initial state and session context.
      *
-     * @param initialState   the initial CLI state
+     * @param initialState the initial CLI state
      * @param sessionContext the client session context used to store shared session data
      */
     public CliContext(CliState initialState, ClientSessionContext sessionContext) {
@@ -73,25 +74,25 @@ public class CliContext {
     }
 
     /**
-     * Returns the player's totem associated with the current session.
+     * Returns the totem associated with the current session.
      *
-     * @return the current player's totem
+     * @return the current session totem
      */
     public Totem getTotem() {
         return sessionContext.getTotem();
     }
 
     /**
-     * Sets the player's totem associated with the current session.
+     * Sets the totem associated with the current session.
      *
-     * @param totem the totem to associate with the current session
+     * @param totem the totem to associate with the session
      */
     public void setTotem(Totem totem) {
         sessionContext.setTotem(totem);
     }
 
     /**
-     * Returns the name of the game associated with the current session.
+     * Returns the name of the current game.
      *
      * @return the current game name
      */
@@ -100,7 +101,7 @@ public class CliContext {
     }
 
     /**
-     * Sets the name of the game associated with the current session.
+     * Sets the name of the current game.
      *
      * @param gameName the game name to set
      */
@@ -127,26 +128,16 @@ public class CliContext {
     }
 
     /**
-     * Refreshes the data stored in the underlying session context.
+     * Refreshes the session context.
      */
-    public void refreshContext() {
+    public void refreshContext(){
         sessionContext.refreshContext();
     }
 
-    /**
-     * Returns the virtual totem of the player who has an extra turn, if any.
-     *
-     * @return the virtual totem of the extra-turn player, or {@code null} if no player has an extra turn
-     */
     public VirtualTotem getExtraTurnPlayer() {
         return sessionContext.getExtraTurnPlayer();
     }
 
-    /**
-     * Sets the virtual totem of the player who has an extra turn.
-     *
-     * @param totem the virtual totem of the extra-turn player, or {@code null} to clear it
-     */
     public void setExtraTurnPlayer(VirtualTotem totem) {
         sessionContext.setExtraTurnPlayer(totem);
     }
