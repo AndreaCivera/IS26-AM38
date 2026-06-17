@@ -243,6 +243,8 @@ public class CliFrontend implements ClientFrontend {
 
         outPrinter.onChooseCard(totem, cards, deltaFood, deltaPrestige);
 
+        rememberNextExtraTurnPlayer();
+
         List<VirtualPlayerTurn> order = gameState.getPlayerTurnOrder();
 
         if (order != null && !order.isEmpty()) {
@@ -258,11 +260,31 @@ public class CliFrontend implements ClientFrontend {
             return;
         }
 
+        cliContext.setExtraTurnPlayer(null);
         cliContext.setState(CliState.WAITING_TURN);
 
         CLIConsole.println(
                 "\nAll players have chosen their cards. Waiting for the end of the round."
         );
+    }
+
+    private void rememberNextExtraTurnPlayer() {
+        VirtualGameState gameState = cliContext.getVirtualGameState();
+
+        if (gameState == null
+                || gameState.getPlayerTurnOrder() == null
+                || gameState.getPlayerTurnOrder().isEmpty()) {
+            cliContext.setExtraTurnPlayer(null);
+            return;
+        }
+
+        VirtualPlayerTurn nextTurn = gameState.getPlayerTurnOrder().getFirst();
+
+        if (nextTurn != null && nextTurn.getTurnType() == TurnType.EXTRA) {
+            cliContext.setExtraTurnPlayer(nextTurn.getPlayerTotem());
+        } else {
+            cliContext.setExtraTurnPlayer(null);
+        }
     }
 
     /**
@@ -578,20 +600,48 @@ public class CliFrontend implements ClientFrontend {
 
     @Override
     public void onNewPlayerOrder(List<VirtualPlayerTurn> playerOrder) {
+        rememberExtraTurnPlayer(playerOrder);
+
+        if (playerOrder == null || playerOrder.isEmpty()) {
+            cliContext.setState(CliState.WAITING_TURN);
+            return;
+        }
+
+        VirtualPlayerTurn first = playerOrder.getFirst();
 
         if (Objects.equals(cliContext.getState(), CliState.WAITING_SERVER_CHOOSE_CARD_ORDER)) {
-            VirtualPlayerTurn first = playerOrder.getFirst();
 
             CLIConsole.println("\nFirst player choosing cards: " + first.getPlayerTotem().getPlayerName());
 
             if (first.compareTotem(cliContext.getTotem())) {
-                startCardChoiceOrAutoPass("\nChoose a card.", TurnType.REGULAR);
+                startCardChoiceOrAutoPass("\nChoose a card.", first.getTurnType());
             } else {
                 CLIConsole.println("\nWait for your turn to choose cards.");
                 cliContext.setState(CliState.WAITING_TURN);
             }
 
             return;
+        }
+
+        if (first.compareTotem(cliContext.getTotem())) {
+            startCardChoiceOrAutoPass("\nIt's your turn to choose a card.", first.getTurnType());
+        } else {
+            cliContext.setState(CliState.WAITING_TURN);
+        }
+    }
+
+    private void rememberExtraTurnPlayer(List<VirtualPlayerTurn> playerOrder) {
+        if (playerOrder == null || playerOrder.isEmpty()) {
+            cliContext.setExtraTurnPlayer(null);
+            return;
+        }
+
+        VirtualPlayerTurn first = playerOrder.getFirst();
+
+        if (first != null && first.getTurnType() == TurnType.EXTRA) {
+            cliContext.setExtraTurnPlayer(first.getPlayerTotem());
+        } else {
+            cliContext.setExtraTurnPlayer(null);
         }
     }
 
@@ -602,11 +652,21 @@ public class CliFrontend implements ClientFrontend {
      * @param message the message to print before enabling card choice
      */
     private void startCardChoiceOrAutoPass(String message, TurnType turnType) {
-        if (!cardPickPermissionResolver.hasAnyValidPickAvailable()) {
+        boolean extraTurn = turnType == TurnType.EXTRA;
+
+        boolean hasAnyValidPick = extraTurn
+                ? cardPickPermissionResolver.hasAnyValidExtraCardPickAvailable()
+                : cardPickPermissionResolver.hasAnyValidPickAvailable();
+
+        if (!hasAnyValidPick) {
             if (connectionToServer == null) {
                 CLIConsole.error("Connection to server is not available.");
                 cliContext.setState(CliState.WAITING_TURN);
                 return;
+            }
+
+            if (extraTurn) {
+                cliContext.setExtraTurnPlayer(getCurrentTurnTotem());
             }
 
             CLIConsole.println("\nNo valid cards available. You get nothing.");
@@ -619,12 +679,26 @@ public class CliFrontend implements ClientFrontend {
             CLIConsole.println(message);
         }
 
-        if(turnType.equals(TurnType.EXTRA)) {
+        if (extraTurn) {
             CLIConsole.println("This is an extra turn, you can only choose from the upper cards.");
             cliContext.setState(CliState.EXTRA_CARD_TURN);
         } else {
             cliContext.setState(CliState.CHOOSING_CARD);
         }
+    }
+
+    private VirtualTotem getCurrentTurnTotem() {
+        VirtualGameState gameState = cliContext.getVirtualGameState();
+
+        if (gameState == null
+                || gameState.getPlayerTurnOrder() == null
+                || gameState.getPlayerTurnOrder().isEmpty()) {
+            return null;
+        }
+
+        VirtualPlayerTurn currentTurn = gameState.getPlayerTurnOrder().getFirst();
+
+        return currentTurn == null ? null : currentTurn.getPlayerTotem();
     }
 
     /**

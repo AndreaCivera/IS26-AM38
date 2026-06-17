@@ -393,6 +393,11 @@ public class GuiFrontend implements ClientFrontend {
             nextState = isMyTotem(first.getPlayerTotem())
                     ? resolveCardChoiceState(first.getTurnType())
                     : GuiState.WAITING_TURN;
+            if (first.getTurnType() == TurnType.EXTRA) {
+                guiModelContext.setExtraTurnPlayer(first.getPlayerTotem());
+            } else {
+                guiModelContext.setExtraTurnPlayer(null);
+            }
         }
 
         GuiState finalNextState = nextState;
@@ -479,10 +484,27 @@ public class GuiFrontend implements ClientFrontend {
 
             showOrderPathFoodNotification(totem, orderPathFood);
 
-            if (extraCardTurn) {
-                guiModelContext.setExtraTurnPlayer(null);
-            }
+            rememberNextExtraTurnPlayer();
         });
+    }
+
+    private void rememberNextExtraTurnPlayer() {
+        VirtualGameState gameState = guiModelContext.getVirtualGameState();
+
+        if (gameState == null
+                || gameState.getPlayerTurnOrder() == null
+                || gameState.getPlayerTurnOrder().isEmpty()) {
+            guiModelContext.setExtraTurnPlayer(null);
+            return;
+        }
+
+        VirtualPlayerTurn nextTurn = gameState.getPlayerTurnOrder().getFirst();
+
+        if (nextTurn != null && nextTurn.getTurnType() == TurnType.EXTRA) {
+            guiModelContext.setExtraTurnPlayer(nextTurn.getPlayerTotem());
+        } else {
+            guiModelContext.setExtraTurnPlayer(null);
+        }
     }
 
     private boolean isExtraCardTurn(VirtualTotem totem) {
@@ -938,9 +960,14 @@ public class GuiFrontend implements ClientFrontend {
         }
 
         int numberOfPlayers = gameState.getPlayerHands().size();
-        int remainingTotems = gameState.getPlayerTurnOrder().size();
 
-        int returningPosition = numberOfPlayers - remainingTotems - 1;
+        int remainingNormalTurns = (int) gameState.getPlayerTurnOrder()
+                .stream()
+                .filter(turn -> turn != null)
+                .filter(turn -> turn.getTurnType() != TurnType.EXTRA)
+                .count();
+
+        int returningPosition = numberOfPlayers - remainingNormalTurns - 1;
 
         if (returningPosition < 0 || returningPosition >= numberOfPlayers) {
             return null;

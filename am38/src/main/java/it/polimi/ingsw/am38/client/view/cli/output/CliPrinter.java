@@ -13,6 +13,7 @@ import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
+import it.polimi.ingsw.am38.model.gamestate.TurnType;
 import it.polimi.ingsw.am38.network.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
@@ -319,9 +320,18 @@ public class CliPrinter implements UIUpdater {
         }
 
         int numberOfPlayers = gameState.getPlayerHands().size();
-        int remainingTotems = gameState.getPlayerTurnOrder().size();
 
-        int returningPosition = numberOfPlayers - remainingTotems - 1;
+        int remainingNormalTurns = (int) gameState.getPlayerTurnOrder()
+                .stream()
+                .filter(turn -> turn != null)
+                .filter(turn -> turn.getTurnType() != TurnType.EXTRA)
+                .count();
+
+        int returningPosition = numberOfPlayers - remainingNormalTurns - 1;
+
+        if (returningPosition < 0 || returningPosition >= numberOfPlayers) {
+            return null;
+        }
 
         return getOrderPathFoodByPosition(numberOfPlayers, returningPosition);
     }

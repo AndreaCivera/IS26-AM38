@@ -706,10 +706,6 @@ public class BoardGameView implements GameView {
             var cardNode = wrapCard(new CardView(c));
 
             cardNode.setOnMouseClicked(event -> {
-                if (!hasSelectedCellSupplier.get()) {
-                    showWarning("Seleziona prima una cella");
-                    return;
-                }
 
                 if (onBuildingCardSelected != null) {
                     onBuildingCardSelected.accept(c, CardRow.UPPER);
@@ -734,10 +730,6 @@ public class BoardGameView implements GameView {
             var cardNode = wrapCard(new CardView(c));
 
             cardNode.setOnMouseClicked(event -> {
-                if (!hasSelectedCellSupplier.get()) {
-                    showWarning("Seleziona prima una cella");
-                    return;
-                }
 
                 if (onCharacterCardSelected != null) {
                     onCharacterCardSelected.accept(c, CardRow.UPPER);
@@ -782,10 +774,6 @@ public class BoardGameView implements GameView {
             var cardNode = wrapCard(new CardView(c));
 
             cardNode.setOnMouseClicked(event -> {
-                if (!hasSelectedCellSupplier.get()) {
-                    showWarning("Seleziona prima una cella");
-                    return;
-                }
 
                 if (onBuildingCardSelected != null) {
                     onBuildingCardSelected.accept(c, CardRow.LOWER);
@@ -810,10 +798,6 @@ public class BoardGameView implements GameView {
             var cardNode = wrapCard(new CardView(c));
 
             cardNode.setOnMouseClicked(event -> {
-                if (!hasSelectedCellSupplier.get()) {
-                    showWarning("Seleziona prima una cella");
-                    return;
-                }
 
                 if (onCharacterCardSelected != null) {
                     onCharacterCardSelected.accept(c, CardRow.LOWER);

@@ -4,7 +4,10 @@ import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.client.view.cli.CardRow;
-import it.polimi.ingsw.am38.client.view.gui.*;
+import it.polimi.ingsw.am38.client.view.gui.GuiContext;
+import it.polimi.ingsw.am38.client.view.gui.GuiNotificationContext;
+import it.polimi.ingsw.am38.client.view.gui.GuiRouter;
+import it.polimi.ingsw.am38.client.view.gui.GuiState;
 import it.polimi.ingsw.am38.client.view.gui.observableNotification.Notification;
 import it.polimi.ingsw.am38.client.view.gui.observablemodel.GameStateObservable;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
@@ -16,7 +19,10 @@ import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.util.Subscription;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
 
 public class BoardGameController {
 
@@ -25,19 +31,20 @@ public class BoardGameController {
     private final GuiNotificationContext guiNotificationContext;
     private final IConnectionToServer server;
 
-    // =========================
-    // CODA LIMITATA
-    // =========================
     private final Deque<SelectedCard> selectedQueue = new ArrayDeque<>();
 
     private int maxUpperCards = 0;
     private int maxLowerCards = 0;
 
-    private IntegerProperty selectedPosition = new SimpleIntegerProperty(-1);
+    private final IntegerProperty selectedPosition = new SimpleIntegerProperty(-1);
 
-
-
-    public BoardGameController(GuiRouter router, GuiContext guiContext, GuiNotificationContext guiNotificationContext, IConnectionToServer server, BoardGameView view) {
+    public BoardGameController(
+            GuiRouter router,
+            GuiContext guiContext,
+            GuiNotificationContext guiNotificationContext,
+            IConnectionToServer server,
+            BoardGameView view
+    ) {
         this.router = router;
         this.guiContext = guiContext;
         this.guiNotificationContext = guiNotificationContext;
@@ -45,9 +52,6 @@ public class BoardGameController {
         bindView(view);
     }
 
-    // =========================
-    // WRAPPER CARTA
-    // =========================
     private static class SelectedCard {
         private final CardId cardId;
         private final CardRow row;
@@ -66,9 +70,6 @@ public class BoardGameController {
         }
     }
 
-    // =========================
-    // GETTER MODEL
-    // =========================
     public GameStateObservable getGameState() {
         return guiContext.getGameStateObservable();
     }
@@ -86,12 +87,7 @@ public class BoardGameController {
         return guiContext.roundNumberProperty().get();
     }
 
-    // =========================
-    // LOGICA CODA
-    // =========================
     private void addToQueue(CardId cardId, CardRow row) {
-
-
         if (guiContext.getGuiState() == GuiState.EXTRA_CARD_TURN
                 && row == CardRow.LOWER) {
             return;
@@ -99,11 +95,19 @@ public class BoardGameController {
 
         selectedQueue.addLast(new SelectedCard(cardId, row));
 
-        while (countCards(CardRow.UPPER) > maxUpperCards) {
+        int effectiveMaxUpperCards = guiContext.getGuiState() == GuiState.EXTRA_CARD_TURN
+                ? 1
+                : maxUpperCards;
+
+        int effectiveMaxLowerCards = guiContext.getGuiState() == GuiState.EXTRA_CARD_TURN
+                ? 0
+                : maxLowerCards;
+
+        while (countCards(CardRow.UPPER) > effectiveMaxUpperCards) {
             removeFirstOfRow(CardRow.UPPER);
         }
 
-        while (countCards(CardRow.LOWER) > maxLowerCards) {
+        while (countCards(CardRow.LOWER) > effectiveMaxLowerCards) {
             removeFirstOfRow(CardRow.LOWER);
         }
     }
@@ -123,9 +127,6 @@ public class BoardGameController {
         }
     }
 
-    // =========================
-    // API PER VIEW
-    // =========================
     public void addChosenBuildingCard(CardId cardId, CardRow row) {
         addToQueue(cardId, row);
     }
@@ -134,11 +135,7 @@ public class BoardGameController {
         addToQueue(cardId, row);
     }
 
-    // =========================
-    // INVIO CARTE
-    // =========================
     public void sendSelectedCards() {
-
         List<CardDTO> characters = new ArrayList<>();
         List<CardDTO> buildings = new ArrayList<>();
 
@@ -157,12 +154,8 @@ public class BoardGameController {
         return CardId.isBuilding(cardId);
     }
 
-    // =========================
-    // CELLA SELEZIONE
-    // =========================
     public void setSelectedPosition(int selectedPosition) {
         this.selectedPosition.set(selectedPosition);
-        System.out.println("Posizione: " + selectedPositionProperty().get());
         selectedQueue.clear();
     }
 
@@ -178,11 +171,7 @@ public class BoardGameController {
         return selectedPosition;
     }
 
-    // =========================
-    // ACTIONS
-    // =========================
     public void handleConfirm() {
-
         GuiState currentState = guiContext.getGuiState();
 
         if (currentState == GuiState.CHOOSING_POSITION) {
@@ -230,31 +219,27 @@ public class BoardGameController {
         server.disconnectFromPlay();
     }
 
-    public void handleGoScoring(){
-        server.disconnectFromPlay();
-        getGuiPropertyState().set(GuiState.GAME_OVER);
-    }
-
     public boolean hasSelectedCell() {
-        return selectedPosition != null;
+        return selectedPosition.get() >= 0;
     }
 
     public List<CardId> getSelectedCards() {
-        return selectedQueue.stream().map(SelectedCard::getCardId).toList();
+        return selectedQueue.stream()
+                .map(SelectedCard::getCardId)
+                .toList();
     }
 
-    public Totem getMyTotem(){
+    public Totem getMyTotem() {
         return guiContext.getTotem();
     }
 
-    public ObjectProperty<GuiState> getGuiPropertyState(){
+    public ObjectProperty<GuiState> getGuiPropertyState() {
         return guiContext.getGuiStateProperty();
     }
 
-
     private void bindView(BoardGameView view) {
-
-        ObjectProperty<Notification> currentNotification = guiNotificationContext.getCurrentNotification();
+        ObjectProperty<Notification> currentNotification =
+                guiNotificationContext.getCurrentNotification();
 
         Subscription notification = currentNotification.subscribe(
                 (oldNot, newNot) -> view.showOverlay(
@@ -266,8 +251,6 @@ public class BoardGameController {
                 )
         );
 
-
-        view.setGoScoringBtn(this::handleGoScoring);
         view.setOnConfirm(this::handleConfirm);
         view.setOnExitGame(this::handleExitGame);
 
