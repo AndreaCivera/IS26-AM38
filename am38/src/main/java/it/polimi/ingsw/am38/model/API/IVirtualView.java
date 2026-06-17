@@ -1,7 +1,6 @@
 package it.polimi.ingsw.am38.model.API;
 
 import it.polimi.ingsw.am38.DTO.*;
-import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.model.turnmachine.GamePhase;

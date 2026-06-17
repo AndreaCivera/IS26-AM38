@@ -38,12 +38,12 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
     /**
      * The upper row of cards on the board.
      */
-    private UpperRow cardFromUpperRow;
+    private final UpperRow cardFromUpperRow;
 
     /**
      * The bottom row of cards on the board.
      */
-    private BottomRow cardFromBottomRow;
+    private final BottomRow cardFromBottomRow;
 
     /**
      * The main play deck containing character and event cards.

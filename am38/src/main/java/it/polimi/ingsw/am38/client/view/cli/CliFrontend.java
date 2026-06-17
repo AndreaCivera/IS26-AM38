@@ -3,7 +3,6 @@ package it.polimi.ingsw.am38.client.view.cli;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.client.network.virtualmodel.*;
-import it.polimi.ingsw.am38.client.view.gui.GuiState;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
@@ -22,7 +21,6 @@ import it.polimi.ingsw.am38.client.view.cli.output.CliPrinter;
 import it.polimi.ingsw.am38.client.view.cli.resolver.CardPickPermissionResolver;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * CLI implementation of {@link ClientFrontend}.

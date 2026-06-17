@@ -13,37 +13,41 @@ import it.polimi.ingsw.am38.model.API.IVirtualView;
 import java.util.*;
 
 /**
- * Observer for event card triggering and building effect application.
+ * Observer responsible for resolving event cards.
  * <p>
- * Maintains event-specific building listeners and applies events to all observed players,
- * triggering associated building effects and notifying clients of changes.
+ * It keeps track of the players affected by events and of the buildings whose
+ * effects are triggered by specific event types. When events are applied, it
+ * resolves the corresponding event effect, applies any matching building effects,
+ * and notifies the virtual view with the updated player state.
  */
 public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventParserVisitor {
 
-    private List<PlayerHand> observedPlayer;
+    private final List<PlayerHand> observedPlayer;
     private ICardOnBoard cardOnBoard;
-    private Map<EventType,List<BuildingOnEventEffect>> buildings;
-    private IVirtualView virtualView;
+    private final Map<EventType, List<BuildingOnEventEffect>> buildings;
+    private final IVirtualView virtualView;
 
     /**
      * Creates a new event observer.
      *
-     * @param iVirtualView the virtual view for notifications
+     * @param iVirtualView the virtual view notified after event effects are applied
      */
     public EventObserver(IVirtualView iVirtualView) {
-        this.observedPlayer = new LinkedList<PlayerHand>();
-        this.buildings = new HashMap<EventType, List<BuildingOnEventEffect>>();
+        this.observedPlayer = new LinkedList<>();
+        this.buildings = new HashMap<>();
 
         this.buildings.put(EventType.SHAMANICRITUAL, new LinkedList<>());
-        this.buildings.put(EventType.HUNTING,new LinkedList<>());
+        this.buildings.put(EventType.HUNTING, new LinkedList<>());
+        this.buildings.put(EventType.CAVEPAINTING, new LinkedList<>());
+        this.buildings.put(EventType.STARVATION, new LinkedList<>());
 
-        this.buildings.put(EventType.CAVEPAINTING,new LinkedList<>());
-        this.buildings.put(EventType.STARVATION,new LinkedList<>());
         this.virtualView = iVirtualView;
     }
 
     /**
-     * Registers a player as a listener for event effects.
+     * Registers a player affected by event effects.
+     * <p>
+     * The player is added only if it has not already been registered.
      *
      * @param newListener the player to register
      */
@@ -53,53 +57,51 @@ public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventPar
         }
     }
 
-    // Event visitor implementations
-
     /**
-     * Registers a starvation event building.
+     * Registers a building effect triggered by starvation events.
      *
-     * @param buildingOnStarvation the building to register
+     * @param buildingOnStarvation the starvation-related building effect
      */
     @Override
     public void addBuildingAsListener(BuildingOnStarvation buildingOnStarvation) {
-        buildings.computeIfAbsent(EventType.STARVATION,key -> new LinkedList<BuildingOnEventEffect>()).add(buildingOnStarvation);
+        buildings.computeIfAbsent(EventType.STARVATION, key -> new LinkedList<>()).add(buildingOnStarvation);
     }
 
     /**
-     * Registers a hunting event building.
+     * Registers a building effect triggered by hunting events.
      *
-     * @param buildingOnHunting the building to register
+     * @param buildingOnHunting the hunting-related building effect
      */
     @Override
     public void addBuildingAsListener(BuildingOnHunting buildingOnHunting) {
-        buildings.computeIfAbsent(EventType.HUNTING,key -> new LinkedList<BuildingOnEventEffect>()).add(buildingOnHunting);
+        buildings.computeIfAbsent(EventType.HUNTING, key -> new LinkedList<>()).add(buildingOnHunting);
     }
 
     /**
-     * Registers a cave painting event building.
+     * Registers a building effect triggered by cave painting events.
      *
-     * @param buildingOnCavePainting the building to register
+     * @param buildingOnCavePainting the cave-painting-related building effect
      */
     @Override
     public void addBuildingAsListener(BuildingOnCavePainting buildingOnCavePainting) {
-        buildings.computeIfAbsent(EventType.CAVEPAINTING,key -> new LinkedList<BuildingOnEventEffect>()).add(buildingOnCavePainting);
+        buildings.computeIfAbsent(EventType.CAVEPAINTING, key -> new LinkedList<>()).add(buildingOnCavePainting);
     }
 
     /**
-     * Registers a shamanic ritual event building.
+     * Registers a building effect triggered by shamanic ritual events.
      *
-     * @param buildingOnShamanicRitual the building to register
+     * @param buildingOnShamanicRitual the shamanic-ritual-related building effect
      */
     @Override
     public void addBuildingAsListener(BuildingOnShamanicRitual buildingOnShamanicRitual) {
-        buildings.computeIfAbsent(EventType.SHAMANICRITUAL,key -> new LinkedList<BuildingOnEventEffect>()).add(buildingOnShamanicRitual);
+        buildings.computeIfAbsent(EventType.SHAMANICRITUAL, key -> new LinkedList<>()).add(buildingOnShamanicRitual);
     }
 
     /**
-     * Retrieves buildings for shamanic ritual events.
+     * Returns the building effects triggered by a shamanic ritual event.
      *
-     * @param shamanicRitual the event (used for type dispatch)
-     * @return list of buildings registered for this event type
+     * @param shamanicRitual the event used for visitor dispatch
+     * @return the building effects associated with shamanic ritual events
      */
     @Override
     public List<BuildingOnEventEffect> selectBuildingOnEvent(ShamanicRitual shamanicRitual) {
@@ -107,10 +109,10 @@ public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventPar
     }
 
     /**
-     * Retrieves buildings for cave painting events.
+     * Returns the building effects triggered by a cave painting event.
      *
-     * @param cavePainting the event (used for type dispatch)
-     * @return list of buildings registered for this event type
+     * @param cavePainting the event used for visitor dispatch
+     * @return the building effects associated with cave painting events
      */
     @Override
     public List<BuildingOnEventEffect> selectBuildingOnEvent(CavePainting cavePainting) {
@@ -118,10 +120,10 @@ public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventPar
     }
 
     /**
-     * Retrieves buildings for hunting events.
+     * Returns the building effects triggered by a hunting event.
      *
-     * @param hunting the event (used for type dispatch)
-     * @return list of buildings registered for this event type
+     * @param hunting the event used for visitor dispatch
+     * @return the building effects associated with hunting events
      */
     @Override
     public List<BuildingOnEventEffect> selectBuildingOnEvent(Hunting hunting) {
@@ -129,10 +131,10 @@ public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventPar
     }
 
     /**
-     * Retrieves buildings for starvation events.
+     * Returns the building effects triggered by a starvation event.
      *
-     * @param starvation the event (used for type dispatch)
-     * @return list of buildings registered for this event type
+     * @param starvation the event used for visitor dispatch
+     * @return the building effects associated with starvation events
      */
     @Override
     public List<BuildingOnEventEffect> selectBuildingOnEvent(Starvation starvation) {
@@ -140,71 +142,90 @@ public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventPar
     }
 
     /**
-     * Applies a single event to all players.
+     * Applies the currently active events from the board.
+     * <p>
+     * After each event is resolved, the virtual view is notified with the updated
+     * prestige points and food points of every registered player.
+     */
+    public void applyEvent() {
+        applyEvents(cardOnBoard.getEvents());
+    }
+
+    /**
+     * Applies all events currently present on the board.
+     * <p>
+     * This method is used during final event resolution. After each event is
+     * resolved, the virtual view is notified with the updated prestige points
+     * and food points of every registered player.
+     */
+    public void applyFinalEvent() {
+        applyEvents(cardOnBoard.getAllEvents());
+    }
+
+    /**
+     * Registers the board state used to retrieve event cards.
+     *
+     * @param cardOnBoard the board state containing the event cards
+     */
+    public void addCardOnBoardAsListener(CardOnBoard cardOnBoard) {
+        this.cardOnBoard = cardOnBoard;
+    }
+
+    /**
+     * Applies all given events and notifies the virtual view after each event.
+     *
+     * @param events the events to apply
+     */
+    private void applyEvents(List<Event> events) {
+        if (events.isEmpty()) {
+            return;
+        }
+
+        for (Event event : events) {
+            applySingleEvent(event);
+            notifyEventApplied(event);
+        }
+    }
+
+    /**
+     * Applies a single event to all registered players.
      *
      * @param event the event to apply
      */
-    private void applyEvent(Event event){
-        event.apply(observedPlayer,event.chooseBuildingOnEventObserver(this));
+    private void applySingleEvent(Event event) {
+        event.apply(observedPlayer, event.chooseBuildingOnEventObserver(this));
     }
 
     /**
-     * Applies all events from the card on board and notifies clients.
-     */
-    public void applyEvent(){
-        List<Event> events = cardOnBoard.getEvents();
-        if(events.isEmpty()){
-            return;
-        }
-        for(Event e: events){
-            this.applyEvent(e);
-
-            List<EventEffect> eventEffects = new LinkedList<>();
-
-            for(PlayerHand playerHand: observedPlayer){
-                eventEffects.add(
-                        new EventEffect(
-                                new TotemDTO(playerHand.getTotem()),
-                                playerHand.getScoringTable().getPrestigePoints().getValue(),
-                                playerHand.getScoringTable().getFoodPoints().getValue()
-                        )
-                );
-            }
-
-            virtualView.updateEventApplied(eventEffects, new CardDTO(e.getCardId()));
-        }
-    }
-
-    public void applyFinalEvent(){
-        List<Event> events = cardOnBoard.getAllEvents();
-        if(events.isEmpty()){
-            return;
-        }
-        for(Event e: events){
-            this.applyEvent(e);
-
-            List<EventEffect> eventEffects = new LinkedList<>();
-
-            for(PlayerHand playerHand: observedPlayer){
-                eventEffects.add(
-                        new EventEffect(
-                                new TotemDTO(playerHand.getTotem()),
-                                playerHand.getScoringTable().getPrestigePoints().getValue(),
-                                playerHand.getScoringTable().getFoodPoints().getValue()
-                        )
-                );
-            }
-
-            virtualView.updateEventApplied(eventEffects, new CardDTO(e.getCardId()));
-        }
-    }
-
-    /**
-     * Registers the card on board as a listener.
+     * Notifies the virtual view after an event has been applied.
      *
-     * @param cardOnBoard the card on board state
+     * @param event the event that has just been applied
      */
-    public void addCardOnBoardAsListener(CardOnBoard cardOnBoard){
-        this.cardOnBoard = cardOnBoard;
+    private void notifyEventApplied(Event event) {
+        virtualView.updateEventApplied(
+                buildEventEffects(),
+                new CardDTO(event.getCardId())
+        );
+    }
+
+    /**
+     * Builds the event-effect DTOs containing the updated state of all registered players.
+     *
+     * @return the event-effect DTOs for the registered players
+     */
+    private List<EventEffect> buildEventEffects() {
+        List<EventEffect> eventEffects = new LinkedList<>();
+
+        for (PlayerHand playerHand : observedPlayer) {
+            eventEffects.add(
+                    new EventEffect(
+                            new TotemDTO(playerHand.getTotem()),
+                            playerHand.getScoringTable().getPrestigePoints().getValue(),
+                            playerHand.getScoringTable().getFoodPoints().getValue()
+                    )
+            );
+        }
+
+        return eventEffects;
     }
 }

@@ -25,10 +25,10 @@ public class BiddingTrailView {
      */
     public static void print(VirtualBiddingTrail virtualBiddingTrail) {
 
-        List<VirtualBiddingCell> biddCells = virtualBiddingTrail.getBiddingCells();
-        List<String[]> data = new ArrayList<>(biddCells.size());
+        List<VirtualBiddingCell> bidCells = virtualBiddingTrail.getBiddingCells();
+        List<String[]> data = new ArrayList<>(bidCells.size());
 
-        for (VirtualBiddingCell biddingCell : biddCells) {
+        for (VirtualBiddingCell biddingCell : bidCells) {
 
             if (biddingCell.getTotem() == null) {
                 data.add(new String[]{

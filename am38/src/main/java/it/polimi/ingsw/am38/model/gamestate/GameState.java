@@ -54,7 +54,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
     private List<PlayerTurn> playerOrder;
 
-    private List<Totem> playerReconnected;
+    private final List<Totem> playerReconnected;
 
     private Totem extraCardPlayer;
 
@@ -344,6 +344,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
         PlayerHand playerHand = players.stream().filter(x -> x.getTotem().equals(totem)).findFirst().orElse(null);
 
+        assert playerHand != null;
         if(playerHand.getModifierTable().get(ModifierKey.EXTRACARD).equals(true)){
             extraCardPlayer = totem;
         }

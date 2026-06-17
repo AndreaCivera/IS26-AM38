@@ -25,7 +25,7 @@ public class OrderPath {
      * The array length corresponds to the number of players in the game.
      * </p>
      */
-    private OrderPathCell[] orderPathCells;
+    private final OrderPathCell[] orderPathCells;
 
     /**
      * Creates an order path for the specified number of players.

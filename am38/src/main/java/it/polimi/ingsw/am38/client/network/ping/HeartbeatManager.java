@@ -55,7 +55,7 @@ public class HeartbeatManager {
                     .getLong("network.client.inactive");
         } catch (IOException e) {
             System.err.println("Failed to load config properties, using default inactive timeout");
-            tempTimeout = 30000;
+            tempTimeout = 5000;
         }
         this.playerInactiveMillis = tempTimeout;
     }

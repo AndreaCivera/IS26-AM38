@@ -178,7 +178,6 @@ public enum CardId {
             } else if (name.startsWith("BUILDING_")) {
                 buildings.add(cardId);
             } else if (!name.equals("TEST_UNIT")) {
-                // tutto ciò che non è EVENT o BUILDING è un CHARACTER
                 characters.add(cardId);
             }
         }
@@ -373,7 +372,6 @@ public enum CardId {
         String[] parts = cardId.name().split("_");
 
         for (String part : parts) {
-            // deve essere tipo "E1", "E2", "E3"
             if (part.length() >= 2 && part.charAt(0) == 'E' && Character.isDigit(part.charAt(1))) {
                 return Integer.parseInt(part.substring(1));
             }

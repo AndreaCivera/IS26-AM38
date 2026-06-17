@@ -21,6 +21,7 @@ import it.polimi.ingsw.am38.model.card.CardId;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * CLI implementation of {@link UIUpdater}.
@@ -122,24 +123,16 @@ public class CliPrinter implements UIUpdater {
      * @throws IllegalArgumentException if the position is not valid
      */
     private char cellFromPosition(int position) {
-        switch (position) {
-            case 0:
-                return 'a';
-            case 1:
-                return 'b';
-            case 2:
-                return 'c';
-            case 3:
-                return 'd';
-            case 4:
-                return 'e';
-            case 5:
-                return 'f';
-            case 6:
-                return 'g';
-            default:
-                throw new IllegalArgumentException("Invalid position: " + position);
-        }
+        return switch (position) {
+            case 0 -> 'a';
+            case 1 -> 'b';
+            case 2 -> 'c';
+            case 3 -> 'd';
+            case 4 -> 'e';
+            case 5 -> 'f';
+            case 6 -> 'g';
+            default -> throw new IllegalArgumentException("Invalid position: " + position);
+        };
     }
 
     /**
@@ -323,7 +316,7 @@ public class CliPrinter implements UIUpdater {
 
         int remainingNormalTurns = (int) gameState.getPlayerTurnOrder()
                 .stream()
-                .filter(turn -> turn != null)
+                .filter(Objects::nonNull)
                 .filter(turn -> turn.getTurnType() != TurnType.EXTRA)
                 .count();
 

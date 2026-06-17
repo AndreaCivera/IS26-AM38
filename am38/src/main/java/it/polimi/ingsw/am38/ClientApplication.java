@@ -38,10 +38,6 @@ public class ClientApplication {
                         new GuiBootstrap().start(options, configLoader);
                     }
                     break;
-                } catch (FailedConnectionError e) {
-                    restartInNewProcess(args);
-                    System.exit(0);
-
                 } catch (Exception e) {
                     restartInNewProcess(args);
                     System.exit(0);

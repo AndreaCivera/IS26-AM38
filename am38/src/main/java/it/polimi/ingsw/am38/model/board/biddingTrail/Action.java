@@ -22,22 +22,22 @@ public class Action {
     /**
      * The position of this action on the bidding trail.
      */
-    private Integer position;
+    private final Integer position;
 
     /**
      * The number of cards that can be taken from the upper row.
      */
-    private Integer numOfCardsFromUpperRow;
+    private final Integer numOfCardsFromUpperRow;
 
     /**
      * The number of cards that can be taken from the bottom row.
      */
-    private Integer numOfCardsFromBottomRow;
+    private final Integer numOfCardsFromBottomRow;
 
     /**
      * The amount of food points gained by this action.
      */
-    private FoodPoint foodGains;
+    private final FoodPoint foodGains;
 
     /**
      * Creates an action that allows the player to take cards from the board rows.

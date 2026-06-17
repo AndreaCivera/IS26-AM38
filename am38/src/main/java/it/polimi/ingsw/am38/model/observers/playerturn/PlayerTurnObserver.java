@@ -19,35 +19,38 @@ import java.util.List;
 import java.util.OptionalInt;
 
 /**
- * Observes and applies player turn actions.
+ * Handles the resolution of player turns.
  * <p>
- * This class coordinates card selection, food actions, building costs,
- * card-on-draw effects, character bonuses, invention bonuses and the return
- * of the player to the order path after their turn.
+ * This observer coordinates the player action selected on the bidding trail,
+ * validates the chosen cards, applies building costs, resolves draw effects,
+ * applies character and invention bonuses, and finally places the player back
+ * on the order path.
  */
 public class PlayerTurnObserver {
 
     /**
-     * Building effects that must be applied after a building is drawn.
+     * Building effects collected during the draw phase and applied after
+     * buildings have been drawn.
      */
     private final List<BuildingOnDrawEffect> buildingsOnDrawEffect;
 
     /**
-     * Player hands currently observed by this turn observer.
+     * Player hands that can perform turns through this observer.
      */
     private final List<PlayerHand> playerHands;
 
     /**
-     * Visitor used to register building effects triggered during play.
+     * Visitor used by buildings to register effects triggered when they are played.
      */
     private final IBuildingOnPlayVisitor visitor;
 
-
-
+    /**
+     * Manager used to track players that receive an extra card turn.
+     */
     private ExtraPlayerTurnManager manager;
 
     /**
-     * Bidding trail used to retrieve actions and update turn order.
+     * Bidding trail used to retrieve player actions and update the order path.
      */
     private IBiddingTrailListeningToPlayerTurn biddingTrail;
 
@@ -68,16 +71,16 @@ public class PlayerTurnObserver {
     }
 
     /**
-     * Registers the bidding trail as a listener used by this observer.
+     * Registers the bidding trail used during turn resolution.
      *
-     * @param biddingTrail the bidding trail to register
+     * @param biddingTrail the bidding trail to use
      */
     public void addBiddingTrailAsListener(BiddingTrail biddingTrail) {
         this.biddingTrail = biddingTrail;
     }
 
     /**
-     * Registers a player hand as a listener used by this observer.
+     * Registers a player hand that can take turns.
      *
      * @param playerHand the player hand to register
      */
@@ -86,16 +89,16 @@ public class PlayerTurnObserver {
     }
 
     /**
-     * Registers the card board as a listener used by this observer.
+     * Registers the card board used during card selection and drawing.
      *
-     * @param cardOnBoard the card board to register
+     * @param cardOnBoard the card board to use
      */
     public void addCardOnBoardAsListener(CardOnBoard cardOnBoard) {
         this.cardOnBoard = cardOnBoard;
     }
 
     /**
-     * Adds a building effect that must be applied after drawing cards.
+     * Registers a building effect to be applied after the draw phase.
      *
      * @param buildingOnDrawEffect the building-on-draw effect to register
      */
@@ -106,10 +109,10 @@ public class PlayerTurnObserver {
     /**
      * Applies a normal player turn.
      * <p>
-     * The method resolves the player's action from the bidding trail. If the
-     * action grants food, no cards can be drawn. Otherwise, selected buildings
-     * are validated, selected cards are drawn, and the player is placed back
-     * into the order path.
+     * The method retrieves the player's action from the bidding trail. If the
+     * action grants food, the player cannot draw cards. Otherwise, the selected
+     * buildings are validated, the selected cards are drawn, their effects are
+     * applied, and the player is returned to the order path.
      *
      * @param selectedCharacters the selected character cards
      * @param selectedBuildings the selected building cards
@@ -141,8 +144,9 @@ public class PlayerTurnObserver {
     /**
      * Applies an extra card turn.
      * <p>
-     * Extra card turns allow the player to draw one card from the bottom row
-     * after validating building costs.
+     * During an extra card turn, the player may draw cards according to the
+     * extra-card action used by this method. If no cards are selected, the method
+     * returns without applying any effect.
      *
      * @param selectedCharacters the selected character cards
      * @param selectedBuildings the selected building cards
@@ -156,7 +160,7 @@ public class PlayerTurnObserver {
         selectedCharacters = normalizeCharacters(selectedCharacters);
         selectedBuildings = normalizeBuildings(selectedBuildings);
 
-        if(selectedBuildings.isEmpty() && selectedCharacters.isEmpty()){
+        if (selectedBuildings.isEmpty() && selectedCharacters.isEmpty()) {
             return;
         }
 
@@ -212,7 +216,7 @@ public class PlayerTurnObserver {
      *
      * @param totem the player totem
      * @return the player hand associated with the totem
-     * @throws GameException if the player hand is not found
+     * @throws GameException if no registered player hand has the given totem
      */
     private PlayerHand getPlayerHandOrThrow(Totem totem) {
         return playerHands.stream()
@@ -228,7 +232,7 @@ public class PlayerTurnObserver {
     /**
      * Applies an action that only grants food.
      * <p>
-     * If cards were selected for a food-only action, a game exception is thrown.
+     * If cards were selected for this kind of action, a game exception is thrown.
      *
      * @param action the food action to apply
      * @param selectedCharacters the selected character cards
@@ -278,8 +282,8 @@ public class PlayerTurnObserver {
     /**
      * Checks whether the player can pay for all selected buildings.
      * <p>
-     * Builder discounts are applied to each building cost, without allowing a
-     * negative cost.
+     * Builder discounts are applied to each building cost, and the resulting
+     * cost cannot become negative.
      *
      * @param selectedBuildings the selected building cards
      * @param player the player choosing the buildings
@@ -324,7 +328,7 @@ public class PlayerTurnObserver {
      * @param selectedBuildings the selected building cards
      * @param player the player drawing the cards
      * @param totem the totem of the player drawing the cards
-     * @throws GameException if the selected cards are not valid
+     * @throws GameException if the selected cards are not valid for the action
      */
     private void drawSelectedCards(Action action,
                                    List<Characters> selectedCharacters,
@@ -345,7 +349,7 @@ public class PlayerTurnObserver {
 
         applyBuildingsOnDrawEffects();
 
-        if(player.getModifierTable().get(ModifierKey.EXTRACARD).equals(true)) {
+        if (player.getModifierTable().get(ModifierKey.EXTRACARD).equals(true)) {
             manager.setExtraCardPlayer(player.getTotem());
         }
 
@@ -353,7 +357,7 @@ public class PlayerTurnObserver {
     }
 
     /**
-     * Applies draw behavior for selected buildings.
+     * Applies draw behavior for the selected buildings.
      *
      * @param selectedBuildings the selected building cards
      * @param player the player drawing the buildings
@@ -362,13 +366,12 @@ public class PlayerTurnObserver {
         for (Building building : selectedBuildings) {
             building.onDraw(player, visitor);
         }
-
     }
 
     /**
      * Applies all building-on-draw effects collected during the draw phase.
      * <p>
-     * The effect list is cleared after all effects are applied.
+     * The effect list is cleared after all collected effects have been applied.
      */
     private void applyBuildingsOnDrawEffects() {
         for (BuildingOnDrawEffect buildingEffect : buildingsOnDrawEffect) {
@@ -379,10 +382,11 @@ public class PlayerTurnObserver {
     }
 
     /**
-     * Applies draw behavior for selected character cards.
+     * Applies draw behavior for the selected character cards.
      * <p>
-     * The method also checks whether drawing characters creates new invention
-     * pairs or new complete character sets, applying bonuses when needed.
+     * The method also checks whether the drawn characters create new invention
+     * pairs or new complete character sets, applying the corresponding bonuses
+     * when needed.
      *
      * @param selectedCharacters the selected character cards
      * @param player the player drawing the characters
@@ -487,12 +491,12 @@ public class PlayerTurnObserver {
     }
 
     /**
-     * Places the player back into the order path and applies related food effects.
+     * Places the player back into the order path and applies the related effects.
      * <p>
-     * The assigned order path cell can grant food. If the player has the extra
-     * food modifier, an additional food point is granted. If the player is placed
-     * in the last order path position, they lose one food if possible, otherwise
-     * they lose prestige.
+     * The assigned order path cell may grant food. If the player has the
+     * extra-food modifier, an additional food point is granted. If the player is
+     * placed in the last order path position, they lose one food point if
+     * possible; otherwise, they lose two prestige points.
      *
      * @param player the player to place back into the order path
      */
@@ -523,8 +527,12 @@ public class PlayerTurnObserver {
         }
     }
 
+    /**
+     * Sets the manager used to track extra card turns.
+     *
+     * @param manager the extra player turn manager
+     */
     public void setExtraPlayerTurnManager(ExtraPlayerTurnManager manager) {
         this.manager = manager;
     }
-
 }

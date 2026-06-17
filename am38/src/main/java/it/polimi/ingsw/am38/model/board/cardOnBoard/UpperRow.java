@@ -25,17 +25,17 @@ public class UpperRow {
     /**
      * The list of character cards currently placed in the upper row.
      */
-    private List<Characters> charactersCards;
+    private final List<Characters> charactersCards;
 
     /**
      * The list of event cards currently placed in the upper row.
      */
-    private List<Event> eventCards;
+    private final List<Event> eventCards;
 
     /**
      * The list of building cards currently placed in the upper row.
      */
-    private List<Building> buildingCards;
+    private final List<Building> buildingCards;
 
     /**
      * Creates an empty upper row.

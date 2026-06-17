@@ -245,23 +245,6 @@ public class RMIConnection implements IConnection {
     }
 
     /**
-     * Sends leaderboard data retrieved from the database to the client.
-     *
-     * @param leaderBoard list of {@link GameResultEntry} entries
-     */
-    @Override
-    public void updateScoringDatabase(List<GameResultEntry> leaderBoard) {
-        safeCall(() -> {
-            try{
-                callback.onScoringDatabase(leaderBoard);
-            }
-            catch (RemoteException e){
-                throw new RuntimeException(e);
-            }
-        });
-    }
-
-    /**
      * Forwards a game-related error to the client.
      *
      * @param error the {@link GameException} to send
@@ -285,36 +268,6 @@ public class RMIConnection implements IConnection {
     @Override
     public Boolean isClosed() {
         return closed;
-    }
-
-    /**
-     * Closes the connection: attempts to close the remote callback and marks this connection closed.
-     */
-    @Override
-    public void close() {
-        if (closed) return;
-
-        try {
-            callback.close();
-        } catch (Exception ignored) {}
-
-        closed = true;
-    }
-
-    /**
-     * Forwards a connection-related error to the client.
-     *
-     * @param error the {@link ConnectionException} to send
-     */
-    @Override
-    public void updateError(ConnectionException error) {
-        safeCall(() -> {
-            try {
-                callback.onError(error);
-            } catch (RemoteException e) {
-                throw new RuntimeException(e);
-            }
-        });
     }
 
     /**

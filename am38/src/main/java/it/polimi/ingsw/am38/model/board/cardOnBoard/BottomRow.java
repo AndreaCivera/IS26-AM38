@@ -25,17 +25,17 @@ public class BottomRow {
     /**
      * The list of character cards currently placed in the bottom row.
      */
-    private List<Characters> charactersCards;
+    private final List<Characters> charactersCards;
 
     /**
      * The list of event cards currently placed in the bottom row.
      */
-    private List<Event> eventCards;
+    private final List<Event> eventCards;
 
     /**
      * The list of building cards currently placed in the bottom row.
      */
-    private List<Building> buildingCards;
+    private final List<Building> buildingCards;
 
     /**
      * Creates an empty bottom row.

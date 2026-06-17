@@ -56,15 +56,12 @@ public class ServerBootstrap {
      */
     public static void start() throws Exception {
 
-        // UDP discovery
         new Thread(new UdpDiscoveryServer(), "UDP-Discovery").start();
 
-        // Config
         ConfigLoader config = new ConfigLoader("config.properties");
 
         LobbyGameManager lobbyGameManager = new LobbyGameManager();
 
-        // Socket server
         ExecutorService socketPool = Executors.newFixedThreadPool(config.getInt("network.max.clients"));
 
         SocketServer socketServer = new SocketServer(
@@ -87,7 +84,6 @@ public class ServerBootstrap {
 
         RmiFactory rmiFactory = new RmiFactory(lobbyGameManager);
 
-// Esporto la factory sulla porta configurata: rmi.server.port = 6969
         IRmiFactory factoryStub = (IRmiFactory) UnicastRemoteObject.exportObject(
                 rmiFactory,
                 config.getInt("rmi.server.port")

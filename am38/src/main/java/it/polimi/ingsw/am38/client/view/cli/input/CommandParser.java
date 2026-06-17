@@ -71,12 +71,10 @@ public class CommandParser {
      * @return a {@link ReconnectLastCommand}, a {@link ReconnectCommand}, or an {@link InvalidCommand}
      */
     private ParsedCommand parseReconnect(String[] tokens) {
-        // reconnect → usa ultimo token salvato
         if (tokens.length == 1) {
             return new ReconnectLastCommand();
         }
 
-        // reconnect <gameName> <playerName>
         if (tokens.length == 3) {
             return new ReconnectCommand(tokens[1], tokens[2]);
         }
@@ -152,24 +150,16 @@ public class CommandParser {
      * @throws IllegalArgumentException if the cell is not valid
      */
     private int cellPosition(char cell) {
-        switch (cell) {
-            case 'a':
-                return 0;
-            case 'b':
-                return 1;
-            case 'c':
-                return 2;
-            case 'd':
-                return 3;
-            case 'e':
-                return 4;
-            case 'f':
-                return 5;
-            case 'g':
-                return 6;
-            default:
-                throw new IllegalArgumentException("Invalid cell: " + cell);
-        }
+        return switch (cell) {
+            case 'a' -> 0;
+            case 'b' -> 1;
+            case 'c' -> 2;
+            case 'd' -> 3;
+            case 'e' -> 4;
+            case 'f' -> 5;
+            case 'g' -> 6;
+            default -> throw new IllegalArgumentException("Invalid cell: " + cell);
+        };
     }
 
     /**
@@ -189,9 +179,10 @@ public class CommandParser {
 
         if (tokens.length < 3 || tokens.length % 2 == 0) {
             return new InvalidCommand(
-                    "Usage: pick OR pick <row> <index> (<row> <index> ...)\n" +
-                            "Example: pick\n" +
-                            "Example: pick upper 2 lower 1 upper 3"
+                    """
+                            Usage: pick OR pick <row> <index> (<row> <index> ...)
+                            Example: pick
+                            Example: pick upper 2 lower 1 upper 3"""
             );
         }
 

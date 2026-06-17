@@ -22,8 +22,8 @@ import it.polimi.ingsw.am38.model.card.CardId;
  */
 public abstract class Building extends Card {
     private PlayerHand owner;
-    private PrestigePoint prestigePointBonus;
-    private FoodPoint requiredFood;
+    private final PrestigePoint prestigePointBonus;
+    private final FoodPoint requiredFood;
 
     /**
      * Returns the prestige point bonus granted by this building.
@@ -34,10 +34,10 @@ public abstract class Building extends Card {
         return prestigePointBonus;
     }
 
-    private BuildingEffect effect;
-    private BuildingEffectName effectName;
+    private final BuildingEffect effect;
+    private final BuildingEffectName effectName;
 
-    private static BuildingBuilder buildingBuilder = new BuildingBuilder();
+    private static final BuildingBuilder buildingBuilder = new BuildingBuilder();
 
     /**
      * Creates a new building card.

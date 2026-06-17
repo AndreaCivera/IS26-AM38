@@ -16,7 +16,6 @@ import java.util.Map;
  */
 public class BuildingBuilder {
     private Map<BuildingEffectName, BuildingEffect> eventEffect = null;
-    private PlayerHand player;
 
     /**
      * Creates a new building builder with all effect implementations registered.

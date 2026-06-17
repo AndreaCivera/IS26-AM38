@@ -24,7 +24,7 @@ import java.util.List;
  *
  * <p>Most methods create a specific ServerMessage instance, convert it to JSON and
  * send it to the client. The class intentionally leaves error handling to the caller
- * or upstream code (socket closure is handled in {@link #close()}).</p>
+ * or upstream code (socket closure is handled in ).</p>
  */
 public class TCPConnection implements IConnection {
     private final Socket socket;
@@ -161,19 +161,6 @@ public class TCPConnection implements IConnection {
     }
 
     /**
-     * Sends leaderboard data retrieved from the database to the client.
-     *
-     * @param leaderBoard list of {@link GameResultEntry} entries
-     */
-    @Override
-    public void updateScoringDatabase(List<GameResultEntry> leaderBoard) {
-        DatabaseScoringUpdate databaseScoringUpdate = new DatabaseScoringUpdate(leaderBoard);
-        String json = ServerUpdateMapper.convertServerMessage(databaseScoringUpdate);
-        out.println(json);
-        out.flush();
-    }
-
-    /**
      * Sends a game error message to the client.
      *
      * @param error the {@link GameException} to forward
@@ -182,19 +169,6 @@ public class TCPConnection implements IConnection {
     public void updateError(GameException error) {
         ErrorGameMessage errorGameMessage = new ErrorGameMessage(error);
         String json = ServerUpdateMapper.convertServerMessage(errorGameMessage);
-        out.println(json);
-        out.flush();
-    }
-
-    /**
-     * Sends a connection error message to the client.
-     *
-     * @param error the {@link ConnectionException} to forward
-     */
-    @Override
-    public void updateError(ConnectionException error) {
-        ErrorConnectionMessage errorConnectionMessage = new ErrorConnectionMessage(error);
-        String json = ServerUpdateMapper.convertServerMessage(errorConnectionMessage);
         out.println(json);
         out.flush();
     }
@@ -259,19 +233,6 @@ public class TCPConnection implements IConnection {
         out.println(json);
         out.flush();
         System.out.println("Accepted connection: " + json);
-    }
-
-    /**
-     * Closes the underlying socket.
-     */
-    @Override
-    public void close() {
-        try{
-            socket.close();
-        }
-        catch (IOException e){
-            e.printStackTrace();
-        }
     }
 
     /**

@@ -15,15 +15,6 @@ public class Hunter extends Characters {
     private final boolean immediateFoodGain;
 
     /**
-     * Returns whether this Hunter card grants an immediate food point when drawn.
-     *
-     * @return {@code true} if a food point is granted immediately, otherwise {@code false}
-     */
-    public boolean isImmediateFoodGain() {
-        return immediateFoodGain;
-    }
-
-    /**
      * Creates a new Hunter character card.
      *
      * @param era the era in which the card belongs

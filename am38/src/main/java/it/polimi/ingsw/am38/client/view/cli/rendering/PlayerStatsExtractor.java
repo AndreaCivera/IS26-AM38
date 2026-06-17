@@ -8,7 +8,6 @@ import it.polimi.ingsw.am38.model.card.characters.CharacterType;
 
 import java.util.HashMap;
 
-// Builds a PlayerStats object from the virtual player hand.
 /**
  * Extracts {@link PlayerStats} data from player hand models.
  * <p>
@@ -81,9 +80,7 @@ public class PlayerStatsExtractor {
 
                     case BUILDER -> {
                         Integer discount = CardId.getBuildingDiscountPoint(cardId);
-                        if (discount != null) {
-                            stats.builderDiscount += discount;
-                        }
+                        stats.builderDiscount += discount;
                     }
 
                     default -> {
@@ -114,7 +111,6 @@ public class PlayerStatsExtractor {
         return extract(observable.toModel());
     }
 
-    // Reads point values without depending on the concrete point class.
     /**
      * Safely reads an integer value from a point-like object.
      * <p>

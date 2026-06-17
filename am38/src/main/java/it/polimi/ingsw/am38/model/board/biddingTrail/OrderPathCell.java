@@ -21,7 +21,7 @@ public class OrderPathCell {
     /**
      * The food points granted by this cell.
      */
-    private FoodPoint foodGains;
+    private final FoodPoint foodGains;
 
     /**
      * The totem currently placed on this cell.

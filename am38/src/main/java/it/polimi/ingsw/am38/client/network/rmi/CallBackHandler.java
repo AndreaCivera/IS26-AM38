@@ -110,11 +110,6 @@ public class CallBackHandler extends UnicastRemoteObject implements Callback {
     }
 
     @Override
-    public void close() {
-        // TODO
-    }
-
-    @Override
     public void onScoringDatabase(List<GameResultEntry> leaderBoard) throws RemoteException {
         DatabaseScoringUpdate msg = new DatabaseScoringUpdate(leaderBoard);
         queue.enqueue(msg);

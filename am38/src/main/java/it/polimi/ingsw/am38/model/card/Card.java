@@ -46,7 +46,6 @@ public abstract class Card{
      * @param object l'oggetto da confrontare con questa carta
      * @return {@code true} se l'oggetto è logicamente uguale a questa carta, {@code false} altrimenti
      */
-    //Logical equality between cards: same class and same identifying attributes
     public final boolean equals(Object object) {
         if(this == object) return true;
         if(object == null || getClass() != object.getClass()) return false;

@@ -16,17 +16,17 @@ public class DeckConfig {
     /**
      * The number of players associated with the deck.
      */
-    private Integer numOfPlayers;
+    private final Integer numOfPlayers;
 
     /**
      * The era associated with the deck.
      */
-    private Integer era;
+    private final Integer era;
 
     /**
      * The type of deck.
      */
-    private DeckType deckType;
+    private final DeckType deckType;
 
     /**
      * Creates a new deck configuration.

@@ -25,27 +25,27 @@ public class ScoringTable {
     /**
      * Table containing the active scoring modifiers.
      */
-    private ModifierTable modifiers;
+    private final ModifierTable modifiers;
 
     /**
      * The current amount of food points.
      */
-    private FoodPoint foodPoints;
+    private final FoodPoint foodPoints;
 
     /**
      * The current amount of prestige points.
      */
-    private PrestigePoint prestigePoints;
+    private final PrestigePoint prestigePoints;
 
     /**
      * Tracks the number of characters owned for each character type.
      */
-    private Map<CharacterType, Integer> numOfCharacters;
+    private final Map<CharacterType, Integer> numOfCharacters;
 
     /**
      * Tracks the number of inventions owned for each invention type.
      */
-    private Map<Invention, Integer> numOfInventions;
+    private final Map<Invention, Integer> numOfInventions;
 
     /**
      * Stores discount points related to buildings.

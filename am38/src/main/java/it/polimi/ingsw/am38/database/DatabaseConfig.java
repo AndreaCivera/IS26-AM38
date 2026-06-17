@@ -90,33 +90,6 @@ public class DatabaseConfig {
     }
 
     /**
-     * Returns the database type.
-     *
-     * @return the configured database type
-     */
-    public DbType getDbType() {
-        return dbType;
-    }
-
-    /**
-     * Returns the database server host.
-     *
-     * @return the hostname or IP address of the database server
-     */
-    public String getHost() {
-        return host;
-    }
-
-    /**
-     * Returns the database server port.
-     *
-     * @return the database server port
-     */
-    public int getPort() {
-        return port;
-    }
-
-    /**
      * Returns the database name.
      *
      * @return the name of the database

@@ -77,25 +77,4 @@ public class TokenLoader {
             return new ArrayList<>();
         }
     }
-
-    public static synchronized void purgeExpired(String fileName) {
-        File file = new File(fileName);
-        List<ConnectionToken> tokens = loadTokens(fileName);
-
-        tokens.removeIf(ConnectionToken::isExpired);
-
-        try {
-            mapper.writeValue(file, tokens);
-            cache.put(fileName, tokens);
-            lastModifiedMap.put(fileName, file.lastModified());
-        } catch (IOException e) {
-            System.err.println("[TokenLoader] Error while clearing expired tokens");
-            e.printStackTrace();
-        }
-    }
-
-    public static void clearCache() {
-        cache.clear();
-        lastModifiedMap.clear();
-    }
 }

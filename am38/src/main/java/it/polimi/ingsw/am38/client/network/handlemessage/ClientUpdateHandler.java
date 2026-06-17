@@ -86,18 +86,15 @@ public class ClientUpdateHandler implements Runnable {
 
     @Override
     public void run() {
-        // Main loop: take messages from the server queue and dispatch them.
         while (running) {
             try {
                 ServerMessage msg = serverQueue.take();
                 dispatch(msg);
             } catch (InterruptedException e) {
-                // Preserve interrupt status and stop processing
                 Thread.currentThread().interrupt();
                 running = false;
                 System.out.println("HANDLER INTERRUPTED");
             } catch (Exception e) {
-                // Unexpected exceptions are logged but do not necessarily stop the loop
                 e.printStackTrace();
             }
         }
@@ -124,7 +121,6 @@ public class ClientUpdateHandler implements Runnable {
             try {
                 handler.handle(msg);
             } catch (Exception e) {
-                // Handler exceptions should not crash the dispatcher
                 e.printStackTrace();
             }
         } else {

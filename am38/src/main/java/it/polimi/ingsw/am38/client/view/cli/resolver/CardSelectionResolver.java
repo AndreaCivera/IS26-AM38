@@ -263,12 +263,4 @@ public class CardSelectionResolver {
             List<CardId> buildings
     ) {
     }
-
-    public CardSelection resolveExtraCardSelection(CardRow cardRow, int index) {
-        if (cardRow != CardRow.UPPER) {
-            throw new IllegalArgumentException("During the extra card turn you can only pick from the upper row");
-        }
-
-        return resolveCardSelection(cardRow, index);
-    }
 }

@@ -40,7 +40,6 @@ import java.util.function.Consumer;
  */
 public class CliController {
 
-    // File used to store saved reconnection sessions.
     /**
      * Name of the file used to store saved reconnection sessions.
      */
@@ -108,7 +107,6 @@ public class CliController {
         }
     }
 
-    // Keeps command registration type-safe while storing handlers in a common map.
     /**
      * Registers a handler for a command type in a type-safe way.
      *

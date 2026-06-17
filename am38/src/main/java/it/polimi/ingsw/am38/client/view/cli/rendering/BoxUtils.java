@@ -24,7 +24,6 @@ public class BoxUtils {
         int maxDataRows = 0;
         int[] boxWidths = new int[data.size()];
 
-        // Compute the maximum box height and the width of each box.
         for (int i = 0; i < data.size(); i++) {
             maxDataRows = Math.max(maxDataRows, data.get(i).length);
 
@@ -36,7 +35,6 @@ public class BoxUtils {
             boxWidths[i] = maxTextLength;
         }
 
-        // Print each row, including top and bottom borders.
         for (int r = 0; r < maxDataRows + 2; r++) {
             StringBuilder fullRow = new StringBuilder();
 
@@ -45,10 +43,8 @@ public class BoxUtils {
                 int width = boxWidths[p];
 
                 if (r == 0 || r == maxDataRows + 1) {
-                    // Draw top or bottom border.
                     fullRow.append(generateBorder(width + 4));
                 } else {
-                    // Draw box content.
                     int dataRowIndex = r - 1;
                     String text = dataRowIndex < boxData.length ? boxData[dataRowIndex] : "";
 

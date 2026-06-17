@@ -26,9 +26,7 @@ public interface IConnection {
 
     void updateNewPlayerTurn(List<PlayerTurnDTO> playerTurns);
 
-    void updateScoringDatabase(List<GameResultEntry> leaderBoard);
     void updateError(GameException error);
-    void updateError(ConnectionException error);
     void updatePlayerWaitingForReconnecting();
 
     void updatePlayerReconnected(TotemDTO totemDTO);
@@ -36,5 +34,4 @@ public interface IConnection {
     void updatePlayerActivated(GameStateDTO gameStateDTO, Totem totem);
 
     Boolean isClosed();
-    void close();
 }

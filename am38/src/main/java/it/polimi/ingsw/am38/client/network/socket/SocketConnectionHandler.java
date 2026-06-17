@@ -13,7 +13,6 @@ import it.polimi.ingsw.am38.network.gamevent.ClientRequestMapper;
 import it.polimi.ingsw.am38.network.message.*;
 import it.polimi.ingsw.am38.DTO.CardDTO;
 
-import javax.swing.text.View;
 import java.io.*;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;

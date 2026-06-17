@@ -18,8 +18,8 @@ import java.util.List;
  * based on their number of Hunter characters. It may also trigger building effects.
  */
 public class Hunting extends Event{
-    private PrestigePoint prestigePointBonus;
-    private FoodPoint foodPointBonus;
+    private final PrestigePoint prestigePointBonus;
+    private final FoodPoint foodPointBonus;
     private final EventType type = EventType.HUNTING;
 
     /**
@@ -63,6 +63,4 @@ public class Hunting extends Event{
     public List<BuildingOnEventEffect> chooseBuildingOnEventObserver(IBuildingEventParserVisitor visitor) {
         return visitor.selectBuildingOnEvent(this);
     }
-
-
 }

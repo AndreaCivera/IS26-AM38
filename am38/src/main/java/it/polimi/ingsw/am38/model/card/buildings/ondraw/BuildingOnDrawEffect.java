@@ -34,6 +34,6 @@ public class BuildingOnDrawEffect extends Building {
      */
     @Override
     public void addBuildingOnPlay(IBuildingOnPlayVisitor visitor) {
-        visitor.addBuildingAsListener((BuildingOnDrawEffect) this);
+        visitor.addBuildingAsListener(this);
     }
 }

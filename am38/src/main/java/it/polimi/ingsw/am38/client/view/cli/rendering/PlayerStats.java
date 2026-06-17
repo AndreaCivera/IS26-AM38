@@ -6,7 +6,6 @@ import it.polimi.ingsw.am38.model.card.characters.Invention;
 import java.util.HashMap;
 import java.util.Map;
 
-// Simple data holder for the values shown in the CLI player view.
 /**
  * Data holder for the values shown in the CLI player view.
  * <p>

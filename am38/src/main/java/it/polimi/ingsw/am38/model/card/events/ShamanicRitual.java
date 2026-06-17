@@ -60,7 +60,6 @@ public class ShamanicRitual extends Event{
         int maxShamanStars = Integer.MIN_VALUE;
         int minShamanStars = Integer.MAX_VALUE;
 
-        //Ciclo per trovare massimo e minimo numero di stelle
         for(PlayerHand player : players){
             int shamanStars = player.getModifierTable().get(ModifierKey.SHAMANSTARS);
             if(shamanStars > maxShamanStars){
@@ -70,7 +69,7 @@ public class ShamanicRitual extends Event{
                 minShamanStars = shamanStars;
             }
         }
-        //Prima assegno tutti i bonus
+
         for(PlayerHand player : players){
             int numShamansStars = player.getModifierTable().get(ModifierKey.SHAMANSTARS);
             if(numShamansStars == maxShamanStars){
@@ -80,7 +79,6 @@ public class ShamanicRitual extends Event{
             }
         }
 
-        //Poi assegno tutti i malus
         for(PlayerHand player : players){
             int numShamansStars = player.getModifierTable().get(ModifierKey.SHAMANSTARS);
             if(numShamansStars == minShamanStars){

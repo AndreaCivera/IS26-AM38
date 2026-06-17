@@ -120,7 +120,6 @@ public class ViewPlayer {
         BoxUtils.printHorizontalBoxes(characterData);
     }
 
-    // Aggregates card-specific bonuses shown separately from the scoring table.
     /**
      * Prints additional card-specific attributes that are not directly displayed
      * in the scoring table.
@@ -160,7 +159,6 @@ public class ViewPlayer {
                 }
 
                 default -> {
-                    // Other attributes are not displayed.
                 }
             }
         }

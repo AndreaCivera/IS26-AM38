@@ -34,7 +34,7 @@ public class BuildingOnEndGameEffect extends Building {
      */
     @Override
     public void addBuildingOnPlay(IBuildingOnPlayVisitor visitor) {
-        visitor.addBuildingAsListener((BuildingOnEndGameEffect) this);
+        visitor.addBuildingAsListener(this);
     }
 
 }

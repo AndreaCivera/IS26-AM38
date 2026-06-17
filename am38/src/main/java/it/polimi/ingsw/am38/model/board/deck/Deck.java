@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
+
 
 /**
  * Represents a deck of cards used in the game.
@@ -32,7 +32,7 @@ public class Deck {
     /**
      * The builder responsible for creating deck contents.
      */
-    private DeckBuilder deckBuilder;
+    private final DeckBuilder deckBuilder;
 
     /**
      * Creates a new deck using the specified era, number of players, and deck type.

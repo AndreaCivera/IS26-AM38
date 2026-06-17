@@ -4,18 +4,20 @@ import it.polimi.ingsw.am38.model.board.biddingTrail.BiddingTrail;
 import it.polimi.ingsw.am38.model.board.cardOnBoard.CardOnBoard;
 
 /**
- * Observer for round transitions.
+ * Handles the transition to the next round.
  * <p>
- * Manages round counter and resets card on board and bidding trail for the next round.
+ * This observer keeps references to the board components that must be reset
+ * between rounds and updates the round counter after preparing them for the
+ * next round.
  */
 public class NextRoundObserver {
     private BiddingTrail biddingTrail;
     private CardOnBoard cardOnBoard;
 
-    Integer currentRound;
+    private Integer currentRound;
 
     /**
-     * Creates a new next-round observer with round counter at 0.
+     * Creates a next-round observer with the round counter initialized to 0.
      */
     public NextRoundObserver() {
         this.currentRound = 0;
@@ -24,37 +26,37 @@ public class NextRoundObserver {
     /**
      * Returns the current round number.
      *
-     * @return the round number
+     * @return the current round number
      */
     public Integer getCurrentRound() {
         return currentRound;
     }
 
     /**
-     * Registers the card on board as a listener.
+     * Registers the card-on-board component to be prepared for the next round.
      *
-     * @param cardOnBoard the card on board state
+     * @param cardOnBoard the card-on-board component
      */
     public void addCardOnBoardAsListener(CardOnBoard cardOnBoard) {
         this.cardOnBoard = cardOnBoard;
     }
 
     /**
-     * Registers the bidding trail as a listener.
+     * Registers the bidding trail to be prepared for the next round.
      *
-     * @param biddingTrail the bidding trail
+     * @param biddingTrail the bidding trail component
      */
     public void addBiddingTrailAsListener(BiddingTrail biddingTrail) {
         this.biddingTrail = biddingTrail;
     }
 
     /**
-     * Resets both bidding trail and card on board, then increments the round counter.
+     * Prepares the registered board components for the next round and increments
+     * the round counter.
      */
     public void applySetForNextRound() {
         biddingTrail.setForNextRound();
         cardOnBoard.setForNextRound();
         currentRound++;
     }
-
 }

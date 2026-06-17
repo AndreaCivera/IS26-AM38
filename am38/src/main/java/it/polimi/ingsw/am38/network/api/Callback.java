@@ -31,7 +31,6 @@ public interface Callback extends Remote {
 
     void onSendGameParameters(List<GameParameters> gameParameters) throws  RemoteException;
     void updateAcceptedConnection(Totem totem) throws RemoteException;
-    void close() throws  RemoteException;
 
     void onScoringDatabase(List<GameResultEntry> leaderBoard) throws RemoteException;
     void onError(GameException error)throws RemoteException;

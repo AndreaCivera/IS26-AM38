@@ -39,22 +39,10 @@ public class RmiFactory implements IRmiFactory {
     public ClientToServer connect() throws RemoteException {
         RmiClientHandler handler = new RmiClientHandler(lobbyGameManager);
 
-        // Ogni client riceve un handler remoto dedicato
         ClientToServer stub = (ClientToServer) UnicastRemoteObject.exportObject(handler, 0);
 
         activeHandlers.add(handler);
 
-        System.out.println("[RMI] New dedicated handler created: " + handler.hashCode());
-
         return stub;
-    }
-
-    /**
-     * Optional utility to unregister a handler.
-     *
-     * @param handler handler to remove
-     */
-    public void unregister(RmiClientHandler handler) {
-        activeHandlers.remove(handler);
     }
 }

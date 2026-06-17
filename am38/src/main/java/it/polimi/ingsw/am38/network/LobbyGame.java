@@ -49,18 +49,18 @@ import java.util.*;
  */
 public class LobbyGame implements Runnable {
 
-    private SessionManager sessionManager;
-    private EventQueue eventQueue;
-    private GameParameters gameParameters;
-    private IGameEventReceiver messageReceiver;
-    private ConnectionBroadcaster connectionBroadcaster;
+    private final SessionManager sessionManager;
+    private final EventQueue eventQueue;
+    private final GameParameters gameParameters;
+    private final IGameEventReceiver messageReceiver;
+    private final ConnectionBroadcaster connectionBroadcaster;
     private boolean gameStarted = false;
     private TimeoutManager timeoutManager;
 
     private final LobbyGameManager lobbyGameManager;
 
 
-    private Map<Class<? extends GameEvent>, IEventHandlerMethod<? extends GameEvent>> gameEventReceivers;
+    private final Map<Class<? extends GameEvent>, IEventHandlerMethod<? extends GameEvent>> gameEventReceivers;
 
     /**
      * Constructs a LobbyGame for the given parameters and registers internal event handlers.
@@ -162,7 +162,7 @@ public class LobbyGame implements Runnable {
      * @return true if ready player count equals configured number of players
      */
     private boolean readyToStartGame() {
-        return sessionManager.readyToStartPlayers() == gameParameters.numberOfPlayers();
+        return Objects.equals(sessionManager.readyToStartPlayers(), gameParameters.numberOfPlayers());
     }
 
     /**
@@ -435,19 +435,6 @@ public class LobbyGame implements Runnable {
      */
     public void addGameEvent(GameEvent gameEvent) {
         eventQueue.enqueue(gameEvent);
-    }
-
-    /**
-     * Ends the current game and resets lobby state structures to allow reuse.
-     *
-     * <p>This method resets the internal EventQueue and SessionManager.</p>
-     */
-    public synchronized void endGame() {
-        if (gameStarted) {
-            gameStarted = false;
-            eventQueue = new EventQueue();
-            sessionManager = new SessionManager();
-        }
     }
 
     /**

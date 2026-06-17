@@ -22,15 +22,11 @@ import java.net.DatagramSocket;
 public class UdpDiscoveryServer implements Runnable {
 
     /**
-     * UDP port used for discovery requests.
-     */
-    private final int port = 8888;
-
-    /**
      * Main loop: listens for discovery packets and replies with server information.
      */
     @Override
     public void run() {
+        int port = 8888;
         try (DatagramSocket socket = new DatagramSocket(port)) {
 
             byte[] buffer = new byte[256];
