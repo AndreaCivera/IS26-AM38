@@ -147,8 +147,6 @@ public class LobbyDetailsView implements GameView {
         }
         setBackgroundImage();
 
-        showOverlay("ciao", "ciao", 2);
-
     }
 
     public void showOverlay(String title, String message, long timestamp) {

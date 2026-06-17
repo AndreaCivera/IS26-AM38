@@ -190,7 +190,7 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
 
             ctx.getGameState().notifyEndRound();
 
-            if (ctx.getGameState().getCurrentRound() == 10) {
+            if (ctx.getGameState().getCurrentRound() == 1) {
                 ctx.setState(END_GAME);
             } else {
                 ctx.setState(CHOOSE_ACTION);

@@ -186,7 +186,7 @@ public class LobbyGame implements Runnable {
         try {
             timeoutManager = new TimeoutManager(
                     sessionManager,
-                    new ConfigLoader("config.properties").getLong("socket.timeout.ms"),
+                    new ConfigLoader("config.properties").getLong("network.client.inactive"),
                     this
             );
             timeoutManager.start();

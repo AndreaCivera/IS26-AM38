@@ -585,6 +585,10 @@ public class GuiFrontend implements ClientFrontend {
     @Override
     public void onResetAfterDisconnection() {
         runFx(() -> {
+            if(guiModelContext.getGuiState() == GuiState.GAME_OVER) {
+                guiRouter.navigateTo(Screen.SCOREBOARD);
+                return;
+            }
             guiModelContext.setState(GuiState.MAIN_MENU);
             guiRouter.navigateTo(Screen.MAIN_MENU);
         });

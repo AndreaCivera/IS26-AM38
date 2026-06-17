@@ -231,7 +231,8 @@ public class BoardGameController {
     }
 
     public void handleGoScoring(){
-        router.navigateTo(Screen.SCOREBOARD);
+        server.disconnectFromPlay();
+        getGuiPropertyState().set(GuiState.GAME_OVER);
     }
 
     public boolean hasSelectedCell() {
