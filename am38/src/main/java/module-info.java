@@ -1,4 +1,4 @@
-module it.polimi.ingsw.am {
+module it.polimi.ingsw.am38 {
 
     /*
      * JavaFX
