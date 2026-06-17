@@ -25,7 +25,7 @@ public class CreditsController {
 
         ObjectProperty<Notification> currentNotification = guiNotificationContext.getCurrentNotification();
 
-        Subscription notification = currentNotification.subscribe(
+        currentNotification.subscribe(
                 (old, newE) -> view.showOverlay(newE.getTitle(), newE.getMessage(), newE.getTimestamp())
         );
 

@@ -15,17 +15,12 @@ import java.util.concurrent.Executors;
 
 public class ClientRuntime {
     private final IConnectionToServer connectionToServer;
-    private final MessageServerQueue messageServerQueue;
     private final HeartbeatManager heartbeatManager;
     private final ClientUpdateHandler clientUpdateHandler;
     private final ExecutorService executorService;
 
-    public ClientRuntime(
-            ClientLaunchOptions options,
-            ConfigLoader configLoader,
-            IView view
-    ) throws IOException {
-        this.messageServerQueue = new MessageServerQueue();
+    public ClientRuntime(ClientLaunchOptions options, ConfigLoader configLoader,IView view) throws IOException {
+        MessageServerQueue messageServerQueue = new MessageServerQueue();
 
         this.connectionToServer = ConnectionFactory.createConnection(
                 options.connectionProtocol(),

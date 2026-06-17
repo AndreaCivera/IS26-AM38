@@ -42,7 +42,7 @@ public class BottomRowObservable {
     }
 
     // =========================
-    // UPDATE (🔥 IMPORTANTISSIMO)
+    // UPDATE
     // =========================
     public void updateFromModel(VirtualBottomRow model) {
         if (model == null) return;
@@ -121,8 +121,6 @@ public class BottomRowObservable {
 
         if (buildings.remove(cardId)) return true;
         if (events.remove(cardId)) return true;
-        if (characters.remove(cardId)) return true;
-
-        return false;
+        return characters.remove(cardId);
     }
 }

@@ -19,6 +19,7 @@ import javafx.scene.text.Text;
 import javafx.scene.text.TextAlignment;
 
 import java.io.InputStream;
+import java.util.Objects;
 
 public class CreditsView implements GameView {
 
@@ -101,7 +102,7 @@ public class CreditsView implements GameView {
 
         try {
             String buttonImagePath = "/it/polimi/ingsw/am38/images/button.png";
-            Image img = new Image(getClass().getResourceAsStream(buttonImagePath));
+            Image img = new Image(Objects.requireNonNull(getClass().getResourceAsStream(buttonImagePath)));
             ImageView imgView = new ImageView(img);
 
             imgView.setPreserveRatio(true);
@@ -156,7 +157,7 @@ public class CreditsView implements GameView {
 
     private void setBackgroundImage() {
         Image bgImage = new Image(
-                getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoCredits.png")
+                Objects.requireNonNull(getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoCredits.png"))
         );
 
         BackgroundSize backgroundSize = new BackgroundSize(

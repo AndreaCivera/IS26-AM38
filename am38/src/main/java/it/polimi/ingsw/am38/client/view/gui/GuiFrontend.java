@@ -5,7 +5,6 @@ import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.client.network.api.ClientFrontend;
-import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualBiddingCell;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualGameState;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualPlayerHand;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualPlayerTurn;
@@ -27,7 +26,7 @@ import javafx.application.Platform;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -431,13 +430,19 @@ public class GuiFrontend implements ClientFrontend {
             guiModelContext.setState(nextState);
 
             if (guiModelContext.getGameStateObservable() != null) {
+
                 updateWholeObservableGame();
-
-                if (guiModelContext.getGameStateObservable().getBiddingTrail() != null) {
-                    guiModelContext.getGameStateObservable().getBiddingTrail().clearTrail();
-                }
-
             }
+
+            List<VirtualPlayerTurn> list = guiModelContext.getVirtualGameState().getPlayerTurnOrder();
+
+            list.removeIf(x -> x.getTurnType() != TurnType.REGULAR);
+
+            List<VirtualTotem> totems = new ArrayList<>();
+            for (VirtualPlayerTurn p : list){
+                totems.add(p.getPlayerTotem());
+            }
+            guiModelContext.getGameStateObservable().buildOrderPathFromOrder(totems);
         });
     }
 
@@ -471,11 +476,6 @@ public class GuiFrontend implements ClientFrontend {
                     buildChosenCardsTitle(totem),
                     buildChosenCardsMessage(totem, cards, newFoodPoint, newPrestigePoint)
             );
-
-            if (guiModelContext.getGuiState() == GuiState.WAITING_FOR_SERVER
-                    && guiModelContext.getGameStateObservable() != null) {
-                guiModelContext.getGameStateObservable().buildOrderPathFromBidding();
-            }
 
             guiModelContext.setState(nextState);
 
@@ -687,7 +687,6 @@ public class GuiFrontend implements ClientFrontend {
                 }
 
                 default -> {
-                    // fallback prudente
                     guiModelContext.setState(resolveStateFromGameState(guiModelContext.getVirtualGameState()));
                 }
             }
@@ -781,8 +780,7 @@ public class GuiFrontend implements ClientFrontend {
     private String buildEventAppliedMessage(List<EventEffect> events, CardId cardId) {
         StringBuilder message = new StringBuilder();
 
-        message.append(CardDescriptionCatalog.getDescription(cardId))
-                .append(" è stato attivato!");
+        message.append(CardDescriptionCatalog.getDescription(cardId)).append(" è stato attivato!");
 
         if (events == null || events.isEmpty()) {
             message.append("\n\nNessun effetto applicato.");
@@ -963,7 +961,7 @@ public class GuiFrontend implements ClientFrontend {
 
         int remainingNormalTurns = (int) gameState.getPlayerTurnOrder()
                 .stream()
-                .filter(turn -> turn != null)
+                .filter(Objects::nonNull)
                 .filter(turn -> turn.getTurnType() != TurnType.EXTRA)
                 .count();
 

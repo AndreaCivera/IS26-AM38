@@ -1,6 +1,5 @@
 package it.polimi.ingsw.am38.client.view.gui.FormMenu;
 
-import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
 import it.polimi.ingsw.am38.client.view.gui.GuiNotificationContext;
 import it.polimi.ingsw.am38.client.view.gui.GuiRouter;
 import it.polimi.ingsw.am38.client.view.gui.Screen;

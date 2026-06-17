@@ -141,32 +141,4 @@ public class ScoringTableObservable {
     public ObjectProperty<PrestigePoint> prestigePointsProperty() {
         return prestigePointsProperty;
     }
-
-    // =========================
-    // ACCESS MAPS
-    // =========================
-    public IntegerProperty getCharacterCount(CharacterType type) {
-        return charactersMap.computeIfAbsent(type, t -> new SimpleIntegerProperty(0));
-    }
-
-    public IntegerProperty getInventionCount(Invention invention) {
-        return inventionsMap.computeIfAbsent(invention, i -> new SimpleIntegerProperty(0));
-    }
-
-    public int getTotalCharacters() {
-        return charactersMap.values().stream()
-                .mapToInt(IntegerProperty::get)
-                .sum();
-    }
-
-    // =========================
-    // LOGICA
-    // =========================
-    public void addCharacter(CharacterType type) {
-        getCharacterCount(type).set(getCharacterCount(type).get() + 1);
-    }
-
-    public void addInvention(Invention invention) {
-        getInventionCount(invention).set(getInventionCount(invention).get() + 1);
-    }
 }

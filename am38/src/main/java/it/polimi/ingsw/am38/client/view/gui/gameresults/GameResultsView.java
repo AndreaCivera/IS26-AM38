@@ -12,11 +12,9 @@ import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
-import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
-import javafx.scene.text.TextAlignment;
 
 import java.io.InputStream;
 import java.util.List;
@@ -26,10 +24,8 @@ import java.util.function.Consumer;
 public class GameResultsView implements GameView {
 
     private final ScrollPane root;
-    private final StackPane content;
 
     private final VBox resultsPlaceholder;
-    private final ScrollPane resultsScroll;
 
     private final ComboBox<Integer> chooseLobby;
     private final Label lblRisultato;
@@ -84,8 +80,8 @@ public class GameResultsView implements GameView {
         this.resultsPlaceholder = new VBox();
         this.resultsPlaceholder.getStyleClass().add("results-placeholder");
 
-        this.resultsScroll = new ScrollPane(resultsPlaceholder);
-        this.resultsScroll.getStyleClass().add("results-scroll-pane");
+        ScrollPane resultsScroll = new ScrollPane(resultsPlaceholder);
+        resultsScroll.getStyleClass().add("results-scroll-pane");
 
         VBox resultsBox = new VBox(resultsScroll);
         resultsBox.setAlignment(Pos.CENTER);
@@ -104,7 +100,7 @@ public class GameResultsView implements GameView {
 
         selectionBox.getChildren().addAll(labelBox, form, resultsBox, backBtnBox);
 
-        content = new StackPane(selectionBox);
+        StackPane content = new StackPane(selectionBox);
         content.getStyleClass().add("content-pane");
 
         StackPane.setMargin(selectionBox, new Insets(40, 0, 40, 0));
@@ -163,7 +159,7 @@ public class GameResultsView implements GameView {
 
         try {
             String buttonImagePath = "/it/polimi/ingsw/am38/images/button.png";
-            Image img = new Image(getClass().getResourceAsStream(buttonImagePath));
+            Image img = new Image(Objects.requireNonNull(getClass().getResourceAsStream(buttonImagePath)));
             ImageView imgView = new ImageView(img);
 
             imgView.setPreserveRatio(true);
@@ -198,25 +194,6 @@ public class GameResultsView implements GameView {
 
         return fontFamily;
     }
-
-    public ComboBox<Integer> getChooseLobby() {
-        return chooseLobby;
-    }
-
-    public Label getLblRisultato() {
-        return lblRisultato;
-    }
-
-    public Button getBackBtn() {
-        return backBtn;
-    }
-
-    public VBox getResultsPlaceholder() {
-        return resultsPlaceholder;
-    }
-
-
-
 
     public void setBackBtnAction(Runnable backBtnAction) {
         this.backBtnAction = backBtnAction;

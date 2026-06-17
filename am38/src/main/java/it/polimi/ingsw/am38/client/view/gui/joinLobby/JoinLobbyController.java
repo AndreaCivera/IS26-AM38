@@ -46,15 +46,11 @@ public class JoinLobbyController {
                 (old, newE) -> view.showOverlay(newE.getTitle(), newE.getMessage(), newE.getTimestamp())
         );
 
-
-        // --- BINDING BOTTONI DI SISTEMA ---
         view.setBackBtnAction(this::handleBack);
         view.setRefreshBtnAction(this::refreshLobbyGame);
 
-        // --- BINDING FORM CREAZIONE ---
         view.setCreateBtnAction(this::handleCreateGame);
 
-        // --- BINDING FORM RICONNESSIONE ---
         view.setReconnectBtnAction((gameId, playerName) -> {
             String gId = gameId != null ? gameId.trim() : "";
             String pName = playerName != null ? playerName.trim() : "";
@@ -74,20 +70,16 @@ public class JoinLobbyController {
             handleReconnect(gId, pName);
         });
 
-        // --- BINDING CLICK RIGHE DELLA TABELLA ---
         view.setJoinLobbyAction(this::handleSelectGame);
 
-        // --- BINDING REATTIVO LISTA STANZE ---
         Subscription listSubscription = guiContext.availableGamesProperty().subscribe(view::updateLobbyList);
 
-        // --- PULIZIA DELLA SOTTOSCRIZIONE AL CAMBIO SCENA ---
         view.setOnDestroyAction(() -> {
             if (listSubscription != null) {
                 listSubscription.unsubscribe();
             }
         });
 
-        // Richiesta dati iniziali al server
         refreshLobbyGame();
     }
 
@@ -212,10 +204,5 @@ public class JoinLobbyController {
         alert.setHeaderText("Unable to reconnect");
         alert.setContentText(message);
         alert.showAndWait();
-    }
-
-
-    public void handleErroreAction(){
-        guiNotificationContext.triggerNotification("INFOBOX", "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software including versions of Lorem Ipsum.");
     }
 }

@@ -1,16 +1,12 @@
 package it.polimi.ingsw.am38.client.view.gui;
 
-
 import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
 import it.polimi.ingsw.am38.client.view.gui.Credits.CreditsController;
 import it.polimi.ingsw.am38.client.view.gui.Credits.CreditsView;
 import it.polimi.ingsw.am38.client.view.gui.FormMenu.FormMenuController;
 import it.polimi.ingsw.am38.client.view.gui.FormMenu.FormMenuView;
-import it.polimi.ingsw.am38.client.view.gui.GuiContext;
-import it.polimi.ingsw.am38.client.view.gui.GuiRouter;
 import it.polimi.ingsw.am38.client.view.gui.Menu.MainMenuController;
 import it.polimi.ingsw.am38.client.view.gui.Menu.MainMenuView;
-import it.polimi.ingsw.am38.client.view.gui.Screen;
 import it.polimi.ingsw.am38.client.view.gui.boardGame.BoardGameController;
 import it.polimi.ingsw.am38.client.view.gui.boardGame.BoardGameView;
 import it.polimi.ingsw.am38.client.view.gui.gameresults.GameResultsController;
@@ -36,23 +32,6 @@ public class GuiRouteConfigurator {
     }
 
     public void configure(GuiRouter router) {
-
-        // Registrazione del Main Menu tramite Lambda.
-        // NESSUN oggetto viene allocato finché non viene chiamato "navigateTo(Screen.MAIN_MENU)"
-
-
-        /* concettualmente:
-        router.registerRoute(Screen.MAIN_MENU, new ViewFactory() {
-            @Override
-            public GameView createView(GuiRouter routerRef) {
-                MainMenuView view = new MainMenuView();
-                new MainMenuController(routerRef, view, connectionToServer);
-                return view;
-            }
-        });
-         */
-
-
         router.registerRoute(Screen.MAIN_MENU, routerRef -> {
             MainMenuView view = new MainMenuView();
             new MainMenuController(routerRef, view, guiNotificationContext);
@@ -85,7 +64,7 @@ public class GuiRouteConfigurator {
 
         router.registerRoute(Screen.LOBBY_DETAILS, routerRef ->{
             LobbyDetailsView view = new LobbyDetailsView();
-            new LobbyDetailsController(routerRef, connectionToServer, guiModelContext, guiNotificationContext, view);
+            new LobbyDetailsController(connectionToServer, guiModelContext, guiNotificationContext, view);
             return view;
         });
 
@@ -104,7 +83,7 @@ public class GuiRouteConfigurator {
 
         router.registerRoute(Screen.LOADING, routerRef->{
             LoadingView view = new LoadingView();
-            LoadingController loadingController = new LoadingController(routerRef, connectionToServer, guiModelContext);
+            new LoadingController(routerRef, connectionToServer, guiModelContext);
             return view;
         });
     }

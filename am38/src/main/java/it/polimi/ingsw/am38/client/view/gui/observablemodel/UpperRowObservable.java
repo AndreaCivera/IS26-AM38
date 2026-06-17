@@ -42,7 +42,7 @@ public class UpperRowObservable {
     }
 
     // =========================
-    // UPDATE (🔥 IMPORTANTISSIMO)
+    // UPDATE
     // =========================
     public void updateFromModel(VirtualUpperRow model) {
         if (model == null) return;
@@ -73,17 +73,6 @@ public class UpperRowObservable {
     }
 
     // =========================
-    // OBSERVABLE -> MODEL
-    // =========================
-    public VirtualUpperRow toModel() {
-        return new VirtualUpperRow(
-                List.copyOf(buildings),
-                List.copyOf(events),
-                List.copyOf(characters)
-        );
-    }
-
-    // =========================
     // GETTER (ObservableList)
     // =========================
     public ObservableList<CardId> getBuildings() {
@@ -111,18 +100,5 @@ public class UpperRowObservable {
 
     public void setCharacters(List<CardId> list) {
         characters.setAll(list != null ? list : List.of());
-    }
-
-    // =========================
-    // LOGICA
-    // =========================
-    public boolean removeCard(CardId cardId) {
-        if (cardId == null) return false;
-
-        if (buildings.remove(cardId)) return true;
-        if (events.remove(cardId)) return true;
-        if (characters.remove(cardId)) return true;
-
-        return false;
     }
 }

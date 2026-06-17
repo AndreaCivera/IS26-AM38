@@ -32,9 +32,12 @@ module it.polimi.ingsw.am38 {
     /*
      * GUI
      */
+    exports it.polimi.ingsw.am38.client;
     exports it.polimi.ingsw.am38.client.view.gui;
     exports it.polimi.ingsw.am38.client.view.gui.lobbydetails;
     exports it.polimi.ingsw.am38.client.view.gui.boardGame.testing;
+    exports it.polimi.ingsw.am38.client.view.gui.observablemodel;
+    exports it.polimi.ingsw.am38.client.view.gui.observableNotification;
 
 
     /*
@@ -45,6 +48,7 @@ module it.polimi.ingsw.am38 {
     exports it.polimi.ingsw.am38.network.message;
     exports it.polimi.ingsw.am38.network.servermessage;
     exports it.polimi.ingsw.am38.network.servermessage.messsageutils;
+    exports it.polimi.ingsw.am38.client.network.api;
 
     /*
      * RMI
@@ -72,6 +76,11 @@ module it.polimi.ingsw.am38 {
     exports it.polimi.ingsw.am38.model.card.characters;
     exports it.polimi.ingsw.am38.model.turnmachine;
     exports it.polimi.ingsw.am38.model.board.playerHand;
+
+    /*
+     * Utils
+     */
+    exports it.polimi.ingsw.am38.utlis;
 
 
     /*

@@ -13,12 +13,12 @@ import javafx.animation.*;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.IntegerProperty;
-import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.StringProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
+import javafx.event.Event;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.*;
@@ -146,7 +146,7 @@ public class BoardGameView implements GameView {
         BorderPane layout = new BorderPane();
 
         //-------------CENTER BORDERPANE-------------
-        layout.setCenter(createCenterBorderPaneConteiner());   //lo metto al centro del BorderPane
+        layout.setCenter(createCenterBorderPaneContainer());   //lo metto al centro del BorderPane
 
         //-------------TOP BORDERPANE-------------
         layout.setTop(createTopBorderPane());  // Metto in alto del BorderPane round e nome gioco
@@ -169,44 +169,7 @@ public class BoardGameView implements GameView {
         return new VBox(10, upperRowScroll, biddingRow, bottomRowScroll);
     }
 
-    private void adaptCardRowLayout(HBox row) {
-        int count = row.getChildren().size();
-
-        double cardWidth;
-        double gap;
-
-        if (count <= 6) {
-            cardWidth = CARD_MAX_WIDTH;
-            gap = CARD_GAP_LARGE;
-        } else if (count <= 8) {
-            cardWidth = CARD_MEDIUM_WIDTH;
-            gap = CARD_GAP_MEDIUM;
-        } else if (count <= 10) {
-            cardWidth = CARD_SMALL_WIDTH;
-            gap = CARD_GAP_SMALL;
-        } else {
-            cardWidth = CARD_MIN_WIDTH;
-            gap = CARD_GAP_SMALL;
-        }
-
-        row.setSpacing(gap);
-
-        for (Node node : row.getChildren()) {
-            if (node instanceof StackPane wrapper && !wrapper.getChildren().isEmpty()) {
-                Node content = wrapper.getChildren().get(0);
-
-                if (content instanceof CardView card) {
-                    card.setPrefWidth(cardWidth);
-                    card.setMinWidth(cardWidth);
-                    card.setMaxWidth(cardWidth);
-
-                    wrapper.setPadding(new Insets(3));
-                }
-            }
-        }
-    }
-
-    private HBox createConfirmConteiner() {
+    private HBox createConfirmContainer() {
 
         Button confirm = new Button("CONFERMA");
 
@@ -227,7 +190,7 @@ public class BoardGameView implements GameView {
     private static final double PLAYERS_PANEL_WIDTH = 420;
 
     private StackPane createRightBorderPane() {
-        playersWrapper = new StackPane(createScrollConteiner());
+        playersWrapper = new StackPane(createScrollContainer());
         playersWrapper.getStyleClass().add("playersWrapper");
 
         playersWrapper.setPrefWidth(PLAYERS_PANEL_WIDTH);
@@ -238,7 +201,7 @@ public class BoardGameView implements GameView {
         return playersWrapper;
     }
 
-    private ScrollPane createScrollConteiner() {
+    private ScrollPane createScrollContainer() {
         playersPanel = createPlayersPanel();
         ScrollPane scroll = new ScrollPane(playersPanel);
 
@@ -323,12 +286,12 @@ public class BoardGameView implements GameView {
         return header;
     }
 
-    private VBox createCenterBorderPaneConteiner() {
-        VBox conteinerRows = createConteinerRows();
-        conteinerRows.getStyleClass().add("conteinerRows");
-        HBox confirmContainer = createConfirmConteiner();
-        HBox labelStateConteiner = createLabelStateContainer();
-        VBox centerBorderPane = new VBox(10, conteinerRows, confirmContainer, labelStateConteiner);
+    private VBox createCenterBorderPaneContainer() {
+        VBox containerRows = createConteinerRows();
+        containerRows.getStyleClass().add("containerRows");
+        HBox confirmContainer = createConfirmContainer();
+        HBox labelStateContainer = createLabelStateContainer();
+        VBox centerBorderPane = new VBox(10, containerRows, confirmContainer, labelStateContainer);
         centerBorderPane.getStyleClass().add("centerBorderPane");
         return centerBorderPane;
     }
@@ -399,7 +362,6 @@ public class BoardGameView implements GameView {
 
     private void rebuildPlayers(VBox panel) {
 
-        // ✅ evita crash
         if (panel.getChildren().size() > 1) {
             panel.getChildren().subList(1, panel.getChildren().size()).clear();
         }
@@ -410,13 +372,11 @@ public class BoardGameView implements GameView {
             card.setMaxWidth(Double.MAX_VALUE);
             card.getStyleClass().add("card");
 
-            // ✅ TOTEM
             ImageView totem = createTotemImage(p.getTotem());
 
             Label name = new Label(p.getTotem().getPlayerName());
             name.setStyle("-fx-text-fill: #e8bf82; -fx-font-weight: bold;");
 
-            // ✅ STATS
             PlayerStats stats = PlayerStatsExtractor.extract(p);
 
             Label food = createStatLabel("🍖", "Food", stats.food, "#ffb74d");
@@ -446,7 +406,6 @@ public class BoardGameView implements GameView {
                 attributesBox.getChildren().add(extra);
             }
 
-            // ✅ PERSONAGGI
             VBox characterBox = new VBox(2);
 
             stats.characters.forEach((type, count) -> {
@@ -472,7 +431,7 @@ public class BoardGameView implements GameView {
                     }
                 });
             }
-            // ✅ CARTE IN MANO
+
             HBox hand = new HBox(5);
             hand.setAlignment(Pos.CENTER_LEFT);
 
@@ -480,7 +439,6 @@ public class BoardGameView implements GameView {
 
                 CardView cv = new CardView(cardId);
 
-                // ✅ FIX LAYOUT
                 cv.setPrefWidth(50);
                 cv.setScaleX(0.8);
                 cv.setScaleY(0.8);
@@ -501,7 +459,6 @@ public class BoardGameView implements GameView {
                 hand.getChildren().add(cv);
             }
 
-            // ✅ opzionale: scroll orizzontale
             ScrollPane handScroll = new ScrollPane(hand);
             handScroll.setFitToHeight(true);
             handScroll.setFitToWidth(false);
@@ -513,7 +470,6 @@ public class BoardGameView implements GameView {
             handScroll.setMinWidth(0);
             handScroll.setMaxWidth(Double.MAX_VALUE);
 
-// importante: il viewport segue la larghezza della card
             handScroll.prefViewportWidthProperty().bind(card.widthProperty().subtract(20));
             cleanupActions.add(() -> handScroll.prefViewportWidthProperty().unbind());
 
@@ -565,7 +521,6 @@ public class BoardGameView implements GameView {
         return Character.toUpperCase(raw.charAt(0)) + raw.substring(1);
     }
 
-    // ✅ CELLE
     private void rebuildBiddingTrail() {
 
         biddingTrail.getChildren().clear();
@@ -620,8 +575,6 @@ public class BoardGameView implements GameView {
             totemView.setTranslateY(-30);
 
             totemLayer.getChildren().add(totemView);
-
-            System.out.println("[VIEW] Totem aggiunto graficamente alla cella " + cell.getPosition());
 
             Totem myTotem = myTotemSupplier.get();
 
@@ -752,7 +705,7 @@ public class BoardGameView implements GameView {
 
         row.getEvents().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
-            cardNode.setOnMouseClicked(event -> event.consume());
+            cardNode.setOnMouseClicked(Event::consume);
 
             cardNode.setDisable(true);
 
@@ -861,10 +814,8 @@ public class BoardGameView implements GameView {
         VBox dialogBox = new VBox(22);
         dialogBox.setAlignment(Pos.CENTER);
 
-        // MODIFICA 1: Ridotto il padding laterale a 35 per sfruttare meglio la larghezza
         dialogBox.setPadding(new Insets(30, 35, 30, 35));
 
-        // MODIFICA 2: Allargato il box a 580px (prima era 500) per un look più cinematografico e disteso
         dialogBox.setMaxSize(580, 350);
 
         dialogBox.setStyle(
@@ -881,10 +832,8 @@ public class BoardGameView implements GameView {
         boxGlow.setSpread(0.2);
         dialogBox.setEffect(boxGlow);
 
-        // MODIFICA 3: Aumentato il wrapping width a 500 per permettere al testo di distendersi nel box
         int textWrappingWidth = 500;
 
-        // 1. Elemento Grafico: TITOLO
         javafx.scene.text.Text txtTitolo = new javafx.scene.text.Text(titolo);
         txtTitolo.setFill(Color.web("#e67e22"));
         txtTitolo.setFont(Font.font("Georgia", FontWeight.BOLD, 22));
@@ -892,7 +841,6 @@ public class BoardGameView implements GameView {
         txtTitolo.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
         txtTitolo.setEffect(new DropShadow(3, 2, 2, Color.BLACK));
 
-        // 2. Elemento Grafico: MESSAGGIO
         javafx.scene.text.Text txtMessaggio = new javafx.scene.text.Text(messaggio);
         txtMessaggio.setFill(Color.web("#f5e6d3"));
         txtMessaggio.setFont(Font.font("Georgia", FontWeight.NORMAL, 16));
@@ -900,13 +848,11 @@ public class BoardGameView implements GameView {
         txtMessaggio.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
         txtMessaggio.setEffect(new DropShadow(3, 2, 2, Color.BLACK));
 
-        // 3. Elemento Grafico: TIMESTAMP
         javafx.scene.text.Text txtTimestamp = new javafx.scene.text.Text(timeStamp);
         txtTimestamp.setFill(Color.web("#8c7a6b"));
         txtTimestamp.setFont(Font.font("Georgia", FontWeight.BOLD, 12));
         txtTimestamp.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
 
-        // 4. Bottone OK
         Button okBtn = new Button("OK");
         okBtn.setFont(Font.font("Georgia", FontWeight.BOLD, 15));
 
@@ -955,7 +901,6 @@ public class BoardGameView implements GameView {
         overlay.getChildren().add(dialogBox);
         overlay.setVisible(true);
 
-        // Animazioni finali
         dialogBox.setOpacity(0);
         dialogBox.setScaleX(0.85);
         dialogBox.setScaleY(0.85);
@@ -979,15 +924,10 @@ public class BoardGameView implements GameView {
         return wrapper;
     }
 
-    public void setGoScoringBtn(Runnable goScoringBtn) {
-        this.goScoringBtn = goScoringBtn;
-    }
-
-    // ✅ UTILS
     private ImageView createCellImage(String c) {
 
-        Image img = new Image(getClass().getResourceAsStream(
-                "/it/polimi/ingsw/am38/tokens/cell_" + c + "_front.png"));
+        Image img = new Image(Objects.requireNonNull(getClass().getResourceAsStream(
+                "/it/polimi/ingsw/am38/tokens/cell_" + c + "_front.png")));
 
         ImageView view = new ImageView(img);
         view.setFitWidth(115);
@@ -998,9 +938,9 @@ public class BoardGameView implements GameView {
 
     private ImageView createTotemImage(TotemObservable t) {
 
-        Image img = new Image(getClass().getResourceAsStream(
+        Image img = new Image(Objects.requireNonNull(getClass().getResourceAsStream(
                 "/it/polimi/ingsw/am38/tokens/totem_" +
-                        t.getColorType().name().toLowerCase() + "_side.png"));
+                        t.getColorType().name().toLowerCase() + "_side.png")));
 
         ImageView view = new ImageView(img);
         view.setFitWidth(65);
@@ -1222,8 +1162,6 @@ public class BoardGameView implements GameView {
         node.setOnMouseExited(e -> exit.playFromStart());
     }
 
-
-    // carte help, all'inizio setVisible(false)
     private StackPane createHelpOverlay() {
 
         StackPane overlay = new StackPane();
@@ -1236,13 +1174,13 @@ public class BoardGameView implements GameView {
         overlay.setPickOnBounds(true);
 
         ImageView img1 = new ImageView(
-                new Image(getClass().getResourceAsStream(
-                        "/it/polimi/ingsw/am38/imagesCard/help/HELP_CARD_FRONT.jpg"))
+                new Image(Objects.requireNonNull(getClass().getResourceAsStream(
+                        "/it/polimi/ingsw/am38/imagesCard/help/HELP_CARD_FRONT.jpg")))
         );
 
         ImageView img2 = new ImageView(
-                new Image(getClass().getResourceAsStream(
-                        "/it/polimi/ingsw/am38/imagesCard/help/HELP_CARD_BACK.jpg"))
+                new Image(Objects.requireNonNull(getClass().getResourceAsStream(
+                        "/it/polimi/ingsw/am38/imagesCard/help/HELP_CARD_BACK.jpg")))
         );
 
         double size = 450;
@@ -1263,7 +1201,7 @@ public class BoardGameView implements GameView {
 
         overlay.setOnMouseClicked(e -> overlay.setVisible(false));
         overlay.setVisible(false);
-        overlay.setMouseTransparent(false); // ✅ AGGIUNGI QUESTO
+        overlay.setMouseTransparent(false);
 
         return overlay;
 
@@ -1329,7 +1267,7 @@ public class BoardGameView implements GameView {
             totem.setPreserveRatio(true);
 
             double totemWidth = totem.getFitWidth();
-            double totemHeight = totemWidth; // abbastanza ok se preserve ratio e immagine simile
+            double totemHeight = totemWidth;
 
             double x = width * p.xRatio - (totemWidth / 2.0);
             double y = height * p.yRatio - (totemHeight / 2.0);
@@ -1361,6 +1299,7 @@ public class BoardGameView implements GameView {
 
         var stream = getClass().getResourceAsStream(path);
 
+        assert stream != null;
         Image img = new Image(stream);
 
         ImageView view = new ImageView(img);
@@ -1381,16 +1320,13 @@ public class BoardGameView implements GameView {
 
     private void onExitClicked() {
 
-        // Overlay scuro come il resto della UI
         StackPane overlay = new StackPane();
         overlay.setStyle("-fx-background-color: rgba(0,0,0,0.75);");
 
-        // Box centrale
         VBox dialog = new VBox();
         dialog.getStyleClass().add("exitDialog");
         dialog.setMaxWidth(300);
 
-        // Testo
         Label title = new Label("CONFERMA USCITA");
         title.setStyle("-fx-text-fill: #e8bf82; -fx-font-size:16; -fx-font-weight:bold;");
 
@@ -1400,7 +1336,6 @@ public class BoardGameView implements GameView {
         Label warning = new Label("Perderai i progressi attuali.");
         warning.setStyle("-fx-text-fill: #ffb74d;");
 
-        // Bottoni stile gioco
         Button yes = new Button("SÌ");
         yes.getStyleClass().add("yesButton");
         Button no = new Button("NO");
@@ -1434,14 +1369,12 @@ public class BoardGameView implements GameView {
         }
     }
 
-
-    // closing overlay label, all'inizio setVisible(false)
     private StackPane createLoadingOverlay() {
 
         StackPane overlay = new StackPane();
 
         overlay.setVisible(false);
-        overlay.setMouseTransparent(true); // ✅ sempre trasparente quando nascosto
+        overlay.setMouseTransparent(true);
 
         overlay.setStyle("-fx-background-color: rgba(0,0,0,0.6);");
 
@@ -1483,7 +1416,6 @@ public class BoardGameView implements GameView {
 
         root.getChildren().add(overlay);
 
-        // animazione (opzionale ma consigliata)
         dialog.setScaleX(0.8);
         dialog.setScaleY(0.8);
 
@@ -1553,14 +1485,7 @@ public class BoardGameView implements GameView {
         root.getChildren().clear();
     }
 
-    private static final class RelativePoint {
-        private final double xRatio;
-        private final double yRatio;
-
-        private RelativePoint(double xRatio, double yRatio) {
-            this.xRatio = xRatio;
-            this.yRatio = yRatio;
-        }
+    private record RelativePoint(double xRatio, double yRatio) {
     }
 
     private List<RelativePoint> getOrderPathPoints(int playerCount) {

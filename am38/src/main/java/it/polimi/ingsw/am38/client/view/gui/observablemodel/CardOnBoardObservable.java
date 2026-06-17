@@ -57,7 +57,7 @@ public class CardOnBoardObservable {
     }
 
     // =========================
-    // UPDATE (🔥 IMPORTANTISSIMO)
+    // UPDATE
     // =========================
     public void updateFromModel(VirtualCardOnBoard model) {
         if (model == null) return;
@@ -65,7 +65,6 @@ public class CardOnBoardObservable {
         setEra(model.getEra());
         setNumOfCard(model.getNumOfCard());
 
-        // UpperRow
         if (model.getVirtualUpperRow() != null) {
             if (getUpperRow() == null) {
                 setUpperRow(new UpperRowObservable(model.getVirtualUpperRow()));
@@ -76,7 +75,6 @@ public class CardOnBoardObservable {
             setUpperRow(null);
         }
 
-        // BottomRow
         if (model.getVirtualBottomRow() != null) {
             if (getBottomRow() == null) {
                 setBottomRow(new BottomRowObservable(model.getVirtualBottomRow()));
@@ -89,18 +87,6 @@ public class CardOnBoardObservable {
     }
 
     // =========================
-    // OBS -> MODEL
-    // =========================
-    public VirtualCardOnBoard toModel() {
-        return new VirtualCardOnBoard(
-                getUpperRow() != null ? getUpperRow().toModel() : null,
-                getBottomRow() != null ? getBottomRow().toModel() : null,
-                getEra(),
-                getNumOfCard()
-        );
-    }
-
-    // =========================
     // PROPERTIES METHODS
     // =========================
     public ObjectProperty<UpperRowObservable> upperRowProperty() {
@@ -109,14 +95,6 @@ public class CardOnBoardObservable {
 
     public ObjectProperty<BottomRowObservable> bottomRowProperty() {
         return bottomRowProperty;
-    }
-
-    public IntegerProperty eraProperty() {
-        return eraProperty;
-    }
-
-    public IntegerProperty numOfCardProperty() {
-        return numOfCardProperty;
     }
 
     // =========================
@@ -146,32 +124,7 @@ public class CardOnBoardObservable {
         eraProperty.set(value != null ? value : 0);
     }
 
-    public int getNumOfCard() {
-        return numOfCardProperty.get();
-    }
-
     public void setNumOfCard(Integer value) {
         numOfCardProperty.set(value != null ? value : 0);
-    }
-
-    // =========================
-    // LOGICA
-    // =========================
-    public void removeCard(CardId cardId) {
-        boolean removed = false;
-
-        if (getUpperRow() != null && getUpperRow().removeCard(cardId)) {
-            removed = true;
-        } else if (getBottomRow() != null && getBottomRow().removeCard(cardId)) {
-            removed = true;
-        }
-
-        if (!removed) {
-            throw new IllegalArgumentException("Card not found: " + cardId);
-        }
-
-        if (getNumOfCard() > 0) {
-            setNumOfCard(getNumOfCard() - 1);
-        }
     }
 }

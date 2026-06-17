@@ -74,19 +74,6 @@ public class BoardGameController {
         return guiContext.getGameStateObservable();
     }
 
-    public ObservableValue<String> playerNameProperty() {
-        return guiContext.totemProperty()
-                .map(t -> t != null ? t.getPlayerName() : "");
-    }
-
-    public ObservableValue<String> scoreProperty() {
-        return guiContext.gameNameProperty();
-    }
-
-    public int getCurrentRound() {
-        return guiContext.roundNumberProperty().get();
-    }
-
     private void addToQueue(CardId cardId, CardRow row) {
         if (guiContext.getGuiState() == GuiState.EXTRA_CARD_TURN
                 && row == CardRow.LOWER) {
@@ -167,10 +154,6 @@ public class BoardGameController {
         this.maxLowerCards = maxLowerCards;
     }
 
-    public IntegerProperty selectedPositionProperty() {
-        return selectedPosition;
-    }
-
     public void handleConfirm() {
         GuiState currentState = guiContext.getGuiState();
 
@@ -231,10 +214,6 @@ public class BoardGameController {
 
     public Totem getMyTotem() {
         return guiContext.getTotem();
-    }
-
-    public ObjectProperty<GuiState> getGuiPropertyState() {
-        return guiContext.getGuiStateProperty();
     }
 
     private void bindView(BoardGameView view) {

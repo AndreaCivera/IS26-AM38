@@ -11,8 +11,6 @@ public class MainMenuController {
 
     private final GuiRouter router;
     private final MainMenuView view;
-
-    //temporaneo
     private final GuiNotificationContext guiNotificationContext;
 
     public MainMenuController(GuiRouter router, MainMenuView view, GuiNotificationContext guiNotificationContext) {

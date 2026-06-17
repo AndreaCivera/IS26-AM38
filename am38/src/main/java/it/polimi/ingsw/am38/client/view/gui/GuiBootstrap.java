@@ -8,8 +8,8 @@ public class GuiBootstrap {
     private static ConfigLoader loader;
 
     public void start(ClientLaunchOptions options, ConfigLoader loader) {
-        this.options = options;
-        this.loader = loader;
+        GuiBootstrap.options = options;
+        GuiBootstrap.loader = loader;
 
         javafx.application.Application.launch(MesosApplication.class);
     }

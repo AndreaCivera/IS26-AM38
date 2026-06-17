@@ -36,10 +36,6 @@ public class GuiContext extends ClientSessionContext {
 
     private final IntegerProperty positionProperty = new SimpleIntegerProperty();
 
-    public int getRoundNumberProperty() {
-        return roundNumberProperty.get();
-    }
-
     public IntegerProperty roundNumberPropertyProperty() {
         return roundNumberProperty;
     }
@@ -63,49 +59,23 @@ public class GuiContext extends ClientSessionContext {
         return gameStateObservable.get();
     }
 
-    public ObjectProperty<GameStateObservable> gameStateObservableProperty() {
-        return gameStateObservable;
-    }
-
-    // =========================
-    // ✅ OBSERVABLE DIRETTI (NO MAP)
-    // =========================
-    public ObjectProperty<BiddingTrailObservable> biddingTrailProperty() {
-        return getGameStateObservable().biddingTrailProperty();
-    }
-
-    public ObjectProperty<CardOnBoardObservable> cardOnBoardProperty() {
-        return getGameStateObservable().cardOnBoardProperty();
-    }
-
-    public ObservableList<PlayerHandObservable> playerHands() {
-        return getGameStateObservable().getPlayerHands();
-    }
-
-    public ObservableList<TotemObservable> totemsOrder() {
-        return getGameStateObservable().getTotemsOrder();
-    }
-
     public ObservableList<GameResultEntry> getScoringResultsObservable() {
         return scoringResultsObservable;
     }
 
     // =========================
-    // ✅ SETTER BASE
+    // SETTER BASE
     // =========================
     public StringProperty gameNameProperty() { return gameNameProperty; }
-    public BooleanProperty runningProperty() { return runningProperty; }
-    public IntegerProperty positionProperty() { return positionProperty; }
     public ObjectProperty<GuiState> getGuiStateProperty(){
         return guiStateObjectProperty;
     }
-    public IntegerProperty roundNumberProperty() { return roundNumberProperty; }
 
     public BooleanProperty readyProperty() { return readyProperty; }
     public ObjectProperty<List<GameParameters>> availableGamesProperty() { return availableGamesProperty; }
 
     // =========================
-    // ✅ UPDATE MODEL (🔥 CORE)
+    // UPDATE MODEL
     // =========================
     @Override
     public void setVirtualGameState(VirtualGameState virtualGameState) {
@@ -118,12 +88,6 @@ public class GuiContext extends ClientSessionContext {
                     getGameStateObservable().setModel(virtualGameState)
             );
         }
-    }
-
-    public void updateGameState(VirtualGameState virtualGameState) {
-        Platform.runLater(() -> {
-            getGameStateObservable().updateFromModel(virtualGameState);
-        });
     }
 
     // =========================
@@ -177,10 +141,6 @@ public class GuiContext extends ClientSessionContext {
         );
     }
 
-    public ObjectProperty<Totem> totemProperty() {
-        return totemProperty;
-    }
-
     public Totem getTotem() {
         return totemProperty.get();
     }
@@ -218,20 +178,8 @@ public class GuiContext extends ClientSessionContext {
         });
     }
 
-    public GuiState getGuiStateObjectProperty() {
-        return guiStateObjectProperty.get();
-    }
-
     public GuiState getGuiState() {
         return guiStateObjectProperty.get();
-    }
-
-    public BooleanProperty waitingReconnectionProperty() {
-        return waitingReconnectionProperty;
-    }
-
-    public boolean isWaitingReconnection() {
-        return waitingReconnectionProperty.get();
     }
 
     public void setWaitingReconnection(boolean waiting) {
@@ -242,5 +190,10 @@ public class GuiContext extends ClientSessionContext {
 
     public void setState(GuiState guiState) {
         guiStateObjectProperty.set(guiState);
+    }
+
+    @Override
+    public VirtualGameState getVirtualGameState() {
+        return super.getVirtualGameState();
     }
 }

@@ -25,6 +25,7 @@ public class CardImageMapper {
                     "/it/polimi/ingsw/am38/imagesCard/back/default.jpg"
             );
 
+            assert fallback != null;
             return new Image(fallback);
         }
     }

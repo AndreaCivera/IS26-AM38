@@ -46,39 +46,16 @@ public class BiddingTrailObservable {
     }
 
     // =========================
-    // OBSERVABLE -> MODEL
-    // =========================
-    public VirtualBiddingTrail toModel() {
-        return new VirtualBiddingTrail(
-                biddingCells.stream()
-                        .map(BiddingCellObservable::toModel)
-                        .collect(Collectors.toList())
-        );
-    }
-
-    // =========================
     // GETTER (ObservableList)
     // =========================
     public ObservableList<BiddingCellObservable> getBiddingCells() {
         return biddingCells;
     }
 
-    // =========================
-    // LOGICA
-    // =========================
-    public void clearBiddingCells() {
-        for (BiddingCellObservable cell : biddingCells) {
-            if (cell.getTotem() != null) {
-                cell.setTotem(null);
-            }
-        }
-    }
-
 
     public void updateFromModel(VirtualBiddingTrail model) {
         if (model == null || model.getBiddingCells() == null) return;
 
-        // caso semplice: stessa dimensione → update in-place
         if (biddingCells.size() == model.getBiddingCells().size()) {
 
             for (int i = 0; i < biddingCells.size(); i++) {
@@ -88,21 +65,12 @@ public class BiddingTrailObservable {
             }
 
         } else {
-            // fallback: ricrea (dataset cambiato)
             biddingCells.setAll(
                     model.getBiddingCells()
                             .stream()
                             .map(BiddingCellObservable::new)
                             .toList()
             );
-        }
-    }
-
-    public void clearTrail() {
-        for (BiddingCellObservable cell : biddingCells) {
-            if (cell.getTotem() != null) {
-                cell.setTotem(null);
-            }
         }
     }
 }

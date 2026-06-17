@@ -13,7 +13,6 @@ import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.value.ObservableBooleanValue;
-import javafx.beans.value.ObservableValue;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -22,11 +21,9 @@ import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
-import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
-import javafx.scene.text.TextAlignment;
 import javafx.util.Duration;
 
 import java.io.InputStream;
@@ -39,7 +36,6 @@ import java.util.function.Predicate;
 public class LobbyDetailsView implements GameView {
 
     private final StackPane root;
-    private final BorderPane content;
     private final VBox playersBox;
 
     private final TextField nameInput;
@@ -48,7 +44,6 @@ public class LobbyDetailsView implements GameView {
     private final Button joinBtn;
     private final Button readyBtn;
     private final Button leaveBtn;
-    private final Button refreshBtn;
 
     private StackPane loadingOverlay;
     private Map<VirtualTotem, PlayerState> lastState = new HashMap<>();
@@ -73,7 +68,7 @@ public class LobbyDetailsView implements GameView {
         this.overlay = new StackPane();
         this.overlay.setVisible(false);
 
-        this.content = new BorderPane();
+        BorderPane content = new BorderPane();
         content.getStyleClass().add("lobby-root");
 
         root.getChildren().addAll(content, this.overlay);
@@ -121,8 +116,8 @@ public class LobbyDetailsView implements GameView {
             }
         });
 
-        this.refreshBtn = new Button("Refresh Players");
-        this.refreshBtn.setOnAction(e -> {
+        Button refreshBtn = new Button("Refresh Players");
+        refreshBtn.setOnAction(e -> {
             if (refreshAction != null) {
                 refreshAction.run();
             }
@@ -163,9 +158,9 @@ public class LobbyDetailsView implements GameView {
             titleOverlay.getStyleClass().add("dialog-title");
 
 
-            Text txtMessaggio = new javafx.scene.text.Text(message);
-            txtMessaggio.setFont(Font.font(loadPrimitiveFont(), FontWeight.NORMAL, 16));
-            txtMessaggio.getStyleClass().add("dialog-message");
+            Text txtMessageUI = new javafx.scene.text.Text(message);
+            txtMessageUI.setFont(Font.font(loadPrimitiveFont(), FontWeight.NORMAL, 16));
+            txtMessageUI.getStyleClass().add("dialog-message");
 
             Text timeOverlay = new Text("Timestamp: " + String.valueOf(timestamp));
             timeOverlay.setFont(Font.font(loadPrimitiveFont(), FontWeight.NORMAL, 13));
@@ -180,7 +175,7 @@ public class LobbyDetailsView implements GameView {
                 overlay.getChildren().clear();
             });
 
-            dialogBox.getChildren().addAll(titleOverlay, txtMessaggio, timeOverlay, okBtn);
+            dialogBox.getChildren().addAll(titleOverlay, txtMessageUI, timeOverlay, okBtn);
             overlay.getChildren().add(dialogBox);
 
             overlay.setVisible(true);
@@ -213,7 +208,7 @@ public class LobbyDetailsView implements GameView {
 
         try {
             String buttonImagePath = "/it/polimi/ingsw/am38/images/button.png";
-            Image img = new Image(getClass().getResourceAsStream(buttonImagePath));
+            Image img = new Image(Objects.requireNonNull(getClass().getResourceAsStream(buttonImagePath)));
             ImageView imgView = new ImageView(img);
 
             imgView.setPreserveRatio(true);
@@ -268,7 +263,7 @@ public class LobbyDetailsView implements GameView {
     }
 
     public void setReadyButtonText(boolean isReady) {
-        this.readyBtn.setText(isReady ? "Ready ✅" : "Confirm Ready");
+        this.readyBtn.setText(isReady ? "Ready" : "Confirm Ready");
     }
 
 
@@ -287,7 +282,7 @@ public class LobbyDetailsView implements GameView {
 
     private void setBackgroundImage() {
         try {
-            Image bgImage = new Image(getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoLobby.png"));
+            Image bgImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoLobby.png")));
             BackgroundSize backgroundSize = new BackgroundSize(BackgroundSize.AUTO, BackgroundSize.AUTO, false, false, true, true);
             BackgroundImage backgroundImage = new BackgroundImage(bgImage, BackgroundRepeat.NO_REPEAT, BackgroundRepeat.NO_REPEAT, BackgroundPosition.CENTER, backgroundSize);
             root.setBackground(new Background(backgroundImage));

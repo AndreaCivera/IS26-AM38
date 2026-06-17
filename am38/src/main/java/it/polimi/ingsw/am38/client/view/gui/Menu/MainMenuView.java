@@ -3,8 +3,6 @@ package it.polimi.ingsw.am38.client.view.gui.Menu;
 import it.polimi.ingsw.am38.client.view.gui.GameView;
 import javafx.animation.*;
 import javafx.application.Platform;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
@@ -18,10 +16,10 @@ import javafx.scene.shape.Ellipse;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
-import javafx.scene.text.TextAlignment;
 import javafx.util.Duration;
 
 import java.io.InputStream;
+import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class MainMenuView implements GameView {
@@ -32,8 +30,7 @@ public class MainMenuView implements GameView {
     private Runnable playBtnAction;
     private Runnable creditsBtnAction;
 
-    public
-    MainMenuView() {
+    public MainMenuView() {
 
         root = new StackPane();
         root.getStyleClass().add("root");
@@ -41,7 +38,7 @@ public class MainMenuView implements GameView {
 
         String primitiveFontFamily = loadPrimitiveFont();
 
-        Pane light = createFireLightLayer();
+        createFireLightLayer();
         Pane particles = createParticlesLayer();
 
         VBox btnBox = createMenu();
@@ -57,18 +54,16 @@ public class MainMenuView implements GameView {
         this.overlay.setVisible(false);
         root.getChildren().addAll(particles, btnBox, overlay);
 
-        root.getStylesheets().add(getClass().getResource(
+        root.getStylesheets().add(Objects.requireNonNull(getClass().getResource(
                 "/it/polimi/ingsw/am38/styles/MainMenuStyle.css"
-        ).toExternalForm());
+        )).toExternalForm());
 
         Platform.runLater(() -> playIntro(btnBox));
     }
 
-
-
     private void setBackgroundImage() {
         Image bgImage = new Image(
-                getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoMenu.png")
+                Objects.requireNonNull(getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoMenu.png"))
         );
 
         BackgroundSize backgroundSize = new BackgroundSize(
@@ -106,9 +101,9 @@ public class MainMenuView implements GameView {
             titleOverlay.getStyleClass().add("dialog-title");
 
 
-            Text txtMessaggio = new javafx.scene.text.Text(message);
-            txtMessaggio.setFont(Font.font(loadPrimitiveFont(), FontWeight.NORMAL, 16));
-            txtMessaggio.getStyleClass().add("dialog-message");
+            Text txtMessageUI = new javafx.scene.text.Text(message);
+            txtMessageUI.setFont(Font.font(loadPrimitiveFont(), FontWeight.NORMAL, 16));
+            txtMessageUI.getStyleClass().add("dialog-message");
 
             Text timeOverlay = new Text("Timestamp: " + String.valueOf(timestamp));
             timeOverlay.setFont(Font.font(loadPrimitiveFont(), FontWeight.NORMAL, 13));
@@ -121,7 +116,7 @@ public class MainMenuView implements GameView {
                 overlay.getChildren().clear();
             });
 
-            dialogBox.getChildren().addAll(titleOverlay, txtMessaggio, timeOverlay, okBtn);
+            dialogBox.getChildren().addAll(titleOverlay, txtMessageUI, timeOverlay, okBtn);
             overlay.getChildren().add(dialogBox);
 
             overlay.setVisible(true);
@@ -137,7 +132,7 @@ public class MainMenuView implements GameView {
 
         try {
             String buttonImagePath = "/it/polimi/ingsw/am38/images/button.png";
-            Image img = new Image(getClass().getResourceAsStream(buttonImagePath));
+            Image img = new Image(Objects.requireNonNull(getClass().getResourceAsStream(buttonImagePath)));
             ImageView imgView = new ImageView(img);
 
             imgView.setPreserveRatio(true);
@@ -154,7 +149,7 @@ public class MainMenuView implements GameView {
         return btn;
     }
 
-    private Pane createFireLightLayer() {
+    private void createFireLightLayer() {
         Pane layer = new Pane();
         layer.setMouseTransparent(true);
         layer.prefWidthProperty().bind(root.widthProperty());
@@ -175,7 +170,6 @@ public class MainMenuView implements GameView {
         flicker.play();
 
         layer.getChildren().add(glow);
-        return layer;
     }
 
     private Pane createParticlesLayer() {

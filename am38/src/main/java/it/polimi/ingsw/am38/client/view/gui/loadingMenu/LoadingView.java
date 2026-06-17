@@ -1,7 +1,6 @@
 package it.polimi.ingsw.am38.client.view.gui.loadingMenu;
 
 import it.polimi.ingsw.am38.client.view.gui.GameView;
-import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;

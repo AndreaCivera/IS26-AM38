@@ -20,7 +20,6 @@ public class GameResultsController {
     private final GameResultsView view;
     private final GuiNotificationContext guiNotificationContext;
 
-    private final GuiContext guiContext;
     private final ObservableList<GameResultEntry> observableResults;
     private ListChangeListener<GameResultEntry> listListener;
 
@@ -30,7 +29,6 @@ public class GameResultsController {
         this.router = router;
         this.server = server;
         this.view = view;
-        this.guiContext = guiContext;
         this.guiNotificationContext = guiNotificationContext;
 
         this.observableResults = guiContext.getScoringResultsObservable();
@@ -46,30 +44,21 @@ public class GameResultsController {
                 (old, newE) -> view.showOverlay(newE.getTitle(), newE.getMessage(), newE.getTimestamp())
         );
 
-
-        // --- BINDING BOTTONE BACK ---
         view.setBackBtnAction(this::handleBack);
 
-        // --- BINDING SELEZIONE COMBOBOX ---
         view.setLobbySelectionAction(numPlayers -> {
             this.currentSelection = numPlayers;
             System.out.println("[DEBUG - Controller] Scelta effettuata: " + numPlayers);
 
-            // 1. Richiesta di rete al server
             handleChoice(numPlayers);
 
-            // 2. Feedback visivo immediato dicendo alla View cosa mostrare
             view.showLoadingMessage(numPlayers);
         });
 
-        // --- LISTENER REATTIVO SULLA LISTA DI RETE ---
         this.listListener = change -> {
-            System.out.println("[DEBUG - Controller] Dati ricevuti dal server. Aggiorno la View.");
             Platform.runLater(() -> {
-                // Passiamo i dati alla view affinché generi la tabella internamente
                 view.populateResultsTable(observableResults);
 
-                // Aggiorniamo il testo usando lo stato salvato nel controller
                 if (currentSelection != null) {
                     view.showResultsMessage(currentSelection);
                 }
@@ -80,7 +69,6 @@ public class GameResultsController {
     }
 
     public void handleBack() {
-        // Rimozione del listener per evitare memory leak quando usciamo dalla schermata
         if (observableResults != null && listListener != null) {
             observableResults.removeListener(listListener);
         }

@@ -158,10 +158,6 @@ public class GameStateObservable {
         gameNameProperty.set(value);
     }
 
-    public StringProperty gameNameProperty() {
-        return gameNameProperty;
-    }
-
     public BiddingTrailObservable getBiddingTrail() {
         return biddingTrailProperty.get();
     }
@@ -224,7 +220,6 @@ public class GameStateObservable {
     }
 
     public void buildOrderPathFromBidding() {
-
         orderPath.clear();
 
         if (getBiddingTrail() == null) return;
@@ -239,8 +234,11 @@ public class GameStateObservable {
                 });
     }
 
-    public void clearOrderPath() {
+    public void buildOrderPathFromOrder(List<VirtualTotem> totems){
         orderPath.clear();
+        for(VirtualTotem t : totems){
+            orderPath.add(new TotemObservable(t));
+        }
     }
 
 }

@@ -4,7 +4,6 @@ import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.client.view.gui.GuiContext;
 import it.polimi.ingsw.am38.client.view.gui.GuiNotificationContext;
-import it.polimi.ingsw.am38.client.view.gui.GuiRouter;
 import it.polimi.ingsw.am38.client.view.gui.GuiState;
 import it.polimi.ingsw.am38.client.view.gui.observableNotification.Notification;
 import it.polimi.ingsw.am38.network.message.PlayerState;
@@ -18,7 +17,6 @@ import java.util.List;
 
 public class LobbyDetailsController {
 
-    private final GuiRouter router;
     private final IConnectionToServer server;
     private final GuiContext context;
     private final LobbyDetailsView view;
@@ -28,9 +26,8 @@ public class LobbyDetailsController {
     private final GuiNotificationContext guiNotificationContext;
 
 
-    public LobbyDetailsController(GuiRouter router, IConnectionToServer server, GuiContext context, GuiNotificationContext guiNotificationContext, LobbyDetailsView view) {
+    public LobbyDetailsController(IConnectionToServer server, GuiContext context, GuiNotificationContext guiNotificationContext, LobbyDetailsView view) {
 
-        this.router = router;
         this.context = context;
         this.guiNotificationContext = guiNotificationContext;
         this.server = server;
@@ -47,14 +44,12 @@ public class LobbyDetailsController {
                 (old, newE) -> view.showOverlay(newE.getTitle(), newE.getMessage(), newE.getTimestamp())
         );
 
-        // --- 1. SETUP BINDINGS (Passati incapsulati alla View) ---
         view.setupButtonBindings(
                 context.getGuiStateProperty().isEqualTo(GuiState.WAITING_FOR_SERVER),
                 context.readyProperty()
         );
         cleanupActions.add(view::unbindButtons);
 
-        // --- 2. AZIONI INTERCETTATE DALLE CALLBACK ---
         view.setJoinAction((name, color) -> {
             if (name == null || name.isBlank() || color == null) {
                 view.setErrorText("Fill all fields");
@@ -81,7 +76,6 @@ public class LobbyDetailsController {
 
         view.setRefreshAction(server::showPlayersInLobby);
 
-        // --- 3. REATTIVITA' (Listener sui dati) ---
         MapChangeListener<VirtualTotem, PlayerState> mapListener = change -> {
             if (change.wasAdded() && !change.wasRemoved()) {
                 VirtualTotem newPlayer = change.getKey();
@@ -98,10 +92,8 @@ public class LobbyDetailsController {
         context.readyProperty().addListener(readyListener);
         cleanupActions.add(() -> context.readyProperty().removeListener(readyListener));
 
-        // --- 4. GESTIONE CHIUSURA E CLEANUP ---
         view.setOnDestroyHook(this::performCleanup);
 
-        // --- 5. INITIAL FETCH ---
         refreshViewPlayers();
         server.showPlayersInLobby();
     }
@@ -111,7 +103,6 @@ public class LobbyDetailsController {
     }
 
     private void performCleanup() {
-        System.out.println("[DEBUG - Controller] Pulizia dei Listener e Bindings per LobbyDetailsController");
         for (Runnable cleanup : cleanupActions) {
             try {
                 cleanup.run();

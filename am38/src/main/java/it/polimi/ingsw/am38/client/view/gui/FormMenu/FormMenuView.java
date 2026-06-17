@@ -16,12 +16,12 @@ import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
-import javafx.scene.text.TextAlignment;
 import javafx.util.Duration;
 
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 
 public class FormMenuView implements GameView {
@@ -46,7 +46,7 @@ public class FormMenuView implements GameView {
         String font = loadPrimitiveFont();
 
         ImageView background = new ImageView(new Image(
-                getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoScelta1.jpeg")
+                Objects.requireNonNull(getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoScelta1.jpeg"))
         ));
         background.setPreserveRatio(false);
         background.fitWidthProperty().bind(root.widthProperty());
@@ -84,9 +84,9 @@ public class FormMenuView implements GameView {
         setBackgroundImage();
         root.getChildren().addAll(particlesLayer, menuBox, this.overlay);
 
-        root.getStylesheets().add(getClass().getResource(
+        root.getStylesheets().add(Objects.requireNonNull(getClass().getResource(
                 "/it/polimi/ingsw/am38/styles/FormMenuStyle.css"
-        ).toExternalForm());
+        )).toExternalForm());
 
         playIntro(menuBox);
     }
@@ -130,7 +130,7 @@ public class FormMenuView implements GameView {
 
     private void setBackgroundImage() {
         Image bgImage = new Image(
-                getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoScelta2.png")
+                Objects.requireNonNull(getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoScelta2.png"))
         );
 
         BackgroundSize backgroundSize = new BackgroundSize(
@@ -160,7 +160,7 @@ public class FormMenuView implements GameView {
 
         try {
             String buttonImagePath = "/it/polimi/ingsw/am38/images/button.png";
-            Image img = new Image(getClass().getResourceAsStream(buttonImagePath));
+            Image img = new Image(Objects.requireNonNull(getClass().getResourceAsStream(buttonImagePath)));
             ImageView imgView = new ImageView(img);
 
             imgView.setPreserveRatio(true);

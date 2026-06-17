@@ -26,11 +26,6 @@ public class TotemObservable {
     // =========================
     public TotemObservable() {}
 
-    public TotemObservable(ColorType colorType, String playerName) {
-        setColorType(colorType);
-        setPlayerName(playerName);
-    }
-
     public TotemObservable(VirtualTotem model) {
         setModel(model);
     }
@@ -53,17 +48,6 @@ public class TotemObservable {
                 getColorType(),
                 getPlayerName()
         );
-    }
-
-    // =========================
-    // PROPERTIES METHODS
-    // =========================
-    public ObjectProperty<ColorType> colorTypeProperty() {
-        return colorTypeProperty;
-    }
-
-    public StringProperty playerNameProperty() {
-        return playerNameProperty;
     }
 
     // =========================

@@ -22,7 +22,6 @@ public class PlayerHandObservable {
     private final ObservableList<CardId> playerCards =
             FXCollections.observableArrayList();
 
-    // ✅ NEW
     private final ObjectProperty<ScoringTableObservable> scoringTableProperty =
             new SimpleObjectProperty<>();
 
@@ -41,15 +40,12 @@ public class PlayerHandObservable {
     public void setModel(VirtualPlayerHand model) {
         if (model == null) return;
 
-        // Totem
         if (model.getTotem() != null) {
             setTotem(new TotemObservable(model.getTotem()));
         }
 
-        // Cards
         setPlayerCards(model.getPlayerCard());
 
-        // ✅ Scoring
         if (model.getVirtualScoringTable() != null) {
             setScoringTable(new ScoringTableObservable(
                     model.getVirtualScoringTable()));
@@ -64,7 +60,6 @@ public class PlayerHandObservable {
     public void updateFromModel(VirtualPlayerHand model) {
         if (model == null) return;
 
-        // Totem
         if (model.getTotem() != null) {
             if (getTotem() == null) {
                 setTotem(new TotemObservable(model.getTotem()));
@@ -75,10 +70,8 @@ public class PlayerHandObservable {
             setTotem(null);
         }
 
-        // Cards
         updateList(playerCards, model.getPlayerCard());
 
-        // ✅ Scoring
         if (model.getVirtualScoringTable() != null) {
             if (getScoringTable() == null) {
                 setScoringTable(new ScoringTableObservable(
@@ -153,7 +146,6 @@ public class PlayerHandObservable {
         playerCards.setAll(cards != null ? cards : List.of());
     }
 
-    // ✅ SCORING TABLE
     public ScoringTableObservable getScoringTable() {
         return scoringTableProperty.get();
     }
