@@ -29,6 +29,9 @@ public class MainMenuView implements GameView {
 
     private Runnable playBtnAction;
     private Runnable creditsBtnAction;
+    private Runnable onDestroyAction;
+
+    private boolean destroyed = false;
 
     public MainMenuView() {
 
@@ -289,18 +292,34 @@ public class MainMenuView implements GameView {
 
     @Override
     public void destroy() {
-        System.out.println("Destroy MainMenuView");
-
-        Object savedTimeline = root.getProperties().get("particlesTimeline");
-        if (savedTimeline instanceof Timeline) {
-            ((Timeline) savedTimeline).stop();
+        if (destroyed) {
+            return;
         }
 
+        destroyed = true;
+
+        if (onDestroyAction != null) {
+            onDestroyAction.run();
+            onDestroyAction = null;
+        }
+
+        playBtnAction = null;
+        creditsBtnAction = null;
+
+        overlay.getChildren().clear();
+        overlay.setVisible(false);
+
         root.getChildren().clear();
+        root.setBackground(null);
     }
+
 
     @Override
     public Parent getRoot() {
         return root;
+    }
+
+    public void setOnDestroyAction(Runnable onDestroyAction) {
+        this.onDestroyAction = onDestroyAction;
     }
 }

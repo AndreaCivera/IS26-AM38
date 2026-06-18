@@ -423,15 +423,29 @@ public class LobbyDetailsView implements GameView {
 
     @Override
     public void destroy() {
+        if (destroyed) return;
+
         System.out.println("Destroy LobbyDetailsView");
         destroyed = true;
 
         if (onDestroyHook != null) {
             onDestroyHook.run();
+            onDestroyHook = null;
         }
 
+        joinAction = null;
+        readyAction = null;
+        leaveAction = null;
+        refreshAction = null;
+
+        overlay.getChildren().clear();
+        overlay.setVisible(false);
+
+        playersBox.getChildren().clear();
         lastState.clear();
+
         loadingOverlay = null;
+
         root.getChildren().clear();
         root.setBackground(null);
     }

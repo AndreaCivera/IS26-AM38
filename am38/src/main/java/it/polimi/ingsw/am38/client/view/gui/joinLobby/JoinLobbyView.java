@@ -200,6 +200,7 @@ public class JoinLobbyView implements GameView {
 
 
     public void showOverlay(String title, String message, long timestamp) {
+        if (destroyed) return;
         Platform.runLater(() -> {
             overlay.getChildren().clear();
 
@@ -395,9 +396,20 @@ public class JoinLobbyView implements GameView {
 
         if (onDestroyAction != null) {
             onDestroyAction.run();
+            onDestroyAction = null;
         }
 
+        refreshBtnAction = null;
+        backBtnAction = null;
+        createBtnAction = null;
+        reconnectBtnAction = null;
+        joinLobbyAction = null;
+
+        overlay.getChildren().clear();
+        overlay.setVisible(false);
+
         listBox.getChildren().clear();
+
         root.getChildren().clear();
         root.setBackground(null);
     }

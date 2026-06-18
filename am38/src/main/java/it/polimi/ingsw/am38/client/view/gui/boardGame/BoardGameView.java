@@ -4,6 +4,7 @@ import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.client.view.cli.CardRow;
 import it.polimi.ingsw.am38.client.view.cli.rendering.PlayerStats;
 import it.polimi.ingsw.am38.client.view.cli.rendering.PlayerStatsExtractor;
+import it.polimi.ingsw.am38.client.view.gui.CardImageMapper;
 import it.polimi.ingsw.am38.client.view.gui.observablemodel.*;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.model.card.CardId;
@@ -90,23 +91,22 @@ public class BoardGameView implements GameView {
     private final Queue<List<String>> notificationQueue = new LinkedList<>();
     private boolean isNotificationShowing = false;
 
-    private static final Map<String, Image> IMAGE_CACHE = new HashMap<>();
+    private final Map<String, Image> imageCache = new HashMap<>();
 
-    private static final double CARD_MAX_WIDTH = 90;
-    private static final double CARD_MEDIUM_WIDTH = 78;
-    private static final double CARD_SMALL_WIDTH = 66;
-    private static final double CARD_MIN_WIDTH = 56;
+    private final List<Runnable> upperRowCleanup = new ArrayList<>();
+    private final List<Runnable> bottomRowCleanup = new ArrayList<>();
+    private final List<Runnable> biddingTrailCleanup = new ArrayList<>();
+    private final List<Runnable> playersCleanup = new ArrayList<>();
+    private final List<Runnable> orderPathCleanup = new ArrayList<>();
+    private Object boundUpperRow = null;
+    private Object boundBottomRow = null;
 
-    private static final double CARD_GAP_LARGE = 12;
-    private static final double CARD_GAP_MEDIUM = 8;
-    private static final double CARD_GAP_SMALL = 5;
+    private final List<Runnable> upperRowListenersCleanup = new ArrayList<>();
+    private final List<Runnable> bottomRowListenersCleanup = new ArrayList<>();
 
-    public BoardGameView(
-            GameStateObservable gameState,
-            ObservableValue<GuiState> guiStateProperty,
-            StringProperty gameName,
-            IntegerProperty currentRound
-    ) {
+    private boolean destroyed = false;
+
+    public BoardGameView(GameStateObservable gameState, ObservableValue<GuiState> guiStateProperty, StringProperty gameName, IntegerProperty currentRound) {
         this.gameState = gameState;
         this.guiStateProperty = guiStateProperty;
         this.gameNameProperty = gameName;
@@ -136,14 +136,40 @@ public class BoardGameView implements GameView {
         )).toExternalForm());
     }
 
-
-    private Image getCachedImage(String path) {
-        return IMAGE_CACHE.computeIfAbsent(path, p ->
-                new Image(Objects.requireNonNull(getClass().getResourceAsStream(p)))
-        );
+    private void runCleanup(List<Runnable> actions) {
+        for (Runnable cleanup : actions) {
+            try {
+                cleanup.run();
+            } catch (Exception ignored) {
+            }
+        }
+        actions.clear();
     }
 
+    private <T> void listenListTemp(
+            ObservableList<T> list,
+            ListChangeListener<? super T> listener,
+            List<Runnable> cleanupList
+    ) {
+        list.addListener(listener);
+        cleanupList.add(() -> list.removeListener(listener));
+    }
 
+    private <T> void listenPropertyTemp(
+            ObservableValue<T> property,
+            ChangeListener<? super T> listener,
+            List<Runnable> cleanupList
+    ) {
+        property.addListener(listener);
+        cleanupList.add(() -> property.removeListener(listener));
+    }
+
+    private Image getCachedImage(String path) {
+        return imageCache.computeIfAbsent(path, p -> {
+            var url = Objects.requireNonNull(getClass().getResource(p), "Resource not found: " + p);
+            return new Image(url.toExternalForm());
+        });
+    }
 
     private BorderPane setupLayout() {
 
@@ -163,11 +189,38 @@ public class BoardGameView implements GameView {
         upperRow.setAlignment(Pos.CENTER);
         bottomRow.setAlignment(Pos.CENTER);
         biddingTrail.setAlignment(Pos.CENTER);
+        orderPathColumn.setAlignment(Pos.CENTER);
 
         biddingRow.getChildren().clear();
-        biddingRow.getChildren().addAll(orderPathColumn, biddingTrail);
+        biddingRow.setAlignment(Pos.CENTER);
+        biddingRow.setFillHeight(false);
 
-        return new VBox(10, upperRowScroll, biddingRow, bottomRowScroll);
+        Region rightSpacer = new Region();
+        rightSpacer.setMinWidth(115);
+        rightSpacer.setPrefWidth(115);
+        rightSpacer.setMaxWidth(115);
+
+        biddingRow.getChildren().addAll(
+                orderPathColumn,
+                biddingTrail,
+                rightSpacer
+        );
+
+        StackPane biddingHolder = new StackPane();
+        biddingHolder.setAlignment(Pos.CENTER);
+        biddingHolder.setMaxWidth(Double.MAX_VALUE);
+        biddingHolder.getChildren().add(biddingRow);
+
+        VBox container = new VBox(10);
+        container.setAlignment(Pos.CENTER);
+        container.setFillWidth(true);
+        container.getChildren().addAll(
+                upperRowScroll,
+                biddingHolder,
+                bottomRowScroll
+        );
+
+        return container;
     }
 
     private HBox createConfirmContainer() {
@@ -362,6 +415,7 @@ public class BoardGameView implements GameView {
     }
 
     private void rebuildPlayers(VBox panel) {
+        runCleanup(playersCleanup);
 
         if (panel.getChildren().size() > 1) {
             panel.getChildren().subList(1, panel.getChildren().size()).clear();
@@ -444,18 +498,16 @@ public class BoardGameView implements GameView {
                 cv.setScaleX(0.8);
                 cv.setScaleY(0.8);
 
-
                 String description = CardDescriptionCatalog.getDescription(cardId);
 
                 Tooltip tooltip = new Tooltip(description);
-
                 tooltip.setWrapText(true);
                 tooltip.setMaxWidth(250);
-
                 tooltip.setShowDelay(Duration.millis(200));
 
                 Tooltip.install(cv, tooltip);
 
+                playersCleanup.add(() -> Tooltip.uninstall(cv, tooltip));
 
                 hand.getChildren().add(cv);
             }
@@ -472,12 +524,24 @@ public class BoardGameView implements GameView {
             handScroll.setMaxWidth(Double.MAX_VALUE);
 
             handScroll.prefViewportWidthProperty().bind(card.widthProperty().subtract(20));
-            cleanupActions.add(() -> handScroll.prefViewportWidthProperty().unbind());
+
+            playersCleanup.add(() -> {
+                handScroll.prefViewportWidthProperty().unbind();
+
+                for (Node node : hand.getChildren()) {
+                    if (node instanceof CardView cv) {
+                        cv.dispose();
+                    }
+                }
+
+                hand.getChildren().clear();
+                card.getChildren().clear();
+            });
 
             handScroll.setStyle("""
-                -fx-background: transparent;
-                -fx-background-color: transparent;
-                               \s""");
+            -fx-background: transparent;
+            -fx-background-color: transparent;
+            """);
 
             card.getChildren().addAll(
                     header,
@@ -493,7 +557,6 @@ public class BoardGameView implements GameView {
             if (!characterBox.getChildren().isEmpty()) {
                 card.getChildren().add(characterBox);
             }
-
 
             if (!inventionsBox.getChildren().isEmpty()) {
                 card.getChildren().add(inventionsBox);
@@ -523,6 +586,7 @@ public class BoardGameView implements GameView {
     }
 
     private void rebuildBiddingTrail() {
+        runCleanup(biddingTrailCleanup);
 
         biddingTrail.getChildren().clear();
         biddingCellsUI.clear();
@@ -543,12 +607,10 @@ public class BoardGameView implements GameView {
 
         ImageView front = createCellImage(mapCell(cell.getPosition()));
 
-        ImageView back = new ImageView(
-                new Image(Objects.requireNonNull(getClass().getResourceAsStream(
-                        "/it/polimi/ingsw/am38/tokens/cell_"
-                                + mapCell(cell.getPosition()) + "_back.png"
-                )))
-        );
+        String backPath = "/it/polimi/ingsw/am38/tokens/cell_"
+                + mapCell(cell.getPosition()) + "_back.png";
+
+        ImageView back = new ImageView(getCachedImage(backPath));
 
         back.setFitWidth(115);
         back.setPreserveRatio(true);
@@ -575,8 +637,9 @@ public class BoardGameView implements GameView {
                 return;
             }
 
-            String path = "/it/polimi/ingsw/am38/tokens/totem_" +
-                    currentTotem.getColorType().name().toLowerCase() + "_side.png";
+            String path = "/it/polimi/ingsw/am38/tokens/totem_"
+                    + currentTotem.getColorType().name().toLowerCase()
+                    + "_side.png";
 
             Image img = getCachedImage(path);
 
@@ -587,14 +650,16 @@ public class BoardGameView implements GameView {
 
         refreshTotem.run();
 
-        listenProperty(
+        listenPropertyTemp(
                 cell.totemProperty(),
                 (obs, oldTotem, newTotem) -> {
                     if (Objects.equals(oldTotem, newTotem)) {
                         return;
                     }
+
                     refreshTotem.run();
-                }
+                },
+                biddingTrailCleanup
         );
 
         s.setOnMouseClicked(e -> {
@@ -622,7 +687,15 @@ public class BoardGameView implements GameView {
                 )
         );
 
-        cleanupActions.add(() -> s.disableProperty().unbind());
+        biddingTrailCleanup.add(() -> {
+            s.disableProperty().unbind();
+            s.setOnMouseClicked(null);
+            s.setOnMouseEntered(null);
+            s.setOnMouseExited(null);
+            totemView.setImage(null);
+            totemLayer.getChildren().clear();
+            s.getChildren().clear();
+        });
 
         if (selectedPositionProperty != null) {
 
@@ -638,7 +711,7 @@ public class BoardGameView implements GameView {
                             .otherwise("")
             );
 
-            cleanupActions.add(() -> s.styleProperty().unbind());
+            biddingTrailCleanup.add(() -> s.styleProperty().unbind());
         }
 
         addHoverAnimation(s);
@@ -646,9 +719,8 @@ public class BoardGameView implements GameView {
         return s;
     }
 
-
     private void rebuildUpperRow() {
-
+        runCleanup(upperRowCleanup);
         upperRow.getChildren().clear();
 
         var row = gameState
@@ -661,7 +733,6 @@ public class BoardGameView implements GameView {
             var cardNode = wrapCard(new CardView(c));
 
             cardNode.setOnMouseClicked(event -> {
-
                 if (onBuildingCardSelected != null) {
                     onBuildingCardSelected.accept(c, CardRow.UPPER);
                 }
@@ -676,7 +747,19 @@ public class BoardGameView implements GameView {
                     )
             );
 
-            cleanupActions.add(() -> cardNode.disableProperty().unbind());
+            upperRowCleanup.add(() -> {
+                cardNode.disableProperty().unbind();
+                cardNode.setOnMouseClicked(null);
+                cardNode.setOnMouseEntered(null);
+                cardNode.setOnMouseExited(null);
+
+                if (!cardNode.getChildren().isEmpty()
+                        && cardNode.getChildren().get(0) instanceof CardView cv) {
+                    cv.dispose();
+                }
+
+                cardNode.getChildren().clear();
+            });
 
             upperRow.getChildren().add(cardNode);
         });
@@ -685,7 +768,6 @@ public class BoardGameView implements GameView {
             var cardNode = wrapCard(new CardView(c));
 
             cardNode.setOnMouseClicked(event -> {
-
                 if (onCharacterCardSelected != null) {
                     onCharacterCardSelected.accept(c, CardRow.UPPER);
                 }
@@ -700,23 +782,48 @@ public class BoardGameView implements GameView {
                     )
             );
 
-            cleanupActions.add(() -> cardNode.disableProperty().unbind());
+            upperRowCleanup.add(() -> {
+                cardNode.disableProperty().unbind();
+                cardNode.setOnMouseClicked(null);
+                cardNode.setOnMouseEntered(null);
+                cardNode.setOnMouseExited(null);
+
+                if (!cardNode.getChildren().isEmpty()
+                        && cardNode.getChildren().get(0) instanceof CardView cv) {
+                    cv.dispose();
+                }
+
+                cardNode.getChildren().clear();
+            });
 
             upperRow.getChildren().add(cardNode);
         });
 
         row.getEvents().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
-            cardNode.setOnMouseClicked(Event::consume);
 
+            cardNode.setOnMouseClicked(Event::consume);
             cardNode.setDisable(true);
+
+            upperRowCleanup.add(() -> {
+                cardNode.setOnMouseClicked(null);
+                cardNode.setOnMouseEntered(null);
+                cardNode.setOnMouseExited(null);
+
+                if (!cardNode.getChildren().isEmpty()
+                        && cardNode.getChildren().get(0) instanceof CardView cv) {
+                    cv.dispose();
+                }
+
+                cardNode.getChildren().clear();
+            });
 
             upperRow.getChildren().add(cardNode);
         });
     }
 
     private void rebuildBottomRow() {
-
+        runCleanup(bottomRowCleanup);
         bottomRow.getChildren().clear();
 
         var row = gameState
@@ -729,7 +836,6 @@ public class BoardGameView implements GameView {
             var cardNode = wrapCard(new CardView(c));
 
             cardNode.setOnMouseClicked(event -> {
-
                 if (onBuildingCardSelected != null) {
                     onBuildingCardSelected.accept(c, CardRow.LOWER);
                 }
@@ -744,7 +850,19 @@ public class BoardGameView implements GameView {
                     )
             );
 
-            cleanupActions.add(() -> cardNode.disableProperty().unbind());
+            bottomRowCleanup.add(() -> {
+                cardNode.disableProperty().unbind();
+                cardNode.setOnMouseClicked(null);
+                cardNode.setOnMouseEntered(null);
+                cardNode.setOnMouseExited(null);
+
+                if (!cardNode.getChildren().isEmpty()
+                        && cardNode.getChildren().get(0) instanceof CardView cv) {
+                    cv.dispose();
+                }
+
+                cardNode.getChildren().clear();
+            });
 
             bottomRow.getChildren().add(cardNode);
         });
@@ -753,7 +871,6 @@ public class BoardGameView implements GameView {
             var cardNode = wrapCard(new CardView(c));
 
             cardNode.setOnMouseClicked(event -> {
-
                 if (onCharacterCardSelected != null) {
                     onCharacterCardSelected.accept(c, CardRow.LOWER);
                 }
@@ -768,7 +885,19 @@ public class BoardGameView implements GameView {
                     )
             );
 
-            cleanupActions.add(() -> cardNode.disableProperty().unbind());
+            bottomRowCleanup.add(() -> {
+                cardNode.disableProperty().unbind();
+                cardNode.setOnMouseClicked(null);
+                cardNode.setOnMouseEntered(null);
+                cardNode.setOnMouseExited(null);
+
+                if (!cardNode.getChildren().isEmpty()
+                        && cardNode.getChildren().get(0) instanceof CardView cv) {
+                    cv.dispose();
+                }
+
+                cardNode.getChildren().clear();
+            });
 
             bottomRow.getChildren().add(cardNode);
         });
@@ -776,16 +905,32 @@ public class BoardGameView implements GameView {
         row.getEvents().forEach(c -> {
             var cardNode = wrapCard(new CardView(c));
 
+            cardNode.setOnMouseClicked(Event::consume);
             cardNode.setDisable(true);
 
-            cleanupActions.add(() -> cardNode.disableProperty().unbind());
+            bottomRowCleanup.add(() -> {
+                cardNode.setOnMouseClicked(null);
+                cardNode.setOnMouseEntered(null);
+                cardNode.setOnMouseExited(null);
+
+                if (!cardNode.getChildren().isEmpty()
+                        && cardNode.getChildren().get(0) instanceof CardView cv) {
+                    cv.dispose();
+                }
+
+                cardNode.getChildren().clear();
+            });
 
             bottomRow.getChildren().add(cardNode);
         });
     }
 
     public void showOverlay(List<String> notificationContent) {
-        Platform.runLater(() -> {
+        runOnFxThread(() -> {
+            if (notificationContent == null || destroyed) {
+                return;
+            }
+
             notificationQueue.add(notificationContent);
 
             if (!isNotificationShowing) {
@@ -885,10 +1030,12 @@ public class BoardGameView implements GameView {
             okBtn.setScaleY(1.0);
         });
 
-        if( titolo.equals("Fine Partita") ){
+        if ("Fine Partita".equals(titolo)) {
             okBtn.setText("Schermata punteggi");
             okBtn.setOnAction(e -> {
-                goScoringBtn.run();
+                if (goScoringBtn != null) {
+                    goScoringBtn.run();
+                }
             });
         }
         else{
@@ -896,8 +1043,6 @@ public class BoardGameView implements GameView {
                 displayNextNotification();
             });
         }
-
-
 
         dialogBox.getChildren().addAll(txtTitolo, txtMessaggio, txtTimestamp, okBtn);
         overlay.getChildren().add(dialogBox);
@@ -927,11 +1072,9 @@ public class BoardGameView implements GameView {
     }
 
     private ImageView createCellImage(String c) {
+        String path = "/it/polimi/ingsw/am38/tokens/cell_" + c + "_front.png";
 
-        Image img = new Image(Objects.requireNonNull(getClass().getResourceAsStream(
-                "/it/polimi/ingsw/am38/tokens/cell_" + c + "_front.png")));
-
-        ImageView view = new ImageView(img);
+        ImageView view = new ImageView(getCachedImage(path));
         view.setFitWidth(115);
         view.setPreserveRatio(true);
 
@@ -939,15 +1082,20 @@ public class BoardGameView implements GameView {
     }
 
     private ImageView createTotemImage(TotemObservable t) {
-
-        String path = "/it/polimi/ingsw/am38/tokens/totem_" +
-                t.getColorType().name().toLowerCase() + "_side.png";
-
-        Image img = getCachedImage(path);
-
-        ImageView view = new ImageView(img);
+        ImageView view = new ImageView();
         view.setFitWidth(65);
         view.setPreserveRatio(true);
+
+        if (t == null || t.getColorType() == null) {
+            return view;
+        }
+
+        String path = "/it/polimi/ingsw/am38/tokens/totem_"
+                + t.getColorType().name().toLowerCase()
+                + "_side.png";
+
+        Image img = getCachedImage(path);
+        view.setImage(img);
 
         DropShadow glow = new DropShadow();
         glow.setRadius(20);
@@ -977,31 +1125,37 @@ public class BoardGameView implements GameView {
         GameStateObservable state = gameState;
 
         listenList(state.getPlayerHands(), change -> {
-            rebuildPlayers(playersPanel);
+            List<PlayerHandObservable> addedHands = new ArrayList<>();
 
             while (change.next()) {
                 if (change.wasAdded()) {
-                    for (PlayerHandObservable hand : change.getAddedSubList()) {
-                        bindSinglePlayerListeners(hand);
-                    }
+                    addedHands.addAll(change.getAddedSubList());
                 }
             }
+
+            runOnFxThread(() -> {
+                rebuildPlayers(playersPanel);
+
+                for (PlayerHandObservable hand : addedHands) {
+                    bindSinglePlayerListeners(hand);
+                }
+            });
         });
 
         listenProperty(
                 state.getCardOnBoard().upperRowProperty(),
-                (obs, oldValue, newValue) -> {
+                (obs, oldValue, newValue) -> runOnFxThread(() -> {
                     bindCardRowsListeners(state);
                     rebuildUpperRow();
-                }
+                })
         );
 
         listenProperty(
                 state.getCardOnBoard().bottomRowProperty(),
-                (obs, oldValue, newValue) -> {
+                (obs, oldValue, newValue) -> runOnFxThread(() -> {
                     bindCardRowsListeners(state);
                     rebuildBottomRow();
-                }
+                })
         );
 
         listenList(state.getBiddingTrail().getBiddingCells(), change -> {
@@ -1018,13 +1172,13 @@ public class BoardGameView implements GameView {
             }
 
             if (shouldRebuild) {
-                rebuildBiddingTrail();
+                runOnFxThread(this::rebuildBiddingTrail);
             }
         });
 
         listenList(
                 state.getOrderPath().getOrder(),
-                change -> rebuildOrderPath()
+                change -> runOnFxThread(this::rebuildOrderPath)
         );
 
         bindCardRowsListeners(state);
@@ -1042,40 +1196,57 @@ public class BoardGameView implements GameView {
             return;
         }
 
-        if (state.getCardOnBoard().getUpperRow() != null) {
+        var upper = state.getCardOnBoard().getUpperRow();
+        var bottom = state.getCardOnBoard().getBottomRow();
 
-            listenList(
-                    state.getCardOnBoard().getUpperRow().getBuildings(),
-                    change -> rebuildUpperRow()
-            );
+        if (upper != boundUpperRow) {
+            runCleanup(upperRowListenersCleanup);
+            boundUpperRow = upper;
 
-            listenList(
-                    state.getCardOnBoard().getUpperRow().getCharacters(),
-                    change -> rebuildUpperRow()
-            );
+            if (upper != null) {
+                listenListTemp(
+                        upper.getBuildings(),
+                        change -> runOnFxThread(this::rebuildUpperRow),
+                        upperRowListenersCleanup
+                );
 
-            listenList(
-                    state.getCardOnBoard().getUpperRow().getEvents(),
-                    change -> rebuildUpperRow()
-            );
+                listenListTemp(
+                        upper.getCharacters(),
+                        change -> runOnFxThread(this::rebuildUpperRow),
+                        upperRowListenersCleanup
+                );
+
+                listenListTemp(
+                        upper.getEvents(),
+                        change -> runOnFxThread(this::rebuildUpperRow),
+                        upperRowListenersCleanup
+                );
+            }
         }
 
-        if (state.getCardOnBoard().getBottomRow() != null) {
+        if (bottom != boundBottomRow) {
+            runCleanup(bottomRowListenersCleanup);
+            boundBottomRow = bottom;
 
-            listenList(
-                    state.getCardOnBoard().getBottomRow().getBuildings(),
-                    change -> rebuildBottomRow()
-            );
+            if (bottom != null) {
+                listenListTemp(
+                        bottom.getBuildings(),
+                        change -> runOnFxThread(this::rebuildBottomRow),
+                        bottomRowListenersCleanup
+                );
 
-            listenList(
-                    state.getCardOnBoard().getBottomRow().getCharacters(),
-                    change -> rebuildBottomRow()
-            );
+                listenListTemp(
+                        bottom.getCharacters(),
+                        change -> runOnFxThread(this::rebuildBottomRow),
+                        bottomRowListenersCleanup
+                );
 
-            listenList(
-                    state.getCardOnBoard().getBottomRow().getEvents(),
-                    change -> rebuildBottomRow()
-            );
+                listenListTemp(
+                        bottom.getEvents(),
+                        change -> runOnFxThread(this::rebuildBottomRow),
+                        bottomRowListenersCleanup
+                );
+            }
         }
     }
 
@@ -1093,12 +1264,12 @@ public class BoardGameView implements GameView {
 
         listenProperty(
                 scoringTable.foodPointsProperty(),
-                (obs, oldValue, newValue) -> rebuildPlayers(playersPanel)
+                (obs, oldValue, newValue) -> runOnFxThread(() -> rebuildPlayers(playersPanel))
         );
 
         listenProperty(
                 scoringTable.prestigePointsProperty(),
-                (obs, oldValue, newValue) -> rebuildPlayers(playersPanel)
+                (obs, oldValue, newValue) -> runOnFxThread(() -> rebuildPlayers(playersPanel))
         );
     }
 
@@ -1127,23 +1298,23 @@ public class BoardGameView implements GameView {
 
         listenList(
                 hand.getPlayerCards(),
-                change -> rebuildPlayers(playersPanel)
+                change -> runOnFxThread(() -> rebuildPlayers(playersPanel))
         );
 
         listenProperty(
                 hand.scoringTableProperty(),
-                (obs, oldValue, newValue) -> {
+                (obs, oldValue, newValue) -> runOnFxThread(() -> {
                     rebuildPlayers(playersPanel);
 
                     if (newValue != null) {
                         bindScoringTableListener(newValue);
                     }
-                }
+                })
         );
 
         listenProperty(
                 hand.totemProperty(),
-                (obs, oldValue, newValue) -> rebuildPlayers(playersPanel)
+                (obs, oldValue, newValue) -> runOnFxThread(() -> rebuildPlayers(playersPanel))
         );
 
         if (hand.getScoringTable() != null) {
@@ -1177,13 +1348,11 @@ public class BoardGameView implements GameView {
         overlay.setPickOnBounds(true);
 
         ImageView img1 = new ImageView(
-                new Image(Objects.requireNonNull(getClass().getResourceAsStream(
-                        "/it/polimi/ingsw/am38/imagesCard/help/HELP_CARD_FRONT.jpg")))
+                getCachedImage("/it/polimi/ingsw/am38/imagesCard/help/HELP_CARD_FRONT.jpg")
         );
 
         ImageView img2 = new ImageView(
-                new Image(Objects.requireNonNull(getClass().getResourceAsStream(
-                        "/it/polimi/ingsw/am38/imagesCard/help/HELP_CARD_BACK.jpg")))
+                getCachedImage("/it/polimi/ingsw/am38/imagesCard/help/HELP_CARD_BACK.jpg")
         );
 
         double size = 450;
@@ -1226,6 +1395,7 @@ public class BoardGameView implements GameView {
     }
 
     private void rebuildOrderPath() {
+        runCleanup(orderPathCleanup);
 
         orderPathColumn.getChildren().clear();
 
@@ -1285,26 +1455,23 @@ public class BoardGameView implements GameView {
 
         addHoverAnimation(cell);
 
+        orderPathCleanup.add(() -> {
+            cell.setOnMouseEntered(null);
+            cell.setOnMouseExited(null);
+            totemLayer.getChildren().clear();
+            cell.getChildren().clear();
+        });
+
         orderPathColumn.getChildren().add(cell);
     }
 
     private ImageView createOrderCellImage() {
-
-        int playerCount = gameState
-                .getPlayerHands()
-                .size();
-
+        int playerCount = gameState.getPlayerHands().size();
         playerCount = Math.clamp(playerCount, 2, 5);
 
-        String path = "/it/polimi/ingsw/am38/tokens/path_"
-                + playerCount + "player.png";
+        String path = "/it/polimi/ingsw/am38/tokens/path_" + playerCount + "player.png";
 
-        var stream = getClass().getResourceAsStream(path);
-
-        assert stream != null;
-        Image img = new Image(stream);
-
-        ImageView view = new ImageView(img);
+        ImageView view = new ImageView(getCachedImage(path));
         view.setFitWidth(115);
         view.setPreserveRatio(true);
 
@@ -1470,8 +1637,15 @@ public class BoardGameView implements GameView {
 
     @Override
     public void destroy() {
+        destroyed = true;
+        runCleanup(upperRowCleanup);
+        runCleanup(bottomRowCleanup);
+        runCleanup(biddingTrailCleanup);
+        runCleanup(playersCleanup);
+        runCleanup(orderPathCleanup);
 
-        System.out.println("Destroy BoardGameView");
+        runCleanup(upperRowListenersCleanup);
+        runCleanup(bottomRowListenersCleanup);
 
         for (Runnable cleanup : cleanupActions) {
             try {
@@ -1481,10 +1655,47 @@ public class BoardGameView implements GameView {
         }
 
         cleanupActions.clear();
+
         boundHands.clear();
         boundScoringTables.clear();
 
+        boundUpperRow = null;
+        boundBottomRow = null;
+
+        upperRow.getChildren().clear();
+        bottomRow.getChildren().clear();
+
+        biddingTrail.getChildren().clear();
+        biddingCellsUI.clear();
+
+        if (playersPanel != null) {
+            playersPanel.getChildren().clear();
+        }
+
+        orderPathColumn.getChildren().clear();
+
+        overlay.getChildren().clear();
+        notificationQueue.clear();
+        isNotificationShowing = false;
+        overlay.setVisible(false);
+        overlay.setMouseTransparent(true);
+
         root.getChildren().clear();
+
+        onConfirm = null;
+        onExitGame = null;
+        goScoringBtn = null;
+        onPositionSelected = null;
+        onSelectionLimitsDetected = null;
+        onBuildingCardSelected = null;
+        onCharacterCardSelected = null;
+
+        selectedCardsSupplier = List::of;
+        myTotemSupplier = () -> null;
+        selectedPositionProperty = null;
+
+        imageCache.clear();
+        CardImageMapper.clearCache();
     }
 
     private record RelativePoint(double xRatio, double yRatio) {
@@ -1532,6 +1743,7 @@ public class BoardGameView implements GameView {
 
         return view.getFitWidth() * (img.getHeight() / img.getWidth());
     }
+
     @Override
     public Parent getRoot() {
         return root;
@@ -1575,7 +1787,7 @@ public class BoardGameView implements GameView {
 
     public void setSelectedPositionProperty(IntegerProperty selectedPositionProperty) {
         this.selectedPositionProperty = selectedPositionProperty;
-        rebuildBiddingTrail();
+        runOnFxThread(this::rebuildBiddingTrail);
     }
 
     private boolean isNormalCardTurn() {
@@ -1592,5 +1804,33 @@ public class BoardGameView implements GameView {
 
     private boolean canSelectLowerCards() {
         return isNormalCardTurn();
+    }
+
+    private void runOnFxThread(Runnable action) {
+        if (action == null || destroyed) {
+            return;
+        }
+
+        Runnable safeAction = () -> {
+            if (!destroyed) {
+                action.run();
+            }
+        };
+
+        if (Platform.isFxApplicationThread()) {
+            safeAction.run();
+        } else {
+            Platform.runLater(safeAction);
+        }
+    }
+
+    public void addCleanupAction(Runnable cleanupAction) {
+        if (cleanupAction != null) {
+            cleanupActions.add(cleanupAction);
+        }
+    }
+
+    public void setGoScoringBtn(Runnable goScoringBtn) {
+        this.goScoringBtn = goScoringBtn;
     }
 }

@@ -42,10 +42,6 @@ public class JoinLobbyController {
 
         ObjectProperty<Notification> currentNotification = guiNotificationContext.getCurrentNotification();
 
-        Subscription notification = currentNotification.subscribe(
-                (old, newE) -> view.showOverlay(newE.getTitle(), newE.getMessage(), newE.getTimestamp())
-        );
-
         view.setBackBtnAction(this::handleBack);
         view.setRefreshBtnAction(this::refreshLobbyGame);
 
@@ -72,12 +68,26 @@ public class JoinLobbyController {
 
         view.setJoinLobbyAction(this::handleSelectGame);
 
-        Subscription listSubscription = guiContext.availableGamesProperty().subscribe(view::updateLobbyList);
+        Subscription notification = currentNotification.subscribe(
+                (old, newE) -> {
+                    if (newE == null) {
+                        return;
+                    }
+
+                    view.showOverlay(
+                            newE.getTitle(),
+                            newE.getMessage(),
+                            newE.getTimestamp()
+                    );
+                }
+        );
+
+        Subscription listSubscription =
+                guiContext.availableGamesProperty().subscribe(view::updateLobbyList);
 
         view.setOnDestroyAction(() -> {
-            if (listSubscription != null) {
-                listSubscription.unsubscribe();
-            }
+            notification.unsubscribe();
+            listSubscription.unsubscribe();
         });
 
         refreshLobbyGame();

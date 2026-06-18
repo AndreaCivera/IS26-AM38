@@ -30,11 +30,15 @@ public class GameResultsView implements GameView {
     private final ComboBox<Integer> chooseLobby;
     private final Label lblRisultato;
     private final Button backBtn;
+    private Image buttonImage;
 
     private Runnable backBtnAction;
     private Consumer<Integer> lobbySelectionAction;
 
     private final StackPane overlay;
+
+    private Runnable onDestroyAction;
+    private boolean destroyed = false;
 
     public GameResultsView() {
 
@@ -113,24 +117,25 @@ public class GameResultsView implements GameView {
     }
 
     public void showOverlay(String title, String message, long timestamp) {
-        Platform.runLater(() -> {
-
+        runFx(() -> {
             overlay.getChildren().clear();
-            overlay.getStyleClass().add("overlay-pane");
+
+            if (!overlay.getStyleClass().contains("overlay-pane")) {
+                overlay.getStyleClass().add("overlay-pane");
+            }
 
             VBox dialogBox = new VBox();
             dialogBox.getStyleClass().add("dialog-box");
 
-            Text titleOverlay = new Text(title);
+            Text titleOverlay = new Text(title != null ? title : "");
             titleOverlay.setFont(Font.font(loadPrimitiveFont(), FontWeight.BOLD, 22));
             titleOverlay.getStyleClass().add("dialog-title");
 
-
-            Text txtMessaggio = new javafx.scene.text.Text(message);
+            Text txtMessaggio = new Text(message != null ? message : "");
             txtMessaggio.setFont(Font.font(loadPrimitiveFont(), FontWeight.NORMAL, 16));
             txtMessaggio.getStyleClass().add("dialog-message");
 
-            Text timeOverlay = new Text("Timestamp: " + String.valueOf(timestamp));
+            Text timeOverlay = new Text("Timestamp: " + timestamp);
             timeOverlay.setFont(Font.font(loadPrimitiveFont(), FontWeight.NORMAL, 13));
             timeOverlay.getStyleClass().add("dialog-timestamp");
 
@@ -148,22 +153,27 @@ public class GameResultsView implements GameView {
         });
     }
 
-
-
-
-
     private Button createImageButton(String text, String fontFamily) {
         Button btn = new Button(text);
 
         btn.setStyle("-fx-font-family: '" + fontFamily + "';");
 
         try {
-            String buttonImagePath = "/it/polimi/ingsw/am38/images/button.png";
-            Image img = new Image(Objects.requireNonNull(getClass().getResourceAsStream(buttonImagePath)));
-            ImageView imgView = new ImageView(img);
+            if (buttonImage == null) {
+                String buttonImagePath = "/it/polimi/ingsw/am38/images/button.png";
+                buttonImage = new Image(
+                        Objects.requireNonNull(getClass().getResource(buttonImagePath)).toExternalForm(),
+                        300,
+                        0,
+                        true,
+                        true
+                );
+            }
 
+            ImageView imgView = new ImageView(buttonImage);
             imgView.setPreserveRatio(true);
             imgView.setFitWidth(300);
+
             btn.setGraphic(imgView);
             btn.setContentDisplay(ContentDisplay.CENTER);
 
@@ -175,9 +185,6 @@ public class GameResultsView implements GameView {
 
         return btn;
     }
-
-
-
 
     private String loadPrimitiveFont() {
         String fontPath = "/it/polimi/ingsw/am38/fonts/primitive.ttf";
@@ -205,22 +212,21 @@ public class GameResultsView implements GameView {
 
 
     public void showLoadingMessage(int numPlayers) {
-        Platform.runLater(() -> {
+        runFx(() -> {
             lblRisultato.setText("Caricamento risultati per " + numPlayers + " giocatori...");
             resultsPlaceholder.getChildren().clear();
         });
     }
 
     public void showResultsMessage(int numPlayers) {
-        Platform.runLater(() ->
+        runFx(() ->
                 lblRisultato.setText("Risultati per " + numPlayers + " giocatori")
         );
     }
 
-
     public void populateResultsTable(List<GameResultEntry> results) {
-        Platform.runLater(() -> {
-            int size = (results == null) ? 0 : results.size();
+        runFx(() -> {
+            int size = results == null ? 0 : results.size();
             System.out.println("[DEBUG - View] Generando i nodi della tabella. Righe da processare: " + size);
 
             VBox tableContainer = new VBox();
@@ -230,6 +236,7 @@ public class GameResultsView implements GameView {
 
             HBox headerRow = new HBox();
             headerRow.getStyleClass().add("table-header");
+            headerRow.setAlignment(Pos.CENTER_LEFT);
 
             Label h1 = createHeaderCell("Player", 300);
             Label h2 = createHeaderCell("Score", 120);
@@ -242,15 +249,24 @@ public class GameResultsView implements GameView {
                 Label emptyLabel = new Label("Nessun risultato disponibile");
                 emptyLabel.getStyleClass().add("result-label");
                 emptyLabel.setPadding(new Insets(20));
+
                 tableContainer.getChildren().add(emptyLabel);
             } else {
                 for (GameResultEntry entry : results) {
+                    if (entry == null) {
+                        continue;
+                    }
+
                     HBox row = new HBox();
                     row.getStyleClass().add("table-row");
                     row.setAlignment(Pos.CENTER_LEFT);
 
-                    String nickname = entry.getNickname() != null ? entry.getNickname() : "-";
+                    String nickname = entry.getNickname() != null
+                            ? entry.getNickname()
+                            : "-";
+
                     String score = String.valueOf(entry.getScore());
+
                     String playedAt = formatPlayedAt(entry.getPlayedAt());
 
                     Label nameLabel = createDataCell(nickname, 300);
@@ -352,8 +368,77 @@ public class GameResultsView implements GameView {
 
     @Override
     public void destroy() {
+        if (destroyed) {
+            return;
+        }
+
         System.out.println("[DEBUG - View] Metodo destroy chiamato per GameResultsView");
+
+        destroyed = true;
+
+        if (onDestroyAction != null) {
+            try {
+                onDestroyAction.run();
+            } catch (Exception ignored) {
+            }
+            onDestroyAction = null;
+        }
+
+        backBtnAction = null;
+        lobbySelectionAction = null;
+
+        if (chooseLobby != null) {
+            chooseLobby.setOnAction(null);
+            chooseLobby.getItems().clear();
+            chooseLobby.setValue(null);
+        }
+
+        if (backBtn != null) {
+            backBtn.setOnAction(null);
+            backBtn.setGraphic(null);
+        }
+
+        if (overlay != null) {
+            overlay.getChildren().clear();
+            overlay.getStyleClass().clear();
+            overlay.setVisible(false);
+        }
+
+        if (resultsPlaceholder != null) {
+            resultsPlaceholder.getChildren().clear();
+        }
+
+        if (lblRisultato != null) {
+            lblRisultato.setText("");
+        }
+
+        buttonImage = null;
+
         root.setContent(null);
-        resultsPlaceholder.getChildren().clear();
+        root.setBackground(null);
+        root.getStylesheets().clear();
+        root.getStyleClass().clear();
+    }
+
+    public void setOnDestroyAction(Runnable onDestroyAction) {
+        this.onDestroyAction = onDestroyAction;
+    }
+
+    private void runFx(Runnable action) {
+        if (destroyed || action == null) {
+            return;
+        }
+
+        Runnable safeAction = () -> {
+            if (!destroyed) {
+                action.run();
+            }
+        };
+
+        if (Platform.isFxApplicationThread()) {
+            safeAction.run();
+        } else {
+            Platform.runLater(safeAction);
+        }
     }
 }

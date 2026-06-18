@@ -207,7 +207,7 @@ public class GuiFrontend implements ClientFrontend {
                 .getBiddingTrail()
                 .getBiddingCells()
                 .stream()
-                .filter(cell -> cell.getPosition() == position)
+                .filter(cell -> Objects.equals(cell.getPosition(), position))
                 .findFirst()
                 .ifPresent(cell -> cell.setTotem(new TotemObservable(totem)));
     }
@@ -335,29 +335,34 @@ public class GuiFrontend implements ClientFrontend {
 
     @Override
     public void onStartGame(VirtualGameState gameState) {
-        guiModelContext.setVirtualGameState(gameState);
-
-        GuiState state;
-        List<VirtualTotem> order = gameState.getTotemInOrder();
-
-        if (order == null || order.isEmpty()) {
-            state = GuiState.WAITING_TURN;
-            throw new GuiFrontendInputException("The order is null or empty");
-        }
-
-        VirtualTotem firstTotem = order.get(0);
-
-        if (firstTotem.compare(guiModelContext.getTotem())) {
-
-            state = GuiState.CHOOSING_POSITION;
-
-        } else {
-            state = GuiState.WAITING_TURN;
+        if (gameState == null) {
+            return;
         }
 
         runFx(() -> {
+            guiModelContext.setVirtualGameState(gameState);
+
+            GuiState state;
+            List<VirtualTotem> order = gameState.getTotemInOrder();
+
+            if (order == null || order.isEmpty()) {
+                throw new GuiFrontendInputException("The order is null or empty");
+            }
+
+            VirtualTotem firstTotem = order.get(0);
+
+            if (firstTotem.compare(guiModelContext.getTotem())) {
+                state = GuiState.CHOOSING_POSITION;
+            } else {
+                state = GuiState.WAITING_TURN;
+            }
+
             guiModelContext.setState(state);
-            guiModelContext.getGameStateObservable().setModel(gameState);
+
+            if (guiModelContext.getGameStateObservable() != null) {
+                guiModelContext.getGameStateObservable().setModel(gameState);
+            }
+
             guiRouter.navigateTo(Screen.BOARD_GAME);
         });
     }
@@ -384,62 +389,69 @@ public class GuiFrontend implements ClientFrontend {
      */
     @Override
     public void onNewPlayerOrder(List<VirtualPlayerTurn> playerOrder) {
-        VirtualGameState gameState = guiModelContext.getVirtualGameState();
+        runFx(() -> {
+            VirtualGameState gameState = guiModelContext.getVirtualGameState();
 
-        GuiState nextState = GuiState.WAITING_FOR_SERVER;
-        if (playerOrder != null && !playerOrder.isEmpty()) {
-            VirtualPlayerTurn first = playerOrder.getFirst();
-            nextState = isMyTotem(first.getPlayerTotem())
-                    ? resolveCardChoiceState(first.getTurnType())
-                    : GuiState.WAITING_TURN;
-            if (first.getTurnType() == TurnType.EXTRA) {
-                guiModelContext.setExtraTurnPlayer(first.getPlayerTotem());
+            GuiState nextState = GuiState.WAITING_FOR_SERVER;
+
+            if (playerOrder != null && !playerOrder.isEmpty()) {
+                VirtualPlayerTurn first = playerOrder.getFirst();
+
+                nextState = isMyTotem(first.getPlayerTotem())
+                        ? resolveCardChoiceState(first.getTurnType())
+                        : GuiState.WAITING_TURN;
+
+                if (first.getTurnType() == TurnType.EXTRA) {
+                    guiModelContext.setExtraTurnPlayer(first.getPlayerTotem());
+                } else {
+                    guiModelContext.setExtraTurnPlayer(null);
+                }
             } else {
                 guiModelContext.setExtraTurnPlayer(null);
             }
-        }
 
-        GuiState finalNextState = nextState;
-
-        runFx(() -> {
-            guiModelContext.setState(finalNextState);
+            guiModelContext.setState(nextState);
 
             if (guiModelContext.getGameStateObservable() != null) {
                 guiModelContext.getGameStateObservable().setTotemsOrder(
                         playerOrder == null
                                 ? List.of()
-                                : playerOrder.stream().map(VirtualPlayerTurn::getPlayerTotem).toList()
+                                : playerOrder.stream()
+                                .map(VirtualPlayerTurn::getPlayerTotem)
+                                .toList()
                 );
             }
-
 
             if (gameState != null) {
                 updateWholeObservableGame();
             }
-
         });
     }
 
     @Override
     public void onRoundEnded(Integer roundNumber) {
-        VirtualGameState gameState = guiModelContext.getVirtualGameState();
-        GuiState nextState = resolveStateForPositionPhase(gameState);
-
         runFx(() -> {
+            VirtualGameState gameState = guiModelContext.getVirtualGameState();
+            GuiState nextState = resolveStateForPositionPhase(gameState);
+
             guiModelContext.setRoundNumber(roundNumber);
             guiModelContext.setState(nextState);
 
             if (guiModelContext.getGameStateObservable() != null) {
-
                 updateWholeObservableGame();
             }
 
-            List<VirtualPlayerTurn> list = guiModelContext.getVirtualGameState().getPlayerTurnOrder();
+            if (gameState == null || gameState.getPlayerTurnOrder() == null
+                    || guiModelContext.getGameStateObservable() == null) {
+                return;
+            }
 
-            list.removeIf(x -> x.getTurnType() != TurnType.REGULAR);
+            List<VirtualPlayerTurn> list = new ArrayList<>(gameState.getPlayerTurnOrder());
+
+            list.removeIf(x -> x == null || x.getTurnType() != TurnType.REGULAR);
 
             List<VirtualTotem> totems = new ArrayList<>();
-            for (VirtualPlayerTurn p : list){
+            for (VirtualPlayerTurn p : list) {
                 totems.add(p.getPlayerTotem());
             }
             guiModelContext.getGameStateObservable().buildOrderPathFromOrder(totems);
@@ -451,27 +463,23 @@ public class GuiFrontend implements ClientFrontend {
      * ========================================================= */
 
     @Override
-    public void onChooseCard(
-            VirtualTotem totem,
-            List<CardId> cards,
-            Integer newFoodPoint,
-            Integer newPrestigePoint
-    ) {
-        VirtualGameState gameState = guiModelContext.getVirtualGameState();
-        if (gameState == null) {
-            return;
-        }
-
-        boolean extraCardTurn = isExtraCardTurn(totem);
-
-        VirtualPlayerHand updatedHand = findPlayerHand(gameState, totem);
-        GuiState nextState = resolveStateForCardPhase(gameState);
-
-        Integer orderPathFood = extraCardTurn
-                ? null
-                : getReturningOrderPathFood();
-
+    public void onChooseCard(VirtualTotem totem, List<CardId> cards, Integer newFoodPoint, Integer newPrestigePoint) {
         runFx(() -> {
+            VirtualGameState gameState = guiModelContext.getVirtualGameState();
+
+            if (gameState == null) {
+                return;
+            }
+
+            boolean extraCardTurn = isExtraCardTurn(totem);
+
+            VirtualPlayerHand updatedHand = findPlayerHand(gameState, totem);
+            GuiState nextState = resolveStateForCardPhase(gameState);
+
+            Integer orderPathFood = extraCardTurn
+                    ? null
+                    : getReturningOrderPathFood();
+
             showInfoAlert(
                     buildChosenCardsTitle(totem),
                     buildChosenCardsMessage(totem, cards, newFoodPoint, newPrestigePoint)
@@ -816,20 +824,43 @@ public class GuiFrontend implements ClientFrontend {
     ) {
         StringBuilder message = new StringBuilder();
 
-        VirtualPlayerHand playerHand = guiModelContext
-                .getVirtualGameState()
-                .getPlayerHands()
-                .stream()
-                .filter(hand -> hand.getTotem().equals(totem))
-                .findFirst()
-                .orElse(null);
+        VirtualGameState gameState = guiModelContext.getVirtualGameState();
+
+        VirtualPlayerHand playerHand = null;
+
+        if (gameState != null && gameState.getPlayerHands() != null && totem != null) {
+            playerHand = gameState.getPlayerHands()
+                    .stream()
+                    .filter(Objects::nonNull)
+                    .filter(hand -> hand.getTotem() != null)
+                    .filter(hand -> hand.getTotem().equals(totem))
+                    .findFirst()
+                    .orElse(null);
+        }
 
         int deltaFood = 0;
         int deltaPrestige = 0;
 
         if (playerHand != null && playerHand.getVirtualScoringTable() != null) {
-            deltaFood = playerHand.getVirtualScoringTable().getFoodPoints().getValue() - newFoodPoint;
-            deltaPrestige = playerHand.getVirtualScoringTable().getPrestigePoints().getValue() - newPrestigePoint;
+
+            Integer oldFood = null;
+            Integer oldPrestige = null;
+
+            if (playerHand.getVirtualScoringTable().getFoodPoints() != null) {
+                oldFood = playerHand.getVirtualScoringTable().getFoodPoints().getValue();
+            }
+
+            if (playerHand.getVirtualScoringTable().getPrestigePoints() != null) {
+                oldPrestige = playerHand.getVirtualScoringTable().getPrestigePoints().getValue();
+            }
+
+            if (oldFood != null && newFoodPoint != null) {
+                deltaFood = newFoodPoint - oldFood;
+            }
+
+            if (oldPrestige != null && newPrestigePoint != null) {
+                deltaPrestige = newPrestigePoint - oldPrestige;
+            }
         }
 
         if (isMyTotem(totem)) {
@@ -842,6 +873,10 @@ public class GuiFrontend implements ClientFrontend {
             message.append("\n- Nessuna carta.");
         } else {
             for (CardId cardId : cards) {
+                if (cardId == null) {
+                    continue;
+                }
+
                 message.append("\n- ")
                         .append(CardDescriptionCatalog.getDescription(cardId));
             }
@@ -850,12 +885,28 @@ public class GuiFrontend implements ClientFrontend {
         if (deltaFood != 0 || deltaPrestige != 0) {
             message.append("\n\nPunti ottenuti:");
 
-            if (newFoodPoint != null && newFoodPoint != 0) {
-                message.append("\nCibo: ").append(newFoodPoint);
+            if (deltaFood != 0) {
+                message.append("\nCibo: ")
+                        .append(deltaFood > 0 ? "+" : "")
+                        .append(deltaFood);
             }
 
-            if (newPrestigePoint != null && newPrestigePoint != 0) {
-                message.append("\nPrestigio: ").append(newPrestigePoint);
+            if (deltaPrestige != 0) {
+                message.append("\nPrestigio: ")
+                        .append(deltaPrestige > 0 ? "+" : "")
+                        .append(deltaPrestige);
+            }
+        }
+
+        if (newFoodPoint != null || newPrestigePoint != null) {
+            message.append("\n\nTotale aggiornato:");
+
+            if (newFoodPoint != null) {
+                message.append("\nCibo totale: ").append(newFoodPoint);
+            }
+
+            if (newPrestigePoint != null) {
+                message.append("\nPrestigio totale: ").append(newPrestigePoint);
             }
         }
 

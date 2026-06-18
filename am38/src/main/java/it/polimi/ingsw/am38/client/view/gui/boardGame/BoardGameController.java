@@ -4,10 +4,7 @@ import it.polimi.ingsw.am38.DTO.CardDTO;
 import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.client.view.cli.CardRow;
-import it.polimi.ingsw.am38.client.view.gui.GuiContext;
-import it.polimi.ingsw.am38.client.view.gui.GuiNotificationContext;
-import it.polimi.ingsw.am38.client.view.gui.GuiRouter;
-import it.polimi.ingsw.am38.client.view.gui.GuiState;
+import it.polimi.ingsw.am38.client.view.gui.*;
 import it.polimi.ingsw.am38.client.view.gui.observableNotification.Notification;
 import it.polimi.ingsw.am38.client.view.gui.observablemodel.GameStateObservable;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
@@ -221,14 +218,22 @@ public class BoardGameController {
                 guiNotificationContext.getCurrentNotification();
 
         Subscription notification = currentNotification.subscribe(
-                (oldNot, newNot) -> view.showOverlay(
-                        List.of(
-                                newNot.getTitle(),
-                                newNot.getMessage(),
-                                String.valueOf(newNot.getTimestamp())
-                        )
-                )
+                (oldNot, newNot) -> {
+                    if (newNot == null) {
+                        return;
+                    }
+
+                    view.showOverlay(
+                            List.of(
+                                    newNot.getTitle(),
+                                    newNot.getMessage(),
+                                    String.valueOf(newNot.getTimestamp())
+                            )
+                    );
+                }
         );
+
+        view.addCleanupAction(notification::unsubscribe);
 
         view.setOnConfirm(this::handleConfirm);
         view.setOnExitGame(this::handleExitGame);
@@ -248,5 +253,7 @@ public class BoardGameController {
         view.setMyTotemSupplier(this::getMyTotem);
 
         view.setSelectedPositionProperty(selectedPosition);
+
+        view.setGoScoringBtn(() -> router.navigateTo(Screen.SCOREBOARD));
     }
 }

@@ -10,9 +10,10 @@ import javafx.scene.layout.VBox;
 public class LoadingView implements GameView {
 
     private final StackPane root;
+    private Runnable onDestroyAction;
+    private boolean destroyed = false;
 
     public LoadingView() {
-
         root = new StackPane();
         root.getStyleClass().add("loading-root");
 
@@ -27,14 +28,30 @@ public class LoadingView implements GameView {
 
         root.getChildren().add(container);
 
-        root.getStylesheets().add(getClass().getResource("/it/polimi/ingsw/am38/styles/LoadingStyle.css").toExternalForm());
+        root.getStylesheets().add(
+                getClass().getResource("/it/polimi/ingsw/am38/styles/LoadingStyle.css").toExternalForm()
+        );
+    }
 
-
+    public void setOnDestroyAction(Runnable onDestroyAction) {
+        this.onDestroyAction = onDestroyAction;
     }
 
     @Override
     public void destroy() {
+        if (destroyed) {
+            return;
+        }
+
+        destroyed = true;
+
+        if (onDestroyAction != null) {
+            onDestroyAction.run();
+            onDestroyAction = null;
+        }
+
         root.getChildren().clear();
+        root.getStylesheets().clear();
         root.setStyle(null);
     }
 

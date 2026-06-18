@@ -95,13 +95,11 @@ public class GuiContext extends ClientSessionContext {
     // =========================
 
     public void setScoringResultsContext(List<GameResultEntry> scoringResults){
-        System.out.println("[DEBUG - Context] setScoringResultsContext chiamato! Dati ricevuti: " + (scoringResults != null ? scoringResults.size() : "NULL"));
         Platform.runLater(() -> {
             this.scoringResultsObservable.clear();
             if (scoringResults != null) {
                 this.scoringResultsObservable.addAll(scoringResults);
             }
-            System.out.println("[DEBUG - Context] ObservableList aggiornata. Nuovo size: " + this.scoringResultsObservable.size());
         });
     }
 

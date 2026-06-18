@@ -81,9 +81,9 @@ public class GuiRouteConfigurator {
         });
 
 
-        router.registerRoute(Screen.LOADING, routerRef->{
+        router.registerRoute(Screen.LOADING, routerRef -> {
             LoadingView view = new LoadingView();
-            new LoadingController(routerRef, connectionToServer, guiModelContext);
+            new LoadingController(routerRef, connectionToServer, guiModelContext, view);
             return view;
         });
     }

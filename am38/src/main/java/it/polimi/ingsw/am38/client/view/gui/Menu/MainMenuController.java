@@ -24,17 +24,27 @@ public class MainMenuController {
     }
 
     public void initialize() {
-
-        ObjectProperty<Notification> currentNotification = guiNotificationContext.getCurrentNotification();
+        ObjectProperty<Notification> currentNotification =
+                guiNotificationContext.getCurrentNotification();
 
         Subscription notification = currentNotification.subscribe(
-                (old, newE) -> view.showOverlay(newE.getTitle(), newE.getMessage(), newE.getTimestamp())
+                (old, newE) -> {
+                    if (newE == null) {
+                        return;
+                    }
+
+                    view.showOverlay(
+                            newE.getTitle(),
+                            newE.getMessage(),
+                            newE.getTimestamp()
+                    );
+                }
         );
 
+        view.setOnDestroyAction(notification::unsubscribe);
 
         view.setPlayBtnAction(this::handlePlay);
         view.setCreditsBtnAction(this::handleCredits);
-
     }
 
     public void handlePlay() {
