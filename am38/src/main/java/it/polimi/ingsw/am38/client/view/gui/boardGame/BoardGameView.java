@@ -679,6 +679,8 @@ public class BoardGameView implements GameView {
             handScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
             handScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
 
+            handScroll.getStyleClass().add("cardRowScroll");
+
             handScroll.setMinWidth(0);
             handScroll.setMaxWidth(Double.MAX_VALUE);
 
@@ -696,11 +698,6 @@ public class BoardGameView implements GameView {
                 hand.getChildren().clear();
                 card.getChildren().clear();
             });
-
-            handScroll.setStyle("""
-            -fx-background: transparent;
-            -fx-background-color: transparent;
-            """);
 
             card.getChildren().addAll(
                     header,
