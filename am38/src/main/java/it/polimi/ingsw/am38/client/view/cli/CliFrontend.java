@@ -29,6 +29,7 @@ import java.util.*;
  * current {@link CliContext}, delegates output rendering to {@link CliPrinter},
  * and manages CLI state transitions during lobby, turn, reconnection,
  * disconnection and game phases.
+ * </p>
  */
 public class CliFrontend implements ClientFrontend {
 
@@ -88,6 +89,7 @@ public class CliFrontend implements ClientFrontend {
      * The method stores the received game state, prints the initial turn order
      * and sets the CLI state depending on whether the current player must choose
      * the first position.
+     * </p>
      *
      * @param gameState the initial virtual game state
      */
@@ -122,6 +124,7 @@ public class CliFrontend implements ClientFrontend {
      * <p>
      * The method prints the chosen position, determines the next player, and
      * updates the CLI state either for position choice, card choice, or waiting.
+     * </p>
      *
      * @param totem the totem that has been placed
      * @param position the selected bidding trail position
@@ -159,6 +162,7 @@ public class CliFrontend implements ClientFrontend {
      * <p>
      * The method updates the CLI state according to the next turn and delegates
      * the round summary printing to the CLI printer.
+     * </p>
      *
      * @param roundNumber the number of the round that ended
      */
@@ -206,6 +210,7 @@ public class CliFrontend implements ClientFrontend {
      * The method prints the chosen cards, checks the next player in the turn
      * order and either starts the local card choice phase or waits for another
      * player.
+     * </p>
      *
      * @param totem the totem of the player who chose cards
      * @param cards the selected card identifiers
@@ -266,6 +271,13 @@ public class CliFrontend implements ClientFrontend {
         );
     }
 
+    /**
+     * Remembers the next player who must perform an extra card turn.
+     * <p>
+     * If the next turn in the current player order is not an extra turn, the
+     * stored extra-turn player is cleared.
+     * </p>
+     */
     private void rememberNextExtraTurnPlayer() {
         VirtualGameState gameState = cliContext.getVirtualGameState();
 
@@ -304,6 +316,7 @@ public class CliFrontend implements ClientFrontend {
      * <p>
      * The CLI state is restored according to the specific error type so the user
      * can retry the appropriate action when possible.
+     * </p>
      *
      * @param gameException the game exception received from the server
      */
@@ -335,6 +348,12 @@ public class CliFrontend implements ClientFrontend {
         }
     }
 
+    /**
+     * Checks whether the current turn is an extra card turn.
+     *
+     * @return {@code true} if the current turn is an extra card turn;
+     *         {@code false} otherwise
+     */
     private boolean isCurrentlyExtraCardTurn() {
         VirtualGameState gameState = cliContext.getVirtualGameState();
 
@@ -427,6 +446,11 @@ public class CliFrontend implements ClientFrontend {
         outPrinter.onConnectionServerFailed();
     }
 
+    /**
+     * Handles a connection error received from the server.
+     *
+     * @param errorType the type of connection error
+     */
     @Override
     public void onConnectionError(ConnectionErrorType errorType) {
         switch (errorType) {
@@ -478,6 +502,7 @@ public class CliFrontend implements ClientFrontend {
      * <p>
      * If the disconnection changes the current turn, the CLI state is updated
      * so that the current player can act when it becomes their turn.
+     * </p>
      *
      * @param totem the totem of the disconnected player
      * @param gamePhase the game phase during which the disconnection happened
@@ -538,6 +563,7 @@ public class CliFrontend implements ClientFrontend {
      * <p>
      * The method restores the current player's totem, stores the received game
      * state and updates the CLI state according to the current turn order.
+     * </p>
      *
      * @param reconnectedTotem the totem assigned to the reconnected player
      * @param gameState the restored virtual game state
@@ -596,6 +622,15 @@ public class CliFrontend implements ClientFrontend {
         outPrinter.onReconnectionWaiting();
     }
 
+    /**
+     * Handles a new player turn order received from the server.
+     * <p>
+     * The method stores the extra-turn player when needed and updates the CLI
+     * state depending on whether the current player is the first in the order.
+     * </p>
+     *
+     * @param playerOrder the new player turn order
+     */
     @Override
     public void onNewPlayerOrder(List<VirtualPlayerTurn> playerOrder) {
         rememberExtraTurnPlayer(playerOrder);
@@ -629,6 +664,15 @@ public class CliFrontend implements ClientFrontend {
         }
     }
 
+    /**
+     * Remembers the player who must perform an extra card turn.
+     * <p>
+     * If the first turn in the given order is not an extra turn, the stored
+     * extra-turn player is cleared.
+     * </p>
+     *
+     * @param playerOrder the player turn order to inspect
+     */
     private void rememberExtraTurnPlayer(List<VirtualPlayerTurn> playerOrder) {
         if (playerOrder == null || playerOrder.isEmpty()) {
             cliContext.setExtraTurnPlayer(null);
@@ -649,6 +693,7 @@ public class CliFrontend implements ClientFrontend {
      * can be selected.
      *
      * @param message the message to print before enabling card choice
+     * @param turnType the type of turn to start
      */
     private void startCardChoiceOrAutoPass(String message, TurnType turnType) {
         boolean isExtraCardTurn = turnType == TurnType.EXTRA;
@@ -684,6 +729,11 @@ public class CliFrontend implements ClientFrontend {
         }
     }
 
+    /**
+     * Returns the totem of the player whose turn is currently active.
+     *
+     * @return the current turn totem, or {@code null} if no current turn is available
+     */
     private VirtualTotem getCurrentTurnTotem() {
         VirtualGameState gameState = cliContext.getVirtualGameState();
 

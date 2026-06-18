@@ -1,6 +1,8 @@
 package it.polimi.ingsw.am38.client.view.gui;
 
-// Identificativi per le schermate
+/**
+ * Represents the available GUI screens.
+ */
 public enum Screen {
     MAIN_MENU,
     FORM_MENU,

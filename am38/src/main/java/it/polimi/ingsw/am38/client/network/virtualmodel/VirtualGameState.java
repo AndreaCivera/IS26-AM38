@@ -5,43 +5,44 @@ import java.util.List;
 
 /**
  * Represents the client-side virtual state of a game.
- * <p>
- * This class stores the game name, the current bidding trail, the cards
- * available on the board, the player hands and the current totem order.
+ *
+ * <p>This class stores the game name, the current bidding trail, the cards on the
+ * board, the virtual player hands and the current player turn order.</p>
  */
-public class VirtualGameState{
+public class VirtualGameState {
+
     /**
-     * Name of the game.
+     * The name of the game.
      */
     private String gameName;
 
     /**
-     * Current virtual bidding trail.
+     * The current virtual bidding trail.
      */
     private VirtualBiddingTrail biddingTrail;
 
     /**
-     * Current virtual card board.
+     * The current virtual cardboard.
      */
     private VirtualCardOnBoard cardOnBoard;
 
     /**
-     * List of virtual player hands in the game.
+     * The list of virtual player hands in the game.
      */
     private final List<VirtualPlayerHand> playerHands;
 
     /**
-     * Current order of totems used to determine turns.
+     * The current player turn order.
      */
-    private List<VirtualPlayerTurn>  totemsOrder;
+    private List<VirtualPlayerTurn> totemsOrder;
 
     /**
-     * Creates a virtual game state with the given game data.
+     * Creates a virtual game state with the specified game data.
      *
      * @param gameName the game name
      * @param playerHands the list of virtual player hands
      * @param biddingTrail the virtual bidding trail
-     * @param cardOnBoard the virtual card board
+     * @param cardOnBoard the virtual cardboard
      */
     public VirtualGameState(String gameName, List<VirtualPlayerHand> playerHands, VirtualBiddingTrail biddingTrail, VirtualCardOnBoard cardOnBoard) {
         this.gameName = gameName;
@@ -52,11 +53,11 @@ public class VirtualGameState{
 
     /**
      * Creates an empty virtual game state.
-     * <p>
-     * The game name, bidding trail and card board are initialized to
-     * {@code null}, while the player hand list is initialized as empty.
+     *
+     * <p>The game name, bidding trail and cardboard are initialized to {@code null},
+     * while the player hand list is initialized as empty.</p>
      */
-    public VirtualGameState(){
+    public VirtualGameState() {
         this.gameName = null;
         this.biddingTrail = null;
         this.cardOnBoard = null;
@@ -82,9 +83,9 @@ public class VirtualGameState{
     }
 
     /**
-     * Returns the current virtual card board.
+     * Returns the current virtual cardboard.
      *
-     * @return the virtual card board
+     * @return the virtual cardboard
      */
     public VirtualCardOnBoard getCardOnBoard() {
         return cardOnBoard;
@@ -118,9 +119,9 @@ public class VirtualGameState{
     }
 
     /**
-     * Sets the current virtual card board.
+     * Sets the current virtual cardboard.
      *
-     * @param cardOnBoard the new virtual card board
+     * @param cardOnBoard the new virtual cardboard
      */
     public void setCardOnBoard(VirtualCardOnBoard cardOnBoard) {
         this.cardOnBoard = cardOnBoard;
@@ -128,11 +129,11 @@ public class VirtualGameState{
 
     /**
      * Updates this game state with the data received at game start.
-     * <p>
-     * The bidding trail and card board are copied from the given start-game
-     * virtual state.
      *
-     * @param startGameVirtualGameState the start-game virtual state to add
+     * <p>The bidding trail and cardboard are copied from the specified start-game
+     * virtual state.</p>
+     *
+     * @param startGameVirtualGameState the start-game virtual state to apply
      */
     public void add(StartGameVirtualGameState startGameVirtualGameState) {
         this.biddingTrail = startGameVirtualGameState.getBiddingTrail();
@@ -140,23 +141,30 @@ public class VirtualGameState{
     }
 
     /**
-     * Sets the current totem order.
+     * Sets the current player turn order.
      *
-     * @param totemsOrder the ordered list of virtual totems
+     * @param totemsOrder the ordered list of virtual player turns
      */
     public void setTotemsOrder(List<VirtualPlayerTurn> totemsOrder) {
         this.totemsOrder = totemsOrder;
     }
 
     /**
-     * Returns the current totem order.
+     * Returns the current player turn order.
      *
-     * @return the ordered list of virtual totems
+     * @return the ordered list of virtual player turns
      */
     public List<VirtualPlayerTurn> getPlayerTurnOrder() {
         return totemsOrder;
     }
 
+    /**
+     * Returns the virtual totems in the current turn order.
+     *
+     * <p>If the turn order has not been initialized, an empty list is returned.</p>
+     *
+     * @return the ordered list of virtual totems
+     */
     public List<VirtualTotem> getTotemInOrder() {
         List<VirtualTotem> totemsInOrder = new ArrayList<>();
         if (totemsOrder == null) return totemsInOrder;

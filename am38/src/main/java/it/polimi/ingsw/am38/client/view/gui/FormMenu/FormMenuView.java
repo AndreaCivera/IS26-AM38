@@ -24,19 +24,59 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 
+/**
+ * View for the form menu screen.
+ * <p>
+ * This view displays the navigation buttons used to join a lobby, open the
+ * results screen, or return to the main menu. It also manages animated visual
+ * effects and notification overlays.
+ * </p>
+ */
 public class FormMenuView implements GameView {
 
+    /**
+     * The animations currently running in this view.
+     */
     private final List<Animation> runningAnimations = new ArrayList<>();
+
+    /**
+     * The cleanup actions executed when the view is destroyed.
+     */
     private final List<Runnable> cleanupActions = new ArrayList<>();
+
+    /**
+     * Indicates whether this view has already been destroyed.
+     */
     private boolean destroyed = false;
+
+    /**
+     * The root container of the view.
+     */
     private final StackPane root;
 
+    /**
+     * The action executed when the join button is pressed.
+     */
     private Runnable btnJoinAction;
+
+    /**
+     * The action executed when the results button is pressed.
+     */
     private Runnable btnResultsAction;
+
+    /**
+     * The action executed when the back button is pressed.
+     */
     private Runnable btnBackAction;
 
+    /**
+     * The overlay container used to display notifications.
+     */
     private final StackPane overlay;
 
+    /**
+     * Creates a new form menu view.
+     */
     public FormMenuView() {
 
         root = new StackPane();
@@ -61,14 +101,12 @@ public class FormMenuView implements GameView {
         cleanupActions.add(() -> darkBackgroundOverlay.prefWidthProperty().unbind());
         cleanupActions.add(() -> darkBackgroundOverlay.prefHeightProperty().unbind());
 
-
         Pane particlesLayer = createFloatingTotems();
 
         VBox menuBox = new VBox(22);
         menuBox.getStyleClass().add("menu-box");
         menuBox.setAlignment(Pos.CENTER);
         menuBox.setPadding(new Insets(100, 35, 40, 35));
-
 
         Button btnJoin = createImageButton("JOIN LOBBY", font);
         btnJoin.setOnAction(e-> btnJoinAction.run());
@@ -91,7 +129,13 @@ public class FormMenuView implements GameView {
         playIntro(menuBox);
     }
 
-
+    /**
+     * Shows a notification overlay.
+     *
+     * @param title the notification title
+     * @param message the notification message
+     * @param timestamp the notification timestamp
+     */
     public void showOverlay(String title, String message, long timestamp) {
         Platform.runLater(() -> {
 
@@ -104,7 +148,6 @@ public class FormMenuView implements GameView {
             Text titleOverlay = new Text(title);
             titleOverlay.setFont(Font.font(loadPrimitiveFont(), FontWeight.BOLD, 22));
             titleOverlay.getStyleClass().add("dialog-title");
-
 
             Text txtMessaggio = new javafx.scene.text.Text(message);
             txtMessaggio.setFont(Font.font(loadPrimitiveFont(), FontWeight.NORMAL, 16));
@@ -128,6 +171,9 @@ public class FormMenuView implements GameView {
         });
     }
 
+    /**
+     * Sets the background image of the form menu screen.
+     */
     private void setBackgroundImage() {
         Image bgImage = new Image(
                 Objects.requireNonNull(getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoScelta2.png"))
@@ -153,6 +199,13 @@ public class FormMenuView implements GameView {
         root.setBackground(new Background(backgroundImage));
     }
 
+    /**
+     * Creates a button using an image background.
+     *
+     * @param text the button text
+     * @param fontFamily the font family used by the button
+     * @return the created button
+     */
     private Button createImageButton(String text, String fontFamily) {
         Button btn = new Button(text);
 
@@ -177,6 +230,11 @@ public class FormMenuView implements GameView {
         return btn;
     }
 
+    /**
+     * Creates the layer containing floating totem particles.
+     *
+     * @return the created particle layer
+     */
     private Pane createFloatingTotems() {
 
         Pane pane = new Pane();
@@ -237,6 +295,11 @@ public class FormMenuView implements GameView {
         return pane;
     }
 
+    /**
+     * Plays the introductory animation for the menu box.
+     *
+     * @param box the menu box to animate
+     */
     private void playIntro(VBox box) {
         box.setOpacity(0);
         box.setTranslateY(40);
@@ -254,19 +317,36 @@ public class FormMenuView implements GameView {
         intro.play();
     }
 
-
+    /**
+     * Sets the action executed when the back button is pressed.
+     *
+     * @param btnBackAction the back button action
+     */
     public void setBtnBackAction(Runnable btnBackAction) {
         this.btnBackAction = btnBackAction;
     }
 
+    /**
+     * Sets the action executed when the join button is pressed.
+     *
+     * @param btnJoinAction the join button action
+     */
     public void setBtnJoinAction(Runnable btnJoinAction) {
         this.btnJoinAction = btnJoinAction;
     }
 
+    /**
+     * Sets the action executed when the results button is pressed.
+     *
+     * @param btnResultsAction the results button action
+     */
     public void setBtnResultsAction(Runnable btnResultsAction) {
         this.btnResultsAction = btnResultsAction;
     }
 
+    /**
+     * Destroys this view and releases its resources.
+     */
     @Override
     public void destroy() {
 
@@ -305,9 +385,14 @@ public class FormMenuView implements GameView {
         root.setStyle(null);
     }
 
+    /**
+     * Loads the primitive font used by the form menu view.
+     *
+     * @return the loaded font family, or the fallback font family if loading fails
+     */
     private String loadPrimitiveFont() {
         String fontPath = "/it/polimi/ingsw/am38/fonts/primitive.ttf";
-        String fontFamily = "Georgia"; // Fallback di base
+        String fontFamily = "Georgia";
 
         try (InputStream stream = getClass().getResourceAsStream(fontPath)) {
             if (stream != null) {
@@ -321,6 +406,11 @@ public class FormMenuView implements GameView {
         return fontFamily;
     }
 
+    /**
+     * Returns the root node of this view.
+     *
+     * @return the root node of this view
+     */
     @Override
     public Parent getRoot() {
         return root;

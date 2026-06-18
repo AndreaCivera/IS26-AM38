@@ -7,12 +7,33 @@ import javafx.scene.control.ProgressIndicator;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
+/**
+ * Loading screen view.
+ * <p>
+ * This view displays a progress indicator and a loading message while the GUI
+ * waits for server data.
+ * </p>
+ */
 public class LoadingView implements GameView {
 
+    /**
+     * The root container of the view.
+     */
     private final StackPane root;
+
+    /**
+     * The action executed when this view is destroyed.
+     */
     private Runnable onDestroyAction;
+
+    /**
+     * Indicates whether this view has already been destroyed.
+     */
     private boolean destroyed = false;
 
+    /**
+     * Creates a new loading view.
+     */
     public LoadingView() {
         root = new StackPane();
         root.getStyleClass().add("loading-root");
@@ -33,10 +54,18 @@ public class LoadingView implements GameView {
         );
     }
 
+    /**
+     * Sets the action executed when this view is destroyed.
+     *
+     * @param onDestroyAction the destroy action
+     */
     public void setOnDestroyAction(Runnable onDestroyAction) {
         this.onDestroyAction = onDestroyAction;
     }
 
+    /**
+     * Destroys this view and releases its resources.
+     */
     @Override
     public void destroy() {
         if (destroyed) {
@@ -55,6 +84,11 @@ public class LoadingView implements GameView {
         root.setStyle(null);
     }
 
+    /**
+     * Returns the root node of this view.
+     *
+     * @return the root node of this view
+     */
     @Override
     public Parent getRoot() {
         return root;

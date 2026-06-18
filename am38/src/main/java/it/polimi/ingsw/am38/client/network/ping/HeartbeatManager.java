@@ -8,17 +8,20 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Manages periodic ping messages to a server and detects connection loss.
+ * Manages heartbeat communication with the server.
  *
- * <p>The manager schedules a recurring task that invokes a provided {@code PingAction}
- * and checks whether a recent "pong" (or other keep-alive indication) has been received
- * from the server. If the server becomes unresponsive for longer than the configured
- * inactive interval, the manager will notify the provided {@link IView} about the
- * socket connection error and stop itself.</p>
+ * <p>This class periodically sends ping messages through the configured
+ * {@link PingAction} and monitors the timestamp of the last received server response.
+ * If the server remains inactive for longer than the configured timeout, the manager
+ * considers the connection lost and notifies the view.</p>
  *
- * <p>Thread-safety: {@link #start()} and {@link #stop()} are synchronized. Internal
- * state is guarded by atomic variables and a volatile timestamp to allow safe
- * access from the scheduled heartbeat thread.</p>
+ * <p>The heartbeat interval and inactivity timeout are loaded from
+ * {@code config.properties}. If the configuration cannot be loaded, default timeout
+ * values are used.</p>
+ *
+ * <p>The manager uses a single-threaded {@link ScheduledExecutorService}. The
+ * {@link #start()} and {@link #stop()} methods are synchronized, while internal state
+ * is guarded by atomic flags and a volatile timestamp.</p>
  */
 public class HeartbeatManager {
 
@@ -35,6 +38,16 @@ public class HeartbeatManager {
     private final AtomicBoolean connectionLost = new AtomicBoolean(false);
     private final AtomicBoolean running = new AtomicBoolean(false);
 
+    /**
+     * Creates a new heartbeat manager.
+     *
+     * <p>The constructor initializes the heartbeat state and loads heartbeat
+     * configuration values from {@code config.properties}. If the configuration file
+     * cannot be read, default values are used.</p>
+     *
+     * @param pingAction the action used to send ping messages to the server
+     * @param view the view notified when a connection loss is detected
+     */
     public HeartbeatManager(PingAction pingAction, IView view) {
         this.pingAction = pingAction;
         this.view = view;
@@ -61,12 +74,11 @@ public class HeartbeatManager {
     }
 
     /**
-     * Start the heartbeat manager.
+     * Starts the heartbeat manager.
      *
-     * <p>This method schedules a single-threaded periodic task that sends a ping via
-     * the configured {@link PingAction} and checks the timestamp of the last received
-     * pong to detect connection loss. Calling {@code start()} when the manager is
-     * already running has no effect.</p>
+     * <p>If the manager is already running, this method has no effect. Otherwise, it
+     * creates a scheduler if needed and starts a periodic task that sends a ping and
+     * checks whether the server has become inactive.</p>
      */
     public synchronized void start() {
         if (running.get()) {
@@ -109,10 +121,10 @@ public class HeartbeatManager {
     }
 
     /**
-     * Stop the heartbeat manager and shut down internal scheduling resources.
+     * Stops the heartbeat manager.
      *
-     * <p>This method cancels the scheduled heartbeat task (if any) and attempts to
-     * shut down the scheduler. It is safe to call multiple times.</p>
+     * <p>The scheduled heartbeat task is canceled, if present, and the scheduler is
+     * shut down immediately. Calling this method multiple times is safe.</p>
      */
     public synchronized void stop() {
         if (!running.getAndSet(false)) {
@@ -131,32 +143,30 @@ public class HeartbeatManager {
     }
 
     /**
-     * Notify the manager that the server is alive.
+     * Marks the server as alive.
      *
-     * <p>Updates the internal timestamp used to determine whether the server has
-     * become unresponsive. This method can be called when any keep-alive message is
-     * received from the server.</p>
+     * <p>This method refreshes the timestamp used to detect server inactivity. It can
+     * be called whenever any message is received from the server.</p>
      */
     public void notifyServerAlive() {
         lastReceivedPong = System.currentTimeMillis();
     }
 
     /**
-     * Notify the manager that a pong reply was received from the server.
+     * Marks that a pong response has been received from the server.
      *
-     * <p>This resets the last-received timestamp so the connection will not be
-     * considered lost while the server is responsive.</p>
+     * <p>This method refreshes the timestamp used to detect server inactivity.</p>
      */
     public void notifyPong() {
         lastReceivedPong = System.currentTimeMillis();
     }
 
     /**
-     * Internal handler invoked when the connection is considered lost.
+     * Handles a detected connection loss.
      *
-     * <p>This method performs an atomic check to ensure the connection-lost
-     * notification is delivered only once, logs an error message, notifies the view
-     * via {@link IView#onSocketConnectionError()}, and then stops the manager.</p>
+     * <p>The connection-lost notification is executed only once. The method logs the
+     * connection loss, notifies the view about socket and RMI connection errors, and
+     * stops the heartbeat manager.</p>
      */
     private void onConnectionLost() {
         if (!connectionLost.compareAndSet(false, true)) {

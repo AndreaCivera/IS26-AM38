@@ -48,7 +48,7 @@ public class ScoringTable {
     private final Map<Invention, Integer> numOfInventions;
 
     /**
-     * Stores discount points related to buildings.
+     * The current amount of food points that can be used as a building discount.
      */
     private FoodPoint buildingDiscountPoints;
 

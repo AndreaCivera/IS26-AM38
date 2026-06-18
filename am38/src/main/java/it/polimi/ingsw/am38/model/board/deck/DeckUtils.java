@@ -18,8 +18,6 @@ import java.util.List;
  */
 public class DeckUtils {
 
-    // ================= ERA 1 =================
-
     /**
      * Creates the base first-era play deck.
      * <p>
@@ -32,36 +30,29 @@ public class DeckUtils {
     private static List<Card> createBasicFirstEraDeck() {
         List<Card> deck = new LinkedList<>();
 
-        // Builders
         deck.add(CardCatalog.get(CardId.BUILDER_E1_FOOD_MINUS_2_PRESTIGE_0));
         deck.add(CardCatalog.get(CardId.BUILDER_E1_FOOD_MINUS_1_PRESTIGE_3));
         deck.add(CardCatalog.get(CardId.BUILDER_E1_FOOD_MINUS_1_PRESTIGE_2));
 
-        // Shamans
         deck.add(CardCatalog.get(CardId.SHAMAN_E1_STAR_1));
         deck.add(CardCatalog.get(CardId.SHAMAN_E1_STAR_2));
 
-        // Hunters
         deck.add(CardCatalog.get(CardId.HUNTER_E1_NO_BONUS_MAN));
         deck.add(CardCatalog.get(CardId.HUNTER_E1_WITH_BONUS_MAN));
         deck.add(CardCatalog.get(CardId.HUNTER_E1_WITH_BONUS_BOY));
 
-        // Artists
         deck.add(CardCatalog.get(CardId.ARTIST_E1_WOMAN_A));
         deck.add(CardCatalog.get(CardId.ARTIST_E1_MAN));
         deck.add(CardCatalog.get(CardId.ARTIST_E1_WOMAN_B));
 
-        // Pickers
         deck.add(CardCatalog.get(CardId.PICKER_E1_WOMAN));
         deck.add(CardCatalog.get(CardId.PICKER_E1_MAN));
 
-        // Inventors
         deck.add(CardCatalog.get(CardId.INVENTOR_E1_NAVIGATION));
         deck.add(CardCatalog.get(CardId.INVENTOR_E1_BAKERY));
         deck.add(CardCatalog.get(CardId.INVENTOR_E1_LEATHERWORKING));
         deck.add(CardCatalog.get(CardId.INVENTOR_E1_WEAPONRY));
 
-        // Events
         deck.add(CardCatalog.get(CardId.EVENT_E1_HUNTING_FOOD_1_PRESTIGE_1));
         deck.add(CardCatalog.get(CardId.EVENT_E1_SHAMANIC_RITUAL_BONUS_5_MALUS_3));
         deck.add(CardCatalog.get(CardId.EVENT_E1_CAVE_PAINTING_ARTIST_0_MALUS_2_BONUS_1));
@@ -105,8 +96,6 @@ public class DeckUtils {
         return deck;
     }
 
-    // ================= ERA 2 =================
-
     /**
      * Creates the base second-era play deck.
      * <p>
@@ -119,36 +108,29 @@ public class DeckUtils {
     private static List<Card> createBasicSecondEraDeck() {
         List<Card> deck = new LinkedList<>();
 
-        // Builders
         deck.add(CardCatalog.get(CardId.BUILDER_E2_FOOD_MINUS_2_PRESTIGE_3));
         deck.add(CardCatalog.get(CardId.BUILDER_E2_FOOD_MINUS_2_PRESTIGE_1));
         deck.add(CardCatalog.get(CardId.BUILDER_E2_FOOD_MINUS_1_PRESTIGE_4));
 
-        // Shamans
         deck.add(CardCatalog.get(CardId.SHAMAN_E2_STAR_2_A));
         deck.add(CardCatalog.get(CardId.SHAMAN_E2_STAR_2_B));
 
-        // Hunters
         deck.add(CardCatalog.get(CardId.HUNTER_E2_NO_BONUS_BOY));
         deck.add(CardCatalog.get(CardId.HUNTER_E2_NO_BONUS_MAN));
         deck.add(CardCatalog.get(CardId.HUNTER_E2_WITH_BONUS_MAN));
 
-        // Artists
         deck.add(CardCatalog.get(CardId.ARTIST_E2_WOMAN));
         deck.add(CardCatalog.get(CardId.ARTIST_E2_MAN_A));
         deck.add(CardCatalog.get(CardId.ARTIST_E2_MAN_B));
 
-        // Pickers
         deck.add(CardCatalog.get(CardId.PICKER_E2_WOMAN));
 
-        // Inventors
         deck.add(CardCatalog.get(CardId.INVENTOR_E2_TOYMAKING));
         deck.add(CardCatalog.get(CardId.INVENTOR_E2_POTTERY));
         deck.add(CardCatalog.get(CardId.INVENTOR_E2_LEATHERWORKING));
         deck.add(CardCatalog.get(CardId.INVENTOR_E2_MUSIC));
         deck.add(CardCatalog.get(CardId.INVENTOR_E2_KNOTTING));
 
-        // Events
         deck.add(CardCatalog.get(CardId.EVENT_E2_HUNTING_FOOD_1_PRESTIGE_2));
         deck.add(CardCatalog.get(CardId.EVENT_E2_SHAMANIC_RITUAL_BONUS_10_MALUS_5));
         deck.add(CardCatalog.get(CardId.EVENT_E2_CAVE_PAINTING_ARTIST_1_MALUS_2_BONUS_2));
@@ -192,8 +174,6 @@ public class DeckUtils {
         return deck;
     }
 
-    // ================= ERA 3 =================
-
     /**
      * Creates the base third-era play deck.
      * <p>
@@ -206,36 +186,29 @@ public class DeckUtils {
     private static List<Card> createBasicThirdEraDeck() {
         List<Card> deck = new LinkedList<>();
 
-        // Builders
         deck.add(CardCatalog.get(CardId.BUILDER_E3_FOOD_MINUS_1_PRESTIGE_5));
         deck.add(CardCatalog.get(CardId.BUILDER_E3_FOOD_MINUS_2_PRESTIGE_3));
         deck.add(CardCatalog.get(CardId.BUILDER_E3_FOOD_MINUS_2_PRESTIGE_2));
 
-        // Shamans
         deck.add(CardCatalog.get(CardId.SHAMAN_E3_STAR_2));
         deck.add(CardCatalog.get(CardId.SHAMAN_E3_STAR_3_A));
         deck.add(CardCatalog.get(CardId.SHAMAN_E3_STAR_3_B));
 
-        // Hunters
         deck.add(CardCatalog.get(CardId.HUNTER_E3_NO_BONUS_MAN));
         deck.add(CardCatalog.get(CardId.HUNTER_E3_NO_BONUS_BOY));
         deck.add(CardCatalog.get(CardId.HUNTER_E3_WITH_BONUS_MAN));
 
-        // Artists
         deck.add(CardCatalog.get(CardId.ARTIST_E3_MAN));
         deck.add(CardCatalog.get(CardId.ARTIST_E3_WOMAN_A));
         deck.add(CardCatalog.get(CardId.ARTIST_E3_WOMAN_B));
 
-        // Pickers
         deck.add(CardCatalog.get(CardId.PICKER_E3_WOMAN));
 
-        // Inventors
         deck.add(CardCatalog.get(CardId.INVENTOR_E3_TOYMAKING));
         deck.add(CardCatalog.get(CardId.INVENTOR_E3_BAKERY));
         deck.add(CardCatalog.get(CardId.INVENTOR_E3_FISHING));
         deck.add(CardCatalog.get(CardId.INVENTOR_E3_JEWELLERY));
 
-        // Events
         deck.add(CardCatalog.get(CardId.EVENT_E3_HUNTING_FOOD_1_PRESTIGE_3));
         deck.add(CardCatalog.get(CardId.EVENT_E3_SHAMANIC_RITUAL_FINAL_BONUS_15_MALUS_7));
         deck.add(CardCatalog.get(CardId.EVENT_E3_CAVE_PAINTING_ARTIST_2_MALUS_2_BONUS_3));
@@ -278,8 +251,6 @@ public class DeckUtils {
         return deck;
     }
 
-    // ================= BUILDINGS =================
-
     /**
      * Creates the first-era building deck for the specified number of players.
      * <p>
@@ -293,14 +264,12 @@ public class DeckUtils {
     public static List<Card> createFirstBuildingEraDeck(Integer players) {
         List<Card> deck = new LinkedList<>();
 
-
         deck.add(CardCatalog.get(CardId.BUILDING_E1_IMMUNITY_SHAMANIC_ONDRAW_COST_5_PRESTIGE_2));
         deck.add(CardCatalog.get(CardId.BUILDING_E1_EXTRA_FOOD_ONDRAW_COST_3_PRESTIGE_3));
         deck.add(CardCatalog.get(CardId.BUILDING_E1_CHARACTER_SET_ONDRAW_COST_4_PRESTIGE_3));
         deck.add(CardCatalog.get(CardId.BUILDING_E1_COUPLE_INVENTORS_ONDRAW_COST_3_PRESTIGE_4));
         deck.add(CardCatalog.get(CardId.BUILDING_E1_ARTIST_COUNTER_STARVATION_COST_5_PRESTIGE_3));
         deck.add(CardCatalog.get(CardId.BUILDING_E1_PICKER_COUNTER_STARVATION_COST_4_PRESTIGE_4));
-
 
         Collections.shuffle(deck);
         return deck.subList(0, players == 2 ? 1 : 2);

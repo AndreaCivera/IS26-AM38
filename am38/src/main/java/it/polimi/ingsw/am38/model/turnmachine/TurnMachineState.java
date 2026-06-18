@@ -11,6 +11,7 @@ import java.util.List;
  * <p>
  * Each enum constant defines the behavior allowed in that specific phase of
  * the game flow and controls the transition to the next state.
+ * </p>
  */
 public enum TurnMachineState implements IControllerToTurnMachineState {
 
@@ -19,6 +20,7 @@ public enum TurnMachineState implements IControllerToTurnMachineState {
      * <p>
      * This state starts the game by notifying the game state and then moves to
      * the action choice phase.
+     * </p>
      */
     INIT_GAME {
         /**

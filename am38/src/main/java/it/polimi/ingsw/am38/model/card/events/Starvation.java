@@ -17,10 +17,18 @@ import java.util.List;
  * This event forces all players to pay food based on their total characters,
  * with a discount based on the number of Picker characters they have.
  * If a player lacks sufficient food, the deficit is converted to prestige penalties.
+ * </p>
  */
 public class Starvation extends Event{
+
+    /**
+     * The prestige penalty applied for each missing food point.
+     */
     private final PrestigePoint prestigePointMalus;
 
+    /**
+     * The type of this event.
+     */
     private final EventType type = EventType.STARVATION;
 
     /**
@@ -39,8 +47,10 @@ public class Starvation extends Event{
      * Applies the Starvation effect to all players and affected buildings.
      * <p>
      * Building effects are applied first. Then each player must pay food equal
-     * to their total characters minus a discount from Picker characters (3 food per picker).
-     * If a player lacks food, the deficit is converted to prestige penalties.
+     * to their total characters minus a discount from Picker characters, equal
+     * to 3 food points per Picker. If a player lacks food, the deficit is
+     * converted to prestige penalties.
+     * </p>
      *
      * @param players the list of players affected by starvation
      * @param buildings the list of buildings that may be affected
@@ -72,6 +82,12 @@ public class Starvation extends Event{
         }
     }
 
+    /**
+     * Selects the buildings that listen to this Starvation event.
+     *
+     * @param visitor the visitor used to select matching event buildings
+     * @return the list of buildings that react to this event
+     */
     @Override
     public List<BuildingOnEventEffect> chooseBuildingOnEventObserver(IBuildingEventParserVisitor visitor) {
         return visitor.selectBuildingOnEvent(this);

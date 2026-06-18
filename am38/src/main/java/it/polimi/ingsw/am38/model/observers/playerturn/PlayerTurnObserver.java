@@ -25,6 +25,7 @@ import java.util.OptionalInt;
  * validates the chosen cards, applies building costs, resolves draw effects,
  * applies character and invention bonuses, and finally places the player back
  * on the order path.
+ * </p>
  */
 public class PlayerTurnObserver {
 
@@ -113,6 +114,7 @@ public class PlayerTurnObserver {
      * action grants food, the player cannot draw cards. Otherwise, the selected
      * buildings are validated, the selected cards are drawn, their effects are
      * applied, and the player is returned to the order path.
+     * </p>
      *
      * @param selectedCharacters the selected character cards
      * @param selectedBuildings the selected building cards
@@ -147,6 +149,7 @@ public class PlayerTurnObserver {
      * During an extra card turn, the player may draw cards according to the
      * extra-card action used by this method. If no cards are selected, the method
      * returns without applying any effect.
+     * </p>
      *
      * @param selectedCharacters the selected character cards
      * @param selectedBuildings the selected building cards
@@ -233,6 +236,7 @@ public class PlayerTurnObserver {
      * Applies an action that only grants food.
      * <p>
      * If cards were selected for this kind of action, a game exception is thrown.
+     * </p>
      *
      * @param action the food action to apply
      * @param selectedCharacters the selected character cards
@@ -284,6 +288,7 @@ public class PlayerTurnObserver {
      * <p>
      * Builder discounts are applied to each building cost, and the resulting
      * cost cannot become negative.
+     * </p>
      *
      * @param selectedBuildings the selected building cards
      * @param player the player choosing the buildings
@@ -372,6 +377,7 @@ public class PlayerTurnObserver {
      * Applies all building-on-draw effects collected during the draw phase.
      * <p>
      * The effect list is cleared after all collected effects have been applied.
+     * </p>
      */
     private void applyBuildingsOnDrawEffects() {
         for (BuildingOnDrawEffect buildingEffect : buildingsOnDrawEffect) {
@@ -387,6 +393,7 @@ public class PlayerTurnObserver {
      * The method also checks whether the drawn characters create new invention
      * pairs or new complete character sets, applying the corresponding bonuses
      * when needed.
+     * </p>
      *
      * @param selectedCharacters the selected character cards
      * @param player the player drawing the characters
@@ -497,6 +504,7 @@ public class PlayerTurnObserver {
      * extra-food modifier, an additional food point is granted. If the player is
      * placed in the last order path position, they lose one food point if
      * possible; otherwise, they lose two prestige points.
+     * </p>
      *
      * @param player the player to place back into the order path
      */

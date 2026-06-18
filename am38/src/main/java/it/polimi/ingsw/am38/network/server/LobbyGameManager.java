@@ -12,14 +12,16 @@ import java.util.Map;
 import java.util.concurrent.*;
 
 /**
- * Manages available lobby games and their lifecycle.
+ * Manages the available lobby games on the server.
  *
- * <p>This class loads lobby configurations from a properties file at construction,
- * maintains mappings between {@link GameParameters} and {@link LobbyGame} instances,
- * and runs each lobby in a separate thread using an {@link ExecutorService}.</p>
+ * <p>This class loads the initial lobby configurations from a properties file,
+ * creates the corresponding {@link LobbyGame} instances and starts each lobby in
+ * an internal {@link ExecutorService}. It also maintains mappings that allow
+ * lobbies to be retrieved either through their {@link GameParameters} or through
+ * their game name.</p>
  *
- * <p>It provides methods to query available games, retrieve a lobby by id, add new
- * lobbies at runtime and remove finished lobbies.</p>
+ * <p>New lobbies can be added at runtime, and existing lobbies can be removed when
+ * they are no longer needed.</p>
  */
 public class LobbyGameManager {
 
@@ -29,11 +31,13 @@ public class LobbyGameManager {
     private final ExecutorService gameExecutor;
 
     /**
-     * Constructs a LobbyGameManager and initializes lobby games based on the
-     * configured properties file ("config.properties").
+     * Creates a new lobby game manager.
      *
-     * <p>The constructor will start each configured {@link LobbyGame} in the internal
-     * executor service.</p>
+     * <p>The manager initializes its internal maps, creates a cached thread pool used
+     * to run lobby games and loads the initial lobby configuration from
+     * {@code config.properties}.</p>
+     *
+     * @throws RuntimeException if an error occurs while loading or creating the initial lobbies
      */
     public LobbyGameManager() {
 
@@ -45,11 +49,18 @@ public class LobbyGameManager {
     }
 
     /**
-     * Loads lobby configurations from the properties file and creates the corresponding
-     * {@link LobbyGame} instances.
+     * Loads lobby configurations from {@code config.properties} and creates the
+     * corresponding lobby games.
      *
-     * <p>Each configured lobby is started by submitting it to the internal executor.
-     * Any error during initialization results in a {@link RuntimeException} being thrown.</p>
+     * <p>The method reads the number of configured games, then creates each
+     * {@link GameParameters} and {@link LobbyGame}. Each created lobby is stored in
+     * the internal maps and submitted to the executor service.</p>
+     *
+     * <p>The maximum number of players for each lobby must be between 2 and 5.
+     * If the configuration is invalid or cannot be loaded, a {@link RuntimeException}
+     * is thrown.</p>
+     *
+     * @throws RuntimeException if the manager cannot be initialized from the configuration file
      */
     private void initFromConfig() {
         try {
@@ -81,20 +92,22 @@ public class LobbyGameManager {
     }
 
     /**
-     * Returns a list of all configured {@link GameParameters} as a snapshot.
+     * Returns a snapshot list of all currently managed game configurations.
      *
-     * @return a list containing all game parameter objects currently managed
+     * @return a list containing the parameters of all available lobby games
      */
     public List<GameParameters> getAllGamesAsList() {
         return new ArrayList<>(gameConfigurations.keySet());
     }
 
     /**
-     * Retrieves a {@link LobbyGame} by its identifier (game name).
+     * Returns the lobby game associated with the specified identifier.
      *
-     * @param id the game id / name
-     * @return the corresponding {@link LobbyGame}
-     * @throws ConnectionException if no lobby with the given id exists
+     * <p>The identifier corresponds to the game name stored in the internal game-id map.</p>
+     *
+     * @param id the name or identifier of the lobby game
+     * @return the lobby game associated with the specified identifier
+     * @throws ConnectionException if no lobby game exists with the specified identifier
      */
     public LobbyGame getGameById(String id) throws ConnectionException {
         LobbyGame lobby = gameIdMap.get(id);
@@ -110,10 +123,12 @@ public class LobbyGameManager {
     }
 
     /**
-     * Adds a new lobby at runtime using the provided {@link GameParameters} and
-     * starts it in the internal executor.
+     * Adds a new lobby game at runtime and starts it.
      *
-     * @param gameParameters the game parameters for the new lobby
+     * <p>A new {@link LobbyGame} is created from the specified {@link GameParameters},
+     * stored in the internal maps and submitted to the executor service.</p>
+     *
+     * @param gameParameters the parameters of the lobby game to add
      */
     public void addNewGameLobby(GameParameters gameParameters) {
         LobbyGame lobbyGame = new LobbyGame(gameParameters, this);
@@ -125,11 +140,12 @@ public class LobbyGameManager {
     }
 
     /**
-     * Removes the lobby associated with the given {@link GameParameters}.
-     * If a lobby was removed, its id mapping is also removed and a log message
-     * is printed.
+     * Removes the lobby game associated with the specified parameters.
      *
-     * @param params the parameters identifying the lobby to remove
+     * <p>If a lobby is found and removed from the configuration map, the corresponding
+     * name-based mapping is also removed.</p>
+     *
+     * @param params the parameters identifying the lobby game to remove
      */
     public void removeLobby(GameParameters params) {
         LobbyGame lobby = gameConfigurations.remove(params);

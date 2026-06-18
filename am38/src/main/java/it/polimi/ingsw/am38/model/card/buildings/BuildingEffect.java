@@ -6,6 +6,7 @@ import it.polimi.ingsw.am38.model.board.playerHand.PlayerHand;
  * Functional interface for building effects.
  * <p>
  * An effect is a callback that modifies the owner's hand state when applied.
+ * </p>
  */
 @FunctionalInterface
 public interface BuildingEffect {

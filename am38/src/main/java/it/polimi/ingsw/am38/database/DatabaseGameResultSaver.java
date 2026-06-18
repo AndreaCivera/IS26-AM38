@@ -12,12 +12,12 @@ import java.util.Map;
  * <p>
  * This class retrieves a database connection through {@link DBManager},
  * creates an instance of {@link GameResultDAO}, and saves one record
- * for each player included in the final results.
+ * for each player included in the provided final results.
  * </p>
  *
  * <p>
- * For each entry contained in the best results of {@link ScoringResults},
- * a {@link GameResultEntry} object is created containing:
+ * For each entry contained in the results map, a {@link GameResultEntry}
+ * object is created containing:
  * </p>
  * <ul>
  *     <li>the player's name</li>
@@ -35,12 +35,11 @@ public class DatabaseGameResultSaver implements IGameResultSaver {
     /**
      * Saves the final game results into the database.
      * <p>
-     * This method retrieves the best results from {@link ScoringResults}
-     * and stores one database entry for each player contained in the map
-     * returned by {@link ScoringResults#getBestResults()}.
+     * This method stores one database entry for each player contained in the
+     * provided results map.
      * </p>
      *
-     * @param scoringResults the object containing the final results to save
+     * @param scoringResults the map containing each player and their final score
      */
     @Override
     public void save(Map<Totem, Integer> scoringResults) {

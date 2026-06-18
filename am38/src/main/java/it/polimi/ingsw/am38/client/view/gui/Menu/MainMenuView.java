@@ -22,17 +22,48 @@ import java.io.InputStream;
 import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 
+/**
+ * Main menu view of the GUI.
+ * <p>
+ * This view displays the play and credits buttons, animated background effects,
+ * and notification overlays.
+ * </p>
+ */
 public class MainMenuView implements GameView {
 
+    /**
+     * The root container of the view.
+     */
     private final StackPane root;
+
+    /**
+     * The overlay container used to display notifications.
+     */
     private final StackPane overlay;
 
+    /**
+     * The action executed when the play button is pressed.
+     */
     private Runnable playBtnAction;
+
+    /**
+     * The action executed when the credits button is pressed.
+     */
     private Runnable creditsBtnAction;
+
+    /**
+     * The action executed when the view is destroyed.
+     */
     private Runnable onDestroyAction;
 
+    /**
+     * Indicates whether this view has already been destroyed.
+     */
     private boolean destroyed = false;
 
+    /**
+     * Creates a new main menu view.
+     */
     public MainMenuView() {
 
         root = new StackPane();
@@ -64,6 +95,9 @@ public class MainMenuView implements GameView {
         Platform.runLater(() -> playIntro(btnBox));
     }
 
+    /**
+     * Sets the background image of the main menu.
+     */
     private void setBackgroundImage() {
         Image bgImage = new Image(
                 Objects.requireNonNull(getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoMenu.png"))
@@ -89,7 +123,13 @@ public class MainMenuView implements GameView {
         root.setBackground(new Background(backgroundImage));
     }
 
-
+    /**
+     * Shows a notification overlay.
+     *
+     * @param title the notification title
+     * @param message the notification message
+     * @param timestamp the notification timestamp
+     */
     public void showOverlay(String title, String message, long timestamp) {
         Platform.runLater(() -> {
 
@@ -102,7 +142,6 @@ public class MainMenuView implements GameView {
             Text titleOverlay = new Text(title);
             titleOverlay.setFont(Font.font(loadPrimitiveFont(), FontWeight.BOLD, 22));
             titleOverlay.getStyleClass().add("dialog-title");
-
 
             Text txtMessageUI = new javafx.scene.text.Text(message);
             txtMessageUI.setFont(Font.font(loadPrimitiveFont(), FontWeight.NORMAL, 16));
@@ -126,8 +165,13 @@ public class MainMenuView implements GameView {
         });
     }
 
-
-
+    /**
+     * Creates a button using an image background.
+     *
+     * @param text the button text
+     * @param fontFamily the font family used by the button
+     * @return the created button
+     */
     private Button createImageButton(String text, String fontFamily) {
         Button btn = new Button(text);
 
@@ -152,6 +196,9 @@ public class MainMenuView implements GameView {
         return btn;
     }
 
+    /**
+     * Creates the animated fire light layer.
+     */
     private void createFireLightLayer() {
         Pane layer = new Pane();
         layer.setMouseTransparent(true);
@@ -175,6 +222,11 @@ public class MainMenuView implements GameView {
         layer.getChildren().add(glow);
     }
 
+    /**
+     * Creates the animated particles layer.
+     *
+     * @return the particles layer
+     */
     private Pane createParticlesLayer() {
         Pane layer = new Pane();
         layer.setMouseTransparent(true);
@@ -192,6 +244,11 @@ public class MainMenuView implements GameView {
         return layer;
     }
 
+    /**
+     * Spawns a single animated particle.
+     *
+     * @param layer the layer where the particle is added
+     */
     private void spawnParticle(Pane layer) {
         if (layer.getWidth() < 1) return;
         if (layer.getChildren().size() > 450) {
@@ -248,12 +305,22 @@ public class MainMenuView implements GameView {
         pt.play();
     }
 
+    /**
+     * Creates the main menu button container.
+     *
+     * @return the menu container
+     */
     private VBox createMenu() {
         VBox box = new VBox();
         box.getStyleClass().add("main-box");
         return box;
     }
 
+    /**
+     * Plays the initial menu animation.
+     *
+     * @param menu the menu container to animate
+     */
     private void playIntro(VBox menu) {
         menu.setOpacity(0);
         FadeTransition f = new FadeTransition(Duration.seconds(1), menu);
@@ -266,9 +333,14 @@ public class MainMenuView implements GameView {
         new ParallelTransition(f, t).play();
     }
 
+    /**
+     * Loads the primitive font used by the main menu.
+     *
+     * @return the loaded font family, or the fallback font family if loading fails
+     */
     private String loadPrimitiveFont() {
         String fontPath = "/it/polimi/ingsw/am38/fonts/primitive.ttf";
-        String fontFamily = "Georgia"; // Fallback di base
+        String fontFamily = "Georgia";
 
         try (InputStream stream = getClass().getResourceAsStream(fontPath)) {
             if (stream != null) {
@@ -282,14 +354,27 @@ public class MainMenuView implements GameView {
         return fontFamily;
     }
 
+    /**
+     * Sets the action executed when the credits button is pressed.
+     *
+     * @param creditsBtnAction the credits button action
+     */
     public void setCreditsBtnAction(Runnable creditsBtnAction) {
         this.creditsBtnAction = creditsBtnAction;
     }
 
+    /**
+     * Sets the action executed when the play button is pressed.
+     *
+     * @param playBtnAction the play button action
+     */
     public void setPlayBtnAction(Runnable playBtnAction) {
         this.playBtnAction = playBtnAction;
     }
 
+    /**
+     * Destroys this view and releases its resources.
+     */
     @Override
     public void destroy() {
         if (destroyed) {
@@ -313,12 +398,21 @@ public class MainMenuView implements GameView {
         root.setBackground(null);
     }
 
-
+    /**
+     * Returns the root node of this view.
+     *
+     * @return the root node of this view
+     */
     @Override
     public Parent getRoot() {
         return root;
     }
 
+    /**
+     * Sets the action executed when this view is destroyed.
+     *
+     * @param onDestroyAction the destroy action
+     */
     public void setOnDestroyAction(Runnable onDestroyAction) {
         this.onDestroyAction = onDestroyAction;
     }

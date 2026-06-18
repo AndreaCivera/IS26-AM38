@@ -11,12 +11,15 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Resolves a card selection made from the CLI into a {@link CardSelection}.
- * <p>
- * This class uses the current virtual game state to map a row and an index
- * entered by the user to the corresponding card on the board. It rejects event
- * cards, validates indexes, and checks whether building cards can be afforded
- * by the current player.
+ * Resolves card selections made from the CLI.
+ *
+ * <p>This class uses the current virtual game state stored in the
+ * {@link ClientSessionContext} to map a card row and a visible CLI index to the
+ * corresponding card on the board.</p>
+ *
+ * <p>Event cards cannot be selected. Character cards are selectable directly,
+ * while building cards are selectable only if the current player has enough food
+ * points after applying the available builder discount.</p>
  */
 public class CardSelectionResolver {
 
@@ -35,14 +38,14 @@ public class CardSelectionResolver {
     }
 
     /**
-     * Resolves a card selection using the current card board stored in the
-     * client session context.
+     * Resolves a card selection using the cardboard available in the current
+     * virtual game state.
      *
      * @param cardRow the row from which the card is selected
      * @param index the visible CLI index of the selected card
      * @return the resolved card selection
-     * @throws IllegalStateException if the game state or card board is not available
-     * @throws IllegalArgumentException if the selection is invalid
+     * @throws IllegalStateException if the game state or cardboard is not available
+     * @throws IllegalArgumentException if the selected row, index or card is invalid
      */
     public CardSelection resolveCardSelection(CardRow cardRow, int index) {
         VirtualGameState state = clientSessionContext.getVirtualGameState();
@@ -61,12 +64,14 @@ public class CardSelectionResolver {
     }
 
     /**
-     * Resolves a card selection from a specific card board, row and visible index.
-     * <p>
-     * Event cards cannot be picked. Character cards are returned directly, while
-     * building cards are returned only if the current player can afford them.
+     * Resolves a card selection from the specified board, row and visible CLI index.
      *
-     * @param cardOnBoard the card board containing the selected row
+     * <p>The visible card order is events first, followed by characters and then
+     * buildings. Event cards are rejected. Character cards are returned as selected
+     * character cards. Building cards are returned as selected building cards only
+     * if the current player can afford them.</p>
+     *
+     * @param cardOnBoard the cardboard containing the selected row
      * @param cardRow the row from which the card is selected
      * @param index the visible CLI index of the selected card
      * @return the resolved card selection
@@ -118,13 +123,14 @@ public class CardSelectionResolver {
     }
 
     /**
-     * Checks whether the current player can afford the given building card.
-     * <p>
-     * The final cost is computed by subtracting the current builder discount
-     * from the building food cost, without going below zero.
+     * Indicates whether the current player can afford the specified building card.
+     *
+     * <p>The effective cost is computed by subtracting the current builder discount
+     * from the building food cost, with a minimum cost of zero.</p>
      *
      * @param buildingId the building card identifier to check
-     * @return {@code true} if the player can afford the building, {@code false} otherwise
+     * @return {@code true} if the player can afford the building,
+     *         {@code false} otherwise
      */
     private boolean canAffordBuilding(CardId buildingId) {
         if (buildingId == null || !CardId.isBuilding(buildingId)) {
@@ -143,7 +149,7 @@ public class CardSelectionResolver {
     /**
      * Returns the current player's food points.
      *
-     * @return the current player's food points
+     * @return the current player's food point value
      * @throws IllegalStateException if the current player hand is not available
      */
     private int getCurrentPlayerFood() {
@@ -156,7 +162,10 @@ public class CardSelectionResolver {
     }
 
     /**
-     * Computes the total builder discount owned by the current player.
+     * Computes the total builder discount currently available to the player.
+     *
+     * <p>The discount is computed by summing the building discount values provided
+     * by the current player's builder character cards.</p>
      *
      * @return the total discount provided by the player's builder cards
      * @throws IllegalStateException if the current player hand is not available
@@ -183,7 +192,7 @@ public class CardSelectionResolver {
     /**
      * Retrieves the cards belonging to the requested row.
      *
-     * @param cardOnBoard the card board containing the row
+     * @param cardOnBoard the cardboard containing the row
      * @param cardRow the row to retrieve
      * @return the row cards grouped by events, characters and buildings
      * @throws IllegalArgumentException if the row is unavailable or unknown
@@ -241,10 +250,11 @@ public class CardSelectionResolver {
     }
 
     /**
-     * Returns an empty list when the given card list is {@code null}.
+     * Returns a non-null list for the specified card list.
      *
-     * @param cards the card list to check
-     * @return the original list, or an empty list if {@code cards} is {@code null}
+     * @param cards the card list to normalize
+     * @return {@link Collections#emptyList()} if {@code cards} is {@code null},
+     *         otherwise the original list
      */
     private List<CardId> safeList(List<CardId> cards) {
         return cards == null ? Collections.emptyList() : cards;

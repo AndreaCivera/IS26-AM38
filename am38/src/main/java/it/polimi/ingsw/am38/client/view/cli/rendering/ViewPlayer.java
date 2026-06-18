@@ -18,6 +18,7 @@ import java.util.Map;
  * This class renders the cards owned by a player, their scoring table summary,
  * their character distribution, and additional card-specific attributes such as
  * shaman stars and builder discounts.
+ * </p>
  */
 public class ViewPlayer {
 
@@ -125,6 +126,7 @@ public class ViewPlayer {
      * in the scoring table.
      * <p>
      * Currently, this includes total shaman stars and total builder discounts.
+     * </p>
      *
      * @param playerHand the player hand containing the cards to inspect
      */

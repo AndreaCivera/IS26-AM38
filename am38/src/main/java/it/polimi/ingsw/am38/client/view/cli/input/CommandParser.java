@@ -17,6 +17,7 @@ import java.util.List;
  * their syntax, converting command arguments to the required types, and returning
  * either the corresponding command object or an {@link InvalidCommand} when the
  * input is not valid.
+ * </p>
  */
 public class CommandParser {
 
@@ -25,6 +26,7 @@ public class CommandParser {
      * <p>
      * The first token is interpreted as the command name, while the remaining
      * tokens are passed to the specific parsing method for that command.
+     * </p>
      *
      * @param input the raw input string entered in the CLI
      * @return the parsed command, or an {@link InvalidCommand} if the input is invalid
@@ -66,6 +68,7 @@ public class CommandParser {
      * <p>
      * The command can either reconnect to the last saved session or to a specific
      * saved session identified by game name and player name.
+     * </p>
      *
      * @param tokens the command tokens
      * @return a {@link ReconnectLastCommand}, a {@link ReconnectCommand}, or an {@link InvalidCommand}
@@ -125,6 +128,7 @@ public class CommandParser {
      * Parses the position command.
      * <p>
      * The selected cell must be a letter from {@code a} to {@code g}.
+     * </p>
      *
      * @param tokens the command tokens
      * @return a {@link PlaceTotemCommand}, or an {@link InvalidCommand} if the syntax is invalid
@@ -167,6 +171,7 @@ public class CommandParser {
      * <p>
      * The command accepts one or more pairs composed of a row name and a card
      * index. Valid row names are {@code upper}, {@code lower}, and {@code bottom}.
+     * </p>
      *
      * @param tokens the command tokens
      * @return a {@link PickCardCommand}, or an {@link InvalidCommand} if the syntax is invalid
@@ -235,6 +240,7 @@ public class CommandParser {
      * Parses the join command.
      * <p>
      * The color argument is converted to a {@link ColorType}.
+     * </p>
      *
      * @param tokens the command tokens
      * @return a {@link JoinCommand}, or an {@link InvalidCommand} if the syntax or color is invalid
@@ -311,6 +317,7 @@ public class CommandParser {
      * <p>
      * The command creates game parameters from the requested game name and
      * number of players.
+     * </p>
      *
      * @param tokens the command tokens
      * @return an {@link AddNewGameParametersControl}, or an {@link InvalidCommand} if the syntax is invalid
@@ -354,6 +361,7 @@ public class CommandParser {
      * Parses the database scoring command.
      * <p>
      * The number of players must be between 2 and 5.
+     * </p>
      *
      * @param tokens the command tokens
      * @return a {@link DBScoringCommand}, or an {@link InvalidCommand} if the syntax or number of players is invalid

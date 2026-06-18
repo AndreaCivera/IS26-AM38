@@ -14,6 +14,7 @@ import java.util.List;
  * <p>
  * An event card triggers special effects that apply to all players or specific
  * buildings and can have cascading consequences on their hands and scoring state.
+ * </p>
  */
 public abstract class Event extends Card {
 

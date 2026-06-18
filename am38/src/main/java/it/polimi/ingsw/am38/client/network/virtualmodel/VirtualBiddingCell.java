@@ -2,35 +2,21 @@ package it.polimi.ingsw.am38.client.network.virtualmodel;
 
 /**
  * Represents a single cell of the virtual bidding trail.
- * <p>
- * Each cell stores its position, the number of cards that can be taken from
- * the upper and bottom rows, the amount of food gained from the cell, and the
- * totem currently placed on it, if any.
+ *
+ * <p>Each cell stores its position, the number of cards that can be taken from
+ * the upper and bottom rows, the amount of food gained from the cell and the
+ * virtual totem currently placed on it, if any.</p>
  */
 public class VirtualBiddingCell {
-    /**
-     * Position of the cell on the bidding trail.
-     */
+
     private Integer position;
 
-    /**
-     * Number of cards that can be taken from the upper row.
-     */
     private final Integer numOfCardsFromUpperRow;
 
-    /**
-     * Number of cards that can be taken from the bottom row.
-     */
     private final Integer numOfCardFromBottomRow;
 
-    /**
-     * Amount of food gained by choosing this cell.
-     */
     private final Integer foodGains;
 
-    /**
-     * Totem currently placed on this cell.
-     */
     private VirtualTotem totem;
 
     /**
@@ -40,7 +26,7 @@ public class VirtualBiddingCell {
      * @param numOfCardsFromUpperRow the number of cards that can be taken from the upper row
      * @param numOfCardFromBottomRow the number of cards that can be taken from the bottom row
      * @param foodGains the amount of food gained from this cell
-     * @param totem the totem currently placed on this cell
+     * @param totem the virtual totem currently placed on this cell, or {@code null} if the cell is empty
      */
     public VirtualBiddingCell(Integer position,
                               Integer numOfCardsFromUpperRow,
@@ -54,9 +40,8 @@ public class VirtualBiddingCell {
         this.totem = totem;
     }
 
-    // Getter
     /**
-     * Returns the position of this cell.
+     * Returns the position of this cell on the bidding trail.
      *
      * @return the cell position
      */
@@ -67,7 +52,7 @@ public class VirtualBiddingCell {
     /**
      * Returns the number of cards that can be taken from the upper row.
      *
-     * @return the number of cards from the upper row
+     * @return the number of cards available from the upper row
      */
     public Integer getNumOfCardsFromUpperRow() {
         return numOfCardsFromUpperRow;
@@ -76,14 +61,14 @@ public class VirtualBiddingCell {
     /**
      * Returns the number of cards that can be taken from the bottom row.
      *
-     * @return the number of cards from the bottom row
+     * @return the number of cards available from the bottom row
      */
     public Integer getNumOfCardFromBottomRow() {
         return numOfCardFromBottomRow;
     }
 
     /**
-     * Returns the amount of food gained from this cell.
+     * Returns the amount of food gained by choosing this cell.
      *
      * @return the food gain value
      */
@@ -92,17 +77,16 @@ public class VirtualBiddingCell {
     }
 
     /**
-     * Returns the totem currently placed on this cell.
+     * Returns the virtual totem currently placed on this cell.
      *
-     * @return the totem on this cell, or {@code null} if the cell is empty
+     * @return the virtual totem on this cell, or {@code null} if the cell is empty
      */
     public VirtualTotem getTotem() {
         return totem;
     }
 
-    // Setter
     /**
-     * Sets the position of this cell.
+     * Sets the position of this cell on the bidding trail.
      *
      * @param position the new cell position
      */
@@ -111,9 +95,9 @@ public class VirtualBiddingCell {
     }
 
     /**
-     * Sets the totem placed on this cell.
+     * Sets the virtual totem placed on this cell.
      *
-     * @param totem the totem to place on this cell
+     * @param totem the virtual totem to place on this cell, or {@code null} to make the cell empty
      */
     public void setTotem(VirtualTotem totem) {
         this.totem = totem;

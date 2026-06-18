@@ -2,8 +2,6 @@ package it.polimi.ingsw.am38.network.update;
 
 import it.polimi.ingsw.am38.DTO.*;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
-import it.polimi.ingsw.am38.database.GameResultEntry;
-import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
 import it.polimi.ingsw.am38.network.api.Callback;
@@ -14,48 +12,41 @@ import java.rmi.RemoteException;
 import java.util.List;
 
 /**
- * Connection adapter that forwards server updates to an RMI client callback.
+ * RMI-based implementation of {@link IConnection}.
  *
- * <p>This class implements {@link IConnection} and delegates update calls to a
- * remote {@link Callback} instance. Remote invocations are wrapped through the
- * {@link #safeCall(Runnable)} helper which marks the connection as closed on failure
- * and records the timestamp of the last successful call.</p>
+ * <p>This class forwards server updates to a remote client through a {@link Callback}.
+ * Each update method delegates the corresponding notification to the callback.</p>
+ *
+ * <p>Remote invocations are executed through {@link #safeCall(Runnable)}. If a remote
+ * call fails, the connection is marked as closed and further calls are ignored.</p>
  */
 public class RMIConnection implements IConnection {
 
-    /**
-     * The remote callback used to notify the client.
-     */
     private final Callback callback;
 
-    /**
-     * Timestamp (epoch millis) of the last successful remote call.
-     */
     private volatile long lastSuccesfulCall = System.currentTimeMillis();
 
-    /**
-     * Whether this logical connection has been marked closed due to remote errors.
-     */
     private volatile boolean closed;
 
     /**
-     * Constructs an RMI-based connection adapter using the provided callback.
+     * Creates a new RMI connection using the specified client callback.
      *
-     * @param callback the remote callback used to forward updates
+     * @param callback the remote callback used to send updates to the client
      */
     public RMIConnection(Callback callback) {
         this.callback = callback;
     }
 
     /**
-     * Safely executes a remote call provided as a {@link Runnable}.
+     * Executes a remote callback operation safely.
      *
-     * <p>If the connection is already closed the runnable is not executed.
-     * On exception the connection is marked as closed and a message is printed.</p>
+     * <p>If this connection is already closed, the operation is ignored. If the
+     * operation fails, the connection is marked as closed. After a successful call,
+     * the timestamp of the last successful invocation is updated.</p>
      *
-     * @param remoteCall the remote invocation to execute
+     * @param remoteCall the remote operation to execute
      */
-    private void safeCall(Runnable remoteCall){
+    private void safeCall(Runnable remoteCall) {
         try {
             if (closed) return;
 
@@ -69,9 +60,9 @@ public class RMIConnection implements IConnection {
     }
 
     /**
-     * Sends a start-game update to the client.
+     * Sends the initial game state to the client when the game starts.
      *
-     * @param gameStateDTO the game state DTO representing the start of the game
+     * @param gameStateDTO the DTO containing the initial game state
      */
     @Override
     public void updateStartGame(GameStateDTO gameStateDTO) {
@@ -85,10 +76,10 @@ public class RMIConnection implements IConnection {
     }
 
     /**
-     * Sends a set-position update to the client.
+     * Notifies the client that a totem has been placed in a specific position.
      *
-     * @param totemDTO the totem DTO
-     * @param position the position index
+     * @param totemDTO the DTO representing the positioned totem
+     * @param position the position assigned to the totem
      */
     @Override
     public void updateSetPosition(TotemDTO totemDTO, Integer position) {
@@ -102,10 +93,10 @@ public class RMIConnection implements IConnection {
     }
 
     /**
-     * Sends a round-ended update to the client.
+     * Sends the end-of-round game state to the client.
      *
-     * @param gameStateDTO the end-round game state DTO
-     * @param roundNumber the round number that ended
+     * @param gameStateDTO the DTO containing the game state at the end of the round
+     * @param roundNumber the number of the round that has ended
      */
     @Override
     public void updateRoundEnded(GameStateEndRoundDTO gameStateDTO, Integer roundNumber) {
@@ -119,9 +110,9 @@ public class RMIConnection implements IConnection {
     }
 
     /**
-     * Sends the end-game scoring results to the client.
+     * Sends the final scoring results to the client.
      *
-     * @param scoringResultsDTO the scoring results DTO
+     * @param scoringResultsDTO the DTO containing the final scoring results
      */
     @Override
     public void updateEndGame(ScoringResultsDTO scoringResultsDTO) {
@@ -135,12 +126,12 @@ public class RMIConnection implements IConnection {
     }
 
     /**
-     * Sends a choose-card request to the client.
+     * Notifies the client that a player must choose one or more cards.
      *
-     * @param totemDTO the player's totem DTO
-     * @param cardDTOList list of card DTOs to choose from
-     * @param newFoofPoints new food points (note: parameter name kept as in source)
-     * @param newPrestigePoints new prestige points
+     * @param totemDTO the DTO representing the player involved in the choice
+     * @param cardDTOList the list of cards available for the choice
+     * @param newFoofPoints the updated amount of food points
+     * @param newPrestigePoints the updated amount of prestige points
      */
     @Override
     public void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList, Integer newFoofPoints, Integer newPrestigePoints) {
@@ -154,11 +145,11 @@ public class RMIConnection implements IConnection {
     }
 
     /**
-     * Sends a pong/heartbeat to the client.
+     * Sends a pong response to the client.
      */
     @Override
     public void updatePong() {
-        safeCall(()-> {
+        safeCall(() -> {
             try {
                 callback.onPong();
             } catch (RemoteException e) {
@@ -168,9 +159,9 @@ public class RMIConnection implements IConnection {
     }
 
     /**
-     * Notifies the client that their connection was accepted and provides the assigned totem.
+     * Notifies the client that its connection has been accepted.
      *
-     * @param totem the assigned totem
+     * @param totem the totem assigned to the connected player
      */
     @Override
     public void updateAcceptedConnection(Totem totem) {
@@ -184,9 +175,9 @@ public class RMIConnection implements IConnection {
     }
 
     /**
-     * Notifies the client that a new player joined.
+     * Notifies the client that a new player has joined.
      *
-     * @param totemDTO the DTO of the new player
+     * @param totemDTO the DTO representing the new player
      */
     @Override
     public void updateAddNewPlayer(TotemDTO totemDTO) {
@@ -200,9 +191,9 @@ public class RMIConnection implements IConnection {
     }
 
     /**
-     * Notifies the client about a player's state change.
+     * Notifies the client that a player's state has changed.
      *
-     * @param totemDTO the player's totem DTO
+     * @param totemDTO the DTO representing the player whose state changed
      * @param playerState the new player state
      */
     @Override
@@ -217,10 +208,10 @@ public class RMIConnection implements IConnection {
     }
 
     /**
-     * Notifies the client that event effects were applied.
+     * Notifies the client that the effects of an event card have been applied.
      *
-     * @param eventEffects list of applied event effects
-     * @param eventCardDTO the related event card DTO
+     * @param eventEffects the list of effects produced by the event
+     * @param eventCardDTO the DTO representing the applied event card
      */
     @Override
     public void updateEventApplied(List<EventEffect> eventEffects, CardDTO eventCardDTO) {
@@ -233,6 +224,11 @@ public class RMIConnection implements IConnection {
         });
     }
 
+    /**
+     * Notifies the client that the player turn order has changed.
+     *
+     * @param playerTurns the updated list describing the player turn order
+     */
     @Override
     public void updateNewPlayerTurn(List<PlayerTurnDTO> playerTurns) {
         safeCall(() -> {
@@ -245,9 +241,9 @@ public class RMIConnection implements IConnection {
     }
 
     /**
-     * Forwards a game-related error to the client.
+     * Sends a game-related error to the client.
      *
-     * @param error the {@link GameException} to send
+     * @param error the game exception to send
      */
     @Override
     public void updateError(GameException error) {
@@ -261,9 +257,9 @@ public class RMIConnection implements IConnection {
     }
 
     /**
-     * Returns whether the connection has been marked as closed.
+     * Indicates whether this connection has been marked as closed.
      *
-     * @return true if closed, false otherwise
+     * @return {@code true} if the connection is closed, {@code false} otherwise
      */
     @Override
     public Boolean isClosed() {
@@ -273,61 +269,61 @@ public class RMIConnection implements IConnection {
     /**
      * Notifies the client that a player has reconnected.
      *
-     * @param totemDTO the reconnected player's totem DTO
+     * @param totemDTO the DTO representing the reconnected player
      */
     @Override
     public void updatePlayerReconnected(TotemDTO totemDTO) {
         safeCall(() -> {
-            try{
+            try {
                 callback.updatePlayerReconnected(totemDTO);
-            }
-            catch (RemoteException e) {
+            } catch (RemoteException e) {
                 throw new RuntimeException(e);
             }
         });
     }
 
     /**
-     * Notifies the client that a player disconnected and provides the current game phase.
+     * Notifies the client that a player has disconnected.
      *
-     * @param totemDTO the disconnected player's totem DTO
-     * @param currentGamePhase the current {@link GamePhase}
+     * @param totemDTO the DTO representing the disconnected player
+     * @param currentGamePhase the game phase active when the disconnection occurred
      */
     @Override
     public void updatePlayerDisconnected(TotemDTO totemDTO, GamePhase currentGamePhase) {
         safeCall(() -> {
             try {
                 callback.updatePlayerDisconnected(totemDTO, currentGamePhase);
-            }
-            catch (RemoteException e) {
+            } catch (RemoteException e) {
                 throw new RuntimeException(e);
             }
         });
     }
 
     /**
-     * Informs the client that the server is waiting for the player's reconnection.
+     * Notifies the client that the server is waiting for the player's reconnection.
      */
     @Override
-    public void updatePlayerWaitingForReconnecting(){
-        safeCall(() ->{
-            try{
+    public void updatePlayerWaitingForReconnecting() {
+        safeCall(() -> {
+            try {
                 callback.onReconnectionWaiting();
-            }
-            catch (RemoteException e){
+            } catch (RemoteException e) {
                 throw new RuntimeException(e);
             }
         });
     }
 
     /**
-     * Activates the player on the client side by sending the full game state.
+     * Notifies the client that the player has been activated after reconnection.
      *
-     * @param gameStateDTO the current {@link GameStateDTO}
-     * @param totem the player's {@link Totem}
+     * <p>The update includes the current game state so that the client can restore
+     * its local view of the game.</p>
+     *
+     * @param gameStateDTO the current game state
+     * @param totem the totem of the activated player
      */
     @Override
-    public void updatePlayerActivated(GameStateDTO gameStateDTO, Totem totem){
+    public void updatePlayerActivated(GameStateDTO gameStateDTO, Totem totem) {
         safeCall(() -> {
             try {
                 callback.onPlayerActivated(totem, gameStateDTO);

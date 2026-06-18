@@ -9,6 +9,7 @@ import it.polimi.ingsw.am38.model.card.buildings.onevent.BuildingOnEventEffect;
  * <p>
  * Implementations add different kinds of building effects to the appropriate
  * observer logic, depending on when those effects must be triggered.
+ * </p>
  */
 public interface IBuildingOnPlayVisitor {
     /**

@@ -8,10 +8,11 @@ import it.polimi.ingsw.am38.model.observers.playerturn.IBuildingOnPlayVisitor;
 import it.polimi.ingsw.am38.model.card.CardId;
 
 /**
- * A building that triggers its effect when drawn (during player turns).
+ * A building that triggers its effect when drawn during player turns.
  * <p>
  * These buildings are registered as turn listeners and apply their effects
  * after a player draws a card.
+ * </p>
  */
 public class BuildingOnDrawEffect extends Building {
     /**

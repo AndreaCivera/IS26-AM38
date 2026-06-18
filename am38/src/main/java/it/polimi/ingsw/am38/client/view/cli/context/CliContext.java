@@ -12,9 +12,11 @@ import java.util.concurrent.atomic.AtomicReference;
  * <p>
  * This class stores the current {@link CliState} of the CLI and delegates shared
  * session-related data and operations to the underlying {@link ClientSessionContext}.
+ * </p>
  * <p>
  * The CLI state is stored inside an {@link AtomicReference}, allowing it to be
  * safely read and updated by multiple threads.
+ * </p>
  */
 public class CliContext {
     /**

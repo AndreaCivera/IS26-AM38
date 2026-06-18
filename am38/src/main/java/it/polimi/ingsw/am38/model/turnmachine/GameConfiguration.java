@@ -10,6 +10,7 @@ import java.util.List;
  * <p>
  * This class stores the number of players, the game identifier, the game name
  * and the list of player totems associated with the game.
+ * </p>
  */
 public class GameConfiguration {
     /**

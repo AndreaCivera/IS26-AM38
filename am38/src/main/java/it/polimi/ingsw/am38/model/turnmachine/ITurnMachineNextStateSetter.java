@@ -11,6 +11,7 @@ import java.util.List;
  * <p>
  * Implementations allow a state to update the current {@link TurnMachineState},
  * access the game state, and retrieve the list of pending player totems.
+ * </p>
  */
 public interface ITurnMachineNextStateSetter {
     /**

@@ -6,11 +6,15 @@ import it.polimi.ingsw.am38.model.card.characters.Invention;
 import java.util.*;
 
 /**
- * Enumeration of all card identifiers in the game.
- * <p>
- * Each card ID uniquely identifies a specific card and encodes information about its type
- * (character, event, or building), era, and specific properties. Utility methods allow extraction
- * of card metadata from the ID name.
+ * Identifies every card available in the game.
+ *
+ * <p>Each enum value uniquely identifies a specific card and encodes information
+ * in its name, such as card type, era and card-specific attributes. Utility methods
+ * are provided to classify cards and extract metadata from their identifiers.</p>
+ *
+ * <p>Cards are grouped logically into character cards, event cards and building
+ * cards. The grouping is inferred from the enum constant names during static
+ * initialization.</p>
  */
 public enum CardId {
 
@@ -161,8 +165,19 @@ public enum CardId {
 
     TEST_UNIT;
 
+    /**
+     * Immutable set containing all card identifiers classified as character cards.
+     */
     private static final Set<CardId> CHARACTER_CARDS;
+
+    /**
+     * Immutable set containing all card identifiers classified as event cards.
+     */
     private static final Set<CardId> EVENT_CARDS;
+
+    /**
+     * Immutable set containing all card identifiers classified as building cards.
+     */
     private static final Set<CardId> BUILDING_CARDS;
 
     static {
@@ -188,41 +203,42 @@ public enum CardId {
     }
 
     /**
-     * Checks whether the given card ID corresponds to a character card.
+     * Indicates whether the specified card identifier represents a character card.
      *
-     * @param cardId the card ID to check
-     * @return {@code true} if the card is a character, {@code false} otherwise
+     * @param cardId the card identifier to check
+     * @return {@code true} if the card is a character card, {@code false} otherwise
      */
     public static boolean isCharacter(CardId cardId) {
         return CHARACTER_CARDS.contains(cardId);
     }
 
     /**
-     * Checks whether the given card ID corresponds to an event card.
+     * Indicates whether the specified card identifier represents an event card.
      *
-     * @param cardId the card ID to check
-     * @return {@code true} if the card is an event, {@code false} otherwise
+     * @param cardId the card identifier to check
+     * @return {@code true} if the card is an event card, {@code false} otherwise
      */
     public static boolean isEvent(CardId cardId) {
         return EVENT_CARDS.contains(cardId);
     }
 
     /**
-     * Checks whether the given card ID corresponds to a building card.
+     * Indicates whether the specified card identifier represents a building card.
      *
-     * @param cardId the card ID to check
-     * @return {@code true} if the card is a building, {@code false} otherwise
+     * @param cardId the card identifier to check
+     * @return {@code true} if the card is a building card, {@code false} otherwise
      */
     public static boolean isBuilding(CardId cardId) {
         return BUILDING_CARDS.contains(cardId);
     }
 
     /**
-     * Extracts the character type from a character card ID.
+     * Extracts the character type from a character card identifier.
      *
-     * @param cardId the card ID to extract from
-     * @return the character type, or {@code null} if the card is not a character
-     * @throws IllegalArgumentException if the card ID is a character but the type is unknown
+     * @param cardId the card identifier to inspect
+     * @return the character type, or {@code null} if the card is not a character card
+     * @throws IllegalArgumentException if the card is classified as a character card
+     *                                  but its type cannot be determined
      */
     public static CharacterType getCharacterType(CardId cardId) {
         if (!isCharacter(cardId)) {
@@ -242,11 +258,11 @@ public enum CardId {
     }
 
     /**
-     * Extracts the invention symbol from an Inventor character card ID.
+     * Extracts the invention type from an inventor character card identifier.
      *
-     * @param cardId the card ID to extract from
-     * @return the invention type, or {@code null} if the card is not an inventor
-     * @throws IllegalArgumentException if the invention cannot be parsed from the ID
+     * @param cardId the card identifier to inspect
+     * @return the invention type, or {@code null} if the card is not an inventor card
+     * @throws IllegalArgumentException if the invention cannot be parsed from the card identifier
      */
     public static Invention getInvention(CardId cardId) {
         if (!isCharacter(cardId) || getCharacterType(cardId) != CharacterType.INVENTOR) {
@@ -265,10 +281,11 @@ public enum CardId {
     }
 
     /**
-     * Extracts the building discount food cost from a Builder character card ID.
+     * Extracts the food discount provided by a builder card.
      *
-     * @param cardId the card ID to extract from
-     * @return the food discount amount, or 0 if the card is not a builder
+     * @param cardId the card identifier to inspect
+     * @return the food discount amount, or {@code 0} if the card is not a builder card
+     * @throws IllegalArgumentException if the discount value cannot be parsed
      */
     public static Integer getBuildingDiscountPoint(CardId cardId) {
         if (!isCharacter(cardId) || getCharacterType(cardId) != CharacterType.BUILDER) {
@@ -278,7 +295,6 @@ public enum CardId {
         String name = cardId.name();
 
         String[] parts = name.split("_");
-
 
         for (int i = 0; i < parts.length; i++) {
             if (parts[i].equals("MINUS") && i + 1 < parts.length) {
@@ -293,10 +309,11 @@ public enum CardId {
     }
 
     /**
-     * Extracts the prestige point bonus from a Builder character card ID.
+     * Extracts the prestige points provided by a builder card.
      *
-     * @param cardId the card ID to extract from
-     * @return the prestige points, or {@code null} if the card is not a builder
+     * @param cardId the card identifier to inspect
+     * @return the prestige points, or {@code null} if the card is not a builder card
+     * @throws IllegalArgumentException if the prestige value cannot be parsed
      */
     public static Integer getBuilderPrestigePoint(CardId cardId) {
         if (!isCharacter(cardId) || getCharacterType(cardId) != CharacterType.BUILDER) {
@@ -306,7 +323,6 @@ public enum CardId {
         String name = cardId.name();
 
         String[] parts = name.split("_");
-
 
         for (int i = 0; i < parts.length; i++) {
             if (parts[i].equals("PRESTIGE") && i + 1 < parts.length) {
@@ -321,10 +337,11 @@ public enum CardId {
     }
 
     /**
-     * Extracts the number of religion stars from a Shaman character card ID.
+     * Extracts the number of shaman stars from a shaman card.
      *
-     * @param cardId the card ID to extract from
-     * @return the number of stars, or {@code null} if the card is not a shaman
+     * @param cardId the card identifier to inspect
+     * @return the number of stars, or {@code null} if the card is not a shaman card
+     * @throws IllegalArgumentException if the star value cannot be parsed
      */
     public static Integer getShamansStars(CardId cardId) {
         if (!isCharacter(cardId) || getCharacterType(cardId) != CharacterType.SHAMAN) {
@@ -333,7 +350,6 @@ public enum CardId {
         String name = cardId.name();
 
         String[] parts = name.split("_");
-
 
         for (int i = 0; i < parts.length; i++) {
             if (parts[i].equals("STAR") && i + 1 < parts.length) {
@@ -348,11 +364,11 @@ public enum CardId {
     }
 
     /**
-     * Determines whether a Hunter character card grants an immediate food bonus.
+     * Indicates whether a hunter card grants an immediate bonus.
      *
-     * @param cardId the card ID to check
-     * @return {@code true} if the hunter grants an immediate bonus, {@code false} otherwise,
-     *         or {@code null} if the card is not a hunter
+     * @param cardId the card identifier to inspect
+     * @return {@code true} if the hunter grants a bonus, {@code false} if it does not,
+     *         or {@code null} if the card is not a hunter card
      */
     public static Boolean getHunterBonus(CardId cardId) {
         if (!isCharacter(cardId) || getCharacterType(cardId) != CharacterType.HUNTER) {
@@ -362,11 +378,11 @@ public enum CardId {
     }
 
     /**
-     * Extracts the era from any card ID.
+     * Extracts the era from a card identifier.
      *
-     * @param cardId the card ID to extract from
-     * @return the era number (1, 2, or 3)
-     * @throws IllegalArgumentException if the era cannot be found in the card ID
+     * @param cardId the card identifier to inspect
+     * @return the era number encoded in the card identifier
+     * @throws IllegalArgumentException if the era cannot be found in the card identifier
      */
     public static int getEra(CardId cardId) {
         String[] parts = cardId.name().split("_");
@@ -381,11 +397,11 @@ public enum CardId {
     }
 
     /**
-     * Extracts the food cost to build from a Building card ID.
+     * Extracts the food cost of a building card.
      *
-     * @param cardId the card ID to extract from
-     * @return the food cost required to build this building
-     * @throws IllegalArgumentException if the card is not a building or the cost is not defined
+     * @param cardId the building card identifier to inspect
+     * @return the food cost required to build the building
+     * @throws IllegalArgumentException if the card is not a building card or the cost is not defined
      */
     public static int getBuildingFoodCost(CardId cardId) {
         if (!isBuilding(cardId)) {
@@ -403,10 +419,10 @@ public enum CardId {
     }
 
     /**
-     * Extracts the prestige point bonus from a Building card ID.
+     * Extracts the prestige points encoded in a building card identifier.
      *
-     * @param id the card ID to extract from
-     * @return the prestige points granted at the end of game, or 0 if none
+     * @param id the building card identifier to inspect
+     * @return the prestige points granted by the building, or {@code 0} if none are encoded
      */
     public static Integer getBuildingPrestige(CardId id) {
         String[] parts = id.name().split("_");
@@ -431,9 +447,9 @@ public enum CardId {
     }
 
     /**
-     * Builds a localized description of an event card from its card ID.
+     * Builds a human-readable description of an event card.
      *
-     * @param id the event card ID
+     * @param id the event card identifier
      * @return a human-readable event description
      */
     public static String buildEventDescription(CardId id) {
@@ -460,10 +476,10 @@ public enum CardId {
     }
 
     /**
-     * Builds the description for a Hunting event.
+     * Builds the description for a hunting event card.
      *
-     * @param id the Hunting event card ID
-     * @return a formatted description of the hunting event
+     * @param id the hunting event card identifier
+     * @return the formatted hunting event description
      */
     private static String buildHuntingEvent(CardId id) {
         int food = extractValue(id, "FOOD");
@@ -473,10 +489,10 @@ public enum CardId {
     }
 
     /**
-     * Builds the description for a Shamanic Ritual event.
+     * Builds the description for a shamanic ritual event card.
      *
-     * @param id the Shamanic Ritual event card ID
-     * @return a formatted description of the shamanic ritual event
+     * @param id the shamanic ritual event card identifier
+     * @return the formatted shamanic ritual event description
      */
     private static String buildRitualEvent(CardId id) {
         int bonus = extractValue(id, "BONUS");
@@ -486,10 +502,10 @@ public enum CardId {
     }
 
     /**
-     * Builds the description for a Cave Painting event.
+     * Builds the description for a cave painting event card.
      *
-     * @param id the Cave Painting event card ID
-     * @return a formatted description of the cave painting event
+     * @param id the cave painting event card identifier
+     * @return the formatted cave painting event description
      */
     private static String buildPaintingEvent(CardId id) {
         int artist = extractValue(id, "ARTIST");
@@ -503,10 +519,10 @@ public enum CardId {
     }
 
     /**
-     * Builds the description for a Starvation event.
+     * Builds the description for a starvation event card.
      *
-     * @param id the Starvation event card ID
-     * @return a formatted description of the starvation event
+     * @param id the starvation event card identifier
+     * @return the formatted starvation event description
      */
     private static String buildStarvationEvent(CardId id) {
         int food = extractValue(id, "FOOD");
@@ -516,11 +532,11 @@ public enum CardId {
     }
 
     /**
-     * Extracts a numeric value from a card ID by key.
+     * Extracts a numeric value from a card identifier by searching for a key.
      *
-     * @param id the card ID to extract from
-     * @param key the key to search for (e.g., "FOOD", "BONUS", "MALUS")
-     * @return the value following the key, or 0 if not found
+     * @param id the card identifier to inspect
+     * @param key the key whose following value must be extracted
+     * @return the numeric value following the key, or {@code 0} if the key is not found
      */
     private static int extractValue(CardId id, String key) {
         String[] parts = id.name().split("_");
@@ -533,6 +549,16 @@ public enum CardId {
         return 0;
     }
 
+    /**
+     * Indicates whether this card identifier name contains the specified text.
+     *
+     * <p>The comparison is case-insensitive. If the provided text is {@code null}
+     * or blank, the method returns {@code false}.</p>
+     *
+     * @param starvation the text to search for in this card identifier name
+     * @return {@code true} if this card identifier name contains the specified text,
+     *         {@code false} otherwise
+     */
     public boolean contains(String starvation) {
         if (starvation == null || starvation.isBlank()) {
             return false;
@@ -540,6 +566,13 @@ public enum CardId {
         return this.name().toUpperCase().contains(starvation.toUpperCase());
     }
 
+    /**
+     * Indicates whether the specified card grants an extra-card effect.
+     *
+     * @param cardId the card identifier to inspect
+     * @return {@code true} if the card identifier contains the extra-card marker,
+     *         {@code false} otherwise
+     */
     public static boolean isExtraCard(CardId cardId) {
         return cardId != null && cardId.name().contains("EXTRA_CARD");
     }

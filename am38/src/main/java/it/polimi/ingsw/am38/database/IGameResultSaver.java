@@ -1,22 +1,23 @@
 package it.polimi.ingsw.am38.database;
 
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
-import it.polimi.ingsw.am38.model.observers.endgame.scoringresults.ScoringResults;
 
 import java.util.Map;
 
 /**
- * Defines a contract for saving the results of a game.
- * Implementations of this interface are responsible for
- * persisting the provided {@link ScoringResults} in a
- * specific storage system (e.g., database, file, etc.).
+ * Defines a contract for saving game results.
+ * <p>
+ * Implementations of this interface are responsible for persisting the provided
+ * map of players and scores in a specific storage system, such as a database
+ * or a file.
+ * </p>
  */
 public interface IGameResultSaver {
 
     /**
      * Saves the given scoring results.
      *
-     * @param scoringResults the scoring results to be saved
+     * @param scoringResults the map containing each player and their final score
      */
     void save(Map<Totem,Integer> scoringResults);
 }

@@ -42,6 +42,7 @@ module it.polimi.ingsw.am38 {
     exports it.polimi.ingsw.am38.client.view.gui.boardGame.testing;
     exports it.polimi.ingsw.am38.client.view.gui.observablemodel;
     exports it.polimi.ingsw.am38.client.view.gui.observableNotification;
+    exports it.polimi.ingsw.am38.client.view.cli.input;
 
     /*
      * =========================
@@ -60,6 +61,7 @@ module it.polimi.ingsw.am38 {
 
     exports it.polimi.ingsw.am38.client.network.api;
     exports it.polimi.ingsw.am38.client.network.virtualmodel;
+    exports it.polimi.ingsw.am38.client.network.connection;
 
     /*
      * =========================
@@ -84,6 +86,7 @@ module it.polimi.ingsw.am38 {
     exports it.polimi.ingsw.am38.model.observers.event;
     exports it.polimi.ingsw.am38.model.observers.playerturn;
     exports it.polimi.ingsw.am38.model.observers.endgame.scoringresults;
+    exports it.polimi.ingsw.am38.model.card.events;
 
     /*
      * =========================

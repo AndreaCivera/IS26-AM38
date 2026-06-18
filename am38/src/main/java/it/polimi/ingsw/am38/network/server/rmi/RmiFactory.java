@@ -9,11 +9,15 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * RMI factory responsible for creating one dedicated RmiClientHandler
- * for each client connection.
+ * Factory used to create dedicated RMI handlers for client connections.
  *
- * <p>The factory is exported once on a fixed server port, while each
- * created client handler is exported separately.</p>
+ * <p>This factory is exposed remotely and allows clients to obtain a dedicated
+ * {@link ClientToServer} remote stub. For each connection request, a new
+ * {@link RmiClientHandler} is created, exported as a remote object and returned
+ * to the client.</p>
+ *
+ * <p>The factory keeps references to the created handlers in order to prevent them
+ * from being garbage collected while they are still active.</p>
  */
 public class RmiFactory implements IRmiFactory {
 
@@ -21,19 +25,23 @@ public class RmiFactory implements IRmiFactory {
     private final Set<RmiClientHandler> activeHandlers = ConcurrentHashMap.newKeySet();
 
     /**
-     * Creates the factory.
+     * Creates a new RMI factory associated with the specified lobby game manager.
      *
-     * @param lobbyGameManager shared lobby manager
+     * @param lobbyGameManager the lobby manager shared by the created client handlers
      */
     public RmiFactory(LobbyGameManager lobbyGameManager) {
         this.lobbyGameManager = lobbyGameManager;
     }
 
     /**
-     * Creates, exports and returns a fresh dedicated remote handler for one client.
+     * Creates, exports and returns a dedicated remote handler for a client.
      *
-     * @return dedicated ClientToServer remote stub
-     * @throws RemoteException if export fails
+     * <p>The created {@link RmiClientHandler} is exported through
+     * {@link UnicastRemoteObject#exportObject(java.rmi.Remote, int)} using an anonymous
+     * port, then returned as a {@link ClientToServer} stub.</p>
+     *
+     * @return the remote stub used by the client to communicate with the server
+     * @throws RemoteException if the handler cannot be exported as a remote object
      */
     @Override
     public ClientToServer connect() throws RemoteException {

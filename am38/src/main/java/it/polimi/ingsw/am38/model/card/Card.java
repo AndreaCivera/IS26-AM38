@@ -4,25 +4,32 @@ import it.polimi.ingsw.am38.model.board.cardOnBoard.ICardVisitor;
 import java.util.Objects;
 
 /**
- * Rappresenta una carta del gioco.
- *
- * <p>Classe astratta che contiene gli attributi comuni a tutte le carte:
- * l'identificativo {@code cardId} e l'era ({@code era}). Fornisce l'uguaglianza
- * logica basata su {@code cardId} e un meccanismo di visita per il parsing delle carte.</p>
+ * Represents a game card.
+ * <p>
+ * This abstract class contains the attributes shared by all cards: the card
+ * identifier and the era. It provides logical equality based on the card
+ * identifier and a visitor mechanism for card parsing.
+ * </p>
  *
  * @see CardId
- * @see it.polimi.ingsw.am38.model.board.cardOnBoard.ICardVisitor
+ * @see ICardVisitor
  */
 public abstract class Card{
+    /**
+     * The unique identifier of this card.
+     */
     private final CardId cardId;
 
+    /**
+     * The era this card belongs to.
+     */
     private final int era;
 
     /**
-     * Costruisce una carta con l'era e l'identificatore specificati.
+     * Creates a card with the specified era and identifier.
      *
-     * @param era    l'era (periodo) a cui appartiene la carta
-     * @param cardId l'identificatore univoco della carta
+     * @param era the era this card belongs to
+     * @param cardId the unique identifier of the card
      */
     public Card(Integer era, CardId cardId) {
         this.era = era;
@@ -30,21 +37,24 @@ public abstract class Card{
     }
 
     /**
-     * Recupera l'identificatore della carta.
+     * Returns the identifier of this card.
      *
-     * @return il {@link CardId} associato a questa carta
+     * @return the {@link CardId} associated with this card
      */
     public CardId getCardId() {
         return cardId;
     }
 
     /**
-     * Definisce l'uguaglianza logica tra carte.
-     * <p>Due carte sono considerate uguali se sono istanze della stessa classe
-     * e possiedono lo stesso {@link CardId}.</p>
+     * Compares this card with another object for logical equality.
+     * <p>
+     * Two cards are considered equal if they are instances of the same class
+     * and have the same {@link CardId}.
+     * </p>
      *
-     * @param object l'oggetto da confrontare con questa carta
-     * @return {@code true} se l'oggetto è logicamente uguale a questa carta, {@code false} altrimenti
+     * @param object the object to compare with this card
+     * @return {@code true} if the object is logically equal to this card;
+     *         {@code false} otherwise
      */
     public final boolean equals(Object object) {
         if(this == object) return true;
@@ -54,9 +64,9 @@ public abstract class Card{
     }
 
     /**
-     * Restituisce un valore hash coerente con {@link #equals(Object)}.
+     * Returns a hash code consistent with {@link #equals(Object)}.
      *
-     * @return l'hash code basato sul tipo {@link CardId} e sul valore di {@code cardId}
+     * @return the hash code based on {@link CardId} and this card identifier
      */
     @Override
     public final int hashCode() {
@@ -64,19 +74,20 @@ public abstract class Card{
     }
 
     /**
-     * Accetta un visitor per eseguire operazioni di parsing/visita sulla carta.
+     * Accepts a visitor for parsing or visiting this card.
+     * <p>
+     * Concrete implementations must call the appropriate visitor method so the
+     * visitor can process the concrete card type.
+     * </p>
      *
-     * Implementazioni concrete devono invocare il metodo appropriato sul visitor
-     * per consentire al visitor di processare il tipo concreto di carta.
-     *
-     * @param visitor il visitor che visiterà questa carta
+     * @param visitor the visitor that will visit this card
      */
     public abstract void acceptCardParser(ICardVisitor visitor);
 
     /**
-     * Restituisce l'era (periodo) a cui appartiene la carta.
+     * Returns the era this card belongs to.
      *
-     * @return l'era della carta come valore intero
+     * @return the card era as an integer
      */
     public int getEra() {
         return era;

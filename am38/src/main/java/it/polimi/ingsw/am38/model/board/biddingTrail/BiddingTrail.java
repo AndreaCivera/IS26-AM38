@@ -81,31 +81,31 @@ public class BiddingTrail implements IBiddingTrail {
      * </p>
      */
     private void addBaseSet() {
-        addCardCell(1, 1, 0); // B
-        addCardCell(2, 0, 1); // C
-        addCardCell(4, 1, 1); // E
-        addCardCell(5, 0, 2); // F
+        addCardCell(1, 1, 0);
+        addCardCell(2, 0, 1);
+        addCardCell(4, 1, 1);
+        addCardCell(5, 0, 2);
     }
 
     /**
      * Adds the additional bidding cell used in games with at least three players.
      */
     private void addThreePlayerSet() {
-        addCardCell(3, 2, 0); // D
+        addCardCell(3, 2, 0);
     }
 
     /**
      * Adds the additional bidding cell used in games with at least four players.
      */
     private void addFourPlayerSet() {
-        addCardCell(6, 1, 2); // G
+        addCardCell(6, 1, 2);
     }
 
     /**
      * Adds the additional bidding cell used only in games with five players.
      */
     private void addFivePlayerSet() {
-        addFoodCell(0, 3); // A
+        addFoodCell(0, 3);
     }
 
     /**
@@ -118,13 +118,13 @@ public class BiddingTrail implements IBiddingTrail {
      *
      * <p>
      * The initialized cells are:
+     * </p>
      * <ul>
      *     <li>Base cells: always present;</li>
      *     <li>Three-player cell: added if the game has at least 3 players;</li>
      *     <li>Four-player cell: added if the game has at least 4 players;</li>
      *     <li>Five-player cell: added only if the game has exactly 5 players.</li>
      * </ul>
-     * </p>
      *
      * @param gameConfiguration the configuration containing the number of players
      */

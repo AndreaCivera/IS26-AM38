@@ -11,7 +11,9 @@ import it.polimi.ingsw.am38.model.card.CardId;
  * Abstract base class for buildings that trigger effects during events.
  * <p>
  * Event buildings are registered as event listeners and apply their effects
- * when specific game events (hunting, shamanic ritual, cave painting, starvation) occur.
+ * when specific game events, such as hunting, shamanic ritual, cave painting,
+ * or starvation, occur.
+ * </p>
  */
 public abstract class BuildingOnEventEffect extends Building {
     /**

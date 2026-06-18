@@ -18,8 +18,19 @@ import it.polimi.ingsw.am38.model.card.characters.Invention;
 import java.util.EnumMap;
 import java.util.Map;
 
+/**
+ * Catalog containing all card instances available in the game.
+ * <p>
+ * Cards are stored in a static map and indexed by their {@link CardId}.
+ * This class provides centralized access to predefined character, event,
+ * and building cards.
+ * </p>
+ */
 public final class CardCatalog {
 
+    /**
+     * Map containing all cards indexed by their unique card identifier.
+     */
     private static final Map<CardId, Card> CARDS = new EnumMap<>(CardId.class);
 
     static {
@@ -510,8 +521,18 @@ public final class CardCatalog {
                         CardId.BUILDING_E3_EXTRA_CARD_ONDRAW_COST_9_PRESTIGE_3));
     }
 
+
+    /**
+     * Prevents instantiation of this utility class.
+     */
     private CardCatalog() {}
 
+    /**
+     * Returns the card associated with the specified identifier.
+     *
+     * @param id the identifier of the card to retrieve
+     * @return the card associated with the given identifier, or {@code null} if no card is registered
+     */
     public static Card get(CardId id) {
         return CARDS.get(id);
     }

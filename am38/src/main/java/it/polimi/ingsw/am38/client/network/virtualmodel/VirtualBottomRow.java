@@ -7,9 +7,9 @@ import java.util.List;
 
 /**
  * Represents the virtual bottom row of cards on the board.
- * <p>
- * The row stores cards grouped by type: buildings, events and characters.
- * It also provides methods to access, update and remove cards from these groups.
+ *
+ * <p>The row stores cards grouped by type: buildings, events and characters.
+ * It also provides methods to access, replace and remove cards from these groups.</p>
  */
 public class VirtualBottomRow {
 
@@ -30,8 +30,9 @@ public class VirtualBottomRow {
 
     /**
      * Creates a new virtual bottom row.
-     * <p>
-     * The provided lists are copied into new {@link ArrayList} instances.
+     *
+     * <p>The provided lists are copied into new {@link ArrayList} instances, so later
+     * changes to the original lists do not affect this row.</p>
      *
      * @param buildings the building cards in the bottom row
      * @param events the event cards in the bottom row
@@ -72,9 +73,10 @@ public class VirtualBottomRow {
         return characters;
     }
 
-    // Setter
     /**
-     * Sets the building cards in the bottom row.
+     * Replaces the building cards in the bottom row.
+     *
+     * <p>The provided list is assigned directly and is not copied.</p>
      *
      * @param buildings the new list of building cards
      */
@@ -83,7 +85,9 @@ public class VirtualBottomRow {
     }
 
     /**
-     * Sets the event cards in the bottom row.
+     * Replaces the event cards in the bottom row.
+     *
+     * <p>The provided list is assigned directly and is not copied.</p>
      *
      * @param events the new list of event cards
      */
@@ -92,7 +96,9 @@ public class VirtualBottomRow {
     }
 
     /**
-     * Sets the character cards in the bottom row.
+     * Replaces the character cards in the bottom row.
+     *
+     * <p>The provided list is assigned directly and is not copied.</p>
      *
      * @param characters the new list of character cards
      */
@@ -101,10 +107,11 @@ public class VirtualBottomRow {
     }
 
     /**
-     * Removes the given card from the bottom row.
-     * <p>
-     * The method searches the card first among buildings, then among events,
-     * and finally among characters.
+     * Removes the specified card from the bottom row.
+     *
+     * <p>The method searches for the card first among buildings, then among events
+     * and finally among characters. If {@code cardId} is {@code null}, no card is
+     * removed.</p>
      *
      * @param cardId the card identifier to remove
      * @return {@code true} if the card was found and removed, {@code false} otherwise

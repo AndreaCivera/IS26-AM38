@@ -14,6 +14,7 @@ import java.util.List;
  * Implementations of this interface receive notifications about turn-machine
  * events, such as game start, position selection, card selection, event
  * application, round ending, game ending, disconnections and reconnections.
+ * </p>
  */
 public interface ITurnMachineToGameState {
     /**
@@ -29,7 +30,7 @@ public interface ITurnMachineToGameState {
      * @param totem the totem of the player choosing the position
      * @param position the selected position
      */
-    void notifySetPosition(Totem totem, Integer position); // throws NoCurrentPlayerActionException, NoValidPositionException
+    void notifySetPosition(Totem totem, Integer position);
 
     /**
      * Checks whether there are still active players remaining.
@@ -46,7 +47,7 @@ public interface ITurnMachineToGameState {
      * @param selectedBuildings the selected building cards
      * @param totem the totem of the player choosing the cards
      */
-    void notifyChooseCard(List<Characters> selectedCharacters, List<Building> selectedBuildings, Totem totem); // throws NoValidDrawnCardException, NoCurrentPlayerActionException;
+    void notifyChooseCard(List<Characters> selectedCharacters, List<Building> selectedBuildings, Totem totem);
 
     /**
      * Notifies the game state that event effects must be applied.
@@ -85,5 +86,8 @@ public interface ITurnMachineToGameState {
      */
     void notifyReconnection(Totem totem);
 
+    /**
+     * Notifies the game state that a new player order must be generated.
+     */
     void notifyNewOrder();
 }

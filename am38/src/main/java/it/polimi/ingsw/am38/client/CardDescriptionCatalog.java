@@ -7,40 +7,33 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Utility class that provides human-readable descriptions for {@link CardId} objects.
- * <p>
- * Descriptions are generated on demand and cached for future retrieval to improve performance.
- * This class supports all card types, including characters, buildings, and events,
- * and formats their attributes into a concise textual representation.
- * </p>
+ * Provides human-readable descriptions for {@link CardId} values.
  *
- * <p>
- * The descriptions include icons, type names, era, and specific attributes depending on the card type.
- * Building cards also include predefined effects.
- * </p>
+ * <p>Descriptions are generated on demand and cached for future retrieval. The
+ * generated text includes icons, card type names, era information and card-specific
+ * attributes such as food costs, prestige points, bonuses or event effects.</p>
  *
- * <p>
- * This class cannot be instantiated.
- * </p>
+ * <p>This utility class supports character cards, building cards and event cards.
+ * It cannot be instantiated.</p>
  */
 public final class CardDescriptionCatalog {
 
     /**
-     * Cache of already generated card descriptions.
+     * Cache containing already generated card descriptions.
      */
     private static final Map<CardId, String> DESCRIPTIONS = new EnumMap<>(CardId.class);
 
     /**
-     * Private constructor to prevent instantiation.
+     * Prevents instantiation of this utility class.
      */
-    private CardDescriptionCatalog() {}
+    private CardDescriptionCatalog() {
+    }
 
     /**
-     * Returns the textual description of the given card.
-     * <p>
-     * If the description has already been generated, it is returned from cache;
-     * otherwise, it is computed and stored.
-     * </p>
+     * Returns the textual description of the specified card.
+     *
+     * <p>If the description has already been generated, it is returned from the
+     * internal cache. Otherwise, it is computed, cached and then returned.</p>
      *
      * @param id the card identifier
      * @return a human-readable description of the card
@@ -50,7 +43,11 @@ public final class CardDescriptionCatalog {
     }
 
     /**
-     * Builds a description for the given card.
+     * Builds the description for the specified card.
+     *
+     * <p>Building cards are delegated to {@link #buildBuilding(CardId, String)}.
+     * Character and event cards are described by combining their icon, type, era
+     * and type-specific attributes.</p>
      *
      * @param id the card identifier
      * @return the generated description string
@@ -96,7 +93,7 @@ public final class CardDescriptionCatalog {
     }
 
     /**
-     * Map containing predefined effects for building cards.
+     * Predefined textual effects associated with building cards.
      */
     private static final Map<CardId, String> BUILDING_EFFECTS = Map.ofEntries(
             Map.entry(CardId.BUILDING_E1_IMMUNITY_SHAMANIC_ONDRAW_COST_5_PRESTIGE_2, "ritual ⚡ → immune"),
@@ -127,8 +124,11 @@ public final class CardDescriptionCatalog {
     /**
      * Builds the description for a building card.
      *
-     * @param id  the building card identifier
-     * @param era the era string
+     * <p>The generated description includes the building icon, era, food cost,
+     * prestige value and predefined effect text.</p>
+     *
+     * @param id the building card identifier
+     * @param era the era string to include in the description
      * @return the formatted building description
      */
     private static String buildBuilding(CardId id, String era) {
@@ -143,10 +143,10 @@ public final class CardDescriptionCatalog {
     }
 
     /**
-     * Returns the human-readable type name of the card.
+     * Returns the human-readable type name of the specified card.
      *
      * @param id the card identifier
-     * @return the type name
+     * @return the type name of the card, or an empty string if no known type is found
      */
     private static String getTypeName(CardId id) {
         String name = id.name();
@@ -163,10 +163,10 @@ public final class CardDescriptionCatalog {
     }
 
     /**
-     * Returns the icon associated with the card type.
+     * Returns the icon associated with the specified card type.
      *
      * @param id the card identifier
-     * @return a string containing the icon
+     * @return the icon associated with the card type, or an empty string if no known type is found
      */
     private static String getIcon(CardId id) {
         String name = id.name();

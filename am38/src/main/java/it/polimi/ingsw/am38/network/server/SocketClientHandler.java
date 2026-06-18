@@ -23,16 +23,16 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Handles a single socket-connected client for the server.
+ * Handles the TCP socket communication for a single connected client.
  *
- * <p>This runnable reads JSON-serialized {@link ClientMessage} objects from the connected
- * socket, dispatches them to appropriate handlers, and converts server updates back to
- * the client using {@link ServerUpdateMapper}. It adapts socket-level requests into
- * {@link LobbyGame} events and maintains the assigned {@link Totem} and {@link LobbyGame}
- * references for the connected player.</p>
+ * <p>This class reads JSON-serialized {@link ClientMessage} instances from the client
+ * socket, deserializes them with Jackson and dispatches them to the appropriate
+ * handler methods. Client requests are translated into lobby or game events and
+ * forwarded to the associated {@link LobbyGame}.</p>
  *
- * <p>The handler also supports reconnection flows by creating a new {@link TCPConnection}
- * and notifying the lobby via {@link LobbyGame#onPlayerReconnected}.</p>
+ * <p>The handler keeps track of the selected lobby and of the {@link Totem} assigned
+ * to the connected player. It also supports reconnection by creating a new
+ * {@link TCPConnection} and passing it to the lobby reconnection flow.</p>
  */
 public class SocketClientHandler implements Runnable {
 
@@ -48,11 +48,14 @@ public class SocketClientHandler implements Runnable {
     private Totem totem;
 
     /**
-     * Creates a new handler for the given client socket and lobby manager.
+     * Creates a new client handler for the specified socket.
      *
-     * @param socket the client socket
-     * @param lobbyGameManager the manager used to lookup and manage lobby games
-     * @throws Exception if initialization of IO streams fails
+     * <p>The input and output streams are initialized from the socket, and the map of
+     * supported client message handlers is populated.</p>
+     *
+     * @param socket the socket connected to the client
+     * @param lobbyGameManager the manager used to retrieve and manage lobby games
+     * @throws Exception if the socket streams cannot be initialized
      */
     public SocketClientHandler(Socket socket, LobbyGameManager lobbyGameManager) throws Exception {
         this.socket = socket;
@@ -69,8 +72,12 @@ public class SocketClientHandler implements Runnable {
     }
 
     /**
-     * Main loop: reads lines from the socket, deserializes them to {@link ClientMessage},
-     * dispatches to handlers and performs cleanup on socket close or error.
+     * Runs the client-handling loop.
+     *
+     * <p>The method reads one line at a time from the socket, deserializes each line
+     * into a {@link ClientMessage} and dispatches it to the registered handler. If the
+     * socket is closed or an error occurs, the player is disconnected from the lobby
+     * when applicable and the socket resources are cleaned up.</p>
      */
     @Override
     public void run() {
@@ -85,14 +92,11 @@ public class SocketClientHandler implements Runnable {
                     handleConnectionError(e);
                 }
             }
-        }
-        catch (SocketException e) {
+        } catch (SocketException e) {
             System.out.println("Connessione chiusa dal client: " + socket);
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             e.printStackTrace();
-        }
-        finally {
+        } finally {
             System.out.println("CLEANUP CALLED");
             if (lobbyGame != null && totem != null) {
                 lobbyGame.onPlayerDisconnected(totem);
@@ -102,7 +106,7 @@ public class SocketClientHandler implements Runnable {
     }
 
     /**
-     * Registers handlers for each supported {@link ClientMessage} subtype.
+     * Registers the handler methods for all supported client message types.
      */
     private void initHandlers() {
         handleMap.put(AddPlayerMessage.class, (HandleClientTCPMessageMethod<AddPlayerMessage>) this::handleAddPlayer);
@@ -116,11 +120,15 @@ public class SocketClientHandler implements Runnable {
         handleMap.put(ShowPlayerInLobbyMessage.class, (HandleClientTCPMessageMethod<ShowPlayerInLobbyMessage>) this::handleShowPlayerInLobby);
         handleMap.put(ReconnectMessage.class, (HandleClientTCPMessageMethod<ReconnectMessage>) this::handleReconnection);
         handleMap.put(QuitFromGameMessage.class, (HandleClientTCPMessageMethod<QuitFromGameMessage>) this::handleQuit);
-        handleMap.put(DBScoringMessage.class, (HandleClientTCPMessageMethod<DBScoringMessage>) this::handleDBScoring );
+        handleMap.put(DBScoringMessage.class, (HandleClientTCPMessageMethod<DBScoringMessage>) this::handleDBScoring);
     }
 
     /**
-     * Handles an AddPlayer request by creating and enqueuing an {@link AddSocketPlayer} event.
+     * Handles a request to add a player to the selected lobby.
+     *
+     * <p>The handler must already be associated with a lobby and must not already
+     * have an assigned player totem. If the request is valid, an {@link AddSocketPlayer}
+     * event is added to the lobby.</p>
      *
      * @param msg the add-player message received from the client
      */
@@ -137,7 +145,10 @@ public class SocketClientHandler implements Runnable {
     }
 
     /**
-     * Handles a ReadyToPlay request by enqueuing a {@link ReadyToPlay} event for this player.
+     * Handles a ready-to-play message from the client.
+     *
+     * <p>If the handler is associated with both a lobby and a player, a
+     * {@link ReadyToPlay} event is added to the lobby.</p>
      *
      * @param msg the ready-to-play message
      */
@@ -150,9 +161,12 @@ public class SocketClientHandler implements Runnable {
     }
 
     /**
-     * Handles an incoming ping from the client by enqueuing a {@link PingEvent}.
+     * Handles a ping message received from the client.
      *
-     * @param ping the ping message
+     * <p>If the handler is associated with both a lobby and a player, a
+     * {@link PingEvent} is added to the lobby.</p>
+     *
+     * @param ping the ping message received from the client
      */
     private void handlePing(Ping ping) {
         if (totem != null && lobbyGame != null) {
@@ -161,9 +175,12 @@ public class SocketClientHandler implements Runnable {
     }
 
     /**
-     * Handles a SetPosition request by enqueuing a {@link SetPosition} event.
+     * Handles a request to set the player's position.
      *
-     * @param msg the set-position message containing the desired index
+     * <p>If the player and lobby are available, a {@link SetPosition} event is added
+     * to the lobby with the requested position.</p>
+     *
+     * @param msg the message containing the requested position
      */
     private void handleSetPosition(SetPositionMessage msg) {
         checkPlayer();
@@ -174,9 +191,12 @@ public class SocketClientHandler implements Runnable {
     }
 
     /**
-     * Handles a ChooseCard request by enqueuing a {@link ChooseCard} event.
+     * Handles a choose-card request from the client.
      *
-     * @param msg the choose-card message with selected cards
+     * <p>If the player and lobby are available, a {@link ChooseCard} event containing
+     * the selected character and building cards is added to the lobby.</p>
+     *
+     * @param msg the message containing the selected cards
      */
     private void handleChooseCard(ChooseCardMessage msg) {
         checkPlayer();
@@ -191,9 +211,14 @@ public class SocketClientHandler implements Runnable {
     }
 
     /**
-     * Handles a SelectLobby request: verifies not already connected and requests the lobby.
+     * Handles a request to select a lobby game.
      *
-     * @param msg the select-lobby message containing the lobby id
+     * <p>If this handler is not already associated with a player, the requested lobby
+     * is retrieved from the {@link LobbyGameManager} and a {@link ConnectSocketPlayer}
+     * event is added to it. The lobby association is completed later through
+     * {@link #acceptLobby(LobbyGame)}.</p>
+     *
+     * @param msg the message containing the lobby identifier
      */
     private void handleSelectLobby(SelectLobbyGameMessage msg) {
         if (totem != null) {
@@ -216,9 +241,14 @@ public class SocketClientHandler implements Runnable {
     }
 
     /**
-     * Handles a reconnection request by creating a new {@link TCPConnection} and notifying the lobby.
+     * Handles a player reconnection request.
      *
-     * @param message the reconnection message containing totem and game id
+     * <p>The target lobby is retrieved, a new {@link TCPConnection} is created using
+     * the current socket and output writer, and the lobby is notified through its
+     * reconnection flow. The handler state is then updated with the reconnecting
+     * player and lobby.</p>
+     *
+     * @param message the reconnection message containing the player totem and game id
      */
     private void handleReconnection(ReconnectMessage message) {
         try {
@@ -242,9 +272,9 @@ public class SocketClientHandler implements Runnable {
     }
 
     /**
-     * Sends the list of configured games to the client as a {@link GameLobbyListUpdate}.
+     * Sends the list of available lobby games to the client.
      *
-     * @param msg the request message (not used)
+     * @param msg the request message
      */
     private void handleShowGameMessage(ShowGameLobbyMessage msg) {
         ServerMessage response = new GameLobbyListUpdate(
@@ -254,18 +284,18 @@ public class SocketClientHandler implements Runnable {
     }
 
     /**
-     * Adds a new game lobby via the {@link LobbyGameManager}.
+     * Adds a new lobby game using the parameters provided by the client.
      *
-     * @param message the add-new-game message containing parameters
+     * @param message the message containing the new lobby parameters
      */
     private void handleAddNewGame(AddNewGameLobbyMessage message) {
         lobbyGameManager.addNewGameLobby(message.getGameParameters());
     }
 
     /**
-     * Sends the list of players currently in the lobby to the client.
+     * Sends the list of players in the currently selected lobby to the client.
      *
-     * @param message the request message (not used)
+     * @param message the request message
      */
     private void handleShowPlayerInLobby(ShowPlayerInLobbyMessage message) {
         List<PlayerInLobbyDTO> players = lobbyGame.getPlayers();
@@ -279,11 +309,14 @@ public class SocketClientHandler implements Runnable {
     }
 
     /**
-     * Dispatches a deserialized {@link ClientMessage} to the matching handler method.
+     * Dispatches a client message to the corresponding registered handler.
      *
-     * @param message the received client message
-     * @param <T> message subtype
-     * @throws Exception if a handler throws an exception (propagated to caller)
+     * <p>If no handler is registered for the message class, a warning is printed and
+     * no further action is performed.</p>
+     *
+     * @param message the client message to dispatch
+     * @param <T> the concrete type of the client message
+     * @throws Exception if the selected handler throws an exception
      */
     @SuppressWarnings("unchecked")
     private <T extends ClientMessage> void dispatch(T message) throws Exception {
@@ -298,9 +331,10 @@ public class SocketClientHandler implements Runnable {
     }
 
     /**
-     * Validates that a lobby has been selected for this connection.
+     * Verifies that this handler is associated with a lobby but not yet with a player.
      *
-     * @throws ConnectionException if no lobby is associated with this handler
+     * @throws ConnectionException if no lobby is associated with this handler or if a
+     *                             player is already assigned
      */
     private void checkLobby() {
         if (lobbyGame == null) {
@@ -309,15 +343,18 @@ public class SocketClientHandler implements Runnable {
                     ConnectionErrorType.PLAYER_NOT_IN_GAME
             );
         }
-        if(totem != null){
-            throw new ConnectionException("Player already in lobby", ConnectionErrorType.PLAYER_ALREADY_CONNECTED);
+        if (totem != null) {
+            throw new ConnectionException(
+                    "Player already in lobby",
+                    ConnectionErrorType.PLAYER_ALREADY_CONNECTED
+            );
         }
     }
 
     /**
-     * Validates that this handler currently represents a ready player with an assigned totem and lobby.
+     * Verifies that this handler is associated with both a player and a lobby.
      *
-     * @throws ConnectionException if player is not ready
+     * @throws ConnectionException if the player or lobby association is missing
      */
     private void checkPlayer() {
         if (totem == null || lobbyGame == null) {
@@ -329,7 +366,7 @@ public class SocketClientHandler implements Runnable {
     }
 
     /**
-     * Cleans up resources associated with this client: closes the socket and logs the shutdown.
+     * Closes the client socket if it is still open.
      */
     private void cleanup() {
         try {
@@ -343,18 +380,18 @@ public class SocketClientHandler implements Runnable {
     }
 
     /**
-     * Accepts a successful connection and associates a {@link Totem} with this handler.
+     * Stores the totem assigned to the connected player.
      *
-     * @param totem the assigned totem for the connected player
+     * @param totem the totem assigned to the player
      */
     public synchronized void acceptConnection(Totem totem) {
         this.totem = totem;
     }
 
     /**
-     * Accepts the lobby selection and sends the current player list back to the client.
+     * Stores the selected lobby and sends the current lobby player list to the client.
      *
-     * @param lobbyGame the selected lobby
+     * @param lobbyGame the selected lobby game
      */
     public synchronized void acceptLobby(LobbyGame lobbyGame) {
         this.lobbyGame = lobbyGame;
@@ -366,7 +403,7 @@ public class SocketClientHandler implements Runnable {
     }
 
     /**
-     * Sends an error response to the client describing the provided {@link ConnectionException}.
+     * Sends a connection error message to the client.
      *
      * @param e the connection exception to report
      */
@@ -376,13 +413,23 @@ public class SocketClientHandler implements Runnable {
     }
 
     /**
-     * Handles a quit request by scheduling a {@link PlayerDisconnected} event and notifying the client.
+     * Handles a request to quit from the current game.
      *
-     * @param message the quit message
+     * <p>If no lobby is associated with this handler, an error response is sent to the
+     * client. Otherwise, the current player is disconnected from the lobby when present,
+     * the local lobby and player references are cleared, and a quit confirmation update
+     * is sent to the client.</p>
+     *
+     * @param message the quit request message
      */
     private void handleQuit(QuitFromGameMessage message) {
-        if(lobbyGame == null){
-            ServerMessage serverMessage = new ErrorConnectionMessage(new ConnectionException("Quit invalid command", ConnectionErrorType.QUIT_INVALID));
+        if (lobbyGame == null) {
+            ServerMessage serverMessage = new ErrorConnectionMessage(
+                    new ConnectionException(
+                            "Quit invalid command",
+                            ConnectionErrorType.QUIT_INVALID
+                    )
+            );
             out.println(ServerUpdateMapper.convertServerMessage(serverMessage));
             return;
         }
@@ -398,37 +445,46 @@ public class SocketClientHandler implements Runnable {
     }
 
     /**
-     * Retrieves leaderboard scoring from the database and sends it to the client.
+     * Retrieves leaderboard results from the database and sends them to the client.
      *
-     * @param message the DB scoring request containing the number of top players to fetch
+     * <p>The method obtains a database connection, queries the leaderboard through
+     * {@link GameResultDAO} and sends the result as a {@link DatabaseScoringUpdate}.
+     * If an error occurs, a database connection failure is sent to the client.</p>
+     *
+     * @param message the database scoring request containing the number of entries to retrieve
      */
     private void handleDBScoring(DBScoringMessage message) {
         GameResultDAO gameResultDAO;
 
-        try{
+        try {
             Connection connection = DBManager.getInstance().getConnection();
             gameResultDAO = new GameResultDAO(connection);
-            ServerMessage serverMessage = new DatabaseScoringUpdate(gameResultDAO.getLeaderboard(message.getNumOfPlayer()));
+            ServerMessage serverMessage = new DatabaseScoringUpdate(
+                    gameResultDAO.getLeaderboard(message.getNumOfPlayer())
+            );
             out.println(ServerUpdateMapper.convertServerMessage(serverMessage));
 
         } catch (Exception e) {
-            handleConnectionError(new ConnectionException("DB connection failed", ConnectionErrorType.DB_CONNECTION_FAILURE));
+            handleConnectionError(new ConnectionException(
+                    "DB connection failed",
+                    ConnectionErrorType.DB_CONNECTION_FAILURE
+            ));
         }
     }
 
     /**
-     * Returns the raw socket associated with this handler.
+     * Returns the socket associated with this client handler.
      *
-     * @return the client {@link Socket}
+     * @return the client socket
      */
     public Socket getSocket() {
         return socket;
     }
 
     /**
-     * Returns the print writer used to send messages to the client.
+     * Returns the writer used to send messages to the client.
      *
-     * @return the {@link PrintWriter} for outgoing messages
+     * @return the output writer associated with the client socket
      */
     public PrintWriter getOut() {
         return out;

@@ -1,37 +1,38 @@
 package it.polimi.ingsw.am38.client.network.virtualmodel;
 
-
-import it.polimi.ingsw.am38.model.board.playerHand.ModifierKey;
 import it.polimi.ingsw.am38.model.card.characters.CharacterType;
 import it.polimi.ingsw.am38.model.board.playerHand.FoodPoint;
 import it.polimi.ingsw.am38.model.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.model.card.characters.Invention;
+
 import java.util.Map;
 
 /**
  * Represents the virtual scoring table of a player on the client side.
- * <p>
- * This class stores the player's food points, prestige points, number of
- * characters by type and number of inventions by type.
+ *
+ * <p>This class stores the player's food points, prestige points, the number of
+ * owned characters grouped by character type and the number of owned inventions
+ * grouped by invention type.</p>
  */
-public class VirtualScoringTable  {
+public class VirtualScoringTable {
+
     /**
-     * Current food points of the player.
+     * The current food points of the player.
      */
     private FoodPoint foodPoints;
 
     /**
-     * Current prestige points of the player.
+     * The current prestige points of the player.
      */
     private PrestigePoint prestigePoints;
 
     /**
-     * Map containing the number of characters owned for each character type.
+     * The number of characters owned for each character type.
      */
     private final Map<CharacterType, Integer> numOfCharacters;
 
     /**
-     * Map containing the number of inventions owned for each invention type.
+     * The number of inventions owned for each invention type.
      */
     private final Map<Invention, Integer> numOfInventions;
 
@@ -43,8 +44,10 @@ public class VirtualScoringTable  {
      * @param numOfCharacters the number of characters owned for each character type
      * @param numOfInventions the number of inventions owned for each invention type
      */
-    public VirtualScoringTable(FoodPoint foodPoints, PrestigePoint prestigePoints,
-                               Map<CharacterType, Integer> numOfCharacters, Map<Invention, Integer> numOfInventions ) {
+    public VirtualScoringTable(FoodPoint foodPoints,
+                               PrestigePoint prestigePoints,
+                               Map<CharacterType, Integer> numOfCharacters,
+                               Map<Invention, Integer> numOfInventions) {
         this.foodPoints = foodPoints;
         this.prestigePoints = prestigePoints;
         this.numOfCharacters = numOfCharacters;
@@ -70,9 +73,9 @@ public class VirtualScoringTable  {
     }
 
     /**
-     * Computes the total number of character cards owned by the player.
+     * Returns the total number of character cards owned by the player.
      *
-     * @return the total number of characters
+     * @return the total number of owned characters
      */
     public int getTotalCharacters() {
         int total = 0;
@@ -83,12 +86,12 @@ public class VirtualScoringTable  {
     }
 
     /**
-     * Returns the number of characters owned for the given character type.
+     * Returns the number of characters owned for the specified character type.
      *
      * @param type the character type to check
-     * @return the number of characters of the given type
+     * @return the number of owned characters of the specified type
      */
-    public Integer getNumOfCharacters(CharacterType type){
+    public Integer getNumOfCharacters(CharacterType type) {
         return numOfCharacters.get(type);
     }
 
@@ -129,7 +132,7 @@ public class VirtualScoringTable  {
     }
 
     /**
-     * Adds one invention of the given type.
+     * Increases by one the number of owned inventions for the specified invention type.
      *
      * @param invention the invention type to add
      */
@@ -141,12 +144,11 @@ public class VirtualScoringTable  {
     }
 
     /**
-     * Adds one character of the given type.
+     * Increases by one the number of owned characters for the specified character type.
      *
      * @param type the character type to add
      */
     public void addCharacter(CharacterType type) {
         numOfCharacters.put(type, numOfCharacters.getOrDefault(type, 0) + 1);
     }
-
 }

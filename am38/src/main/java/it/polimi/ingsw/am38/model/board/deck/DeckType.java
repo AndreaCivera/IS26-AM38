@@ -7,14 +7,6 @@ package it.polimi.ingsw.am38.model.board.deck;
  * </p>
  */
 public enum DeckType {
-
-    /**
-     * Standard deck used during normal gameplay.
-     */
     PLAYDECK,
-
-    /**
-     * Deck containing building-related cards.
-     */
     BUILDINGDECK
 }

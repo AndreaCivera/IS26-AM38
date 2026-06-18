@@ -11,6 +11,7 @@ import java.util.List;
  * <p>
  * This class converts the virtual bidding trail into a list of printable box
  * contents and delegates the actual box rendering to {@link BoxUtils}.
+ * </p>
  */
 public class BiddingTrailView {
 
@@ -20,6 +21,7 @@ public class BiddingTrailView {
      * Each bidding cell shows the player totem, if present, the number of cards
      * taken from the upper row, the number of cards taken from the bottom row,
      * and the cell letter.
+     * </p>
      *
      * @param virtualBiddingTrail the virtual bidding trail to print
      */

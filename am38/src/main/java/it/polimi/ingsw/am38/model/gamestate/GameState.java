@@ -38,26 +38,68 @@ import java.util.stream.Collectors;
  * Maintains the complete game state including players, cards on board, bidding trail,
  * and coordinates all game phases from initialization through end-game scoring.
  * Implements the visitor pattern for building effects and integrates all observers.
+ * </p>
  */
 public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisitor, ExtraPlayerTurnManager {
 
+    /**
+     * The list of player hands currently participating in the game.
+     */
     private final List<PlayerHand> players;
+
+    /**
+     * The bidding trail used during the positioning phase.
+     */
     private final BiddingTrail biddingTrail;
+
+    /**
+     * The cards currently available on the board.
+     */
     private CardOnBoard cardOnBoard;
+
+    /**
+     * The name of the game.
+     */
     private String gameName;
 
-
+    /**
+     * Observer responsible for applying event effects.
+     */
     private final EventObserver eventEnabler;
+
+    /**
+     * Observer responsible for applying end-game scoring.
+     */
     private final EndGameObserver endGameEnabler;
+
+    /**
+     * Observer responsible for handling player turns.
+     */
     private final PlayerTurnObserver playerTurnEnabler;
+
+    /**
+     * Observer responsible for preparing the next round.
+     */
     private final NextRoundObserver nextRoundEnabler;
 
+    /**
+     * The current order of player turns.
+     */
     private List<PlayerTurn> playerOrder;
 
+    /**
+     * The totems of players who reconnected and must be reinserted into the turn order.
+     */
     private final List<Totem> playerReconnected;
 
+    /**
+     * The player who is entitled to an extra card turn, if any.
+     */
     private Totem extraCardPlayer;
 
+    /**
+     * The virtual view used to send game updates to clients.
+     */
     private final IVirtualView view;
 
     /**
@@ -85,6 +127,9 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         connectObservers();
     }
 
+    /**
+     * Connects game state components to the observers that need to listen to them.
+     */
     private void connectObservers() {
         eventEnabler.addCardOnBoardAsListener(cardOnBoard);
 
@@ -96,14 +141,11 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         playerTurnEnabler.setExtraPlayerTurnManager(this);
     }
 
-    // =========================
-    // START GAME
-    // =========================
-
     /**
      * Initializes the game with the given configuration.
      * <p>
      * Creates players, assigns initial food, and registers all observers.
+     * </p>
      *
      * @param config the game configuration containing players and game settings
      */
@@ -128,6 +170,9 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         view.updateStartGame(DTOMapper.getDTO(this));
     }
 
+    /**
+     * Assigns the initial amount of food points to each player according to turn order.
+     */
     private void assignInitialFood() {
         for (int i = 0; i < players.size(); i++) {
             PlayerHand player = players.get(i);
@@ -145,15 +190,17 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
             player.getScoringTable().addFoodPoints(new FoodPoint(foodToGive));
         }
     }
+
+    /**
+     * Registers a player hand as listener for event, end-game, and player-turn observers.
+     *
+     * @param p the player hand to register
+     */
     private void registerPlayer(PlayerHand p) {
         eventEnabler.addPlayerAsListener(p);
         endGameEnabler.addPlayerListener(p);
         playerTurnEnabler.addPlayerAsListener(p);
     }
-
-    // =========================
-    // POSITION PHASE
-    // =========================
 
     /**
      * Handles a player placing their totem on the bidding trail.
@@ -187,20 +234,22 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         view.updateSetPosition(new TotemDTO(totem), position);
     }
 
+    /**
+     * Checks whether there are still players waiting to act in the current order.
+     *
+     * @return {@code true} if at least one player still has to act; {@code false} otherwise
+     */
     @Override
     public Boolean validRemainingPlayer() {
         return !playerOrder.isEmpty();
     }
-
-    // =========================
-    // CHOOSE CARD
-    // =========================
 
     /**
      * Handles a player drawing cards from the board.
      * <p>
      * Processes the selection of characters and buildings, applies effects,
      * and returns extra card turn if applicable.
+     * </p>
      *
      * @param characters the selected character cards, or {@code null}
      * @param buildings the selected building cards, or {@code null}
@@ -225,6 +274,12 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         playerOrder.remove(0);
     }
 
+    /**
+     * Validates that the given totem belongs to the current player.
+     *
+     * @param totem the totem to validate
+     * @throws GameException if there are no players available or if it is not the given totem's turn
+     */
     private void validateTurn(Totem totem) {
 
         if (playerOrder.isEmpty()) {
@@ -244,10 +299,24 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         }
     }
 
+    /**
+     * Checks whether the current turn is an extra turn for the given player.
+     *
+     * @param totem the player's totem
+     * @return {@code true} if the current turn is an extra turn for the given totem;
+     *         {@code false} otherwise
+     */
     private boolean isExtraTurn(Totem totem) {
         return playerOrder.getFirst().getTurnType() == TurnType.EXTRA && totem.equals(playerOrder.getFirst().getTotem());
     }
 
+    /**
+     * Sends the card selection update to the virtual view.
+     *
+     * @param t the totem of the player who selected the cards
+     * @param c the selected character cards
+     * @param b the selected building cards
+     */
     private void sendDTOUpdate(Totem t,
                                List<Characters> c,
                                List<Building> b) {
@@ -289,6 +358,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
      * Concludes the current round and prepares for the next one.
      * <p>
      * Updates the bidding trail, card on board, and notifies all listeners.
+     * </p>
      */
     @Override
     public void notifyEndRound() {
@@ -303,7 +373,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         }
 
         if(nextRoundEnabler.getCurrentRound() == 9){
-                eventEnabler.applyFinalEvent();
+            eventEnabler.applyFinalEvent();
         }
 
         nextRoundEnabler.applySetForNextRound();
@@ -312,7 +382,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
 
         GameStateEndRoundDTO gameStateEndRoundDTO = DTOMapper.getEndRoundDTO(this);
         view.updateRoundEnded(gameStateEndRoundDTO,
-        nextRoundEnabler.getCurrentRound());
+                nextRoundEnabler.getCurrentRound());
     }
 
     /**
@@ -351,10 +421,6 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         view.activateReconnectedPlayer(totem, DTOMapper.getDTO(this));
     }
 
-    // =========================
-    // END GAME
-    // =========================
-
     /**
      * Concludes the game and triggers final scoring.
      */
@@ -363,10 +429,6 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         ScoringResults results = endGameEnabler.applyEndGameScoring();
         view.updateEndGame(DTOMapper.getDTO(results, this));
     }
-
-    // =========================
-    // VISITOR
-    // =========================
 
     /**
      * Registers an on-draw building effect.
@@ -398,10 +460,6 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         e.addAsEffectListener(eventEnabler);
     }
 
-    // =========================
-    // GETTERS
-    // =========================
-
     /**
      * Returns all players in the game.
      *
@@ -431,7 +489,7 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
     public String getGameName() { return gameName; }
 
     /**
-     * Sets the card on board state (used for testing/restoring state).
+     * Sets the card on board state used by this game state.
      *
      * @param board the new card on board state
      */
@@ -439,12 +497,29 @@ public class GameState implements ITurnMachineToGameState, IBuildingOnPlayVisito
         this.cardOnBoard = board;
     }
 
+    /**
+     * Sets the player who is entitled to an extra card turn.
+     * <p>
+     * If an extra card player is already set, this method does nothing.
+     * </p>
+     *
+     * @param extraCardPlayer the player to assign the extra card turn to
+     */
     @Override
     public void setExtraCardPlayer(Totem extraCardPlayer) {
         if(this.extraCardPlayer != null) return;
         this.extraCardPlayer = extraCardPlayer;
     }
 
+    /**
+     * Creates and sends the next player order when the current order is empty.
+     * <p>
+     * The order is based on the totems currently placed on the bidding trail.
+     * If an extra card player exists, an extra turn is appended to the order.
+     * </p>
+     *
+     * @throws GameException if no players are available on the bidding trail
+     */
     @Override
     public void notifyNewOrder(){
         if (!playerOrder.isEmpty()) return;

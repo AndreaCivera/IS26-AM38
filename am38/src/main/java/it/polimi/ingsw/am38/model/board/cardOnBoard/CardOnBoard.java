@@ -715,6 +715,14 @@ public class CardOnBoard implements ICardOnBoard, ICardVisitor {
         }
     }
 
+    /**
+     * Returns all event cards currently present in the upper row.
+     * <p>
+     * Starvation events are moved to the end of the returned list.
+     * </p>
+     *
+     * @return the upper-row event cards, with starvation events last
+     */
     public List<Event> getAllEvents(){
         List<Event> starvationEvents = new ArrayList<>();
         List<Event> finalEvents = new ArrayList<>();

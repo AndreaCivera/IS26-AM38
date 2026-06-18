@@ -48,7 +48,12 @@ public class Deck {
     }
 
     /**
-     * Randomly shuffles the cards currently contained in the deck.
+     * Rearranges the cards in the deck.
+     * <p>
+     * Non-final cards are shuffled randomly, while final cards are kept at the
+     * end of the deck. Among final cards, cards whose identifier contains
+     * {@code SHAMANIC_RITUAL} are placed before the other final cards.
+     * </p>
      */
     public void shuffle() {
         List<Card> normalCards = new ArrayList<>(cardList.stream()

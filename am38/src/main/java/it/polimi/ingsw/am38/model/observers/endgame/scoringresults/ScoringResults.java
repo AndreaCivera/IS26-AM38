@@ -10,9 +10,13 @@ import java.util.*;
  * Encapsulates and ranks final game scoring results.
  * <p>
  * Provides methods to retrieve final scores, player order, winners, and best results.
+ * </p>
  */
 public class ScoringResults {
 
+    /**
+     * The players whose final scores are represented by this result object.
+     */
     private final List<PlayerHand> players;
 
     /**
@@ -25,7 +29,7 @@ public class ScoringResults {
     }
 
     /**
-     * Comparator for ranking players by prestige then by food points.
+     * Comparator for ranking players by prestige points and then by food points.
      */
     private static final Comparator<PlayerHand> COMPARATOR =
             Comparator.comparingInt((PlayerHand p) ->
@@ -50,7 +54,7 @@ public class ScoringResults {
     }
 
     /**
-     * Returns players sorted by final score (highest to lowest).
+     * Returns players sorted by final score from lowest to highest.
      *
      * @return list of totems sorted by rank
      */

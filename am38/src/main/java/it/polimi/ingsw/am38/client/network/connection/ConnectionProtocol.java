@@ -1,18 +1,21 @@
 package it.polimi.ingsw.am38.client.network.connection;
 
 /**
- * Supported connection transport protocols used by the client to reach a
- * game server. The application currently supports two implementations:
- *
- * <ul>
- *   <li>{@link #SOCKET} - plain TCP socket-based communication.</li>
- *   <li>{@link #RMI} - Java RMI-based remote method invocation.</li>
- * </ul>
- *
- * Choose the protocol based on server configuration and deployment
- * environment.
+ * Transport protocols available for client-server communication.
+ * <p>
+ * The selected protocol determines which networking implementation is used by
+ * the client connection layer.
+ * </p>
  */
 public enum ConnectionProtocol {
+
+    /**
+     * TCP socket-based communication.
+     */
     SOCKET,
+
+    /**
+     * Java RMI-based communication.
+     */
     RMI
 }

@@ -9,38 +9,39 @@ import java.util.stream.Stream;
 
 /**
  * Represents the virtual game state data received at the end of a round.
- * <p>
- * This class stores the new upper and bottom card rows, computes the current
- * era from the new cards, and exposes updated food and prestige points for
- * each player.
+ *
+ * <p>This class stores the new upper and bottom card rows, computes the current
+ * era from the cards contained in those rows and exposes the updated food and
+ * prestige points for each player.</p>
  */
 public class VirtualGameStateEndRound {
 
     /**
-     * Card identifiers of the new upper row.
+     * The card identifiers of the new upper row.
      */
     private final List<CardId> newUpperRow;
 
     /**
-     * Card identifiers of the new bottom row.
+     * The card identifiers of the new bottom row.
      */
     private final List<CardId> newBottomRow;
 
     /**
-     * Current era computed from the cards currently present in the new rows.
+     * The current era computed from the cards present in the new rows.
      */
     private final OptionalInt currentEra;
 
     /**
-     * Updated player point values received at the end of the round.
+     * The updated player point values received at the end of the round.
      */
     private final List<PlayerPointDTO> playerPointDTOS;
 
     /**
      * Creates a new virtual end-round game state.
-     * <p>
-     * The received card DTOs are converted into card identifiers, and the
-     * current era is computed as the maximum era among all cards in the new rows.
+     *
+     * <p>The received card DTOs are converted into card identifiers. The current era
+     * is computed as the maximum era among all cards in the new upper and bottom rows.
+     * If both rows are empty, the computed era is {@link OptionalInt#empty()}.</p>
      *
      * @param newUpperRowDTO the card DTOs of the new upper row
      * @param newBottomRowDTO the card DTOs of the new bottom row
@@ -69,7 +70,7 @@ public class VirtualGameStateEndRound {
     /**
      * Returns the current era computed from the new card rows.
      *
-     * @return the current era, or an empty value if no cards are available
+     * @return the current era, or an empty optional if no cards are available
      */
     public OptionalInt getCurrentEra() {
         return currentEra;
@@ -78,7 +79,7 @@ public class VirtualGameStateEndRound {
     /**
      * Returns the updated food points for each player.
      *
-     * @return a map associating each virtual totem with its new food points
+     * @return a map associating each virtual totem with its updated food points
      */
     public Map<VirtualTotem, Integer> getNewFoodPoints() {
         Map<VirtualTotem, Integer> newFoodPoints = new HashMap<>();
@@ -96,7 +97,7 @@ public class VirtualGameStateEndRound {
     /**
      * Returns the updated prestige points for each player.
      *
-     * @return a map associating each virtual totem with its new prestige points
+     * @return a map associating each virtual totem with its updated prestige points
      */
     public Map<VirtualTotem, Integer> getNewPrestigePoints() {
         Map<VirtualTotem, Integer> newPrestigePoints = new HashMap<>();

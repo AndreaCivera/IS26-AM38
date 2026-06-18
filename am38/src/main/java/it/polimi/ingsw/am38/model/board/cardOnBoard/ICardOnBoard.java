@@ -68,5 +68,11 @@ public interface ICardOnBoard extends ICardOnBoardListeningToEvent, ICardOnBoard
             List<Building> selectedBuildings
     ) throws NoValidActionException;
 
+
+    /**
+     * Returns all event cards currently available on the board.
+     *
+     * @return the list of all available event cards
+     */
     List<Event> getAllEvents();
 }

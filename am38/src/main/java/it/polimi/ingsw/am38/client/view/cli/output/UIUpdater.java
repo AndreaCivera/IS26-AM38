@@ -16,13 +16,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Defines the methods used to update the user interface after client or server events.
- * <p>
- * Implementations of this interface receive game updates, lobby updates,
- * connection events, player state changes, scoring results and error events,
- * then render them in the specific user interface.
+ * Defines the operations used to update the command-line user interface.
+ *
+ * <p>Implementations of this interface receive game updates, lobby updates,
+ * connection events, player state changes, scoring results and error notifications,
+ * then render them in the user interface.</p>
  */
 public interface UIUpdater {
+
     /**
      * Handles the start of a game.
      *
@@ -57,7 +58,7 @@ public interface UIUpdater {
     /**
      * Handles the placement of a totem on the bidding trail.
      *
-     * @param totem the totem that has been placed
+     * @param totem the virtual totem that has been placed
      * @param position the selected bidding trail position
      */
     void onSetPosition(VirtualTotem totem, Integer position);
@@ -78,14 +79,14 @@ public interface UIUpdater {
     void onEndGame(ScoringResultsDTO scoringResults);
 
     /**
-     * Handles a player card selection.
+     * Handles a player's card selection.
      *
-     * @param totem the totem of the player who chose the cards
+     * @param totem the virtual totem of the player who chose the cards
      * @param cards the selected card identifiers
-     * @param deltaFoodPoint the change in food points caused by the selection
-     * @param deltaPrestigePoint the change in prestige points caused by the selection
+     * @param newFoodPoint the updated amount of food points after the selection
+     * @param newPrestigePoint the updated amount of prestige points after the selection
      */
-    void onChooseCard(VirtualTotem totem, List<CardId> cards, Integer deltaFoodPoint, Integer deltaPrestigePoint);
+    void onChooseCard(VirtualTotem totem, List<CardId> cards, Integer newFoodPoint, Integer newPrestigePoint);
 
     /**
      * Handles a game exception.
@@ -97,35 +98,35 @@ public interface UIUpdater {
     /**
      * Handles the list of players currently connected to the lobby.
      *
-     * @param totems map associating each player totem with its current player state
+     * @param totems a map associating each virtual totem with its current player state
      */
     void onConnectionToLobby(Map<VirtualTotem, PlayerState> totems);
 
     /**
      * Handles the connection of a new player.
      *
-     * @param totem the totem of the connected player
+     * @param totem the virtual totem of the connected player
      */
     void onNewPlayerConnected(VirtualTotem totem);
 
     /**
      * Handles a player becoming ready to play.
      *
-     * @param totem the totem of the ready player
+     * @param totem the virtual totem of the ready player
      */
     void onReadyToPlay(VirtualTotem totem);
 
     /**
      * Handles a player disconnection.
      *
-     * @param totem the totem of the disconnected player
+     * @param totem the virtual totem of the disconnected player
      */
     void onPlayerDisconnected(VirtualTotem totem);
 
     /**
      * Handles a player reconnection.
      *
-     * @param totem the totem of the reconnected player
+     * @param totem the virtual totem of the reconnected player
      */
     void onPlayerReconnected(VirtualTotem totem);
 
@@ -155,5 +156,4 @@ public interface UIUpdater {
      * Handles the reset of the UI after a disconnection.
      */
     void onResetAfterDisconnection();
-
 }

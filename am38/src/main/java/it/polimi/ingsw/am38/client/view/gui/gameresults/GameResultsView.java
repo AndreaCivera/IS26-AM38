@@ -21,25 +21,73 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
+/**
+ * View for the game results screen.
+ * <p>
+ * This view allows the user to select a leaderboard by number of players,
+ * displays the retrieved results, and shows notification overlays.
+ * </p>
+ */
 public class GameResultsView implements GameView {
 
+    /**
+     * The root scroll pane of the view.
+     */
     private final ScrollPane root;
 
+    /**
+     * The container used to display result rows.
+     */
     private final VBox resultsPlaceholder;
 
+    /**
+     * The combo box used to choose the leaderboard by number of players.
+     */
     private final ComboBox<Integer> chooseLobby;
+
+    /**
+     * The label used to display the current results status.
+     */
     private final Label lblRisultato;
+
+    /**
+     * The button used to navigate back.
+     */
     private final Button backBtn;
+
+    /**
+     * The cached image used for image-based buttons.
+     */
     private Image buttonImage;
 
+    /**
+     * The action executed when the back button is pressed.
+     */
     private Runnable backBtnAction;
+
+    /**
+     * The action executed when a leaderboard option is selected.
+     */
     private Consumer<Integer> lobbySelectionAction;
 
+    /**
+     * The overlay container used to display notifications.
+     */
     private final StackPane overlay;
 
+    /**
+     * The action executed when this view is destroyed.
+     */
     private Runnable onDestroyAction;
+
+    /**
+     * Indicates whether this view has already been destroyed.
+     */
     private boolean destroyed = false;
 
+    /**
+     * Creates a new game results view.
+     */
     public GameResultsView() {
 
         this.root = new ScrollPane();
@@ -116,6 +164,13 @@ public class GameResultsView implements GameView {
 
     }
 
+    /**
+     * Shows a notification overlay.
+     *
+     * @param title the notification title
+     * @param message the notification message
+     * @param timestamp the notification timestamp
+     */
     public void showOverlay(String title, String message, long timestamp) {
         runFx(() -> {
             overlay.getChildren().clear();
@@ -153,6 +208,13 @@ public class GameResultsView implements GameView {
         });
     }
 
+    /**
+     * Creates a button using an image background.
+     *
+     * @param text the button text
+     * @param fontFamily the font family used by the button
+     * @return the created button
+     */
     private Button createImageButton(String text, String fontFamily) {
         Button btn = new Button(text);
 
@@ -186,6 +248,11 @@ public class GameResultsView implements GameView {
         return btn;
     }
 
+    /**
+     * Loads the primitive font used by the game results view.
+     *
+     * @return the loaded font family, or the fallback font family if loading fails
+     */
     private String loadPrimitiveFont() {
         String fontPath = "/it/polimi/ingsw/am38/fonts/primitive.ttf";
         String fontFamily = "Georgia";
@@ -202,15 +269,29 @@ public class GameResultsView implements GameView {
         return fontFamily;
     }
 
+    /**
+     * Sets the action executed when the back button is pressed.
+     *
+     * @param backBtnAction the back button action
+     */
     public void setBackBtnAction(Runnable backBtnAction) {
         this.backBtnAction = backBtnAction;
     }
 
+    /**
+     * Sets the action executed when a leaderboard option is selected.
+     *
+     * @param lobbySelectionAction the leaderboard selection action
+     */
     public void setLobbySelectionAction(Consumer<Integer> lobbySelectionAction) {
         this.lobbySelectionAction = lobbySelectionAction;
     }
 
-
+    /**
+     * Shows a loading message for the selected leaderboard.
+     *
+     * @param numPlayers the selected number of players
+     */
     public void showLoadingMessage(int numPlayers) {
         runFx(() -> {
             lblRisultato.setText("Caricamento risultati per " + numPlayers + " giocatori...");
@@ -218,12 +299,22 @@ public class GameResultsView implements GameView {
         });
     }
 
+    /**
+     * Shows a results message for the selected leaderboard.
+     *
+     * @param numPlayers the selected number of players
+     */
     public void showResultsMessage(int numPlayers) {
         runFx(() ->
                 lblRisultato.setText("Risultati per " + numPlayers + " giocatori")
         );
     }
 
+    /**
+     * Populates the results table with the specified entries.
+     *
+     * @param results the result entries to display
+     */
     public void populateResultsTable(List<GameResultEntry> results) {
         runFx(() -> {
             int size = results == null ? 0 : results.size();
@@ -282,6 +373,13 @@ public class GameResultsView implements GameView {
         });
     }
 
+    /**
+     * Creates a header cell for the results table.
+     *
+     * @param text the cell text
+     * @param width the cell width
+     * @return the created header cell
+     */
     private Label createHeaderCell(String text, double width) {
         Label label = new Label(text);
         label.getStyleClass().add("table-cell");
@@ -293,6 +391,13 @@ public class GameResultsView implements GameView {
         return label;
     }
 
+    /**
+     * Creates a data cell for the results table.
+     *
+     * @param text the cell text
+     * @param width the cell width
+     * @return the created data cell
+     */
     private Label createDataCell(String text, double width) {
         Label label = new Label(text);
         label.getStyleClass().add("table-cell");
@@ -304,6 +409,12 @@ public class GameResultsView implements GameView {
         return label;
     }
 
+    /**
+     * Formats a played-at value for display.
+     *
+     * @param playedAt the played-at value to format
+     * @return the formatted played-at value
+     */
     private String formatPlayedAt(Object playedAt) {
         if (playedAt == null) {
             return "-";
@@ -319,6 +430,9 @@ public class GameResultsView implements GameView {
         return raw.replace('T', ' ');
     }
 
+    /**
+     * Sets the background image of the results screen.
+     */
     private void setBackgroundImage() {
         try {
             Image bgImage = new Image(
@@ -350,6 +464,11 @@ public class GameResultsView implements GameView {
         }
     }
 
+    /**
+     * Creates the title label container.
+     *
+     * @return the created label container
+     */
     private VBox createLabelBox() {
         VBox labelBox = new VBox();
         labelBox.setAlignment(Pos.CENTER);
@@ -361,11 +480,19 @@ public class GameResultsView implements GameView {
         return labelBox;
     }
 
+    /**
+     * Returns the root node of this view.
+     *
+     * @return the root node of this view
+     */
     @Override
     public Parent getRoot() {
         return root;
     }
 
+    /**
+     * Destroys this view and releases its resources.
+     */
     @Override
     public void destroy() {
         if (destroyed) {
@@ -420,10 +547,20 @@ public class GameResultsView implements GameView {
         root.getStyleClass().clear();
     }
 
+    /**
+     * Sets the action executed when this view is destroyed.
+     *
+     * @param onDestroyAction the destroy action
+     */
     public void setOnDestroyAction(Runnable onDestroyAction) {
         this.onDestroyAction = onDestroyAction;
     }
 
+    /**
+     * Runs an action on the JavaFX application thread if this view is still active.
+     *
+     * @param action the action to run
+     */
     private void runFx(Runnable action) {
         if (destroyed || action == null) {
             return;

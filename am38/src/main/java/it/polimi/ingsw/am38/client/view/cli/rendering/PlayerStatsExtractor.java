@@ -15,6 +15,7 @@ import java.util.HashMap;
  * into a {@link PlayerStats} object that can be used by the CLI rendering layer.
  * It also computes extra derived values, such as shaman stars and builder
  * discounts, from the player's cards.
+ * </p>
  */
 public class PlayerStatsExtractor {
 
@@ -23,6 +24,7 @@ public class PlayerStatsExtractor {
      * <p>
      * If the hand or its scoring table is {@code null}, an empty
      * {@link PlayerStats} object is returned.
+     * </p>
      *
      * @param hand the virtual player hand from which statistics are extracted
      * @return the extracted player statistics
@@ -87,7 +89,6 @@ public class PlayerStatsExtractor {
                     }
 
                     default -> {
-                        // Other character types do not affect these extra attributes.
                     }
                 }
             }
@@ -102,6 +103,7 @@ public class PlayerStatsExtractor {
      * The observable is converted to its underlying model before extracting the
      * statistics. If the observable is {@code null}, an empty {@link PlayerStats}
      * object is returned.
+     * </p>
      *
      * @param observable the player hand observable from which statistics are extracted
      * @return the extracted player statistics
@@ -121,6 +123,7 @@ public class PlayerStatsExtractor {
      * depending directly on the concrete point class. If the object is
      * {@code null}, does not expose the expected method, or an error occurs,
      * {@code 0} is returned.
+     * </p>
      *
      * @param point the point-like object from which the value is read
      * @return the extracted integer value, or {@code 0} if it cannot be read

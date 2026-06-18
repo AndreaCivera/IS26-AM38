@@ -7,12 +7,12 @@ import it.polimi.ingsw.am38.model.card.events.ShamanicRitual;
 import it.polimi.ingsw.am38.model.card.events.Starvation;
 
 import java.util.List;
-
 /**
  * Visitor interface used to select building effects that react to event cards.
  * <p>
  * Each method receives a specific event card type and returns the list of
  * building effects that must be applied for that event.
+ * </p>
  */
 public interface IBuildingEventParserVisitor {
     /**

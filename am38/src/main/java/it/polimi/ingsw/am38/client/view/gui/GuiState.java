@@ -1,5 +1,8 @@
 package it.polimi.ingsw.am38.client.view.gui;
 
+/**
+ * Represents the possible states of the GUI.
+ */
 public enum GuiState {
     MAIN_MENU,
     LOBBY,

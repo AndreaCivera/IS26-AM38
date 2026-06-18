@@ -17,28 +17,28 @@ import java.net.Socket;
 import java.rmi.Naming;
 
 /**
- * Factory that creates client-side connections to a game server using the
- * specified protocol. The factory encapsulates the logic to discover a
- * server on the local network (via {@link UdpDiscoveryClient}) and to
- * instantiate the appropriate connection handler (RMI or socket-based).
+ * Factory used to create client-side connections to the game server.
  *
- * <p>The public API exposes a single convenience method {@link #createConnection}
- * which tries discovered hosts and common localhost addresses in order.
+ * <p>This class centralizes the creation of network connections using the selected
+ * {@link ConnectionProtocol}. Depending on the requested protocol, it creates either
+ * an RMI-based connection handler or a TCP socket-based connection handler.</p>
+ *
+ * <p>The factory first attempts to discover a server on the local network through
+ * {@link UdpDiscoveryClient}. If discovery fails or the discovered host cannot be
+ * reached, the factory falls back to localhost addresses.</p>
  */
 public class ConnectionFactory {
 
     /**
-     * Create a connection to a server using the provided protocol.
+     * Creates a connection to the server using the specified protocol.
      *
-     * @param protocol the transport protocol to use (RMI or SOCKET)
-     * @param config a configuration loader providing ports, timeouts and
-     *               service names
-     * @param messageServerQueue queue used to deliver messages coming from
-     *                           the server back to the client
-     * @return an implementation of {@link IConnectionToServer}
-     * @throws IllegalArgumentException if an unsupported protocol is passed
-     * @throws FailedConnectionError if the factory cannot establish a connection
-     *         using the requested protocol
+     * @param protocol the protocol to use for the connection
+     * @param config the configuration loader containing ports, timeouts and service names
+     * @param messageServerQueue the queue used to collect messages received from the server
+     * @param view the client view used by socket-based connection handling
+     * @return an implementation of {@link IConnectionToServer} for the selected protocol
+     * @throws IllegalArgumentException if the specified protocol is not supported
+     * @throws FailedConnectionError if no connection can be established with the selected protocol
      */
     public static IConnectionToServer createConnection(
             ConnectionProtocol protocol,
@@ -54,14 +54,18 @@ public class ConnectionFactory {
     }
 
     /**
-     * Attempt to create an RMI-based connection.
+     * Creates an RMI-based connection to the server.
      *
-     * <p>The method first looks up the remote RMI factory, then requests a
-     * dedicated {@link ClientToServer} handler for this specific client.
-     * The callback is still created client-side and passed later using
-     * the existing architecture.</p>
+     * <p>The method builds a list of candidate hosts starting from the result of UDP
+     * discovery, when available, and then adds localhost fallback addresses. For each
+     * candidate host, it attempts to look up the remote {@link IRmiFactory}, requests
+     * a dedicated {@link ClientToServer} remote handler and creates an
+     * {@link RMIConnectionHandler} with a client-side {@link Callback}.</p>
      *
-     * @throws FailedConnectionError when no reachable RMI service is found
+     * @param config the configuration loader containing the RMI registry port and service name
+     * @param messageServerQueue the queue used by the callback to deliver server messages
+     * @return an RMI connection handler used to communicate with the server
+     * @throws FailedConnectionError if no reachable RMI service can be found
      */
     private static IConnectionToServer createRMI(
             ConfigLoader config,
@@ -103,12 +107,18 @@ public class ConnectionFactory {
     }
 
     /**
-     * Attempt to create a socket-based connection. The method will perform
-     * a UDP discovery to obtain a candidate host and then try to connect to
-     * the configured socket port. If discovery fails, it will try localhost
-     * addresses.
+     * Creates a TCP socket-based connection to the server.
      *
-     * @throws FailedConnectionError when no reachable socket server is found
+     * <p>The method builds a list of candidate hosts starting from the result of UDP
+     * discovery, when available, and then adds localhost fallback addresses. For each
+     * candidate host, it attempts to open a socket on the configured server port. The
+     * first successful socket connection is wrapped in a {@link SocketConnectionHandler}.</p>
+     *
+     * @param config the configuration loader containing the socket server port and discovery timeout
+     * @param messageServerQueue the queue used to deliver messages received from the server
+     * @param iView the client view used by the socket connection handler
+     * @return a socket connection handler used to communicate with the server
+     * @throws FailedConnectionError if no reachable socket server can be found
      */
     private static IConnectionToServer createSocket(
             ConfigLoader config,

@@ -19,6 +19,7 @@ import java.util.List;
  * This class receives commands from the controller, delegates them to the
  * current turn machine state, stores the active {@link GameState}, and manages
  * pending player reconnections.
+ * </p>
  */
 public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextStateSetter {
 
@@ -58,6 +59,7 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
      * <p>
      * If the new state is automatic, transitions are executed immediately until
      * a non-automatic state is reached.
+     * </p>
      *
      * @param newState the new state to set
      */
@@ -93,6 +95,7 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
      * <p>
      * The method creates a new {@link GameState}, moves the turn machine to the
      * initialization state, and delegates the start logic to the current state.
+     * </p>
      *
      * @param gameConfiguration the configuration used to start the game
      */
@@ -150,6 +153,7 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
      * The current turn machine state is mapped to the corresponding
      * {@link GamePhase}. Disconnections outside supported active phases are
      * ignored.
+     * </p>
      *
      * @param totem the totem of the disconnected player
      */
@@ -182,6 +186,7 @@ public class TurnMachine implements IControllerToTurnMachine, ITurnMachineNextSt
      * <p>
      * The reconnected totem is stored in the pending reconnection list if it is
      * valid and not already present.
+     * </p>
      *
      * @param totem the totem of the reconnected player
      */

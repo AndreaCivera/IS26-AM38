@@ -7,6 +7,7 @@ import java.util.List;
  * <p>
  * This class is used to render multiple boxes horizontally, centering the text
  * inside each box and drawing simple ASCII borders around the content.
+ * </p>
  */
 public class BoxUtils {
 
@@ -16,6 +17,7 @@ public class BoxUtils {
      * Each element of {@code data} represents a single box, while each string
      * inside the array represents one row of text inside that box. Boxes may
      * have different heights and widths.
+     * </p>
      *
      * @param data the list of box contents to print
      */
@@ -67,6 +69,7 @@ public class BoxUtils {
      * <p>
      * The border alternates between {@code +} and {@code -} characters and is
      * adjusted so that it always ends with {@code +}.
+     * </p>
      *
      * @param length the length of the border to generate
      * @return the generated border
@@ -78,7 +81,6 @@ public class BoxUtils {
             sb.append(i % 2 == 0 ? "+" : "-");
         }
 
-        // Ensures the border ends with '+'.
         if (sb.charAt(sb.length() - 1) == '-') {
             sb.setCharAt(sb.length() - 1, '+');
         }

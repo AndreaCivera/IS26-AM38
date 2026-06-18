@@ -16,10 +16,23 @@ import java.util.List;
  * <p>
  * When triggered, this event distributes food and prestige points to all players
  * based on their number of Hunter characters. It may also trigger building effects.
+ * </p>
  */
 public class Hunting extends Event{
+
+    /**
+     * The prestige points awarded for each Hunter.
+     */
     private final PrestigePoint prestigePointBonus;
+
+    /**
+     * The food points awarded for each Hunter.
+     */
     private final FoodPoint foodPointBonus;
+
+    /**
+     * The type of this event.
+     */
     private final EventType type = EventType.HUNTING;
 
     /**
@@ -59,6 +72,12 @@ public class Hunting extends Event{
         }
     }
 
+    /**
+     * Selects the buildings that listen to this Hunting event.
+     *
+     * @param visitor the visitor used to select matching event buildings
+     * @return the list of buildings that react to this event
+     */
     @Override
     public List<BuildingOnEventEffect> chooseBuildingOnEventObserver(IBuildingEventParserVisitor visitor) {
         return visitor.selectBuildingOnEvent(this);

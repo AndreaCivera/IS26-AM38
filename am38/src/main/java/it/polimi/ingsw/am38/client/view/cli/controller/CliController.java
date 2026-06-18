@@ -37,6 +37,7 @@ import java.util.function.Consumer;
  * This class keeps the CLI behavior centralized: it registers command handlers,
  * validates the current CLI state when needed, updates the {@link CliContext},
  * and invokes rendering utilities for local views.
+ * </p>
  */
 public class CliController {
 
@@ -65,7 +66,6 @@ public class CliController {
      */
     private final CardPickPermissionResolver cardPickPermissionResolver;
 
-    // Maps each parsed command type to its handler.
     /**
      * Map associating each parsed command type with its corresponding handler.
      */
@@ -94,6 +94,7 @@ public class CliController {
      * Handles a parsed command by invoking the registered handler for its type.
      * <p>
      * If no handler is registered for the command type, an error message is printed.
+     * </p>
      *
      * @param parsedCommand the parsed command to handle
      */
@@ -235,6 +236,7 @@ public class CliController {
      * The method validates the current CLI state, checks whether card picking is
      * possible, validates the selected picks, resolves them into character and
      * building cards, and sends the final selection to the server.
+     * </p>
      *
      * @param cmd the command containing the requested card picks
      */
@@ -299,7 +301,16 @@ public class CliController {
         }
     }
 
-
+    /**
+     * Handles card selection during an extra card turn.
+     * <p>
+     * The method checks whether an extra-card pick is available, validates the
+     * selected pick when present, resolves it into card DTOs, marks the current
+     * player as the extra-turn player, and sends the selection to the server.
+     * </p>
+     *
+     * @param picks the card picks requested by the player
+     */
     private void handleExtraCardPick(List<CardPickInput> picks) {
         boolean canPick = cardPickPermissionResolver.hasAnyValidExtraCardPickAvailable();
 
@@ -340,6 +351,14 @@ public class CliController {
         connectionToServer.chooseCard(selectedCharacters, selectedBuildings);
     }
 
+    /**
+     * Marks the current player as the player performing an extra card turn.
+     * <p>
+     * If an extra-turn player is already stored, or if the current game state,
+     * player hands, or totem are not available, the method returns without
+     * changing the context.
+     * </p>
+     */
     private void markCurrentPlayerAsExtraTurnPlayer() {
         if (cliContext.getExtraTurnPlayer() != null) {
             return;
@@ -360,7 +379,6 @@ public class CliController {
 
         cliContext.setExtraTurnPlayer(currentPlayerTotem);
     }
-
 
     /**
      * Requests the list of available games from the server.
@@ -595,6 +613,7 @@ public class CliController {
      * <p>
      * The leaderboard can be requested only from the main menu or after the game
      * is over, and only for a valid number of players.
+     * </p>
      *
      * @param dbScoringCommand the command containing the requested number of players
      */

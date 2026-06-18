@@ -21,22 +21,31 @@ import java.io.InputStreamReader;
 
 /**
  * Bootstraps and runs the command-line client.
- * <p>
- * This class initializes the CLI context, frontend, printer, command parser,
- * controller, runtime connection, and input loop used by the command-line
- * interface.
+ *
+ * <p>This class initializes all components required by the CLI client, including
+ * the session context, CLI context, printer, frontend, game context, runtime
+ * connection, command parser, command controller and input loop.</p>
+ *
+ * <p>The client runtime is responsible for network communication with the server,
+ * while the input loop reads user commands from standard input and delegates their
+ * execution to the {@link CliController}.</p>
  */
 public class CliBootstrap {
 
     /**
      * Starts the CLI client.
-     * <p>
-     * The method creates the session context, initializes the runtime connection
-     * to the server, then continuously reads user input, parses it, and delegates
-     * command execution to the {@link CliController}. The runtime is stopped when
-     * the input loop ends.
      *
-     * @param options the client launch options used to configure the runtime
+     * <p>The method creates the client session context, initializes the CLI frontend
+     * and output printer, creates the card-selection resolvers and starts the client
+     * runtime. Once the runtime is ready, it continuously reads commands from standard
+     * input, parses them through {@link CommandParser} and forwards them to the
+     * {@link CliController}.</p>
+     *
+     * <p>The loop continues while the CLI context is marked as running. If the input
+     * stream is closed, the context is stopped. When the loop ends, the client runtime
+     * is stopped in the {@code finally} block.</p>
+     *
+     * @param options the client launch options used to configure view and connection mode
      * @param configLoader the configuration loader used by the client runtime
      */
     public void start(ClientLaunchOptions options, ConfigLoader configLoader) {

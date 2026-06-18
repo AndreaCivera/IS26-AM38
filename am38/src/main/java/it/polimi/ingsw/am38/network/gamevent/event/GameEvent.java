@@ -3,6 +3,16 @@ package it.polimi.ingsw.am38.network.gamevent.event;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
+/**
+ * Represents a generic event sent by a client to the server during the game.
+ *
+ * <p>This class is the common superclass for all game event types. Jackson uses the
+ * {@code type} property in the serialized JSON representation to determine which
+ * concrete subclass must be instantiated during deserialization.</p>
+ *
+ * <p>Each supported event subclass is registered through {@link JsonSubTypes} with
+ * the corresponding event type name expected in the JSON payload.</p>
+ */
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
         include = JsonTypeInfo.As.PROPERTY,
@@ -33,7 +43,6 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
                 value = AddRmiPlayer.class,
                 name = "ADD_RMI_PLAYER"
         ),
-
         @JsonSubTypes.Type(
                 value = PlayerReconnected.class,
                 name = "PLAYER_RECONNECTED"

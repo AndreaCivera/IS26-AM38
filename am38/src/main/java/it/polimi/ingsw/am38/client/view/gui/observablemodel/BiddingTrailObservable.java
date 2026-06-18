@@ -6,11 +6,18 @@ import javafx.collections.ObservableList;
 
 import java.util.stream.Collectors;
 
+/**
+ * Observable representation of a bidding trail.
+ * <p>
+ * This class stores the bidding cells as an observable list and can be
+ * synchronized with a {@link VirtualBiddingTrail} model.
+ * </p>
+ */
 public class BiddingTrailObservable {
 
-    // =========================
-    // PROPERTIES
-    // =========================
+    /**
+     * The observable list of bidding cells.
+     */
     private final ObservableList<BiddingCellObservable> biddingCells =
             FXCollections.observableArrayList(cell -> new javafx.beans.Observable[]{
                     cell.totemProperty(),
@@ -20,18 +27,25 @@ public class BiddingTrailObservable {
                     cell.foodGainsProperty()
             });
 
-    // =========================
-    // COSTRUTTORI
-    // =========================
+    /**
+     * Creates an empty observable bidding trail.
+     */
     public BiddingTrailObservable() {}
 
+    /**
+     * Creates an observable bidding trail from the specified model.
+     *
+     * @param model the model used to initialize this observable object
+     */
     public BiddingTrailObservable(VirtualBiddingTrail model) {
         setModel(model);
     }
 
-    // =========================
-    // MODEL -> OBSERVABLE
-    // =========================
+    /**
+     * Sets this observable object's values from the specified model.
+     *
+     * @param model the model used as source
+     */
     public void setModel(VirtualBiddingTrail model) {
         biddingCells.clear();
 
@@ -45,14 +59,20 @@ public class BiddingTrailObservable {
         }
     }
 
-    // =========================
-    // GETTER (ObservableList)
-    // =========================
+    /**
+     * Returns the observable list of bidding cells.
+     *
+     * @return the observable list of bidding cells
+     */
     public ObservableList<BiddingCellObservable> getBiddingCells() {
         return biddingCells;
     }
 
-
+    /**
+     * Updates this observable object from the specified model.
+     *
+     * @param model the model used as source
+     */
     public void updateFromModel(VirtualBiddingTrail model) {
         if (model == null || model.getBiddingCells() == null) return;
 

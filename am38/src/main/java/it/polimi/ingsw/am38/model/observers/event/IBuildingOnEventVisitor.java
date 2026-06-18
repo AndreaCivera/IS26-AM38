@@ -10,6 +10,7 @@ import it.polimi.ingsw.am38.model.card.buildings.onevent.BuildingOnStarvation;
  * <p>
  * Each method receives a specific building type that reacts to an event and
  * adds it as a listener to the corresponding event handling logic.
+ * </p>
  */
 public interface IBuildingOnEventVisitor {
     /**

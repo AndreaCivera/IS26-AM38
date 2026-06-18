@@ -18,19 +18,48 @@ import it.polimi.ingsw.am38.client.view.gui.loadingMenu.LoadingView;
 import it.polimi.ingsw.am38.client.view.gui.lobbydetails.LobbyDetailsController;
 import it.polimi.ingsw.am38.client.view.gui.lobbydetails.LobbyDetailsView;
 
+/**
+ * Configures the routes used by the GUI router.
+ * <p>
+ * This class registers each available screen with the factory that creates
+ * its corresponding view and controller.
+ * </p>
+ */
 public class GuiRouteConfigurator {
 
+    /**
+     * The connection used by GUI controllers to communicate with the server.
+     */
     private final IConnectionToServer connectionToServer;
 
+    /**
+     * The shared GUI model context.
+     */
     private final GuiContext guiModelContext;
+
+    /**
+     * The shared GUI notification context.
+     */
     private final GuiNotificationContext guiNotificationContext;
 
+    /**
+     * Creates a new route configurator.
+     *
+     * @param connectionToServer the connection used to communicate with the server
+     * @param guiContext the shared GUI model context
+     * @param guiNotificationContext the shared GUI notification context
+     */
     public GuiRouteConfigurator(IConnectionToServer connectionToServer, GuiContext guiContext, GuiNotificationContext guiNotificationContext) {
         this.connectionToServer = connectionToServer;
         this.guiModelContext = guiContext;
         this.guiNotificationContext = guiNotificationContext;
     }
 
+    /**
+     * Registers all GUI routes on the specified router.
+     *
+     * @param router the router to configure
+     */
     public void configure(GuiRouter router) {
         router.registerRoute(Screen.MAIN_MENU, routerRef -> {
             MainMenuView view = new MainMenuView();

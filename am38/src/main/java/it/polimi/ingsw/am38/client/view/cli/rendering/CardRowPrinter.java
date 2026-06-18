@@ -10,6 +10,7 @@ import java.util.List;
  * <p>
  * This class prints card descriptions with progressive numeric positions,
  * allowing multiple rows to be printed while keeping a continuous numbering.
+ * </p>
  */
 public final class CardRowPrinter {
 
@@ -17,15 +18,14 @@ public final class CardRowPrinter {
      * Private constructor to prevent instantiation of this utility class.
      */
     private CardRowPrinter() {
-        // Utility class
     }
 
-    // Returns the next available card position after printing the row.
     /**
      * Prints a row of cards starting from the given position.
      * <p>
      * If the card list is {@code null} or empty, nothing is printed and the
      * original start position is returned.
+     * </p>
      *
      * @param startPosition the first position number to assign to the printed cards
      * @param title the title printed before the card row

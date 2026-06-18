@@ -13,14 +13,6 @@ package it.polimi.ingsw.am38.client.view;
  * </ul>
  */
 public enum ViewType {
-
-    /**
-     * Command Line Interface view.
-     */
     CLI,
-
-    /**
-     * Graphical User Interface view.
-     */
     GUI
 }

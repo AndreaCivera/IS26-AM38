@@ -12,6 +12,7 @@ import it.polimi.ingsw.am38.model.card.CardId;
  * <p>
  * These buildings are registered as end-game listeners and apply their effects
  * after the game concludes to finalize prestige calculations.
+ * </p>
  */
 public class BuildingOnEndGameEffect extends Building {
     /**

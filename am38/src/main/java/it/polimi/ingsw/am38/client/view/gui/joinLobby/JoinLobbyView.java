@@ -22,37 +22,104 @@ import java.util.Objects;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
+/**
+ * View for the join lobby screen.
+ * <p>
+ * This view displays available games, allows the user to create a new lobby,
+ * reconnect to a saved session, refresh the lobby list, and navigate back to
+ * the main menu.
+ * </p>
+ */
 public class JoinLobbyView implements GameView {
 
+    /**
+     * The root container of the view.
+     */
     private final StackPane root;
+
+    /**
+     * The container displaying available lobbies.
+     */
     private final VBox listBox;
+
+    /**
+     * Indicates whether this view has already been destroyed.
+     */
     private boolean destroyed = false;
+
+    /**
+     * The action executed when this view is destroyed.
+     */
     private Runnable onDestroyAction;
 
+    /**
+     * The action executed when the refresh button is pressed.
+     */
     private Runnable refreshBtnAction;
+
+    /**
+     * The action executed when the back button is pressed.
+     */
     private Runnable backBtnAction;
+
+    /**
+     * The action executed when the create button is pressed.
+     */
     private BiConsumer<String, String> createBtnAction;
+
+    /**
+     * The action executed when the reconnect button is pressed.
+     */
     private BiConsumer<String, String> reconnectBtnAction;
+
+    /**
+     * The action executed when a lobby is selected.
+     */
     private Consumer<GameParameters> joinLobbyAction;
 
+    /**
+     * The input field for the number of players.
+     */
     private final TextField tfPlayers;
+
+    /**
+     * The input field for the game name.
+     */
     private final TextField tfName;
+
+    /**
+     * The label used to display lobby creation errors.
+     */
     private final Label createErrorLabel;
 
+    /**
+     * The input field for the game name used during reconnection.
+     */
     private final TextField tfGameId;
+
+    /**
+     * The input field for the player name used during reconnection.
+     */
     private final TextField tfPlayerName;
+
+    /**
+     * The label used to display reconnection errors.
+     */
     private final Label reconnectErrorLabel;
 
-
+    /**
+     * The overlay container used to display notifications.
+     */
     private final StackPane overlay;
 
-
+    /**
+     * Creates a new join lobby view.
+     */
     public JoinLobbyView() {
 
         this.root = new StackPane();
 
         loadPrimitiveFont();
-
 
         this.overlay = new StackPane();
         this.overlay.setVisible(false);
@@ -150,10 +217,14 @@ public class JoinLobbyView implements GameView {
 
     }
 
-
+    /**
+     * Loads the primitive font used by the join lobby view.
+     *
+     * @return the loaded font family, or the fallback font family if loading fails
+     */
     private String loadPrimitiveFont() {
         String fontPath = "/it/polimi/ingsw/am38/fonts/primitive.ttf";
-        String fontFamily = "Georgia"; // Fallback di base
+        String fontFamily = "Georgia";
 
         try (InputStream stream = getClass().getResourceAsStream(fontPath)) {
             if (stream != null) {
@@ -167,8 +238,13 @@ public class JoinLobbyView implements GameView {
         return fontFamily;
     }
 
-
-
+    /**
+     * Creates a button using an image background.
+     *
+     * @param text the button text
+     * @param fontFamily the font family used by the button
+     * @return the created button
+     */
     private Button createImageButton(String text, String fontFamily) {
         Button btn = new Button(text);
 
@@ -195,7 +271,13 @@ public class JoinLobbyView implements GameView {
         return btn;
     }
 
-
+    /**
+     * Shows a notification overlay.
+     *
+     * @param title the notification title
+     * @param message the notification message
+     * @param timestamp the notification timestamp
+     */
     public void showOverlay(String title, String message, long timestamp) {
         if (destroyed) return;
         Platform.runLater(() -> {
@@ -245,38 +327,81 @@ public class JoinLobbyView implements GameView {
         });
     }
 
+    /**
+     * Sets the action executed when the create button is pressed.
+     *
+     * @param createBtnAction the create action
+     */
     public void setCreateBtnAction(BiConsumer<String, String> createBtnAction) {
         this.createBtnAction = createBtnAction;
     }
 
+    /**
+     * Sets the action executed when the reconnect button is pressed.
+     *
+     * @param reconnectBtnAction the reconnect action
+     */
     public void setReconnectBtnAction(BiConsumer<String, String> reconnectBtnAction) {
         this.reconnectBtnAction = reconnectBtnAction;
     }
 
+    /**
+     * Sets the action executed when a lobby is selected.
+     *
+     * @param joinLobbyAction the lobby selection action
+     */
     public void setJoinLobbyAction(Consumer<GameParameters> joinLobbyAction) {
         this.joinLobbyAction = joinLobbyAction;
     }
 
+    /**
+     * Sets the action executed when the back button is pressed.
+     *
+     * @param backBtnAction the back action
+     */
     public void setBackBtnAction(Runnable backBtnAction) {
         this.backBtnAction = backBtnAction;
     }
 
+    /**
+     * Sets the action executed when the refresh button is pressed.
+     *
+     * @param refreshBtnAction the refresh action
+     */
     public void setRefreshBtnAction(Runnable refreshBtnAction) {
         this.refreshBtnAction = refreshBtnAction;
     }
 
+    /**
+     * Sets the action executed when this view is destroyed.
+     *
+     * @param action the destroy action
+     */
     public void setOnDestroyAction(Runnable action) {
         this.onDestroyAction = action;
     }
 
+    /**
+     * Sets the reconnection error text.
+     *
+     * @param message the error message
+     */
     public void setReconnectErrorLabel(String message) {
         this.reconnectErrorLabel.setText(message);
     }
 
+    /**
+     * Clears the reconnection error text.
+     */
     public void clearReconnectErrorLabel() {
         this.reconnectErrorLabel.setText("");
     }
 
+    /**
+     * Updates the list of available lobbies.
+     *
+     * @param games the available game lobbies
+     */
     public void updateLobbyList(List<GameParameters> games) {
         if (destroyed) return;
 
@@ -319,6 +444,12 @@ public class JoinLobbyView implements GameView {
         }
     }
 
+    /**
+     * Builds the lobby creation form.
+     *
+     * @param createBtn the create button
+     * @return the created lobby form
+     */
     private VBox buildLobbyForm(Button createBtn) {
         VBox card = new VBox(12);
         card.setAlignment(Pos.CENTER);
@@ -334,6 +465,12 @@ public class JoinLobbyView implements GameView {
         return card;
     }
 
+    /**
+     * Builds the reconnection form.
+     *
+     * @param reconnectBtn the reconnect button
+     * @return the created reconnection form
+     */
     private VBox buildReconnectForm(Button reconnectBtn) {
         VBox card = new VBox(12);
         card.setAlignment(Pos.TOP_CENTER);
@@ -363,6 +500,12 @@ public class JoinLobbyView implements GameView {
         return card;
     }
 
+    /**
+     * Creates a styled text field.
+     *
+     * @param placeholder the placeholder text
+     * @return the created text field
+     */
     private TextField createStyledField(String placeholder) {
         TextField tf = new TextField();
         tf.setPromptText(placeholder);
@@ -371,6 +514,9 @@ public class JoinLobbyView implements GameView {
         return tf;
     }
 
+    /**
+     * Sets the background image of the join lobby screen.
+     */
     private void setBackgroundImage() {
         try {
             Image bgImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoLobby2.png")));
@@ -382,11 +528,19 @@ public class JoinLobbyView implements GameView {
         }
     }
 
+    /**
+     * Returns the root node of this view.
+     *
+     * @return the root node of this view
+     */
     @Override
     public Parent getRoot() {
         return root;
     }
 
+    /**
+     * Destroys this view and releases its resources.
+     */
     @Override
     public void destroy() {
         if (destroyed) return;

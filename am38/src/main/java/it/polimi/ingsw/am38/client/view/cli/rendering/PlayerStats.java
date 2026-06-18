@@ -5,14 +5,15 @@ import it.polimi.ingsw.am38.model.card.characters.Invention;
 
 import java.util.HashMap;
 import java.util.Map;
-
 /**
  * Data holder for the values shown in the CLI player view.
  * <p>
  * This class stores the player's main score values, character-related counters,
  * invention-related counters, and grouped totals used while rendering player
  * information in the command-line interface.
+ * </p>
  */
+
 public class PlayerStats {
     /**
      * Current amount of food points.

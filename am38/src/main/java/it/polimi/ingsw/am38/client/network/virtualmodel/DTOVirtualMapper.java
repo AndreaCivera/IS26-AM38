@@ -9,31 +9,34 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Utility class used to convert DTO objects into virtual model objects.
- * <p>
- * This mapper transforms server-side data transfer objects into client-side
- * virtual representations used by the client view layer.
+ * Utility class used to convert DTO objects into client-side virtual model objects.
+ *
+ * <p>This mapper transforms data transfer objects received from the server into
+ * virtual representations used by the client view layer. It includes conversion
+ * methods for game state, card board state, bidding trail, player hands, totems,
+ * end-round state and player turn order.</p>
  */
 public class DTOVirtualMapper {
+
     /**
-     * Last game state DTO converted by this mapper.
+     * Stores the last complete game state DTO converted by this mapper.
      */
     private static GameStateDTO gameStateDTO;
 
     /**
-     * Converts a card board DTO into a virtual card board.
-     * <p>
-     * Cards from both the bottom row and the upper row are grouped by type:
-     * buildings, events and characters.
+     * Converts a card-on-board DTO into a virtual card board representation.
      *
-     * @param cardOnBoardDTO the card board DTO to convert
-     * @return the corresponding virtual card board
+     * <p>The method converts both the bottom row and the upper row. Cards in each row
+     * are grouped by card type into buildings, events and characters according to
+     * their {@link CardId}.</p>
+     *
+     * @param cardOnBoardDTO the card-on-board DTO to convert
+     * @return the corresponding virtual card-on-board representation
      */
-    public static VirtualCardOnBoard conventTo(CardOnBoardDTO cardOnBoardDTO){
+    public static VirtualCardOnBoard conventTo(CardOnBoardDTO cardOnBoardDTO) {
         List<CardId> buildings = new ArrayList<>();
         List<CardId> characters = new ArrayList<>();
         List<CardId> events = new ArrayList<>();
-
 
         cardOnBoardDTO.bottomRowFromBottomRow()
                 .cardFromBottomRow()
@@ -53,7 +56,6 @@ public class DTOVirtualMapper {
         List<CardId> characters2 = new ArrayList<>();
         List<CardId> event2 = new ArrayList<>();
 
-
         cardOnBoardDTO.upperRowFromUpperRow()
                 .cardFromUpperRow()
                 .forEach(card -> {
@@ -71,9 +73,12 @@ public class DTOVirtualMapper {
         return new VirtualCardOnBoard(virtualUpperRow, virtualBottomRow, cardOnBoardDTO.era(), cardOnBoardDTO.numOfCard());
     }
 
-
     /**
      * Converts a bidding trail DTO into a virtual bidding trail.
+     *
+     * <p>Each bidding cell DTO is converted into a {@link VirtualBiddingCell}.
+     * If the DTO cell has no associated totem, the corresponding virtual cell also
+     * contains a {@code null} virtual totem.</p>
      *
      * @param biddingTrailDTO the bidding trail DTO to convert
      * @return the corresponding virtual bidding trail
@@ -114,13 +119,17 @@ public class DTOVirtualMapper {
     /**
      * Converts a complete game state DTO into a virtual game state.
      *
+     * <p>The method stores the received game state DTO as the last converted game
+     * state, converts all player hands, the bidding trail and the card board state,
+     * and returns the resulting {@link VirtualGameState}.</p>
+     *
      * @param gameStateDTO the game state DTO to convert
      * @return the corresponding virtual game state
      */
-    public static VirtualGameState convertTo(GameStateDTO gameStateDTO){
+    public static VirtualGameState convertTo(GameStateDTO gameStateDTO) {
         DTOVirtualMapper.gameStateDTO = gameStateDTO;
-        List<VirtualPlayerHand>  playerHands = new ArrayList<>();
-        for(PlayerHandDTO playerHandDTO: gameStateDTO.playerHandDTO()){
+        List<VirtualPlayerHand> playerHands = new ArrayList<>();
+        for (PlayerHandDTO playerHandDTO : gameStateDTO.playerHandDTO()) {
             playerHands.add(convertTo(playerHandDTO));
         }
         return new VirtualGameState(gameStateDTO.gameName(),
@@ -132,10 +141,13 @@ public class DTOVirtualMapper {
     /**
      * Converts a player hand DTO into a virtual player hand.
      *
+     * <p>The conversion includes the player's virtual totem and scoring table values,
+     * including food points, prestige points, character counters and invention counters.</p>
+     *
      * @param playerHandDTO the player hand DTO to convert
      * @return the corresponding virtual player hand
      */
-    public static VirtualPlayerHand convertTo(PlayerHandDTO playerHandDTO){
+    public static VirtualPlayerHand convertTo(PlayerHandDTO playerHandDTO) {
         return new VirtualPlayerHand(
                 convertTo(playerHandDTO.totem()),
                 new VirtualScoringTable(
@@ -154,12 +166,25 @@ public class DTOVirtualMapper {
      * @return the corresponding virtual end-round game state
      */
     public static VirtualGameStateEndRound convertTo(GameStateEndRoundDTO gameStateEndRoundDTO) {
-        return new VirtualGameStateEndRound(gameStateEndRoundDTO.newUpperRow(),gameStateEndRoundDTO.newBottomRow(),gameStateEndRoundDTO.playerPointDTOS());
+        return new VirtualGameStateEndRound(
+                gameStateEndRoundDTO.newUpperRow(),
+                gameStateEndRoundDTO.newBottomRow(),
+                gameStateEndRoundDTO.playerPointDTOS()
+        );
     }
 
-    public static List<VirtualPlayerTurn>  convertTo(List<PlayerTurnDTO> playerTurnDTOS) {
+    /**
+     * Converts a list of player turn DTOs into virtual player turn objects.
+     *
+     * <p>Each player turn DTO is converted by mapping its totem to a
+     * {@link VirtualTotem} and preserving the associated turn type.</p>
+     *
+     * @param playerTurnDTOS the player turn DTOs to convert
+     * @return the corresponding list of virtual player turns
+     */
+    public static List<VirtualPlayerTurn> convertTo(List<PlayerTurnDTO> playerTurnDTOS) {
         List<VirtualPlayerTurn> virtualPlayerTurns = new ArrayList<>();
-        for(PlayerTurnDTO playerTurnDTO: playerTurnDTOS){
+        for (PlayerTurnDTO playerTurnDTO : playerTurnDTOS) {
             virtualPlayerTurns.add(new VirtualPlayerTurn(convertTo(playerTurnDTO.totem()), playerTurnDTO.turnType()));
         }
 

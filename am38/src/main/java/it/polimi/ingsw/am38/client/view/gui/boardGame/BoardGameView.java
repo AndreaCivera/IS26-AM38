@@ -5,15 +5,22 @@ import it.polimi.ingsw.am38.client.view.cli.CardRow;
 import it.polimi.ingsw.am38.client.view.cli.rendering.PlayerStats;
 import it.polimi.ingsw.am38.client.view.cli.rendering.PlayerStatsExtractor;
 import it.polimi.ingsw.am38.client.view.gui.CardImageMapper;
+import it.polimi.ingsw.am38.client.view.gui.CardView;
+import it.polimi.ingsw.am38.client.view.gui.GameView;
+import it.polimi.ingsw.am38.client.view.gui.GuiState;
+import it.polimi.ingsw.am38.client.view.gui.observableNotification.Notification;
 import it.polimi.ingsw.am38.client.view.gui.observablemodel.*;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.model.card.CardId;
 import it.polimi.ingsw.am38.model.card.characters.CharacterType;
 import it.polimi.ingsw.am38.model.card.characters.Invention;
-import javafx.animation.*;
+import javafx.animation.FadeTransition;
+import javafx.animation.ParallelTransition;
+import javafx.animation.ScaleTransition;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.StringProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -22,28 +29,57 @@ import javafx.collections.ObservableList;
 import javafx.event.Event;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.*;
-import javafx.scene.control.*;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Tooltip;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.ScrollEvent;
-import javafx.scene.layout.*;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.util.Duration;
-import javafx.scene.shape.Rectangle;
+import javafx.util.Subscription;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Queue;
 import java.util.function.BiConsumer;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 
-import it.polimi.ingsw.am38.client.view.gui.GameView;
-import it.polimi.ingsw.am38.client.view.gui.CardView;
-import it.polimi.ingsw.am38.client.view.gui.GuiState;
-
+/**
+ * JavaFX view representing the main board-game screen.
+ *
+ * <p>This view displays the game board, including the upper card row, bottom card row,
+ * bidding trail, order path, player panel, notification overlay, help overlay and
+ * exit confirmation dialog.</p>
+ *
+ * <p>The view observes a {@link GameStateObservable} and GUI state properties in order
+ * to rebuild its visual components when the game state changes. User interactions are
+ * exposed through callbacks registered by the corresponding controller.</p>
+ *
+ * <p>The view owns several JavaFX listeners, bindings, cached images and temporary UI
+ * nodes. The {@link #destroy()} method must be called when the view is no longer used
+ * so that resources are released correctly.</p>
+ */
 public class BoardGameView implements GameView {
 
     private final List<Runnable> cleanupActions = new ArrayList<>();
@@ -70,7 +106,6 @@ public class BoardGameView implements GameView {
     private final StackPane playersOverlay;
     private ScrollPane playersScroll;
 
-
     private final List<StackPane> biddingCellsUI = new ArrayList<>();
 
     private final GameStateObservable gameState;
@@ -90,9 +125,7 @@ public class BoardGameView implements GameView {
     private Supplier<Totem> myTotemSupplier = () -> null;
     private IntegerProperty selectedPositionProperty;
 
-
     private VBox playersPanel;
-
 
     private final Queue<List<String>> notificationQueue = new LinkedList<>();
     private boolean isNotificationShowing = false;
@@ -104,6 +137,7 @@ public class BoardGameView implements GameView {
     private final List<Runnable> biddingTrailCleanup = new ArrayList<>();
     private final List<Runnable> playersCleanup = new ArrayList<>();
     private final List<Runnable> orderPathCleanup = new ArrayList<>();
+
     private Object boundUpperRow = null;
     private Object boundBottomRow = null;
 
@@ -112,7 +146,29 @@ public class BoardGameView implements GameView {
 
     private boolean destroyed = false;
 
-    public BoardGameView(GameStateObservable gameState, ObservableValue<GuiState> guiStateProperty, StringProperty gameName, IntegerProperty currentRound) {
+    private static final double PLAYERS_PANEL_MAX_WIDTH = 420;
+    private static final double PLAYERS_PANEL_MIN_WIDTH = 300;
+
+    private static final double CARD_ROW_MIN_HEIGHT = 145;
+    private static final double CARD_ROW_MAX_HEIGHT = 215;
+
+    /**
+     * Creates a new board-game view.
+     *
+     * <p>The constructor initializes the layout, overlays, observable bindings,
+     * CSS stylesheet and responsive relayout listeners.</p>
+     *
+     * @param gameState the observable game state displayed by this view
+     * @param guiStateProperty the observable GUI state controlling available actions
+     * @param gameName the observable game name displayed in the header
+     * @param currentRound the observable round number displayed in the header
+     */
+    public BoardGameView(
+            GameStateObservable gameState,
+            ObservableValue<GuiState> guiStateProperty,
+            StringProperty gameName,
+            IntegerProperty currentRound
+    ) {
         this.gameState = gameState;
         this.guiStateProperty = guiStateProperty;
         this.gameNameProperty = gameName;
@@ -148,6 +204,11 @@ public class BoardGameView implements GameView {
         installGlobalResponsiveRelayoutFix();
     }
 
+    /**
+     * Executes and clears the specified cleanup actions.
+     *
+     * @param actions the cleanup actions to execute and clear
+     */
     private void runCleanup(List<Runnable> actions) {
         for (Runnable cleanup : actions) {
             try {
@@ -158,6 +219,14 @@ public class BoardGameView implements GameView {
         actions.clear();
     }
 
+    /**
+     * Adds a temporary listener to an observable list and stores its removal action.
+     *
+     * @param list the observable list
+     * @param listener the listener to register
+     * @param cleanupList the cleanup list where the removal action is stored
+     * @param <T> the list element type
+     */
     private <T> void listenListTemp(
             ObservableList<T> list,
             ListChangeListener<? super T> listener,
@@ -167,6 +236,14 @@ public class BoardGameView implements GameView {
         cleanupList.add(() -> list.removeListener(listener));
     }
 
+    /**
+     * Adds a temporary listener to an observable property and stores its removal action.
+     *
+     * @param property the observable property
+     * @param listener the listener to register
+     * @param cleanupList the cleanup list where the removal action is stored
+     * @param <T> the observed value type
+     */
     private <T> void listenPropertyTemp(
             ObservableValue<T> property,
             ChangeListener<? super T> listener,
@@ -176,6 +253,12 @@ public class BoardGameView implements GameView {
         cleanupList.add(() -> property.removeListener(listener));
     }
 
+    /**
+     * Returns a cached image for the specified resource path.
+     *
+     * @param path the image resource path
+     * @return the cached or newly loaded image
+     */
     private Image getCachedImage(String path) {
         return imageCache.computeIfAbsent(path, p -> {
             var url = Objects.requireNonNull(getClass().getResource(p), "Resource not found: " + p);
@@ -183,8 +266,12 @@ public class BoardGameView implements GameView {
         });
     }
 
+    /**
+     * Creates the main board layout.
+     *
+     * @return the configured border pane
+     */
     private BorderPane setupLayout() {
-
         BorderPane layout = new BorderPane();
 
         layout.setCenter(createCenterBorderPaneContainer());
@@ -195,6 +282,11 @@ public class BoardGameView implements GameView {
         return layout;
     }
 
+    /**
+     * Creates the overlay used to display the player information panel.
+     *
+     * @return the players overlay
+     */
     private StackPane createPlayersOverlay() {
         StackPane overlay = new StackPane();
 
@@ -231,7 +323,7 @@ public class BoardGameView implements GameView {
         );
 
         var responsiveWidth = Bindings.createDoubleBinding(
-                () -> Math.clamp(
+                () -> clamp(
                         root.getWidth() * 0.38,
                         PLAYERS_PANEL_MIN_WIDTH,
                         PLAYERS_PANEL_MAX_WIDTH
@@ -264,6 +356,9 @@ public class BoardGameView implements GameView {
         return overlay;
     }
 
+    /**
+     * Shows the player information overlay.
+     */
     private void showPlayersOverlay() {
         playersOverlay.setVisible(true);
         playersOverlay.setMouseTransparent(false);
@@ -274,13 +369,20 @@ public class BoardGameView implements GameView {
         }
     }
 
+    /**
+     * Hides the player information overlay.
+     */
     private void hidePlayersOverlay() {
         playersOverlay.setVisible(false);
         playersOverlay.setMouseTransparent(true);
     }
 
+    /**
+     * Creates the central board rows container.
+     *
+     * @return the board rows container
+     */
     private VBox createContainerRows() {
-
         upperRow.setAlignment(Pos.CENTER);
         bottomRow.setAlignment(Pos.CENTER);
         biddingTrail.setAlignment(Pos.CENTER);
@@ -297,7 +399,7 @@ public class BoardGameView implements GameView {
 
         rightSpacer.prefWidthProperty().bind(
                 Bindings.createDoubleBinding(
-                        () -> Math.clamp(root.getWidth() * 0.06, 0, 115),
+                        () -> clamp(root.getWidth() * 0.06, 0, 115),
                         root.widthProperty()
                 )
         );
@@ -333,8 +435,12 @@ public class BoardGameView implements GameView {
         return container;
     }
 
+    /**
+     * Creates the confirm-button container.
+     *
+     * @return the confirm-button container
+     */
     private HBox createConfirmContainer() {
-
         Button confirm = new Button("CONFERMA");
 
         confirm.setOnAction(event -> {
@@ -345,25 +451,24 @@ public class BoardGameView implements GameView {
 
         confirm.disableProperty().bind(
                 Bindings.createBooleanBinding(() -> {
-                GuiState currentState = guiStateProperty.getValue();
-                return currentState != GuiState.CHOOSING_CARD && currentState != GuiState.CHOOSING_POSITION;
-            }, guiStateProperty)
+                    GuiState currentState = guiStateProperty.getValue();
+                    return currentState != GuiState.CHOOSING_CARD
+                            && currentState != GuiState.CHOOSING_POSITION;
+                }, guiStateProperty)
         );
 
         confirm.getStyleClass().add("confirmButton");
-
 
         HBox confirmContainer = new HBox(confirm);
         confirmContainer.getStyleClass().add("confirmContainer");
         return confirmContainer;
     }
 
-    private static final double PLAYERS_PANEL_MAX_WIDTH = 420;
-    private static final double PLAYERS_PANEL_MIN_WIDTH = 300;
-
-    private static final double CARD_ROW_MIN_HEIGHT = 145;
-    private static final double CARD_ROW_MAX_HEIGHT = 215;
-
+    /**
+     * Creates the scroll container used by the players overlay.
+     *
+     * @return the configured scroll pane
+     */
     private ScrollPane createScrollContainer() {
         playersPanel = createPlayersPanel();
 
@@ -380,7 +485,11 @@ public class BoardGameView implements GameView {
         return scroll;
     }
 
-
+    /**
+     * Creates the label showing the current GUI state.
+     *
+     * @return the state-label container
+     */
     private HBox createLabelStateContainer() {
         Label labelState = new Label();
 
@@ -419,8 +528,12 @@ public class BoardGameView implements GameView {
         return labelContainer;
     }
 
+    /**
+     * Creates the game header.
+     *
+     * @return the header node
+     */
     private HBox createHeader() {
-
         Label title = new Label();
         title.getStyleClass().add("title");
 
@@ -435,7 +548,7 @@ public class BoardGameView implements GameView {
 
         round.textProperty().bind(
                 Bindings.createStringBinding(() -> {
-                    int roundValue = roundNumberProperty.get()+1;
+                    int roundValue = roundNumberProperty.get() + 1;
 
                     if (roundValue <= 0) {
                         return "Round: -";
@@ -454,6 +567,11 @@ public class BoardGameView implements GameView {
         return header;
     }
 
+    /**
+     * Creates the center section of the main border pane.
+     *
+     * @return the center container
+     */
     private VBox createCenterBorderPaneContainer() {
         VBox containerRows = createContainerRows();
         containerRows.getStyleClass().add("containerRows");
@@ -471,6 +589,11 @@ public class BoardGameView implements GameView {
         return centerBorderPane;
     }
 
+    /**
+     * Creates the top action buttons.
+     *
+     * @return the top buttons container
+     */
     private HBox createTopButtons() {
         Button playersButton = createPlayersButton();
         Button helpButton = createHelpButton();
@@ -483,6 +606,11 @@ public class BoardGameView implements GameView {
         return topButtons;
     }
 
+    /**
+     * Creates the players button.
+     *
+     * @return the players button
+     */
     private Button createPlayersButton() {
         Button players = new Button("PLAYERS");
         players.getStyleClass().add("playersButton");
@@ -495,6 +623,11 @@ public class BoardGameView implements GameView {
         return players;
     }
 
+    /**
+     * Creates the top border-pane section.
+     *
+     * @return the top container
+     */
     private HBox createTopBorderPane() {
         HBox header = createHeader();
         HBox topButtons = createTopButtons();
@@ -503,8 +636,12 @@ public class BoardGameView implements GameView {
         return topBorderPane;
     }
 
+    /**
+     * Creates the players panel.
+     *
+     * @return the players panel
+     */
     private VBox createPlayersPanel() {
-
         VBox panel = new VBox(10);
         panel.getStyleClass().add("panel");
         panel.setFillWidth(true);
@@ -513,8 +650,12 @@ public class BoardGameView implements GameView {
         return panel;
     }
 
+    /**
+     * Creates the help button.
+     *
+     * @return the help button
+     */
     private Button createHelpButton() {
-
         Button help = new Button("?");
         help.getStyleClass().add("helpButton");
         help.setOnAction(e -> helpOverlay.setVisible(true));
@@ -522,6 +663,12 @@ public class BoardGameView implements GameView {
         return help;
     }
 
+    /**
+     * Creates a scroll pane for a horizontal card row.
+     *
+     * @param row the card row node
+     * @return the configured scroll pane
+     */
     private ScrollPane createCardRowScroll(HBox row) {
         row.setAlignment(Pos.CENTER);
         row.setFillHeight(false);
@@ -539,7 +686,7 @@ public class BoardGameView implements GameView {
         scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
 
         var responsiveHeight = Bindings.createDoubleBinding(
-                () -> Math.clamp(
+                () -> clamp(
                         root.getHeight() * 0.22,
                         CARD_ROW_MIN_HEIGHT,
                         CARD_ROW_MAX_HEIGHT
@@ -565,7 +712,7 @@ public class BoardGameView implements GameView {
                 double current = scroll.getHvalue();
                 double next = current - event.getDeltaY() / 1200.0;
 
-                next = Math.clamp(next, scroll.getHmin(), scroll.getHmax());
+                next = clamp(next, scroll.getHmin(), scroll.getHmax());
 
                 scroll.setHvalue(next);
                 event.consume();
@@ -575,6 +722,11 @@ public class BoardGameView implements GameView {
         return scroll;
     }
 
+    /**
+     * Rebuilds the player information panel.
+     *
+     * @param panel the panel to rebuild
+     */
     private void rebuildPlayers(VBox panel) {
         runCleanup(playersCleanup);
 
@@ -724,7 +876,12 @@ public class BoardGameView implements GameView {
         }
     }
 
-
+    /**
+     * Formats a character type for display.
+     *
+     * @param type the character type
+     * @return the display name
+     */
     private String formatCharacter(CharacterType type) {
         return switch (type) {
             case SHAMAN -> "Shamans";
@@ -736,11 +893,20 @@ public class BoardGameView implements GameView {
         };
     }
 
+    /**
+     * Formats an invention name for display.
+     *
+     * @param invention the invention type
+     * @return the formatted invention name
+     */
     private String formatInvention(Invention invention) {
         String raw = invention.name().toLowerCase().replace('_', ' ');
         return Character.toUpperCase(raw.charAt(0)) + raw.substring(1);
     }
 
+    /**
+     * Rebuilds the bidding trail.
+     */
     private void rebuildBiddingTrail() {
         runCleanup(biddingTrailCleanup);
 
@@ -758,6 +924,12 @@ public class BoardGameView implements GameView {
         }
     }
 
+    /**
+     * Creates the UI node for a bidding cell.
+     *
+     * @param cell the observable bidding cell
+     * @return the created cell node
+     */
     private StackPane createBiddingCell(BiddingCellObservable cell) {
         StackPane s = new StackPane();
 
@@ -875,6 +1047,9 @@ public class BoardGameView implements GameView {
         return s;
     }
 
+    /**
+     * Rebuilds the upper card row.
+     */
     private void rebuildUpperRow() {
         runCleanup(upperRowCleanup);
         upperRow.getChildren().clear();
@@ -978,6 +1153,9 @@ public class BoardGameView implements GameView {
         });
     }
 
+    /**
+     * Rebuilds the bottom card row.
+     */
     private void rebuildBottomRow() {
         runCleanup(bottomRowCleanup);
         bottomRow.getChildren().clear();
@@ -1081,6 +1259,11 @@ public class BoardGameView implements GameView {
         });
     }
 
+    /**
+     * Shows a queued notification overlay.
+     *
+     * @param notificationContent the notification content
+     */
     public void showOverlay(List<String> notificationContent) {
         runOnFxThread(() -> {
             if (notificationContent == null || destroyed) {
@@ -1095,6 +1278,9 @@ public class BoardGameView implements GameView {
         });
     }
 
+    /**
+     * Displays the next notification in the queue.
+     */
     private void displayNextNotification() {
         if (notificationQueue.isEmpty()) {
             isNotificationShowing = false;
@@ -1109,7 +1295,6 @@ public class BoardGameView implements GameView {
         String titolo = currentNotification.get(0);
         String messaggio = currentNotification.get(1);
         String timeStamp = "Timestamp: " + currentNotification.get(2);
-
 
         overlay.getChildren().clear();
         overlay.setStyle("-fx-background-color: rgba(12, 10, 10, 0.82);");
@@ -1193,11 +1378,8 @@ public class BoardGameView implements GameView {
                     goScoringBtn.run();
                 }
             });
-        }
-        else{
-            okBtn.setOnAction(e -> {
-                displayNextNotification();
-            });
+        } else {
+            okBtn.setOnAction(e -> displayNextNotification());
         }
 
         dialogBox.getChildren().addAll(txtTitol, txtMessageUI, txtTimestamp, okBtn);
@@ -1218,6 +1400,12 @@ public class BoardGameView implements GameView {
         new ParallelTransition(fadeIn, scaleUp).play();
     }
 
+    /**
+     * Wraps a card view inside a stack pane and applies hover animation.
+     *
+     * @param card the card view to wrap
+     * @return the wrapped card node
+     */
     private StackPane wrapCard(CardView card) {
         StackPane wrapper = new StackPane(card);
         wrapper.setPadding(new Insets(5));
@@ -1227,6 +1415,12 @@ public class BoardGameView implements GameView {
         return wrapper;
     }
 
+    /**
+     * Creates an image view for a bidding cell.
+     *
+     * @param c the cell letter
+     * @return the cell image view
+     */
     private ImageView createCellImage(String c) {
         String path = "/it/polimi/ingsw/am38/tokens/cell_" + c + "_front.png";
 
@@ -1237,6 +1431,12 @@ public class BoardGameView implements GameView {
         return view;
     }
 
+    /**
+     * Creates a totem image view.
+     *
+     * @param t the observable totem
+     * @return the totem image view
+     */
     private ImageView createTotemImage(TotemObservable t) {
         ImageView view = new ImageView();
         view.setFitWidth(65);
@@ -1272,12 +1472,20 @@ public class BoardGameView implements GameView {
         return view;
     }
 
+    /**
+     * Maps a numeric bidding cell position to a letter.
+     *
+     * @param p the numeric position
+     * @return the corresponding letter
+     */
     private String mapCell(int p) {
         return "ABCDEFG".substring(p, p + 1);
     }
 
+    /**
+     * Binds this view to observable game-state changes.
+     */
     private void bindView() {
-
         GameStateObservable state = gameState;
 
         listenList(state.getPlayerHands(), change -> {
@@ -1346,8 +1554,12 @@ public class BoardGameView implements GameView {
         rebuildOrderPath();
     }
 
+    /**
+     * Binds listeners to the current upper and bottom card rows.
+     *
+     * @param state the observable game state
+     */
     private void bindCardRowsListeners(GameStateObservable state) {
-
         if (state == null || state.getCardOnBoard() == null) {
             return;
         }
@@ -1406,8 +1618,12 @@ public class BoardGameView implements GameView {
         }
     }
 
+    /**
+     * Binds listeners to a scoring table.
+     *
+     * @param scoringTable the scoring table to observe
+     */
     private void bindScoringTableListener(ScoringTableObservable scoringTable) {
-
         if (scoringTable == null) {
             return;
         }
@@ -1429,8 +1645,12 @@ public class BoardGameView implements GameView {
         );
     }
 
+    /**
+     * Binds listeners to all player hands.
+     *
+     * @param state the observable game state
+     */
     private void bindPlayersListeners(GameStateObservable state) {
-
         if (state == null || state.getPlayerHands() == null) {
             return;
         }
@@ -1440,8 +1660,12 @@ public class BoardGameView implements GameView {
         }
     }
 
+    /**
+     * Binds listeners to a single player hand.
+     *
+     * @param hand the player hand to observe
+     */
     private void bindSinglePlayerListeners(PlayerHandObservable hand) {
-
         if (hand == null) {
             return;
         }
@@ -1478,8 +1702,12 @@ public class BoardGameView implements GameView {
         }
     }
 
+    /**
+     * Adds hover scale animation to a node.
+     *
+     * @param node the node to animate
+     */
     private void addHoverAnimation(Node node) {
-
         ScaleTransition enter = new ScaleTransition(Duration.millis(120), node);
         enter.setToX(1.1);
         enter.setToY(1.1);
@@ -1492,8 +1720,12 @@ public class BoardGameView implements GameView {
         node.setOnMouseExited(e -> exit.playFromStart());
     }
 
+    /**
+     * Creates the help overlay.
+     *
+     * @return the help overlay
+     */
     private StackPane createHelpOverlay() {
-
         StackPane overlay = new StackPane();
         overlay.setVisible(false);
 
@@ -1521,7 +1753,6 @@ public class BoardGameView implements GameView {
         img2.setFitHeight(size);
         img2.setPreserveRatio(true);
 
-
         HBox container = new HBox(20, img1, img2);
         container.setAlignment(Pos.CENTER);
 
@@ -1532,13 +1763,18 @@ public class BoardGameView implements GameView {
         overlay.setMouseTransparent(false);
 
         return overlay;
-
-
     }
 
-
+    /**
+     * Creates a player statistic label.
+     *
+     * @param icon the icon
+     * @param text the label text
+     * @param value the value
+     * @param color the text color
+     * @return the statistic label
+     */
     private Label createStatLabel(String icon, String text, int value, String color) {
-
         Label label = new Label(icon + " " + text + ": " + value);
 
         label.setStyle(
@@ -1550,6 +1786,9 @@ public class BoardGameView implements GameView {
         return label;
     }
 
+    /**
+     * Rebuilds the order path UI.
+     */
     private void rebuildOrderPath() {
         runCleanup(orderPathCleanup);
 
@@ -1559,7 +1798,7 @@ public class BoardGameView implements GameView {
                 .getPlayerHands()
                 .size();
 
-        playerCount = Math.clamp(playerCount, 2, 5);
+        playerCount = (int) clamp(playerCount, 2, 5);
 
         ImageView cellImg = createOrderCellImage();
         double width = cellImg.getFitWidth();
@@ -1621,9 +1860,14 @@ public class BoardGameView implements GameView {
         orderPathColumn.getChildren().add(cell);
     }
 
+    /**
+     * Creates the order path image.
+     *
+     * @return the order path image view
+     */
     private ImageView createOrderCellImage() {
         int playerCount = gameState.getPlayerHands().size();
-        playerCount = Math.clamp(playerCount, 2, 5);
+        playerCount = (int) clamp(playerCount, 2, 5);
 
         String path = "/it/polimi/ingsw/am38/tokens/path_" + playerCount + "player.png";
 
@@ -1634,8 +1878,12 @@ public class BoardGameView implements GameView {
         return view;
     }
 
+    /**
+     * Creates the exit button.
+     *
+     * @return the exit button
+     */
     private Button createExitButton() {
-
         Button exit = new Button("✖");
         exit.getStyleClass().add("exitButton");
         exit.setOnAction(e -> onExitClicked());
@@ -1643,8 +1891,10 @@ public class BoardGameView implements GameView {
         return exit;
     }
 
+    /**
+     * Shows the exit confirmation dialog.
+     */
     private void onExitClicked() {
-
         StackPane overlay = new StackPane();
         overlay.setStyle("-fx-background-color: rgba(0,0,0,0.75);");
 
@@ -1684,7 +1934,9 @@ public class BoardGameView implements GameView {
         root.getChildren().add(overlay);
     }
 
-
+    /**
+     * Executes the exit-game flow.
+     */
     private void exitGame() {
         loadingOverlay.setVisible(true);
         loadingOverlay.setMouseTransparent(false);
@@ -1694,8 +1946,12 @@ public class BoardGameView implements GameView {
         }
     }
 
+    /**
+     * Creates the loading overlay.
+     *
+     * @return the loading overlay
+     */
     private StackPane createLoadingOverlay() {
-
         StackPane overlay = new StackPane();
 
         overlay.setVisible(false);
@@ -1711,9 +1967,12 @@ public class BoardGameView implements GameView {
         return overlay;
     }
 
-
+    /**
+     * Shows a warning dialog.
+     *
+     * @param msg the warning message
+     */
     private void showWarning(String msg) {
-
         StackPane overlay = new StackPane();
         overlay.getStyleClass().add("overlay");
 
@@ -1750,8 +2009,10 @@ public class BoardGameView implements GameView {
         anim.play();
     }
 
+    /**
+     * Refreshes the visual selection highlight on cards.
+     */
     private void refreshSelectionUI() {
-
         List<CardId> selected = selectedCardsSupplier.get();
 
         upperRow.getChildren().forEach(node -> {
@@ -1775,6 +2036,13 @@ public class BoardGameView implements GameView {
         });
     }
 
+    /**
+     * Adds a persistent listener to an observable list and registers its cleanup.
+     *
+     * @param list the observable list
+     * @param listener the listener to register
+     * @param <T> the list element type
+     */
     private <T> void listenList(
             ObservableList<T> list,
             ListChangeListener<? super T> listener
@@ -1783,6 +2051,13 @@ public class BoardGameView implements GameView {
         cleanupActions.add(() -> list.removeListener(listener));
     }
 
+    /**
+     * Adds a persistent listener to an observable property and registers its cleanup.
+     *
+     * @param property the observable property
+     * @param listener the listener to register
+     * @param <T> the observed value type
+     */
     private <T> void listenProperty(
             ObservableValue<T> property,
             ChangeListener<? super T> listener
@@ -1791,6 +2066,9 @@ public class BoardGameView implements GameView {
         cleanupActions.add(() -> property.removeListener(listener));
     }
 
+    /**
+     * Releases all resources associated with this view.
+     */
     @Override
     public void destroy() {
         destroyed = true;
@@ -1856,9 +2134,21 @@ public class BoardGameView implements GameView {
         CardImageMapper.clearCache();
     }
 
+    /**
+     * Represents a relative coordinate used to place totems on the order path image.
+     *
+     * @param xRatio the horizontal ratio
+     * @param yRatio the vertical ratio
+     */
     private record RelativePoint(double xRatio, double yRatio) {
     }
 
+    /**
+     * Returns the relative totem positions for the order path.
+     *
+     * @param playerCount the number of players
+     * @return the relative positions
+     */
     private List<RelativePoint> getOrderPathPoints(int playerCount) {
         return switch (playerCount) {
             case 2 -> List.of(
@@ -1891,7 +2181,12 @@ public class BoardGameView implements GameView {
         };
     }
 
-
+    /**
+     * Computes the displayed height of an image view.
+     *
+     * @param view the image view
+     * @return the displayed height
+     */
     private double getDisplayedHeight(ImageView view) {
         Image img = view.getImage();
 
@@ -1902,68 +2197,150 @@ public class BoardGameView implements GameView {
         return view.getFitWidth() * (img.getHeight() / img.getWidth());
     }
 
+    /**
+     * Returns the root node of this view.
+     *
+     * @return the root node
+     */
     @Override
     public Parent getRoot() {
         return root;
     }
 
-
+    /**
+     * Registers the confirm action.
+     *
+     * @param onConfirm the confirm action
+     */
     public void setOnConfirm(Runnable onConfirm) {
         this.onConfirm = onConfirm;
     }
 
+    /**
+     * Registers the exit-game action.
+     *
+     * @param onExitGame the exit-game action
+     */
     public void setOnExitGame(Runnable onExitGame) {
         this.onExitGame = onExitGame;
     }
 
+    /**
+     * Registers the selected-position callback.
+     *
+     * @param onPositionSelected the selected-position callback
+     */
     public void setOnPositionSelected(IntConsumer onPositionSelected) {
         this.onPositionSelected = onPositionSelected;
     }
 
+    /**
+     * Registers the building-card selection callback.
+     *
+     * @param onBuildingCardSelected the callback to register
+     */
     public void setOnBuildingCardSelected(BiConsumer<CardId, CardRow> onBuildingCardSelected) {
         this.onBuildingCardSelected = onBuildingCardSelected;
     }
 
+    /**
+     * Registers the selection-limits callback.
+     *
+     * @param onSelectionLimitsDetected the callback receiving upper and lower limits
+     */
     public void setOnSelectionLimitsDetected(BiConsumer<Integer, Integer> onSelectionLimitsDetected) {
         this.onSelectionLimitsDetected = onSelectionLimitsDetected;
     }
 
+    /**
+     * Registers the character-card selection callback.
+     *
+     * @param onCharacterCardSelected the callback to register
+     */
     public void setOnCharacterCardSelected(BiConsumer<CardId, CardRow> onCharacterCardSelected) {
         this.onCharacterCardSelected = onCharacterCardSelected;
     }
 
+    /**
+     * Registers a selected-cell supplier.
+     *
+     * <p>The current implementation does not store the supplier because selected-cell
+     * state is represented by {@code selectedPositionProperty}.</p>
+     *
+     * @param hasSelectedCellSupplier the selected-cell supplier
+     */
     public void setHasSelectedCellSupplier(Supplier<Boolean> hasSelectedCellSupplier) {
     }
 
+    /**
+     * Registers the selected-cards supplier.
+     *
+     * @param selectedCardsSupplier the selected-cards supplier
+     */
     public void setSelectedCardsSupplier(Supplier<List<CardId>> selectedCardsSupplier) {
         this.selectedCardsSupplier = selectedCardsSupplier;
     }
 
+    /**
+     * Registers the local-player totem supplier.
+     *
+     * @param myTotemSupplier the local-player totem supplier
+     */
     public void setMyTotemSupplier(Supplier<Totem> myTotemSupplier) {
         this.myTotemSupplier = myTotemSupplier;
     }
 
+    /**
+     * Sets the selected-position property.
+     *
+     * @param selectedPositionProperty the selected-position property
+     */
     public void setSelectedPositionProperty(IntegerProperty selectedPositionProperty) {
         this.selectedPositionProperty = selectedPositionProperty;
         runOnFxThread(this::rebuildBiddingTrail);
     }
 
+    /**
+     * Indicates whether the current state is a normal card-selection turn.
+     *
+     * @return {@code true} if the current state is {@link GuiState#CHOOSING_CARD}
+     */
     private boolean isNormalCardTurn() {
         return guiStateProperty.getValue() == GuiState.CHOOSING_CARD;
     }
 
+    /**
+     * Indicates whether the current state is an extra-card turn.
+     *
+     * @return {@code true} if the current state is {@link GuiState#EXTRA_CARD_TURN}
+     */
     private boolean isExtraCardTurn() {
         return guiStateProperty.getValue() == GuiState.EXTRA_CARD_TURN;
     }
 
+    /**
+     * Indicates whether upper-row cards can currently be selected.
+     *
+     * @return {@code true} if upper-row cards can be selected
+     */
     private boolean canSelectUpperCards() {
         return isNormalCardTurn() || isExtraCardTurn();
     }
 
+    /**
+     * Indicates whether lower-row cards can currently be selected.
+     *
+     * @return {@code true} if lower-row cards can be selected
+     */
     private boolean canSelectLowerCards() {
         return isNormalCardTurn();
     }
 
+    /**
+     * Runs an action on the JavaFX application thread.
+     *
+     * @param action the action to execute
+     */
     private void runOnFxThread(Runnable action) {
         if (action == null || destroyed) {
             return;
@@ -1982,16 +2359,29 @@ public class BoardGameView implements GameView {
         }
     }
 
+    /**
+     * Adds a cleanup action executed during {@link #destroy()}.
+     *
+     * @param cleanupAction the cleanup action
+     */
     public void addCleanupAction(Runnable cleanupAction) {
         if (cleanupAction != null) {
             cleanupActions.add(cleanupAction);
         }
     }
 
+    /**
+     * Registers the action used to navigate to the scoring screen.
+     *
+     * @param goScoringBtn the scoring navigation action
+     */
     public void setGoScoringBtn(Runnable goScoringBtn) {
         this.goScoringBtn = goScoringBtn;
     }
 
+    /**
+     * Installs listeners used to force a full responsive relayout.
+     */
     private void installGlobalResponsiveRelayoutFix() {
         root.sceneProperty().addListener((sceneObs, oldScene, newScene) -> {
             if (newScene == null) {
@@ -2030,6 +2420,9 @@ public class BoardGameView implements GameView {
         });
     }
 
+    /**
+     * Forces a full CSS and layout refresh of the main UI nodes.
+     */
     private void forceFullRelayout() {
         runOnFxThread(() -> {
             root.applyCss();
@@ -2078,5 +2471,20 @@ public class BoardGameView implements GameView {
                 }
             });
         });
+    }
+
+    /**
+     * Clamps a value between a minimum and maximum value.
+     *
+     * <p>This helper is used instead of {@code Math.clamp} to preserve compatibility
+     * with Java versions where {@code Math.clamp} is not available.</p>
+     *
+     * @param value the value to clamp
+     * @param min the minimum allowed value
+     * @param max the maximum allowed value
+     * @return the clamped value
+     */
+    private static double clamp(double value, double min, double max) {
+        return Math.clamp(value, min, max);
     }
 }

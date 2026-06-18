@@ -9,11 +9,23 @@ import it.polimi.ingsw.am38.model.board.cardOnBoard.CardOnBoard;
  * This observer keeps references to the board components that must be reset
  * between rounds and updates the round counter after preparing them for the
  * next round.
+ * </p>
  */
 public class NextRoundObserver {
+
+    /**
+     * The bidding trail component prepared between rounds.
+     */
     private BiddingTrail biddingTrail;
+
+    /**
+     * The card-on-board component prepared between rounds.
+     */
     private CardOnBoard cardOnBoard;
 
+    /**
+     * The current round number.
+     */
     private Integer currentRound;
 
     /**

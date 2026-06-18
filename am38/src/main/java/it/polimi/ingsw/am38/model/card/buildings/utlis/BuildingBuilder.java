@@ -13,6 +13,7 @@ import java.util.Map;
  * <p>
  * This builder maintains a registry of all building effect implementations
  * and provides factory methods to instantiate effects by name.
+ * </p>
  */
 public class BuildingBuilder {
     private Map<BuildingEffectName, BuildingEffect> eventEffect = null;
@@ -23,7 +24,6 @@ public class BuildingBuilder {
     public BuildingBuilder() {
         eventEffect = new HashMap<BuildingEffectName,BuildingEffect>();
 
-        // END GAME
         eventEffect.put(BuildingEffectName.ARTIST_POINT_ENDGAME, (PlayerHand player) -> BuildingMethods.endGameCharacterBonusEffect(player, CharacterType.ARTIST, 4));
         eventEffect.put(BuildingEffectName.PICKER_POINT_ENDGAME, (PlayerHand player) -> BuildingMethods.endGameCharacterBonusEffect(player, CharacterType.PICKER, 4));
         eventEffect.put(BuildingEffectName.SHAMAN_POINT_ENDGAME, (PlayerHand player) -> BuildingMethods.endGameCharacterBonusEffect(player, CharacterType.SHAMAN, 4));
@@ -34,19 +34,16 @@ public class BuildingBuilder {
         eventEffect.put(BuildingEffectName.DOUBLE_BUILDER_POINT_ENDGAME, BuildingMethods::builderMultiplierPrestigePointEffect);
         eventEffect.put(BuildingEffectName.SET_CHARACTER_POINT_ENDGAME, BuildingMethods::endGameSetCharacterBonusEffect);
 
-        // ON END TURN
         eventEffect.put(BuildingEffectName.COUPLE_OF_INVENTORS_BONUS_ONDRAW, BuildingMethods::foodInventorBonusEffect);
         eventEffect.put(BuildingEffectName.CHARACTER_SET_BONUS_ONDRAW, BuildingMethods::foodBonusForAllCharacterSetEffect);
         eventEffect.put(BuildingEffectName.EXTRA_FOOD_BONUS_ONDRAW, BuildingMethods::isDrawnExtraFoodEffect);
 
-        // ON EVENT
         eventEffect.put(BuildingEffectName.HUNTING_EVENT, BuildingMethods::huntingBonusEffect);
         eventEffect.put(BuildingEffectName.CAVE_PAINTING_EVENT, BuildingMethods::cavePaintingBonusEffect);
         eventEffect.put(BuildingEffectName.ARTIST_COUNTER_STARVATION_EVENT, (PlayerHand player) -> BuildingMethods.starvationDiscountEffect(player, CharacterType.ARTIST));
         eventEffect.put(BuildingEffectName.PICKER_COUNTER_STARVATION_EVENT, (PlayerHand player) -> BuildingMethods.starvationDiscountEffect(player, CharacterType.PICKER));
         eventEffect.put(BuildingEffectName.INVENTOR_COUNTER_STARVATION_EVENT, (PlayerHand player) -> BuildingMethods.starvationDiscountEffect(player, CharacterType.INVENTOR));
 
-        // ON DRAW
         eventEffect.put(BuildingEffectName.IMMUNITY_SHAMANIC_EVENT_ONDRAW, BuildingMethods::shamannImmunityOnLossEffect);
         eventEffect.put(BuildingEffectName.EXTRA_CARD_BONUS_ONDRAW, BuildingMethods::extraDrawCardEffect);
         eventEffect.put(BuildingEffectName.DOUBLE_BONUS_SHAMANIC_EVENT_ONDRAW, BuildingMethods::shamannMultiplierOnWinEffect);

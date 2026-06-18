@@ -19,12 +19,28 @@ import java.util.*;
  * effects are triggered by specific event types. When events are applied, it
  * resolves the corresponding event effect, applies any matching building effects,
  * and notifies the virtual view with the updated player state.
+ * </p>
  */
 public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventParserVisitor {
 
+    /**
+     * The players affected by event effects.
+     */
     private final List<PlayerHand> observedPlayer;
+
+    /**
+     * The board component used to retrieve event cards.
+     */
     private ICardOnBoard cardOnBoard;
+
+    /**
+     * The registered event buildings grouped by event type.
+     */
     private final Map<EventType, List<BuildingOnEventEffect>> buildings;
+
+    /**
+     * The virtual view notified after event effects are applied.
+     */
     private final IVirtualView virtualView;
 
     /**
@@ -48,6 +64,7 @@ public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventPar
      * Registers a player affected by event effects.
      * <p>
      * The player is added only if it has not already been registered.
+     * </p>
      *
      * @param newListener the player to register
      */
@@ -146,6 +163,7 @@ public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventPar
      * <p>
      * After each event is resolved, the virtual view is notified with the updated
      * prestige points and food points of every registered player.
+     * </p>
      */
     public void applyEvent() {
         applyEvents(cardOnBoard.getEvents());
@@ -157,6 +175,7 @@ public class EventObserver implements IBuildingOnEventVisitor, IBuildingEventPar
      * This method is used during final event resolution. After each event is
      * resolved, the virtual view is notified with the updated prestige points
      * and food points of every registered player.
+     * </p>
      */
     public void applyFinalEvent() {
         applyEvents(cardOnBoard.getAllEvents());

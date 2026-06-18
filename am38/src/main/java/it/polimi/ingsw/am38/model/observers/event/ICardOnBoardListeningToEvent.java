@@ -9,6 +9,7 @@ import java.util.List;
  * <p>
  * Implementations of this interface allow event observer logic to retrieve the
  * list of events that can be listened to or applied.
+ * </p>
  */
 public interface ICardOnBoardListeningToEvent {
     /**

@@ -3,30 +3,29 @@ package it.polimi.ingsw.am38.client.network.virtualmodel;
 import it.polimi.ingsw.am38.model.card.CardId;
 
 /**
- * Represents the virtual set of cards currently available on the board.
- * <p>
- * The board is divided into an upper row and a bottom row. This class also
- * stores the current era and the total number of cards still available on the
- * board.
+ * Represents the virtual set of cards currently associated with the board.
+ *
+ * <p>The board is divided into an upper row and a bottom row. This class also
+ * stores the current era and a numeric card counter received from the server.</p>
  */
 public class VirtualCardOnBoard {
     /**
-     * Virtual upper row of cards.
+     * The virtual upper row of cards.
      */
     private VirtualUpperRow virtualUpperRow;
 
     /**
-     * Virtual bottom row of cards.
+     * The virtual bottom row of cards.
      */
     private VirtualBottomRow virtualBottomRow;
 
     /**
-     * Current game era.
+     * The current game era.
      */
     private Integer era;
 
     /**
-     * Number of cards currently available on the board.
+     * The number of cards associated with the current board state.
      */
     private Integer numOfCard;
 
@@ -36,15 +35,19 @@ public class VirtualCardOnBoard {
      * @param virtualUpperRow the virtual upper row of cards
      * @param virtualBottomRow the virtual bottom row of cards
      * @param era the current game era
-     * @param numOfCard the number of cards currently available on the board
+     * @param numOfCard the number of cards associated with the current board state
      */
-    public VirtualCardOnBoard(VirtualUpperRow virtualUpperRow, VirtualBottomRow virtualBottomRow, Integer era, Integer numOfCard) {
+    public VirtualCardOnBoard(
+            VirtualUpperRow virtualUpperRow,
+            VirtualBottomRow virtualBottomRow,
+            Integer era,
+            Integer numOfCard
+    ) {
         this.virtualUpperRow = virtualUpperRow;
         this.virtualBottomRow = virtualBottomRow;
         this.era = era;
         this.numOfCard = numOfCard;
     }
-
 
     /**
      * Returns the virtual upper row of cards.
@@ -56,7 +59,7 @@ public class VirtualCardOnBoard {
     }
 
     /**
-     * Sets the virtual upper row of cards.
+     * Replaces the virtual upper row of cards.
      *
      * @param virtualUpperRow the new virtual upper row
      */
@@ -74,7 +77,7 @@ public class VirtualCardOnBoard {
     }
 
     /**
-     * Sets the virtual bottom row of cards.
+     * Replaces the virtual bottom row of cards.
      *
      * @param virtualBottomRow the new virtual bottom row
      */
@@ -101,20 +104,20 @@ public class VirtualCardOnBoard {
     }
 
     /**
-     * Returns the number of cards currently available on the board.
+     * Returns the number of cards associated with the current board state.
      *
-     * @return the number of cards on the board
+     * @return the card counter value
      */
     public Integer getNumOfCard() {
         return numOfCard;
     }
 
     /**
-     * Removes a card from the board.
-     * <p>
-     * The method first tries to remove the card from the upper row, then from
-     * the bottom row. If the card is found and removed, the total number of cards
-     * is decreased when possible.
+     * Removes the specified card from the board.
+     *
+     * <p>The method first tries to remove the card from the upper row and then from
+     * the bottom row. If the card is found and removed, the card counter is decreased
+     * when it is greater than zero.</p>
      *
      * @param cardId the identifier of the card to remove
      * @throws IllegalArgumentException if the card is not found in either row

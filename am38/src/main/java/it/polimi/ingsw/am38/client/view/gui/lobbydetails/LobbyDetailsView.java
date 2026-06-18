@@ -33,34 +33,108 @@ import java.util.Objects;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 
+/**
+ * View for the lobby details screen.
+ * <p>
+ * This view allows the player to join a lobby, confirm readiness, leave the lobby,
+ * refresh the player list, and display lobby notifications.
+ * </p>
+ */
 public class LobbyDetailsView implements GameView {
 
+    /**
+     * The root container of the view.
+     */
     private final StackPane root;
+
+    /**
+     * The container displaying the players in the lobby.
+     */
     private final VBox playersBox;
 
+    /**
+     * The input field for the player name.
+     */
     private final TextField nameInput;
+
+    /**
+     * The input used to select the player color.
+     */
     private final ComboBox<ColorType> colorInput;
+
+    /**
+     * The label used to display validation errors.
+     */
     private final Label errorLabel;
+
+    /**
+     * The button used to join the lobby.
+     */
     private final Button joinBtn;
+
+    /**
+     * The button used to confirm readiness.
+     */
     private final Button readyBtn;
+
+    /**
+     * The button used to leave the lobby.
+     */
     private final Button leaveBtn;
 
+    /**
+     * The loading overlay shown during blocking operations.
+     */
     private StackPane loadingOverlay;
+
+    /**
+     * The last known state of lobby players.
+     */
     private Map<VirtualTotem, PlayerState> lastState = new HashMap<>();
+
+    /**
+     * Indicates whether this view has already been destroyed.
+     */
     private boolean destroyed = false;
+
+    /**
+     * The action executed when this view is destroyed.
+     */
     private Runnable onDestroyHook;
 
+    /**
+     * The action executed when the player joins the lobby.
+     */
     private BiConsumer<String, ColorType> joinAction;
+
+    /**
+     * The action executed when the player confirms readiness.
+     */
     private Runnable readyAction;
+
+    /**
+     * The action executed when the player leaves the lobby.
+     */
     private Runnable leaveAction;
+
+    /**
+     * The action executed when the player list is refreshed.
+     */
     private Runnable refreshAction;
 
+    /**
+     * Indicates whether the current player has joined the lobby.
+     */
     private final BooleanProperty joined = new SimpleBooleanProperty(false);
 
-
+    /**
+     * The overlay container used to display notifications.
+     */
     private final StackPane overlay;
 
-
+    /**
+     * Creates a new lobby details view.
+     */
     public LobbyDetailsView() {
 
         this.root = new StackPane();
@@ -130,7 +204,6 @@ public class LobbyDetailsView implements GameView {
             }
         });
 
-
         VBox bottomBox = new VBox(readyBtn, refreshBtn, leaveBtn);
         bottomBox.getStyleClass().add("bottom-box");
         content.setBottom(bottomBox);
@@ -144,6 +217,13 @@ public class LobbyDetailsView implements GameView {
 
     }
 
+    /**
+     * Shows a notification overlay.
+     *
+     * @param title the notification title
+     * @param message the notification message
+     * @param timestamp the notification timestamp
+     */
     public void showOverlay(String title, String message, long timestamp) {
         Platform.runLater(() -> {
 
@@ -157,7 +237,6 @@ public class LobbyDetailsView implements GameView {
             titleOverlay.setFont(Font.font(loadPrimitiveFont(), FontWeight.BOLD, 22));
             titleOverlay.getStyleClass().add("dialog-title");
 
-
             Text txtMessageUI = new javafx.scene.text.Text(message);
             txtMessageUI.setFont(Font.font(loadPrimitiveFont(), FontWeight.NORMAL, 16));
             txtMessageUI.getStyleClass().add("dialog-message");
@@ -168,7 +247,6 @@ public class LobbyDetailsView implements GameView {
 
             Button okBtn = createImageButton("OK", loadPrimitiveFont());
             okBtn.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
-
 
             okBtn.setOnAction(e -> {
                 overlay.setVisible(false);
@@ -182,8 +260,11 @@ public class LobbyDetailsView implements GameView {
         });
     }
 
-
-
+    /**
+     * Loads the primitive font used by the lobby details view.
+     *
+     * @return the loaded font family, or the fallback font family if loading fails
+     */
     private String loadPrimitiveFont() {
         String fontPath = "/it/polimi/ingsw/am38/fonts/primitive.ttf";
         String fontFamily = "Georgia";
@@ -200,7 +281,13 @@ public class LobbyDetailsView implements GameView {
         return fontFamily;
     }
 
-
+    /**
+     * Creates a button using an image background.
+     *
+     * @param text the button text
+     * @param fontFamily the font family used by the button
+     * @return the created button
+     */
     private Button createImageButton(String text, String fontFamily) {
         Button btn = new Button(text);
 
@@ -225,61 +312,109 @@ public class LobbyDetailsView implements GameView {
         return btn;
     }
 
-
-
-
+    /**
+     * Sets the action executed when the join button is pressed.
+     *
+     * @param joinAction the join action
+     */
     public void setJoinAction(BiConsumer<String, ColorType> joinAction) {
         this.joinAction = joinAction;
     }
 
+    /**
+     * Sets the action executed when the ready button is pressed.
+     *
+     * @param readyAction the ready action
+     */
     public void setReadyAction(Runnable readyAction) {
         this.readyAction = readyAction;
     }
 
+    /**
+     * Sets the action executed when the leave button is pressed.
+     *
+     * @param leaveAction the leave action
+     */
     public void setLeaveAction(Runnable leaveAction) {
         this.leaveAction = leaveAction;
     }
 
+    /**
+     * Sets the action executed when the refresh button is pressed.
+     *
+     * @param refreshAction the refresh action
+     */
     public void setRefreshAction(Runnable refreshAction) {
         this.refreshAction = refreshAction;
     }
 
+    /**
+     * Sets the action executed when this view is destroyed.
+     *
+     * @param hook the destroy hook
+     */
     public void setOnDestroyHook(Runnable hook) {
         this.onDestroyHook = hook;
     }
 
-
-
+    /**
+     * Sets whether the current player has joined the lobby.
+     *
+     * @param isJoined {@code true} if the player has joined, otherwise {@code false}
+     */
     public void setJoined(boolean isJoined) {
         this.joined.set(isJoined);
     }
 
+    /**
+     * Sets the error text displayed by the view.
+     *
+     * @param text the error text
+     */
     public void setErrorText(String text) {
         this.errorLabel.setText(text);
     }
 
+    /**
+     * Clears the displayed error text.
+     */
     public void clearErrorText() {
         this.errorLabel.setText("");
     }
 
+    /**
+     * Updates the ready button text.
+     *
+     * @param isReady {@code true} if the player is ready, otherwise {@code false}
+     */
     public void setReadyButtonText(boolean isReady) {
         this.readyBtn.setText(isReady ? "Ready" : "Confirm Ready");
     }
 
-
+    /**
+     * Binds the button disabled states to the specified observable values.
+     *
+     * @param waitingForServer whether the client is waiting for the server
+     * @param readyToPlay whether the player is already ready to play
+     */
     public void setupButtonBindings(ObservableBooleanValue waitingForServer, ObservableBooleanValue readyToPlay) {
         this.joinBtn.disableProperty().bind(Bindings.or(this.joined, waitingForServer));
         this.readyBtn.disableProperty().bind(Bindings.or(readyToPlay, waitingForServer));
         this.leaveBtn.disableProperty().bind(waitingForServer);
     }
 
+    /**
+     * Removes button disabled-state bindings.
+     */
     public void unbindButtons() {
         this.joinBtn.disableProperty().unbind();
         this.readyBtn.disableProperty().unbind();
         this.leaveBtn.disableProperty().unbind();
     }
 
-
+    /**
+     * Sets the background image of the lobby details screen.
+     */
     private void setBackgroundImage() {
         try {
             Image bgImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/it/polimi/ingsw/am38/backgrounds/sfondoLobby.png")));
@@ -291,6 +426,11 @@ public class LobbyDetailsView implements GameView {
         }
     }
 
+    /**
+     * Shows a loading overlay.
+     *
+     * @param message the loading message to display
+     */
     public void showLoadingOverlay(String message) {
         if (loadingOverlay != null) return;
 
@@ -317,6 +457,11 @@ public class LobbyDetailsView implements GameView {
         fade.play();
     }
 
+    /**
+     * Shows a temporary notification when a player joins the lobby.
+     *
+     * @param playerName the name of the player who joined
+     */
     public void showJoinNotification(String playerName) {
         if (destroyed) return;
 
@@ -333,7 +478,13 @@ public class LobbyDetailsView implements GameView {
         ft.setOnFinished(e -> root.getChildren().remove(toast));
         ft.play();
     }
-    
+
+    /**
+     * Updates the displayed list of lobby players.
+     *
+     * @param map the map of players and their states
+     * @param isMePredicate predicate used to identify the current player
+     */
     public void updatePlayers(Map<VirtualTotem, PlayerState> map, Predicate<VirtualTotem> isMePredicate) {
         if (destroyed) return;
 
@@ -371,6 +522,14 @@ public class LobbyDetailsView implements GameView {
         });
     }
 
+    /**
+     * Builds a row representing a lobby player.
+     *
+     * @param vt the player's virtual totem
+     * @param state the player's current state
+     * @param isMe whether the player is the current client
+     * @return the created player row
+     */
     private HBox buildPlayerRow(VirtualTotem vt, PlayerState state, boolean isMe) {
         HBox row = new HBox(20);
         row.setAlignment(Pos.CENTER_LEFT);
@@ -399,6 +558,11 @@ public class LobbyDetailsView implements GameView {
         return row;
     }
 
+    /**
+     * Plays the animation used when a player appears in the lobby list.
+     *
+     * @param node the node to animate
+     */
     private void animateJoin(Node node) {
         node.setOpacity(0);
         node.setTranslateY(20);
@@ -409,6 +573,11 @@ public class LobbyDetailsView implements GameView {
         new ParallelTransition(fade, slide).play();
     }
 
+    /**
+     * Plays the animation used when a player becomes ready.
+     *
+     * @param node the node to animate
+     */
     private void animateReady(Node node) {
         ScaleTransition pulse = new ScaleTransition(Duration.millis(250), node);
         pulse.setToX(1.1);
@@ -418,9 +587,17 @@ public class LobbyDetailsView implements GameView {
         pulse.play();
     }
 
+    /**
+     * Returns the root node of this view.
+     *
+     * @return the root node of this view
+     */
     @Override
     public Parent getRoot() { return root; }
 
+    /**
+     * Destroys this view and releases its resources.
+     */
     @Override
     public void destroy() {
         if (destroyed) return;

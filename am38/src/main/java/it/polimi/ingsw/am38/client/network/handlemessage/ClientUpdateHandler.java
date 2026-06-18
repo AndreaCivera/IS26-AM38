@@ -17,13 +17,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Runnable responsible for consuming server update messages and forwarding them to the view.
+ * Consumes server update messages and forwards them to the client view.
  *
- * <p>The handler pulls messages from a {@code MessageServerQueue}, dispatches each
- * message to the registered handler method and notifies the {@link HeartbeatManager}
- * that the server is alive. Handlers typically convert DTOs into virtual model
- * objects (via {@code DTOVirtualMapper}) and call the appropriate {@code IView}
- * callback.</p>
+ * <p>This class continuously retrieves {@link ServerMessage} instances from a
+ * {@link MessageServerQueue}, dispatches them to the registered handler method and
+ * notifies the {@link HeartbeatManager} whenever server activity is received.</p>
+ *
+ * <p>Most handlers convert DTO objects into virtual model objects through
+ * {@link DTOVirtualMapper}, then invoke the appropriate {@link IView} callback.</p>
  */
 public class ClientUpdateHandler implements Runnable {
 
@@ -36,11 +37,14 @@ public class ClientUpdateHandler implements Runnable {
     private volatile boolean running = true;
 
     /**
-     * Create a new ClientUpdateHandler.
+     * Creates a new client update handler.
      *
-     * @param serverQueue      queue from which server messages are consumed
-     * @param view             view callbacks to notify about updates
-     * @param heartbeatManager heartbeat manager used to keep the connection alive
+     * <p>The constructor initializes the message-handler map and registers handlers
+     * for all supported server message types.</p>
+     *
+     * @param serverQueue the queue from which server messages are consumed
+     * @param view the view notified when updates are received
+     * @param heartbeatManager the heartbeat manager used to track server activity
      */
     public ClientUpdateHandler(MessageServerQueue serverQueue, IView view, HeartbeatManager heartbeatManager) {
         this.serverQueue = serverQueue;
@@ -64,26 +68,33 @@ public class ClientUpdateHandler implements Runnable {
         register(PlayerInLobbyUpdate.class, this::handle);
         register(Pong.class, this::handle);
         register(EventEffectUpdate.class, this::handle);
-        register(DatabaseScoringUpdate.class,this::handle);
+        register(DatabaseScoringUpdate.class, this::handle);
         register(PlayerDisconnectedUpdate.class, this::handle);
         register(QuitFromLobbyUpdate.class, this::handle);
         register(ReconnectionWaitingUpdate.class, this::handle);
         register(ReconnectionAcceptedUpdate.class, this::handle);
         register(ErrorRmiConnectionMessage.class, this::handle);
-        register(NewPlayerTurnUpdate.class, this:: handle);
+        register(NewPlayerTurnUpdate.class, this::handle);
     }
 
     /**
-     * Register a handler for a given server message class.
+     * Registers a handler for the specified server message type.
      *
-     * @param clazz   the server message class to register
-     * @param handler the handling method for the message
-     * @param <T>     concrete type of ServerMessage
+     * @param clazz the class of the server message handled by the specified handler
+     * @param handler the handler invoked when a message of the specified type is dispatched
+     * @param <T> the concrete server message type
      */
     private <T extends ServerMessage> void register(Class<T> clazz, HandleUpdateMessageMethod<T> handler) {
         messageMethodMap.put(clazz, handler);
     }
 
+    /**
+     * Runs the message-consuming loop.
+     *
+     * <p>The method waits for server messages from the queue and dispatches each one
+     * to the corresponding registered handler. If the thread is interrupted, the loop
+     * terminates and the interrupted status is restored.</p>
+     */
     @Override
     public void run() {
         while (running) {
@@ -101,14 +112,14 @@ public class ClientUpdateHandler implements Runnable {
     }
 
     /**
-     * Dispatch a server message to its registered handler.
+     * Dispatches a server message to its registered handler.
      *
-     * <p>If a handler exists, the heartbeat manager is notified that the server is
-     * alive and the handler is invoked. If no handler is registered for the message
-     * class, an error is logged.</p>
+     * <p>If a handler exists for the message class, the heartbeat manager is notified
+     * about server activity and the handler is invoked. If no handler is registered,
+     * an error is printed.</p>
      *
      * @param msg the server message to dispatch
-     * @param <T> concrete type of ServerMessage
+     * @param <T> the concrete server message type
      */
     @SuppressWarnings("unchecked")
     private <T extends ServerMessage> void dispatch(T msg) {
@@ -116,7 +127,6 @@ public class ClientUpdateHandler implements Runnable {
                 (HandleUpdateMessageMethod<T>) messageMethodMap.get(msg.getClass());
 
         if (handler != null) {
-            // Update heartbeat since we received activity from server
             heartbeatManager.notifyServerAlive();
             try {
                 handler.handle(msg);
@@ -129,8 +139,9 @@ public class ClientUpdateHandler implements Runnable {
     }
 
     /**
-     * Handle notification that a new player connected to the game.
-     * Converts the DTO to a virtual model object and notifies the view.
+     * Handles a notification that a new player has connected.
+     *
+     * @param update the update containing the newly connected player
      */
     private void handle(NewPlayerConnectedUpdate update) {
         VirtualTotem totem = DTOVirtualMapper.convertTo(update.getNewPlayer());
@@ -138,15 +149,21 @@ public class ClientUpdateHandler implements Runnable {
     }
 
     /**
-     * Handle a lobby list update and pass it to the view.
+     * Handles an update containing the available game lobbies.
+     *
+     * @param update the update containing the lobby list
      */
     private void handle(GameLobbyListUpdate update) {
         view.onConnectionToLobby(update.getGameList());
     }
 
     /**
-     * Handle a choose-card update: convert chosen cards and player to virtual types
-     * and notify the view about the selection and updated points.
+     * Handles a choose-card update.
+     *
+     * <p>The player totem is converted to a virtual totem and the card DTOs are
+     * converted to card identifiers before notifying the view.</p>
+     *
+     * @param update the choose-card update
      */
     private void handle(ChooseCardUpdate update) {
         VirtualTotem totem = DTOVirtualMapper.convertTo(update.getPlayerTotem());
@@ -160,8 +177,11 @@ public class ClientUpdateHandler implements Runnable {
     }
 
     /**
-     * Handle the server acceptance of the connection. Starts heartbeat and
-     * notifies the view about the assigned totem.
+     * Handles a connection-accepted update.
+     *
+     * <p>The heartbeat manager is started and the assigned totem is forwarded to the view.</p>
+     *
+     * @param update the accepted-connection update
      */
     private void handle(AcceptedConnectionUpdate update) {
         heartbeatManager.start();
@@ -169,17 +189,22 @@ public class ClientUpdateHandler implements Runnable {
     }
 
     /**
-     * Handle a reconnection waiting update: restart heartbeat and inform the view
-     * that it should show the reconnection-waiting state.
+     * Handles a reconnection-waiting update.
+     *
+     * <p>The heartbeat manager is started and the view is notified that the client is
+     * waiting for reconnection activation.</p>
+     *
+     * @param update the reconnection-waiting update
      */
-    private void handle(ReconnectionWaitingUpdate update){
+    private void handle(ReconnectionWaitingUpdate update) {
         heartbeatManager.start();
         view.onReconnectionWaiting();
     }
 
     /**
-     * Handle the start-game message by converting the DTO into the virtual game
-     * state and passing it to the view.
+     * Handles a start-game update.
+     *
+     * @param update the update containing the initial game state
      */
     private void handle(StartGameUpdate update) {
         VirtualGameState gameState =
@@ -188,8 +213,9 @@ public class ClientUpdateHandler implements Runnable {
     }
 
     /**
-     * Handle a set-position update: convert to virtual totem and forward the
-     * requested position to the view.
+     * Handles a set-position update.
+     *
+     * @param update the update containing the player totem and selected position
      */
     private void handle(SetPositionUpdate update) {
         VirtualTotem totem = DTOVirtualMapper.convertTo(update.getTotem());
@@ -197,8 +223,9 @@ public class ClientUpdateHandler implements Runnable {
     }
 
     /**
-     * Handle end-of-round update: map DTO to virtual end-round state and notify
-     * the view with the round number.
+     * Handles an end-of-round update.
+     *
+     * @param update the update containing the end-round state and round number
      */
     private void handle(RoundEndedUpdate update) {
         VirtualGameStateEndRound gameState =
@@ -208,7 +235,9 @@ public class ClientUpdateHandler implements Runnable {
     }
 
     /**
-     * Handle updates about a player's state and pass converted virtual totem to the view.
+     * Handles an update about a player's state change.
+     *
+     * @param update the update containing the player state and totem
      */
     private void handle(NewPlayerStateUpdate update) {
         VirtualTotem totem = DTOVirtualMapper.convertTo(update.getTotemDTO());
@@ -216,37 +245,48 @@ public class ClientUpdateHandler implements Runnable {
     }
 
     /**
-     * Handle final scoring at the end of the game and forward results to the view.
+     * Handles the final scoring update at the end of the game.
+     *
+     * @param update the update containing the scoring results
      */
     private void handle(EndGameScoringUpdate update) {
         view.onEndGame(update.getScoringResultsDTO());
     }
 
     /**
-     * Handle a socket connection error message by notifying the view.
+     * Handles a socket connection error update.
+     *
+     * @param update the socket connection error update
      */
     private void handle(ErrorSocketConnectionMessage update) {
-       view.onSocketConnectionError();
+        view.onSocketConnectionError();
     }
 
     /**
-     * Handle a game-specific error message by forwarding the exception to the view.
+     * Handles a game error update.
+     *
+     * @param update the update containing the game exception
      */
     private void handle(ErrorGameMessage update) {
         view.onGameException(update.getGameException());
     }
 
     /**
-     * Handle a connection error message and notify the view with the error type.
+     * Handles a connection error update.
+     *
+     * @param update the update containing the connection exception
      */
     private void handle(ErrorConnectionMessage update) {
         view.onConnectionError(update.getConnectionException().getErrorType());
     }
 
-
     /**
-     * Handle the players-in-lobby update, converting each DTO entry to virtual
-     * types and providing the map to the view.
+     * Handles an update containing the players currently in the lobby.
+     *
+     * <p>Each player DTO is converted into a virtual totem and associated with its
+     * current player state before notifying the view.</p>
+     *
+     * @param update the players-in-lobby update
      */
     private void handle(PlayerInLobbyUpdate update) {
         Map<VirtualTotem, PlayerState> virtualMap = new HashMap<>();
@@ -260,30 +300,36 @@ public class ClientUpdateHandler implements Runnable {
     }
 
     /**
-     * Handle an event effect update by forwarding the affected players and event id
-     * to the view.
+     * Handles an event-effect update.
+     *
+     * @param eventEffectUpdate the update containing the applied event and its effects
      */
-    private void handle(EventEffectUpdate eventEffectUpdate){
+    private void handle(EventEffectUpdate eventEffectUpdate) {
         view.onEventApplied(eventEffectUpdate.getEffectOnPlayers(), eventEffectUpdate.getEvent().Id());
     }
 
     /**
-     * Handle a pong reply from the server: notify the heartbeat manager to reset
-     * the last-received timestamp.
+     * Handles a pong update from the server.
+     *
+     * @param pong the pong update
      */
     private void handle(Pong pong) {
         heartbeatManager.notifyPong();
     }
 
     /**
-     * Handle database scoring update and notify the view with the results.
+     * Handles a database scoring update.
+     *
+     * @param update the update containing leaderboard results
      */
     private void handle(DatabaseScoringUpdate update) {
         view.onDatabaseScoring(update.getScoringResults());
     }
 
     /**
-     * Handle player reconnection by converting the totem and informing the view.
+     * Handles a player-reconnected update.
+     *
+     * @param update the update containing the reconnected player's totem
      */
     private void handle(PlayerReconnectedUpdate update) {
         VirtualTotem totem = DTOVirtualMapper.convertTo(update.getTotem());
@@ -291,8 +337,9 @@ public class ClientUpdateHandler implements Runnable {
     }
 
     /**
-     * Handle player disconnection and notify the view with the player's virtual
-     * totem and current game phase.
+     * Handles a player-disconnected update.
+     *
+     * @param update the update containing the disconnected player's totem and game phase
      */
     private void handle(PlayerDisconnectedUpdate update) {
         VirtualTotem totem = DTOVirtualMapper.convertTo(update.getTotem());
@@ -300,8 +347,12 @@ public class ClientUpdateHandler implements Runnable {
     }
 
     /**
-     * Handle successful reconnection acceptance: provide the totem and the
-     * restored virtual game state to the view.
+     * Handles a reconnection-accepted update.
+     *
+     * <p>The game state DTO is converted into a virtual game state and forwarded to
+     * the view together with the reconnected player's totem.</p>
+     *
+     * @param update the reconnection-accepted update
      */
     private void handle(ReconnectionAcceptedUpdate update) {
         VirtualGameState gameState = DTOVirtualMapper.convertTo(update.getGameStateDTO());
@@ -309,26 +360,42 @@ public class ClientUpdateHandler implements Runnable {
     }
 
     /**
-     * Stop the handler loop. After calling this method the run() loop will exit.
+     * Stops the message-consuming loop.
+     *
+     * <p>After this method is called, the loop exits after the current blocking wait
+     * or after the next message is processed.</p>
      */
     public void stop() {
         running = false;
     }
 
     /**
-     * Handle the player quitting the lobby: stop heartbeat checking and reset
-     * the view to the disconnected state.
+     * Handles a quit-from-lobby update.
+     *
+     * <p>The heartbeat manager is stopped and the view is reset to the disconnected state.</p>
+     *
+     * @param update the quit-from-lobby update
      */
-    private void handle(QuitFromLobbyUpdate update){
+    private void handle(QuitFromLobbyUpdate update) {
         heartbeatManager.stop();
         view.onResetAfterDisconnection();
     }
 
+    /**
+     * Handles an update containing the new player turn order.
+     *
+     * @param update the update containing the player turn order
+     */
     private void handle(NewPlayerTurnUpdate update) {
         view.onNewPlayerOrder(DTOVirtualMapper.convertTo(update.getPlayerTurns()));
     }
 
-    private void handle(ErrorRmiConnectionMessage update){
+    /**
+     * Handles an RMI connection error update.
+     *
+     * @param update the RMI connection error update
+     */
+    private void handle(ErrorRmiConnectionMessage update) {
         view.onRmiConnectionError();
     }
 }

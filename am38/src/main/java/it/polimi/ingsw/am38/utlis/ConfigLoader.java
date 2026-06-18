@@ -5,27 +5,33 @@ import java.io.InputStream;
 import java.util.Properties;
 
 /**
- * Utility for loading configuration properties from a classpath resource.
+ * Utility class used to load configuration properties from a classpath resource.
  *
- * <p>This class reads a properties file from the classpath using the provided
- * resource path and exposes convenience methods to retrieve values as String,
- * int or long. On construction the properties file is loaded into a {@link Properties}
- * object; failures during loading are wrapped in a {@link RuntimeException}.</p>
+ * <p>This class loads a properties file using the class loader and stores its values
+ * in a {@link Properties} instance. It provides convenience methods to retrieve
+ * configuration values as {@link String}, {@code int} or {@code long}.</p>
+ *
+ * <p>If the resource cannot be found or an error occurs while loading it, a
+ * {@link RuntimeException} is thrown.</p>
  */
 public class ConfigLoader {
     private final Properties properties = new Properties();
 
     /**
-     * Loads the properties file located at the given classpath resource path.
+     * Creates a new configuration loader and loads the specified properties resource.
      *
-     * @param path the classpath resource path (e.g. "config.properties")
-     * @throws IOException if an I/O error occurs while opening the resource stream
-     *                     (the constructor wraps other exceptions into RuntimeException)
+     * <p>The {@code path} parameter must refer to a resource available on the classpath,
+     * such as {@code "config.properties"}.</p>
+     *
+     * @param path the classpath path of the properties resource to load
+     * @throws IOException declared by the constructor signature; loading errors are
+     *                     wrapped in a {@link RuntimeException} by the current implementation
+     * @throws RuntimeException if the resource is not found or cannot be loaded
      */
     public ConfigLoader(String path) throws IOException {
-        try(InputStream in = ConfigLoader.class.
-                getClassLoader().
-                getResourceAsStream(path)) {
+        try (InputStream in = ConfigLoader.class
+                .getClassLoader()
+                .getResourceAsStream(path)) {
             if (in == null) {
                 throw new RuntimeException(path + " not found");
             }
@@ -36,32 +42,32 @@ public class ConfigLoader {
     }
 
     /**
-     * Returns the property value for the provided key as a String.
+     * Returns the property value associated with the specified key.
      *
      * @param key the property key
-     * @return the property value or {@code null} if the key is not present
+     * @return the property value, or {@code null} if the key is not present
      */
     public String getString(String key) {
         return properties.getProperty(key);
     }
 
     /**
-     * Returns the property value for the provided key parsed as an int.
+     * Returns the property value associated with the specified key as an integer.
      *
      * @param key the property key
-     * @return the parsed int value
-     * @throws NumberFormatException if the property is missing or not a valid integer
+     * @return the parsed integer value
+     * @throws NumberFormatException if the property is missing or cannot be parsed as an integer
      */
     public int getInt(String key) {
         return Integer.parseInt(properties.getProperty(key));
     }
 
     /**
-     * Returns the property value for the provided key parsed as a long.
+     * Returns the property value associated with the specified key as a long.
      *
      * @param key the property key
      * @return the parsed long value
-     * @throws NumberFormatException if the property is missing or not a valid long
+     * @throws NumberFormatException if the property is missing or cannot be parsed as a long
      */
     public long getLong(String key) {
         return Long.parseLong(properties.getProperty(key));

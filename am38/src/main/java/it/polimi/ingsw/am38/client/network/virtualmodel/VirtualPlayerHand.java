@@ -8,25 +8,25 @@ import java.util.List;
 
 /**
  * Represents the virtual hand of a player on the client side.
- * <p>
- * This class stores the player's totem, scoring table and owned cards.
- * When cards are added, their effects on the scoring table are applied when
- * relevant.
+ *
+ * <p>This class stores the player's virtual totem, scoring table and owned cards.
+ * When cards are added to the hand, their relevant effects are applied to the
+ * virtual scoring table.</p>
  */
 public class VirtualPlayerHand {
 
     /**
-     * Totem associated with this player hand.
+     * The virtual totem associated with this player hand.
      */
     private final VirtualTotem totem;
 
     /**
-     * Scoring table associated with this player hand.
+     * The scoring table associated with this player hand.
      */
     private VirtualScoringTable scoringTable;
 
     /**
-     * Cards currently owned by the player.
+     * The cards currently owned by the player.
      */
     private final List<CardId> playerCard = new ArrayList<>();
 
@@ -60,7 +60,7 @@ public class VirtualPlayerHand {
     }
 
     /**
-     * Adds a card to the player hand and applies its effects when relevant.
+     * Adds a card to the player hand and applies its relevant effects.
      *
      * @param cardId the card identifier to add
      */
@@ -70,12 +70,13 @@ public class VirtualPlayerHand {
     }
 
     /**
-     * Applies the effects of a card to the scoring table.
-     * <p>
-     * Character cards increase the corresponding character counter. Inventor
-     * cards also increase the corresponding invention counter.
+     * Applies the relevant effects of a card to the scoring table.
      *
-     * @param cardId the card identifier whose effects are applied
+     * <p>If the card is a character card, the corresponding character counter is
+     * increased. If the character is an inventor, the corresponding invention counter
+     * is also increased.</p>
+     *
+     * @param cardId the card identifier whose effects must be applied
      */
     private void applyCard(CardId cardId) {
         if (CardId.isCharacter(cardId)) {
@@ -90,9 +91,9 @@ public class VirtualPlayerHand {
     }
 
     /**
-     * Adds multiple cards to the player hand and applies their effects when relevant.
-     * <p>
-     * If the list is {@code null} or empty, no operation is performed.
+     * Adds multiple cards to the player hand and applies their relevant effects.
+     *
+     * <p>If the provided list is {@code null} or empty, no operation is performed.</p>
      *
      * @param cardIds the card identifiers to add
      */
@@ -118,7 +119,7 @@ public class VirtualPlayerHand {
     /**
      * Returns the scoring table associated with this player hand.
      *
-     * @return the player's scoring table
+     * @return the player's virtual scoring table
      */
     public VirtualScoringTable getVirtualScoringTable() {
         return scoringTable;
@@ -133,6 +134,12 @@ public class VirtualPlayerHand {
         return playerCard;
     }
 
+    /**
+     * Indicates whether the player owns at least one extra-card card.
+     *
+     * @return {@code true} if at least one owned card grants an extra-card effect,
+     *         {@code false} otherwise
+     */
     public Boolean hasExtraCard() {
         return playerCard.stream().anyMatch(CardId::isExtraCard);
     }

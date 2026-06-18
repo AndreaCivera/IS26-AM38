@@ -19,10 +19,23 @@ import it.polimi.ingsw.am38.model.card.CardId;
  * A building is a special card that can be built by a player at a cost of food points
  * and grants prestige points at end-game or event-triggered effects.
  * Each building has an associated effect that is triggered based on context.
+ * </p>
  */
 public abstract class Building extends Card {
+
+    /**
+     * The player who owns this building.
+     */
     private PlayerHand owner;
+
+    /**
+     * The prestige point bonus granted by this building.
+     */
     private final PrestigePoint prestigePointBonus;
+
+    /**
+     * The food cost required to build this building.
+     */
     private final FoodPoint requiredFood;
 
     /**
@@ -34,9 +47,19 @@ public abstract class Building extends Card {
         return prestigePointBonus;
     }
 
+    /**
+     * The effect applied by this building.
+     */
     private final BuildingEffect effect;
+
+    /**
+     * The name identifying the effect applied by this building.
+     */
     private final BuildingEffectName effectName;
 
+    /**
+     * Builder used to create building effects from their names.
+     */
     private static final BuildingBuilder buildingBuilder = new BuildingBuilder();
 
     /**
@@ -57,10 +80,16 @@ public abstract class Building extends Card {
     }
 
     /**
-     * Handles building draw by a player: deducts food cost and registers the effect.
+     * Handles this building being drawn by a player.
+     * <p>
+     * The method applies the food cost after any builder discount, assigns the
+     * building owner, adds this building's prestige bonus to the player's
+     * end-game building bonus, and registers the building effect through the
+     * provided visitor.
+     * </p>
      *
      * @param player the player building this card
-     * @param buildingVisitor the visitor to register the building effect
+     * @param buildingVisitor the visitor used to register the building effect
      * @throws NotEnoughFoodException if the player lacks sufficient food after discount
      */
     public void onDraw(PlayerHand player, IBuildingOnPlayVisitor buildingVisitor) throws NotEnoughFoodException {

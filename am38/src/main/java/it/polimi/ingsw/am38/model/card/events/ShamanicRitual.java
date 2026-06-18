@@ -13,14 +13,26 @@ import java.util.List;
 /**
  * Represents the Shamanic Ritual event card.
  * <p>
- * This event rewards players with the most religion stars (multiplied by their modifier)
- * and penalizes those with the fewest stars, unless they have Shaman immunity.
- * Building effects are applied first.
+ * This event rewards players with the most religion stars, multiplied by their
+ * modifier, and penalizes those with the fewest stars unless they have Shaman
+ * immunity. Building effects are applied first.
+ * </p>
  */
 public class ShamanicRitual extends Event{
+
+    /**
+     * The prestige points awarded to players with the most Shaman stars.
+     */
     private final PrestigePoint prestigePointBonus;
+
+    /**
+     * The prestige points applied as a penalty to players with the fewest Shaman stars.
+     */
     private final PrestigePoint prestigePointMalus;
 
+    /**
+     * The type of this event.
+     */
     private final EventType type = EventType.SHAMANICRITUAL;
 
     /**
@@ -28,7 +40,7 @@ public class ShamanicRitual extends Event{
      *
      * @param era the era in which the event belongs
      * @param prestigePointBonus prestige points multiplied by the player's ritual multiplier for the winner
-     * @param prestigePointMalus prestige penalty for the player with fewest stars (if not immune)
+     * @param prestigePointMalus prestige penalty for the player with fewest stars if not immune
      * @param cardId the identifier of the card
      */
     public ShamanicRitual(Integer era, Integer prestigePointBonus, Integer prestigePointMalus, CardId cardId) {
@@ -40,9 +52,10 @@ public class ShamanicRitual extends Event{
     /**
      * Applies the Shamanic Ritual effect to all players.
      * <p>
-     * First, building effects are applied. Then, the player with the most stars
-     * receives a prestige bonus, and the player with the fewest stars receives
-     * a prestige penalty (unless immune).
+     * First, building effects are applied. Then, players with the most Shaman
+     * stars receive a prestige bonus, and players with the fewest Shaman stars
+     * receive a prestige penalty unless they have Shaman immunity.
+     * </p>
      *
      * @param players the list of players affected
      * @param buildings the list of buildings to apply effects from
@@ -90,6 +103,12 @@ public class ShamanicRitual extends Event{
         }
     }
 
+    /**
+     * Selects the buildings that listen to this Shamanic Ritual event.
+     *
+     * @param visitor the visitor used to select matching event buildings
+     * @return the list of buildings that react to this event
+     */
     @Override
     public List<BuildingOnEventEffect> chooseBuildingOnEventObserver(IBuildingEventParserVisitor visitor) {
         return visitor.selectBuildingOnEvent(this);

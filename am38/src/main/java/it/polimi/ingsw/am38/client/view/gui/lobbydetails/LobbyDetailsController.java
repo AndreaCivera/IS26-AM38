@@ -15,17 +15,48 @@ import javafx.util.Subscription;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Controller for the lobby details screen.
+ * <p>
+ * This class handles lobby actions, updates the lobby view when players change,
+ * and manages notification subscriptions and cleanup actions.
+ * </p>
+ */
 public class LobbyDetailsController {
 
+    /**
+     * The server connection used to perform lobby operations.
+     */
     private final IConnectionToServer server;
+
+    /**
+     * The shared GUI context.
+     */
     private final GuiContext context;
+
+    /**
+     * The lobby details view controlled by this controller.
+     */
     private final LobbyDetailsView view;
 
+    /**
+     * The cleanup actions executed when the view is destroyed.
+     */
     private final List<Runnable> cleanupActions = new ArrayList<>();
 
+    /**
+     * The notification context used to observe GUI notifications.
+     */
     private final GuiNotificationContext guiNotificationContext;
 
-
+    /**
+     * Creates a new lobby details controller.
+     *
+     * @param server the server connection used to perform lobby operations
+     * @param context the shared GUI context
+     * @param guiNotificationContext the notification context used to observe GUI notifications
+     * @param view the lobby details view controlled by this controller
+     */
     public LobbyDetailsController(IConnectionToServer server, GuiContext context, GuiNotificationContext guiNotificationContext, LobbyDetailsView view) {
 
         this.context = context;
@@ -36,6 +67,9 @@ public class LobbyDetailsController {
         initialize();
     }
 
+    /**
+     * Initializes the controller bindings, listeners, actions, and subscriptions.
+     */
     private void initialize() {
 
         ObjectProperty<Notification> currentNotification = guiNotificationContext.getCurrentNotification();
@@ -110,10 +144,16 @@ public class LobbyDetailsController {
         server.showPlayersInLobby();
     }
 
+    /**
+     * Refreshes the players displayed in the lobby view.
+     */
     private void refreshViewPlayers() {
         view.updatePlayers(context.getLobbyPlayersState(), context::isMyTotem);
     }
 
+    /**
+     * Executes all registered cleanup actions.
+     */
     private void performCleanup() {
         for (Runnable cleanup : cleanupActions) {
             try {

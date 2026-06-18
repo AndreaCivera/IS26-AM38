@@ -19,12 +19,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Receives client-generated game events and applies them to the game controller.
+ * Applies game events received from clients to the game controller.
  *
  * <p>This class implements {@link IGameEventReceiver} and translates network-level
- * events (received from clients) into calls to the {@link IControllerToTurnMachine}
- * (a {@link TurnMachine} instance). It also uses {@link SessionManager} to ensure
- * that actions are only processed for connected players.</p>
+ * events into calls to an {@link IControllerToTurnMachine}. The controller used by
+ * this class is a {@link TurnMachine} created with the provided {@link IVirtualView}.</p>
+ *
+ * <p>For player actions that require an active connection, the associated
+ * {@link SessionManager} is used to verify whether the player can currently send
+ * game commands.</p>
  */
 public class ClientActionApplier implements IGameEventReceiver {
     private final IControllerToTurnMachine controller;
@@ -32,10 +35,12 @@ public class ClientActionApplier implements IGameEventReceiver {
     private final SessionManager sessionManager;
 
     /**
-     * Creates a ClientActionApplier that will forward client events to a new
-     * {@link TurnMachine} built with the provided virtual view.
+     * Creates a new client action applier.
      *
-     * @param iVirtualView   the virtual view to pass to the TurnMachine controller
+     * <p>A new {@link TurnMachine} is created and used as the controller that receives
+     * the translated client actions.</p>
+     *
+     * @param iVirtualView the virtual view used by the turn machine to send game updates
      * @param sessionManager the session manager used to verify player connectivity
      */
     public ClientActionApplier(IVirtualView iVirtualView, SessionManager sessionManager) {
@@ -44,13 +49,14 @@ public class ClientActionApplier implements IGameEventReceiver {
     }
 
     /**
-     * Handles a choose-card event from a client: converts {@link CardDTO} instances
-     * to model card types and forwards the choice to the controller.
+     * Handles a choose-card event received from a client.
      *
-     * <p>The method ignores the event if the sending player is not connected according
-     * to {@link SessionManager#isConnected}.</p>
+     * <p>If the player associated with the event is not connected, the event is ignored.
+     * Otherwise, the received {@link CardDTO} objects are converted into model
+     * {@link Characters} and {@link Building} instances through the {@link CardCatalog},
+     * then forwarded to the controller.</p>
      *
-     * @param message the {@link ChooseCard} event received from the client
+     * @param message the choose-card event received from the client
      */
     @Override
     public void handle(ChooseCard message) {
@@ -59,20 +65,22 @@ public class ClientActionApplier implements IGameEventReceiver {
         }
         List<Characters> selectedCharacters = new ArrayList<>();
         List<Building> selectedBuildings = new ArrayList<>();
-        for (CardDTO character : message.getCharacterCards()){
+        for (CardDTO character : message.getCharacterCards()) {
             selectedCharacters.add((Characters) CardCatalog.get(character.Id()));
         }
-        for (CardDTO building : message.getBuildingCards()){
+        for (CardDTO building : message.getBuildingCards()) {
             selectedBuildings.add((Building) CardCatalog.get(building.Id()));
         }
         controller.chooseCard(selectedCharacters, selectedBuildings, message.getTotem());
     }
 
     /**
-     * Handles a set-position event from a client by forwarding it to the controller.
-     * The event is ignored if the player is not currently connected.
+     * Handles a set-position event received from a client.
      *
-     * @param message the {@link SetPosition} event with position data
+     * <p>If the player associated with the event is not connected, the event is ignored.
+     * Otherwise, the selected position is forwarded to the controller.</p>
+     *
+     * @param message the set-position event containing the player totem and selected position
      */
     @Override
     public void handle(SetPosition message) {
@@ -83,18 +91,18 @@ public class ClientActionApplier implements IGameEventReceiver {
     }
 
     /**
-     * Handles a player disconnection event by notifying the controller.
+     * Handles a player-disconnected event by notifying the controller.
      *
-     * @param event the {@link PlayerDisconnected} event for the disconnected player
+     * @param event the player-disconnected event containing the disconnected player's totem
      */
-    public void handle(PlayerDisconnected event){
+    public void handle(PlayerDisconnected event) {
         controller.playerDisconnected(event.getTotem());
     }
 
     /**
-     * Handles a player reconnection event by notifying the controller.
+     * Handles a player-reconnected event by notifying the controller.
      *
-     * @param playerReconnected the {@link PlayerReconnected} event containing the totem
+     * @param playerReconnected the player-reconnected event containing the reconnected player's totem
      */
     @Override
     public void handle(PlayerReconnected playerReconnected) {
@@ -102,9 +110,9 @@ public class ClientActionApplier implements IGameEventReceiver {
     }
 
     /**
-     * Starts the game on the controller with the provided configuration.
+     * Starts the game using the specified configuration.
      *
-     * @param gameConfiguration the {@link GameConfiguration} used to initialize the game
+     * @param gameConfiguration the configuration used to initialize the game
      */
     @Override
     public void startGame(GameConfiguration gameConfiguration) {

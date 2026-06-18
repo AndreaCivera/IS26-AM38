@@ -41,11 +41,9 @@ public class DatabaseConfigFactory {
      *         the values read from the file
      * @throws IOException if an error occurs while reading the configuration file
      * @throws IllegalStateException if the required {@code db.type} property is missing
-     * @throws IllegalArgumentException if:
-     * <ul>
-     *     <li>the value of {@code db.type} does not match any valid value of {@link DatabaseConfig.DbType}</li>
-     *     <li>the value of {@code db.port} is not a valid integer</li>
-     * </ul>
+     * @throws IllegalArgumentException if the value of {@code db.type} does not match
+     *                                  any valid value of {@link DatabaseConfig.DbType}
+     *                                  or if the value of {@code db.port} is not a valid integer
      */
     public static DatabaseConfig fromProperties(String filePath) throws IOException {
         ConfigLoader loader = new ConfigLoader(filePath);

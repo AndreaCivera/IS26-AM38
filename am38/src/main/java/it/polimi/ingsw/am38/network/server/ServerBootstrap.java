@@ -12,26 +12,29 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Server bootstrap utility responsible for starting server subsystems.
+ * Provides bootstrap operations for starting the server components.
  *
- * <p>This class provides static helper methods used to start the server:
- * - network discovery (UDP),
- * - socket server,
- * - RMI registry and RMI service binding.</p>
+ * <p>This class contains static utility methods used to initialize the main server
+ * subsystems, including UDP discovery, socket communication, lobby management and
+ * RMI service registration.</p>
  *
- * <p>The {@link #start()} method reads configuration from {@code config.properties},
- * initializes the {@link LobbyGameManager}, starts the socket server and registers
- * the RMI service using the machine's local IP address.</p>
+ * <p>The {@link #start()} method reads configuration values from
+ * {@code config.properties}, creates the {@link LobbyGameManager}, starts the socket
+ * server and registers the RMI factory service using the local IP address of the
+ * machine.</p>
  */
 public class ServerBootstrap {
 
     /**
-     * Attempts to obtain the local host IP address by creating a UDP socket and
-     * connecting to a well-known external address (Google DNS). This avoids returning
-     * the loopback address on multi-homed hosts.
+     * Returns the local IP address used by the machine to reach an external network.
      *
-     * @return the local host IP address as a string
-     * @throws IOException if an I/O error occurs while creating or using the socket
+     * <p>The method creates a UDP socket and connects it to a well-known external
+     * address. This allows the operating system to select the network interface that
+     * would be used for outbound traffic, avoiding the loopback address in common
+     * multi-interface environments.</p>
+     *
+     * @return the detected local IP address
+     * @throws IOException if an error occurs while creating or using the socket
      */
     public static String getLocalIp() throws IOException {
         try (java.net.DatagramSocket socket = new java.net.DatagramSocket()) {
@@ -41,18 +44,25 @@ public class ServerBootstrap {
     }
 
     /**
-     * Starts the server components:
+     * Starts the server and initializes all required network services.
+     *
+     * <p>The startup procedure performs the following operations:</p>
      * <ul>
-     *   <li>UDP discovery thread</li>
-     *   <li>Loads configuration</li>
-     *   <li>Creates and starts {@link LobbyGameManager}</li>
-     *   <li>Starts the socket server in a dedicated thread pool</li>
-     *   <li>Creates the RMI registry, exports the {@code RmiClientHandler} and binds it</li>
+     *     <li>starts the UDP discovery server in a dedicated thread;</li>
+     *     <li>loads server configuration from {@code config.properties};</li>
+     *     <li>creates the {@link LobbyGameManager};</li>
+     *     <li>creates and starts the socket server using a fixed-size thread pool;</li>
+     *     <li>detects the local IP address to expose RMI services;</li>
+     *     <li>creates the RMI registry;</li>
+     *     <li>exports a {@link RmiFactory} as an {@link IRmiFactory} remote stub;</li>
+     *     <li>binds the exported RMI factory in the registry.</li>
      * </ul>
      *
-     * <p>The method logs network, socket and RMI configuration to the console after successful start.</p>
+     * <p>After successful initialization, the method prints the active socket and RMI
+     * configuration to the console.</p>
      *
-     * @throws Exception if any initialization step fails (I/O, RMI setup, configuration errors)
+     * @throws Exception if any startup step fails, including configuration loading,
+     *                   socket setup, IP detection or RMI initialization
      */
     public static void start() throws Exception {
 
@@ -71,8 +81,6 @@ public class ServerBootstrap {
         );
 
         new Thread(socketServer::start, config.getString("socket.service.name")).start();
-
-        // ================= RMI =================
 
         String localIp = getLocalIp();
 
@@ -96,7 +104,6 @@ public class ServerBootstrap {
                 factoryStub
         );
 
-        // LOG
         System.out.println("===============================================================");
         System.out.println("        SERVER AVVIATO");
         System.out.println("===============================================================");

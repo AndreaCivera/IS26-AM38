@@ -11,29 +11,31 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Manages player sessions on the server.
+ * Manages the player sessions registered on the server.
  *
- * <p>This class maintains a thread-safe map of {@link Totem} to {@link PlayerSession}
- * instances. It exposes helper methods to query connection state, manipulate session
- * entries, and collect aggregated information about players in the lobby or game.</p>
+ * <p>This class stores the association between each player's {@link Totem} and the
+ * corresponding {@link PlayerSession}. It provides methods to retrieve sessions and
+ * connections, update player states, check lobby status and collect information about
+ * the players currently known by the server.</p>
  */
 public class SessionManager {
 
     private final ConcurrentHashMap<Totem, PlayerSession> sessions;
 
     /**
-     * Constructs an empty SessionManager.
+     * Creates an empty session manager.
      */
     public SessionManager() {
         this.sessions = new ConcurrentHashMap<>();
     }
 
     /**
-     * Returns whether the player identified by the given totem is currently connected
-     * and able to receive game updates.
+     * Indicates whether the player identified by the specified totem is connected and
+     * able to receive game updates.
      *
-     * @param totemId the player's totem identifier
-     * @return true if connected and able to receive updates, false otherwise
+     * @param totemId the totem identifying the player
+     * @return {@code true} if the player has an active session that can receive game
+     *         updates, {@code false} otherwise
      */
     public boolean isConnected(Totem totemId) {
         PlayerSession session = sessions.get(totemId);
@@ -48,17 +50,18 @@ public class SessionManager {
     /**
      * Returns the number of sessions currently managed.
      *
-     * @return the session count
+     * @return the number of registered sessions
      */
     public int size() {
         return sessions.size();
     }
 
     /**
-     * Retrieves the {@link PlayerSession} associated with the given totem.
+     * Returns the session associated with the specified totem.
      *
-     * @param totemId the player's totem identifier
-     * @return the PlayerSession or {@code null} if not found or if {@code totemId} is null
+     * @param totemId the totem identifying the player
+     * @return the associated player session, or {@code null} if no matching session
+     *         exists or if {@code totemId} is {@code null}
      */
     public PlayerSession getPlayerSession(Totem totemId) {
         if (totemId == null) {
@@ -69,11 +72,10 @@ public class SessionManager {
     }
 
     /**
-     * Returns the {@link IConnection} associated with the given totem, or {@code null}
-     * if no session exists.
+     * Returns the connection associated with the specified player.
      *
-     * @param totemId the player's totem identifier
-     * @return the connection or {@code null}
+     * @param totemId the totem identifying the player
+     * @return the player's connection, or {@code null} if no matching session exists
      */
     public IConnection getConnection(Totem totemId) {
         PlayerSession session = getPlayerSession(totemId);
@@ -86,29 +88,30 @@ public class SessionManager {
     }
 
     /**
-     * Returns a collection view of all {@link PlayerSession} instances managed by this
-     * SessionManager.
+     * Returns a collection view of all sessions managed by this session manager.
      *
-     * @return collection of all sessions
+     * @return a collection containing all registered player sessions
      */
     public Collection<PlayerSession> getAllSessions() {
         return sessions.values();
     }
 
     /**
-     * Returns a snapshot list of all totems currently present in the manager.
+     * Returns a snapshot list of all totems currently registered.
      *
-     * @return list of totems
+     * @return a list containing all registered player totems
      */
     public List<Totem> getAllTotems() {
         return new ArrayList<>(sessions.keySet());
     }
 
     /**
-     * Adds a player session mapped to the provided totem.
+     * Adds or replaces the session associated with the specified totem.
      *
-     * @param totemId the player's totem identifier
-     * @param session the PlayerSession to add
+     * <p>If either parameter is {@code null}, no session is added.</p>
+     *
+     * @param totemId the totem identifying the player
+     * @param session the session to associate with the player
      */
     public void addPlayer(Totem totemId, PlayerSession session) {
         if (totemId == null || session == null) {
@@ -119,9 +122,11 @@ public class SessionManager {
     }
 
     /**
-     * Removes the player session associated with the provided totem.
+     * Removes the session associated with the specified totem.
      *
-     * @param totemId the player's totem identifier
+     * <p>If {@code totemId} is {@code null}, no session is removed.</p>
+     *
+     * @param totemId the totem identifying the player to remove
      */
     public void removePlayer(Totem totemId) {
         if (totemId == null) {
@@ -132,11 +137,13 @@ public class SessionManager {
     }
 
     /**
-     * Checks whether a given color or player name is already chosen by an existing totem.
+     * Indicates whether the specified color or player name has already been chosen by
+     * another registered totem.
      *
-     * @param colorType  the color to check
+     * @param colorType the color to check
      * @param playerName the player name to check
-     * @return true if either the color or the name is already used, false otherwise
+     * @return {@code true} if either the color or the player name is already used,
+     *         {@code false} otherwise
      */
     public boolean isAlreadyChosen(ColorType colorType, String playerName) {
         List<Totem> snapshot = new ArrayList<>(sessions.keySet());
@@ -158,10 +165,12 @@ public class SessionManager {
     }
 
     /**
-     * Returns the number of players who are ready to start the game (not disconnected
-     * and in {@link PlayerState#READY_TO_PLAY}).
+     * Returns the number of players that are ready to start the game.
      *
-     * @return number of ready players
+     * <p>Only sessions that are not disconnected and whose state is
+     * {@link PlayerState#READY_TO_PLAY} are counted.</p>
+     *
+     * @return the number of players ready to start
      */
     public Integer readyToStartPlayers() {
         return (int) sessions.values().stream()
@@ -172,10 +181,12 @@ public class SessionManager {
     }
 
     /**
-     * Sets the player state for the session identified by {@code totemId} if the session
-     * exists and is not disconnected.
+     * Sets the state of the player identified by the specified totem.
      *
-     * @param totemId     the player's totem identifier
+     * <p>The state is updated only if the session exists, the new state is not
+     * {@code null} and the session is not disconnected.</p>
+     *
+     * @param totemId the totem identifying the player
      * @param playerState the new player state
      */
     public void setPlayerState(Totem totemId, PlayerState playerState) {
@@ -191,8 +202,10 @@ public class SessionManager {
     }
 
     /**
-     * Sets all active (non-disconnected) sessions to {@link PlayerState#IN_GAME} and
-     * marks them as alive (updates client heartbeat timestamp).
+     * Sets all non-disconnected sessions to the in-game state.
+     *
+     * <p>For each active session, the player state is set to {@link PlayerState#IN_GAME}
+     * and {@link PlayerSession#markClientAlive()} is invoked.</p>
      */
     public void setAllInGame() {
         List<PlayerSession> snapshot = new ArrayList<>(sessions.values());
@@ -210,10 +223,12 @@ public class SessionManager {
     }
 
     /**
-     * Returns a list of {@link PlayerInLobbyDTO} representing the current player states
-     * for all sessions. The returned list is a snapshot and safe to iterate.
+     * Returns a snapshot of the current lobby player states.
      *
-     * @return list of PlayerInLobbyDTO describing players in the lobby
+     * <p>Each element contains the player's totem DTO and the current state of the
+     * corresponding session.</p>
+     *
+     * @return a list describing the players currently registered in the lobby
      */
     public List<PlayerInLobbyDTO> getPlayerStateMap() {
         List<PlayerInLobbyDTO> list = new ArrayList<>();
@@ -239,9 +254,11 @@ public class SessionManager {
     }
 
     /**
-     * Marks the player identified by {@code totemId} as disconnected and closes the session.
+     * Marks the session associated with the specified totem as disconnected.
      *
-     * @param totemId the player's totem identifier
+     * <p>If no matching session exists, no action is performed.</p>
+     *
+     * @param totemId the totem identifying the player to disconnect
      */
     public void makePlayerDisconnected(Totem totemId) {
         PlayerSession session = getPlayerSession(totemId);
@@ -254,10 +271,12 @@ public class SessionManager {
     }
 
     /**
-     * Returns whether the lobby should be considered alive. The lobby is considered alive
-     * if at least one session is not disconnected or has a reconnection pending.
+     * Indicates whether the lobby is still alive.
      *
-     * @return true if the lobby is alive, false otherwise
+     * <p>The lobby is considered alive if at least one session is not disconnected or
+     * has a pending reconnection.</p>
+     *
+     * @return {@code true} if the lobby is alive, {@code false} otherwise
      */
     public Boolean isLobbyAlive() {
         for (PlayerSession session : sessions.values()) {

@@ -28,12 +28,39 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * JavaFX implementation of the client frontend.
+ * <p>
+ * This class receives updates from the server, updates the GUI context,
+ * resolves the current GUI state, and routes the user to the appropriate
+ * screen.
+ * </p>
+ */
 public class GuiFrontend implements ClientFrontend {
 
+    /**
+     * The shared GUI model context.
+     */
     private final GuiContext guiModelContext;
+
+    /**
+     * The shared GUI notification context.
+     */
     private final GuiNotificationContext guiNotificationContext;
+
+    /**
+     * The router used to navigate between GUI screens.
+     */
     private final GuiRouter guiRouter;
 
+    /**
+     * Creates a new GUI frontend.
+     *
+     * @param guiRouter the router used to navigate between screens
+     * @param guiContext the shared GUI model context
+     * @param guiNotificationContext the shared GUI notification context
+     * @throws IllegalArgumentException if any argument is {@code null}
+     */
     public GuiFrontend(
             GuiRouter guiRouter,
             GuiContext guiContext,
@@ -54,10 +81,11 @@ public class GuiFrontend implements ClientFrontend {
         this.guiNotificationContext = guiNotificationContext;
     }
 
-    /* =========================================================
-     * FX HELPERS
-     * ========================================================= */
-
+    /**
+     * Runs the specified action on the JavaFX application thread.
+     *
+     * @param action the action to execute
+     */
     private void runFx(Runnable action) {
         if (Platform.isFxApplicationThread()) {
             action.run();
@@ -66,18 +94,32 @@ public class GuiFrontend implements ClientFrontend {
         }
     }
 
+    /**
+     * Shows an informational notification.
+     *
+     * @param title the notification title
+     * @param content the notification content
+     */
     private void showInfoAlert(String title, String content) {
         runFx(() -> guiNotificationContext.triggerNotification(title, content));
     }
 
+    /**
+     * Shows an error notification.
+     *
+     * @param title the notification title
+     * @param content the notification content
+     */
     private void showErrorAlert(String title, String content) {
         runFx(() -> guiNotificationContext.triggerNotification(title, content));
     }
 
-    /* =========================================================
-     * TURN / STATE RESOLUTION
-     * ========================================================= */
-
+    /**
+     * Checks whether the specified virtual totem belongs to the current player.
+     *
+     * @param totem the virtual totem to check
+     * @return {@code true} if the totem belongs to the current player, otherwise {@code false}
+     */
     private boolean isMyTotem(VirtualTotem totem) {
         if (totem == null || guiModelContext.getTotem() == null) {
             return false;
@@ -86,8 +128,10 @@ public class GuiFrontend implements ClientFrontend {
     }
 
     /**
-     * Restituisce il prossimo giocatore che deve scegliere la posizione.
-     * Usa la stessa logica della CLI: il turno di posizione si basa su getTotemInOrder().
+     * Returns the next player that must choose a position.
+     *
+     * @param gameState the current virtual game state
+     * @return the current position player, or {@code null} if none is available
      */
     private VirtualTotem getCurrentPositionPlayer(VirtualGameState gameState) {
         if (gameState == null || gameState.getTotemInOrder() == null || gameState.getTotemInOrder().isEmpty()) {
@@ -97,7 +141,10 @@ public class GuiFrontend implements ClientFrontend {
     }
 
     /**
-     * Restituisce il prossimo giocatore che deve scegliere carte.
+     * Returns the next player turn for card selection.
+     *
+     * @param gameState the current virtual game state
+     * @return the current card turn, or {@code null} if none is available
      */
     private VirtualPlayerTurn getCurrentCardTurn(VirtualGameState gameState) {
         if (gameState == null || gameState.getPlayerTurnOrder() == null || gameState.getPlayerTurnOrder().isEmpty()) {
@@ -106,6 +153,12 @@ public class GuiFrontend implements ClientFrontend {
         return gameState.getPlayerTurnOrder().getFirst();
     }
 
+    /**
+     * Resolves the GUI state for a card choice turn.
+     *
+     * @param turnType the type of turn to resolve
+     * @return the GUI state matching the given turn type
+     */
     private GuiState resolveCardChoiceState(TurnType turnType) {
         return turnType == TurnType.EXTRA
                 ? GuiState.EXTRA_CARD_TURN
@@ -113,7 +166,10 @@ public class GuiFrontend implements ClientFrontend {
     }
 
     /**
-     * Stato da usare durante la fase di posizionamento.
+     * Resolves the GUI state during the position choice phase.
+     *
+     * @param gameState the current virtual game state
+     * @return the GUI state for the position phase
      */
     private GuiState resolveStateForPositionPhase(VirtualGameState gameState) {
         VirtualTotem currentPositionPlayer = getCurrentPositionPlayer(gameState);
@@ -128,7 +184,10 @@ public class GuiFrontend implements ClientFrontend {
     }
 
     /**
-     * Stato da usare durante la fase di scelta carte.
+     * Resolves the GUI state during the card choice phase.
+     *
+     * @param gameState the current virtual game state
+     * @return the GUI state for the card phase
      */
     private GuiState resolveStateForCardPhase(VirtualGameState gameState) {
         VirtualPlayerTurn currentTurn = getCurrentCardTurn(gameState);
@@ -143,10 +202,10 @@ public class GuiFrontend implements ClientFrontend {
     }
 
     /**
-     * Metodo centrale per decidere lo stato GUI.
-     * Se c'è ancora qualcuno che deve scegliere posizione => POSITION PHASE.
-     * Altrimenti, se esiste playerTurnOrder => CARD PHASE.
-     * Altrimenti si attende il server.
+     * Resolves the GUI state from the current virtual game state.
+     *
+     * @param gameState the current virtual game state
+     * @return the resolved GUI state
      */
     private GuiState resolveStateFromGameState(VirtualGameState gameState) {
         VirtualTotem currentPositionPlayer = getCurrentPositionPlayer(gameState);
@@ -162,15 +221,19 @@ public class GuiFrontend implements ClientFrontend {
         return GuiState.WAITING_FOR_SERVER;
     }
 
+    /**
+     * Checks whether the current turn is an extra card turn.
+     *
+     * @return {@code true} if the current turn is an extra card turn, otherwise {@code false}
+     */
     private boolean isCurrentlyExtraCardTurn() {
         VirtualPlayerTurn currentTurn = getCurrentCardTurn(guiModelContext.getVirtualGameState());
         return currentTurn != null && currentTurn.getTurnType() == TurnType.EXTRA;
     }
 
-    /* =========================================================
-     * MODEL / OBSERVABLE HELPERS
-     * ========================================================= */
-
+    /**
+     * Updates the whole observable game state from the virtual game state.
+     */
     private void updateWholeObservableGame() {
         if (guiModelContext.getGameStateObservable() != null
                 && guiModelContext.getVirtualGameState() != null) {
@@ -178,6 +241,9 @@ public class GuiFrontend implements ClientFrontend {
         }
     }
 
+    /**
+     * Updates the observable bidding trail from the virtual game state.
+     */
     private void updateBiddingTrailFromModel() {
         if (guiModelContext.getGameStateObservable() != null
                 && guiModelContext.getGameStateObservable().getBiddingTrail() != null
@@ -189,6 +255,12 @@ public class GuiFrontend implements ClientFrontend {
         }
     }
 
+    /**
+     * Updates a single placed totem on the observable bidding trail.
+     *
+     * @param totem the totem placed on the bidding trail
+     * @param position the position where the totem was placed
+     */
     private void updateSinglePlacedTotemOnBidding(VirtualTotem totem, Integer position) {
         if (totem == null || position == null) {
             return;
@@ -209,6 +281,13 @@ public class GuiFrontend implements ClientFrontend {
                 .ifPresent(cell -> cell.setTotem(new TotemObservable(totem)));
     }
 
+    /**
+     * Finds the player hand associated with the given totem.
+     *
+     * @param gameState the virtual game state to search
+     * @param totem the totem associated with the player hand
+     * @return the matching player hand, or {@code null} if none is found
+     */
     private VirtualPlayerHand findPlayerHand(VirtualGameState gameState, VirtualTotem totem) {
         if (gameState == null || gameState.getPlayerHands() == null || totem == null) {
             return null;
@@ -223,6 +302,11 @@ public class GuiFrontend implements ClientFrontend {
                 .orElse(null);
     }
 
+    /**
+     * Updates a single observable player hand.
+     *
+     * @param hand the virtual player hand used as source
+     */
     private void updateSinglePlayerHand(VirtualPlayerHand hand) {
         if (hand == null || guiModelContext.getGameStateObservable() == null) {
             return;
@@ -231,6 +315,9 @@ public class GuiFrontend implements ClientFrontend {
         guiModelContext.getGameStateObservable().updateSinglePlayerHand(hand);
     }
 
+    /**
+     * Updates the observable cards on the board.
+     */
     private void updateCardsOnBoard() {
         if (guiModelContext.getVirtualGameState() == null
                 || guiModelContext.getVirtualGameState().getCardOnBoard() == null
@@ -244,6 +331,9 @@ public class GuiFrontend implements ClientFrontend {
                 .updateFromModel(guiModelContext.getVirtualGameState().getCardOnBoard());
     }
 
+    /**
+     * Refreshes the observable scoring tables of all player hands.
+     */
     private void refreshAllPlayerScores() {
         VirtualGameState virtualGameState = guiModelContext.getVirtualGameState();
 
@@ -279,15 +369,21 @@ public class GuiFrontend implements ClientFrontend {
         }
     }
 
-    /* =========================================================
-     * LOBBY
-     * ========================================================= */
-
+    /**
+     * Handles the list of available lobbies received after connecting to the lobby system.
+     *
+     * @param gameParameters the available game parameters
+     */
     @Override
     public void onConnectionToLobby(List<GameParameters> gameParameters) {
         runFx(() -> guiModelContext.setAvailableGames(gameParameters));
     }
 
+    /**
+     * Displays the players currently present in the lobby.
+     *
+     * @param playerInLobby the map of players and their lobby states
+     */
     @Override
     public void onShowPlayerInLobby(Map<VirtualTotem, PlayerState> playerInLobby) {
         runFx(() -> {
@@ -299,6 +395,11 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
+    /**
+     * Handles the connection of a new player.
+     *
+     * @param totem the totem of the connected player
+     */
     @Override
     public void onNewPlayerConnected(VirtualTotem totem) {
         runFx(() -> {
@@ -310,6 +411,12 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
+    /**
+     * Updates the state of a player.
+     *
+     * @param playerState the new player state
+     * @param totem the totem of the player whose state changed
+     */
     @Override
     public void onNewPlayerState(PlayerState playerState, VirtualTotem totem) {
         runFx(() -> {
@@ -321,15 +428,21 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
+    /**
+     * Handles the acceptance of the current player's connection.
+     *
+     * @param totem the assigned player totem
+     */
     @Override
     public void onAcceptedConnection(Totem totem) {
         runFx(() -> guiModelContext.setTotem(totem));
     }
 
-    /* =========================================================
-     * GAME START / PHASE CHANGES
-     * ========================================================= */
-
+    /**
+     * Handles the start of a game.
+     *
+     * @param gameState the initial virtual game state
+     */
     @Override
     public void onStartGame(VirtualGameState gameState) {
         if (gameState == null) {
@@ -364,6 +477,12 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
+    /**
+     * Handles the placement of a totem on the bidding trail.
+     *
+     * @param totem the totem that was placed
+     * @param position the chosen position
+     */
     @Override
     public void onSetPosition(VirtualTotem totem, Integer position) {
         runFx(() -> {
@@ -380,9 +499,9 @@ public class GuiFrontend implements ClientFrontend {
     }
 
     /**
-     * Questo callback è fondamentale:
-     * da qui parte davvero la fase di scelta carte,
-     * quindi qui va decisa la CHOOSING_CARD / EXTRA_CARD_TURN / WAITING_TURN.
+     * Handles a new card selection order.
+     *
+     * @param playerOrder the ordered list of player turns
      */
     @Override
     public void onNewPlayerOrder(List<VirtualPlayerTurn> playerOrder) {
@@ -425,6 +544,11 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
+    /**
+     * Handles the end of a round.
+     *
+     * @param roundNumber the number of the ended round
+     */
     @Override
     public void onRoundEnded(Integer roundNumber) {
         runFx(() -> {
@@ -455,10 +579,14 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
-    /* =========================================================
-     * CARD CHOICE / EVENTS
-     * ========================================================= */
-
+    /**
+     * Handles a completed card choice.
+     *
+     * @param totem the totem of the player who chose cards
+     * @param cards the chosen cards
+     * @param newFoodPoint the updated food points
+     * @param newPrestigePoint the updated prestige points
+     */
     @Override
     public void onChooseCard(VirtualTotem totem, List<CardId> cards, Integer newFoodPoint, Integer newPrestigePoint) {
         runFx(() -> {
@@ -493,6 +621,9 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
+    /**
+     * Stores the next extra turn player in the GUI context.
+     */
     private void rememberNextExtraTurnPlayer() {
         VirtualGameState gameState = guiModelContext.getVirtualGameState();
 
@@ -512,6 +643,12 @@ public class GuiFrontend implements ClientFrontend {
         }
     }
 
+    /**
+     * Checks whether the specified totem is currently playing an extra card turn.
+     *
+     * @param totem the totem to check
+     * @return {@code true} if the totem is playing an extra card turn, otherwise {@code false}
+     */
     private boolean isExtraCardTurn(VirtualTotem totem) {
         VirtualTotem extraTurnPlayer = guiModelContext.getExtraTurnPlayer();
 
@@ -530,6 +667,12 @@ public class GuiFrontend implements ClientFrontend {
                 && extraTurnPlayer.getPlayerName().equalsIgnoreCase(totem.getPlayerName());
     }
 
+    /**
+     * Handles the application of card event effects.
+     *
+     * @param events the applied event effects
+     * @param cardId the card that triggered the effects
+     */
     @Override
     public void onEventApplied(List<EventEffect> events, CardId cardId) {
         runFx(() -> {
@@ -538,10 +681,12 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
-    /* =========================================================
-     * END GAME
-     * ========================================================= */
-
+    /**
+     * Handles the end of the game.
+     *
+     * @param roundNumber the final round number
+     * @param scoringResults the final scoring results
+     */
     @Override
     public void onEndGame(Integer roundNumber, ScoringResultsDTO scoringResults) {
         runFx(() -> {
@@ -553,15 +698,22 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
+    /**
+     * Updates the database scoring results shown by the GUI.
+     *
+     * @param scoringResults the scoring results retrieved from the database
+     */
     @Override
     public void onDatabaseScoring(List<GameResultEntry> scoringResults) {
         runFx(() -> guiModelContext.setScoringResultsContext(scoringResults));
     }
 
-    /* =========================================================
-     * DISCONNECTION / RECONNECTION
-     * ========================================================= */
-
+    /**
+     * Handles a player disconnection.
+     *
+     * @param totem the disconnected player's totem
+     * @param gamePhase the phase in which the disconnection happened
+     */
     @Override
     public void onPlayerDisconnected(VirtualTotem totem, GamePhase gamePhase) {
         runFx(() -> {
@@ -597,6 +749,11 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
+    /**
+     * Handles a player reconnection.
+     *
+     * @param totem the reconnected player's totem
+     */
     @Override
     public void onPlayerReconnected(VirtualTotem totem) {
         runFx(() -> {
@@ -609,6 +766,9 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
+    /**
+     * Resets the GUI after a disconnection event.
+     */
     @Override
     public void onResetAfterDisconnection() {
         runFx(() -> {
@@ -621,6 +781,12 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
+    /**
+     * Handles an accepted reconnection for the current player.
+     *
+     * @param totem the totem assigned to the player
+     * @param gameState the restored virtual game state
+     */
     @Override
     public void onPlayerReconnectionAccepted(Totem totem, VirtualGameState gameState) {
         if (totem == null || gameState == null) {
@@ -647,6 +813,9 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
+    /**
+     * Handles the waiting state during reconnection.
+     */
     @Override
     public void onReconnectionWaiting() {
         runFx(() -> {
@@ -658,10 +827,11 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
-    /* =========================================================
-     * ERRORS
-     * ========================================================= */
-
+    /**
+     * Handles a game exception received from the server.
+     *
+     * @param gameException the game exception to handle
+     */
     @Override
     public void onGameException(GameException gameException) {
         if (gameException == null) {
@@ -676,7 +846,6 @@ public class GuiFrontend implements ClientFrontend {
 
             switch (gameException.getErrorType()) {
                 case NO_ACTION_ALLOWED -> {
-                    // non cambio stato
                 }
 
                 case NO_CURRENT_PLAYER -> guiModelContext.setState(GuiState.WAITING_TURN);
@@ -698,6 +867,11 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
+    /**
+     * Handles a connection error received from the server.
+     *
+     * @param errorType the connection error type
+     */
     @Override
     public void onConnectionError(ConnectionErrorType errorType) {
         runFx(() -> {
@@ -722,6 +896,9 @@ public class GuiFrontend implements ClientFrontend {
         });
     }
 
+    /**
+     * Handles a socket connection error by restarting the client JVM.
+     */
     @Override
     public void onSocketConnectionError() {
         System.out.println("Connection lost → HARD RESTART (new JVM)");
@@ -735,6 +912,9 @@ public class GuiFrontend implements ClientFrontend {
         System.exit(0);
     }
 
+    /**
+     * Handles an RMI connection error by restarting the client JVM.
+     */
     @Override
     public void onRmiConnectionError() {
         System.out.println("Connessione RMI persa → HARD RESTART (new JVM)");
@@ -748,6 +928,11 @@ public class GuiFrontend implements ClientFrontend {
         System.exit(0);
     }
 
+    /**
+     * Restarts the client application in a new JVM process.
+     *
+     * @throws IOException if the new process cannot be started
+     */
     private void restartClientJvm() throws IOException {
         String javaHome = System.getProperty("java.home");
         String javaBin = javaHome + File.separator + "bin" + File.separator + "java";
@@ -778,10 +963,13 @@ public class GuiFrontend implements ClientFrontend {
         builder.start();
     }
 
-    /* =========================================================
-     * UI MESSAGE BUILDERS
-     * ========================================================= */
-
+    /**
+     * Builds the message shown when card events are applied.
+     *
+     * @param events the applied event effects
+     * @param cardId the card that triggered the effects
+     * @return the event summary message
+     */
     private String buildEventAppliedMessage(List<EventEffect> events, CardId cardId) {
         StringBuilder message = new StringBuilder();
 
@@ -806,6 +994,12 @@ public class GuiFrontend implements ClientFrontend {
         return message.toString();
     }
 
+    /**
+     * Builds the title shown after a player chooses cards.
+     *
+     * @param totem the totem of the player who chose cards
+     * @return the notification title
+     */
     private String buildChosenCardsTitle(VirtualTotem totem) {
         if (isMyTotem(totem)) {
             return "Carte scelte";
@@ -813,6 +1007,15 @@ public class GuiFrontend implements ClientFrontend {
         return "Carte scelte da " + safePlayerName(totem);
     }
 
+    /**
+     * Builds the message shown after a player chooses cards.
+     *
+     * @param totem the totem of the player who chose cards
+     * @param cards the chosen cards
+     * @param newFoodPoint the updated food points
+     * @param newPrestigePoint the updated prestige points
+     * @return the notification message
+     */
     private String buildChosenCardsMessage(
             VirtualTotem totem,
             List<CardId> cards,
@@ -910,6 +1113,12 @@ public class GuiFrontend implements ClientFrontend {
         return message.toString();
     }
 
+    /**
+     * Builds the message shown when the game ends.
+     *
+     * @param scoringResults the final scoring results
+     * @return the end game message
+     */
     private String buildEndGameMessage(ScoringResultsDTO scoringResults) {
         if (scoringResults == null) {
             return "La partita è terminata, ma i risultati non sono disponibili.";
@@ -965,6 +1174,13 @@ public class GuiFrontend implements ClientFrontend {
         return message.toString();
     }
 
+    /**
+     * Finds the final score for the specified totem.
+     *
+     * @param scoringResults the final scoring results
+     * @param totem the totem whose score must be found
+     * @return the final score, or {@code 0} if it is not available
+     */
     private Integer findFinalScore(ScoringResultsDTO scoringResults, TotemDTO totem) {
         if (scoringResults == null || scoringResults.playerPointDTOS() == null) {
             return 0;
@@ -978,6 +1194,13 @@ public class GuiFrontend implements ClientFrontend {
                 .orElse(0);
     }
 
+    /**
+     * Checks whether two DTO totems represent the same totem.
+     *
+     * @param a the first totem
+     * @param b the second totem
+     * @return {@code true} if the totems match, otherwise {@code false}
+     */
     private boolean sameTotem(TotemDTO a, TotemDTO b) {
         return a != null
                 && b != null
@@ -985,6 +1208,12 @@ public class GuiFrontend implements ClientFrontend {
                 && a.getColorType().equals(b.getColorType());
     }
 
+    /**
+     * Returns a safe player name for the specified totem.
+     *
+     * @param totem the totem whose player name is required
+     * @return the player's name, or {@code "Unknown player"} if unavailable
+     */
     private String safePlayerName(VirtualTotem totem) {
         if (totem == null || totem.getPlayerName() == null) {
             return "Unknown player";
@@ -992,10 +1221,12 @@ public class GuiFrontend implements ClientFrontend {
         return totem.getPlayerName();
     }
 
-    /* =========================================================
-     * ORDER PATH HELPERS
-     * ========================================================= */
-
+    /**
+     * Returns the amount of food gained or lost when a player returns to the order path.
+     *
+     * @param totem the player's totem
+     * @return the food modifier, or {@code null} if it cannot be determined
+     */
     private Integer getReturningOrderPathFood(VirtualTotem totem) {
         VirtualGameState gameState = guiModelContext.getVirtualGameState();
 
@@ -1027,6 +1258,13 @@ public class GuiFrontend implements ClientFrontend {
         return getOrderPathFoodByPosition(orderPathPlayers, returningPosition);
     }
 
+    /**
+     * Finds the index of the bidding cell occupied by the specified totem.
+     *
+     * @param biddingCells the bidding cells to search
+     * @param totem the totem to find
+     * @return the cell index, or {@code -1} if the totem is not found
+     */
     private int findBiddingCellIndex(List<VirtualBiddingCell> biddingCells, VirtualTotem totem) {
         for (int i = 0; i < biddingCells.size(); i++) {
             VirtualBiddingCell cell = biddingCells.get(i);
@@ -1039,6 +1277,13 @@ public class GuiFrontend implements ClientFrontend {
         return -1;
     }
 
+    /**
+     * Counts occupied bidding cells before the specified index.
+     *
+     * @param biddingCells the bidding cells to inspect
+     * @param cellIndex the index used as upper bound
+     * @return the number of occupied cells before the given index
+     */
     private int countOccupiedCellsBefore(List<VirtualBiddingCell> biddingCells, int cellIndex) {
         int occupiedBefore = 0;
 
@@ -1051,6 +1296,13 @@ public class GuiFrontend implements ClientFrontend {
         return occupiedBefore;
     }
 
+    /**
+     * Checks whether two virtual totems represent the same player.
+     *
+     * @param a the first virtual totem
+     * @param b the second virtual totem
+     * @return {@code true} if the totems match, otherwise {@code false}
+     */
     private boolean sameVirtualTotem(VirtualTotem a, VirtualTotem b) {
         if (a == null || b == null) {
             return false;
@@ -1071,6 +1323,12 @@ public class GuiFrontend implements ClientFrontend {
                 && a.getPlayerName().equalsIgnoreCase(b.getPlayerName());
     }
 
+    /**
+     * Determines the number of players represented on the order path.
+     *
+     * @param gameState the current virtual game state
+     * @return the inferred number of players, or {@code 0} if it cannot be determined
+     */
     private int getOrderPathPlayerCount(VirtualGameState gameState) {
         if (gameState.getBiddingTrail() != null
                 && gameState.getBiddingTrail().getBiddingCells() != null
@@ -1096,6 +1354,13 @@ public class GuiFrontend implements ClientFrontend {
         return 0;
     }
 
+    /**
+     * Returns the food modifier associated with an order path position.
+     *
+     * @param numberOfPlayers the number of players in the game
+     * @param position the position on the order path
+     * @return the food modifier for the given position
+     */
     private Integer getOrderPathFoodByPosition(int numberOfPlayers, int position) {
         return switch (numberOfPlayers) {
             case 2 -> switch (position) {
@@ -1124,6 +1389,12 @@ public class GuiFrontend implements ClientFrontend {
         };
     }
 
+    /**
+     * Shows a notification for food gained or lost on the order path.
+     *
+     * @param totem the affected player's totem
+     * @param food the food modifier
+     */
     private void showOrderPathFoodNotification(VirtualTotem totem, Integer food) {
         if (food == null || food == 0) {
             return;

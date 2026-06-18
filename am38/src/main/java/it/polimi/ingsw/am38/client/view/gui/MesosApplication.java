@@ -7,9 +7,11 @@ import it.polimi.ingsw.am38.client.view.ClientRuntime;
 import it.polimi.ingsw.am38.client.network.api.IConnectionToServer;
 import it.polimi.ingsw.am38.utlis.ConfigLoader;
 import javafx.application.Application;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.io.InputStream;
 
 public class MesosApplication extends Application {
 
@@ -17,6 +19,9 @@ public class MesosApplication extends Application {
 
     @Override
     public void start(Stage stage) {
+
+        setApplicationIcon(stage);
+        stage.setTitle("Mesos");
 
         ClientLaunchOptions options = GuiBootstrap.getOptions();
 
@@ -47,6 +52,15 @@ public class MesosApplication extends Application {
         configurator.configure(router);
 
         router.navigateTo(Screen.MAIN_MENU);
+    }
+
+    private void setApplicationIcon(Stage stage) {
+        java.net.URL iconUrl = getClass().getResource("/it/polimi/ingsw/am38/images/icona.png");
+        if (iconUrl != null) {
+            stage.getIcons().add(new Image(iconUrl.toExternalForm()));
+        } else {
+            System.err.println("Logo non trovato: /it/polimi/ingsw/am38/images/icona.png");
+        }
     }
 
     @Override

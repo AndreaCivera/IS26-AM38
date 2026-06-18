@@ -5,12 +5,17 @@ package it.polimi.ingsw.am38.client.view.cli.context;
  * <p>
  * The CLI state is used to determine which commands are currently allowed and
  * how the client should react to user input or server updates.
+ * </p>
  */
 public enum CliState {
     /**
      * The client is waiting for a response or update from the server.
      */
     WAITING_SERVER,
+
+    /**
+     * The client is waiting for the server to send the card-choice turn order.
+     */
     WAITING_SERVER_CHOOSE_CARD_ORDER,
 
 
@@ -49,5 +54,8 @@ public enum CliState {
      */
     GAME_OVER,
 
+    /**
+     * The current player must choose a card during an extra card turn.
+     */
     EXTRA_CARD_TURN
 }

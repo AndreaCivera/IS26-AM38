@@ -9,6 +9,7 @@ import java.io.Reader;
  * <p>
  * This class wraps the provided reader in a {@link BufferedReader} and exposes
  * a simple method to read one line of input at a time.
+ * </p>
  */
 public class InputReader {
     /**

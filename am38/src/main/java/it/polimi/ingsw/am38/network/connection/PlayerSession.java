@@ -5,12 +5,12 @@ import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.update.IConnection;
 
 /**
- * Represents a player's session on the server.
+ * Represents the server-side session of a player.
  *
- * <p>This class stores the connection and state information for a single player
- * (identified by a {@link Totem}). It provides thread-safe methods to update
- * session timestamps, manage reconnection lifecycle, and check whether this
- * session can currently receive game updates.</p>
+ * <p>A session stores the player's {@link Totem}, the current client connection,
+ * heartbeat timestamps, player state, disconnection status and reconnection status.
+ * It also provides methods to update the session lifecycle and to determine whether
+ * the player can currently receive game updates.</p>
  */
 public class PlayerSession {
 
@@ -27,12 +27,13 @@ public class PlayerSession {
     private PlayerState playerState;
 
     /**
-     * Creates a new PlayerSession for the given totem and initial connection.
-     * Initializes heartbeat timestamps and sets the initial player state to
-     * {@link PlayerState#WAITING_FOR_PLAY}.
+     * Creates a new player session with the specified totem and connection.
      *
-     * @param totem the player's totem identifying the player
-     * @param connection the initial connection associated with the session
+     * <p>The heartbeat timestamps are initialized to the current time and the initial
+     * player state is set to {@link PlayerState#WAITING_FOR_PLAY}.</p>
+     *
+     * @param totem the totem identifying the player associated with this session
+     * @param connection the initial connection associated with the player
      */
     public PlayerSession(Totem totem, IConnection connection) {
         this.totem = totem;
@@ -46,26 +47,28 @@ public class PlayerSession {
     }
 
     /**
-     * Returns the totem identifying this session's player.
+     * Returns the totem identifying the player associated with this session.
      *
-     * @return the {@link Totem} for this session
+     * @return the player's totem
      */
     public Totem getTotem() {
         return totem;
     }
 
     /**
-     * Returns the current {@link IConnection} associated with this session.
+     * Returns the current connection associated with this session.
      *
-     * @return the current connection, or {@code null} if none
+     * @return the current connection, or {@code null} if no connection is available
      */
     public IConnection getConnection() {
         return connection;
     }
 
     /**
-     * Updates the last client message timestamp to indicate the client is alive.
-     * Also sends a pong to the client to keep the connection active.
+     * Marks the client as alive by updating the timestamp of the last received
+     * client message, if the session is not disconnected.
+     *
+     * <p>After updating the timestamp, a pong update is sent to the client.</p>
      */
     public void markClientAlive() {
         if (!disconnected) {
@@ -75,9 +78,11 @@ public class PlayerSession {
     }
 
     /**
-     * Sends a pong/update to the client if the connection is open.
+     * Sends a pong update to the client through the current connection.
      *
-     * <p>If sending the pong fails, the session is closed.</p>
+     * <p>If the connection is {@code null}, the session is disconnected, or the
+     * connection is closed, no update is sent. If an error occurs while sending the
+     * pong, the session is closed.</p>
      */
     public void updatePong() {
         IConnection conn = connection;
@@ -98,7 +103,9 @@ public class PlayerSession {
     }
 
     /**
-     * Updates the last-server-call timestamp after a successful call to the client.
+     * Updates the timestamp of the last successful server call.
+     *
+     * <p>The timestamp is updated only if the session is not disconnected.</p>
      */
     public void markServerCallSuccess() {
         if (!disconnected) {
@@ -109,24 +116,26 @@ public class PlayerSession {
     /**
      * Returns the timestamp of the last message received from the client.
      *
-     * @return epoch millis of the last client message
+     * @return the timestamp, in epoch milliseconds, of the last client message
      */
     public long getLastClientMessageTime() {
         return lastClientMessageTime;
     }
 
     /**
-     * Returns the current player state.
+     * Returns the current state of the player associated with this session.
      *
-     * @return the {@link PlayerState} of this session
+     * @return the current player state
      */
     public synchronized PlayerState getPlayerState() {
         return playerState;
     }
 
     /**
-     * Sets the player state. If the session is disconnected, the state cannot be
-     * changed to anything other than {@link PlayerState#DISCONNECTED}.
+     * Sets the current state of the player associated with this session.
+     *
+     * <p>If the session is disconnected, the state can only be set to
+     * {@link PlayerState#DISCONNECTED}. Any other state transition is ignored.</p>
      *
      * @param playerState the new player state
      */
@@ -139,39 +148,41 @@ public class PlayerSession {
     }
 
     /**
-     * Returns whether the session is currently marked as disconnected.
+     * Indicates whether this session is currently marked as disconnected.
      *
-     * @return true if disconnected, false otherwise
+     * @return {@code true} if the session is disconnected, {@code false} otherwise
      */
     public boolean isDisconnected() {
         return disconnected;
     }
 
     /**
-     * Returns whether a reconnection is pending for this session.
+     * Indicates whether this session is waiting for reconnection activation.
      *
-     * @return true if reconnection is pending, false otherwise
+     * @return {@code true} if a reconnection is pending, {@code false} otherwise
      */
     public boolean isReconnectionPending() {
         return reconnectionPending;
     }
 
     /**
-     * Marks or unmarks that a reconnection is pending for this session.
+     * Sets whether this session is waiting for reconnection activation.
      *
-     * @param reconnectionPending true to mark reconnection pending, false otherwise
+     * @param reconnectionPending {@code true} to mark a pending reconnection,
+     *                            {@code false} otherwise
      */
     public synchronized void setReconnectionPending(boolean reconnectionPending) {
         this.reconnectionPending = reconnectionPending;
     }
 
     /**
-     * Checks whether this session can currently receive game updates.
+     * Indicates whether this session can currently receive game updates.
      *
-     * <p>Returns false when the session is disconnected, when a reconnection is pending,
-     * or when the underlying connection is null/closed.</p>
+     * <p>A session cannot receive updates if it is disconnected, if a reconnection
+     * is pending, if no connection is available, or if the connection is closed.</p>
      *
-     * @return true if the session can receive updates, false otherwise
+     * @return {@code true} if game updates can be sent to this session,
+     *         {@code false} otherwise
      */
     public boolean canReceiveGameUpdates() {
         IConnection conn = connection;
@@ -192,8 +203,11 @@ public class PlayerSession {
     }
 
     /**
-     * Closes the session and marks it as disconnected. This clears the connection
-     * reference and resets timestamps and state.
+     * Marks this session as closed and disconnected.
+     *
+     * <p>The session state is set to {@link PlayerState#DISCONNECTED}, any pending
+     * reconnection is cleared and heartbeat timestamps are reset. If the current
+     * connection exists and is not closed, the connection reference is removed.</p>
      */
     public synchronized void closeSession() {
         if (disconnected) {
@@ -218,10 +232,15 @@ public class PlayerSession {
     }
 
     /**
-     * Sets the disconnected flag. If toggled to true the session is reset to the
-     * disconnected state; if toggled to false timestamps are refreshed.
+     * Updates the disconnected status of this session.
      *
-     * @param disconnected true to mark disconnected, false to mark connected
+     * <p>When the session is marked as disconnected, the player state is set to
+     * {@link PlayerState#DISCONNECTED}, pending reconnection is cleared and heartbeat
+     * timestamps are reset. When the session is marked as connected, heartbeat
+     * timestamps are refreshed to the current time.</p>
+     *
+     * @param disconnected {@code true} to mark the session as disconnected,
+     *                     {@code false} to mark it as connected
      */
     public synchronized void setDisconnected(boolean disconnected) {
         this.disconnected = disconnected;
@@ -239,10 +258,13 @@ public class PlayerSession {
     }
 
     /**
-     * Begins a reconnection phase using the provided new connection.
-     * Sets the state to {@link PlayerState#WAITING_RECONNECTION} and refreshes timestamps.
+     * Starts the reconnection process using a new connection.
      *
-     * @param newConnection the connection instance that will be used for reconnection
+     * <p>The session is marked as connected but waiting for reconnection activation.
+     * Heartbeat timestamps are refreshed and the player state is set to
+     * {@link PlayerState#WAITING_RECONNECTION}.</p>
+     *
+     * @param newConnection the new connection to associate with this session
      */
     public synchronized void beginReconnectionPending(IConnection newConnection) {
         this.connection = newConnection;
@@ -258,8 +280,11 @@ public class PlayerSession {
     }
 
     /**
-     * Completes the reconnection process and activates the player in-game.
-     * If the session is disconnected the method returns without changes.
+     * Completes the reconnection process and marks the player as active in the game.
+     *
+     * <p>If the session is disconnected, no change is applied. Otherwise, the pending
+     * reconnection flag is cleared, the player state is set to {@link PlayerState#IN_GAME}
+     * and heartbeat timestamps are refreshed.</p>
      */
     public synchronized void activateAfterReconnection() {
         if (disconnected) {
@@ -277,9 +302,9 @@ public class PlayerSession {
     }
 
     /**
-     * Replaces the underlying connection reference for this session.
+     * Replaces the connection associated with this session.
      *
-     * @param connection the new {@link IConnection} to associate with the session
+     * @param connection the new connection to associate with this session
      */
     public synchronized void setConnection(IConnection connection) {
         this.connection = connection;

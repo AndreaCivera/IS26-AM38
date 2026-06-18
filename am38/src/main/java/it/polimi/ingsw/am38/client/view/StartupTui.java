@@ -6,14 +6,38 @@ import it.polimi.ingsw.am38.client.view.cli.input.InputReader;
 
 import java.io.IOException;
 
+/**
+ * Handles the startup configuration flow for the text-based user interface.
+ *
+ * <p>This class asks the user to choose the client interface type and the network
+ * connection protocol. It then shows a summary of the selected options and asks
+ * for confirmation before returning the final {@link ClientLaunchOptions}.</p>
+ *
+ * <p>Input is read through an {@link InputReader}, allowing the startup flow to be
+ * independent of the concrete input source.</p>
+ */
 public class StartupTui {
 
     private final InputReader inputReader;
 
+    /**
+     * Creates a new startup TUI using the specified input reader.
+     *
+     * @param inputReader the input reader used to read user choices
+     */
     public StartupTui(InputReader inputReader) {
         this.inputReader = inputReader;
     }
 
+    /**
+     * Asks the user for all launch options and returns them after confirmation.
+     *
+     * <p>The method repeatedly asks for the interface type and connection protocol
+     * until the user confirms the selected configuration.</p>
+     *
+     * @return the confirmed client launch options
+     * @throws IOException if the input stream is closed or an input error occurs
+     */
     public ClientLaunchOptions askLaunchOptions() throws IOException {
 
         while (true) {
@@ -30,6 +54,14 @@ public class StartupTui {
         }
     }
 
+    /**
+     * Asks the user to choose the client interface type.
+     *
+     * <p>The method keeps asking until the user enters a valid choice.</p>
+     *
+     * @return the selected view type
+     * @throws IOException if the input stream is closed or an input error occurs
+     */
     public ViewType askViewType() throws IOException {
 
         while (true) {
@@ -61,6 +93,14 @@ public class StartupTui {
         }
     }
 
+    /**
+     * Asks the user to choose the network connection protocol.
+     *
+     * <p>The method keeps asking until the user enters a valid choice.</p>
+     *
+     * @return the selected connection protocol
+     * @throws IOException if the input stream is closed or an input error occurs
+     */
     public ConnectionProtocol askConnectionProtocol() throws IOException {
 
         while (true) {
@@ -92,6 +132,19 @@ public class StartupTui {
         }
     }
 
+    /**
+     * Shows a summary of the selected launch options and asks the user to confirm them.
+     *
+     * <p>The method accepts {@code y}, {@code yes}, {@code Y} and {@code YES} as
+     * confirmation, and {@code n}, {@code no}, {@code N} and {@code NO} as rejection.
+     * Any other input causes the confirmation prompt to be repeated.</p>
+     *
+     * @param viewType the selected view type
+     * @param connectionProtocol the selected connection protocol
+     * @return {@code true} if the user confirms the configuration,
+     *         {@code false} if the user rejects it
+     * @throws IOException if the input stream is closed or an input error occurs
+     */
     public boolean askConfirmation(
             ViewType viewType,
             ConnectionProtocol connectionProtocol

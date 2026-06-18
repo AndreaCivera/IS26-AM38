@@ -5,31 +5,36 @@ import java.net.*;
 import java.util.Enumeration;
 
 /**
- * Utility class that performs a simple UDP broadcast-based discovery of a
- * running game server on the local network.
+ * Utility class used to discover a running game server on the local network.
  *
- * <p>The discovery mechanism sends a broadcast datagram containing the
- * literal "DISCOVER_SERVER" to port 8888 on all available network
- * interfaces and also to the global broadcast address. It then waits for a
- * reply and extracts the server IP address from the response.
+ * <p>The discovery mechanism sends a UDP broadcast datagram containing the
+ * {@code "DISCOVER_SERVER"} message to port {@code 8888}. The message is sent both
+ * to the global broadcast address and to the broadcast addresses of all available
+ * non-loopback network interfaces.</p>
  *
- * <p>Response format: the client expects a semicolon-separated response
- * where the second field (index 1) contains the server IP address. For
- * example: "GAMESERVER;192.168.1.10". If the response does not follow the
- * expected format an {@link IOException} is thrown.
+ * <p>After sending the discovery messages, the client waits for a single response.
+ * The expected response is a semicolon-separated string whose second field contains
+ * the server IP address, for example:</p>
+ *
+ * <pre>
+ * MESOS_SERVER;192.168.1.10;1099;RMIMesosGames
+ * </pre>
+ *
+ * <p>If no response is received within the configured timeout, or if the response
+ * does not contain the expected fields, an {@link IOException} is thrown.</p>
  */
-
 public class UdpDiscoveryClient {
 
     /**
-     * Discover a server by broadcasting a discovery message and waiting for a
-     * single response.
+     * Discovers a server by broadcasting a discovery message and waiting for one response.
      *
-     * @param timeoutMs maximum time to wait for a server response in
-     *                  milliseconds
-     * @return a {@link ServerInfo} containing the discovered server IP
-     * @throws IOException if no response is received within the timeout or if
-     *                     the response is malformed
+     * <p>The returned {@link ServerInfo} contains the IP address extracted from the
+     * second field of the discovery response.</p>
+     *
+     * @param timeoutMs the maximum time, in milliseconds, to wait for a server response
+     * @return information about the discovered server
+     * @throws IOException if no response is received within the timeout or if the
+     *                     received response is malformed
      */
     public static ServerInfo discover(int timeoutMs) throws IOException {
 
@@ -70,12 +75,12 @@ public class UdpDiscoveryClient {
                                     8888
                             );
                             socket.send(packet);
-                        } catch (Exception ignored) {}
+                        } catch (Exception ignored) {
+                        }
                     }
                 }
             }
 
-            // Receive single response
             byte[] buffer = new byte[256];
             DatagramPacket response = new DatagramPacket(buffer, buffer.length);
 

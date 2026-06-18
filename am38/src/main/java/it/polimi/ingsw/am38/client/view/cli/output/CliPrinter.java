@@ -5,7 +5,6 @@ import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
 import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualBiddingCell;
 import it.polimi.ingsw.am38.client.view.cli.console.CLIConsole;
-import it.polimi.ingsw.am38.client.view.cli.context.CliState;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.client.CardDescriptionCatalog;
 import it.polimi.ingsw.am38.client.view.cli.context.CliContext;
@@ -14,7 +13,6 @@ import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualTotem;
 import it.polimi.ingsw.am38.database.GameResultEntry;
 import it.polimi.ingsw.am38.exceptions.ConnectionErrorType;
 import it.polimi.ingsw.am38.exceptions.GameException;
-import it.polimi.ingsw.am38.model.gamestate.TurnType;
 import it.polimi.ingsw.am38.network.GameParameters;
 import it.polimi.ingsw.am38.network.message.PlayerState;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
@@ -22,18 +20,17 @@ import it.polimi.ingsw.am38.model.card.CardId;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 /**
  * CLI implementation of {@link UIUpdater}.
- * <p>
- * This class prints server updates, game events, lobby updates, scoring results
- * and errors to the command-line interface using {@link CLIConsole}.
+ *
+ * <p>This class prints server updates, game events, lobby updates, scoring results
+ * and errors to the command-line interface through {@link CLIConsole}.</p>
  */
 public class CliPrinter implements UIUpdater {
 
     /**
-     * CLI context used to access the current player/session information.
+     * CLI context used to access current player and session information.
      */
     private final CliContext cliContext;
 
@@ -61,8 +58,8 @@ public class CliPrinter implements UIUpdater {
     }
 
     /**
-     * Prints a message when the server accepts a reconnection request and the
-     * client is waiting for the next update.
+     * Prints a message when the server accepts the reconnection request and the
+     * client is waiting for reconnection activation.
      */
     @Override
     public void onReconnectionWaiting() {
@@ -104,7 +101,7 @@ public class CliPrinter implements UIUpdater {
     /**
      * Prints the position chosen by a player on the bidding trail.
      *
-     * @param totem the totem of the player who chose the position
+     * @param totem the virtual totem of the player who chose the position
      * @param position the numeric position on the bidding trail
      */
     @Override
@@ -148,7 +145,7 @@ public class CliPrinter implements UIUpdater {
         CLIConsole.println("===== ROUND " + roundNumber + " ENDED =====");
         CLIConsole.println("Game: " + safeGameName(gameState));
 
-        if(roundNumber == 10){
+        if (roundNumber == 10) {
             CLIConsole.println("Waiting for end game results... ");
             return;
         }
@@ -204,18 +201,17 @@ public class CliPrinter implements UIUpdater {
         });
 
         CLIConsole.println("Ranking: ");
-        for(TotemDTO totem : scoringResults.order().reversed()
-        ){
+        for (TotemDTO totem : scoringResults.order().reversed()) {
             CLIConsole.println("    - " + totem.getPlayerName() + " [" + totem.getColorType() + "]");
         }
     }
 
     /**
-     * Checks whether two totems represent the same player color.
+     * Checks whether two totem DTOs represent the same player color.
      *
-     * @param a the first totem
-     * @param b the second totem
-     * @return {@code true} if both totems are not null and have the same color type,
+     * @param a the first totem DTO
+     * @param b the second totem DTO
+     * @return {@code true} if both totems are not {@code null} and have the same color type,
      *         {@code false} otherwise
      */
     private boolean sameTotem(TotemDTO a, TotemDTO b) {
@@ -228,7 +224,10 @@ public class CliPrinter implements UIUpdater {
     /**
      * Prints the cards chosen by a player.
      *
-     * @param totem the totem of the player who chose the cards
+     * <p>If the choice is not part of an extra-card turn, the method also prints the
+     * food bonus or penalty associated with the player's return to the Order Path.</p>
+     *
+     * @param totem the virtual totem of the player who chose the cards
      * @param cardIds the identifiers of the chosen cards
      * @param food the updated food value
      * @param prestige the updated prestige value
@@ -253,6 +252,16 @@ public class CliPrinter implements UIUpdater {
         }
     }
 
+    /**
+     * Indicates whether the specified player is currently resolving an extra-card turn.
+     *
+     * <p>The comparison first checks the color, when available, and then falls back
+     * to a case-insensitive player-name comparison.</p>
+     *
+     * @param totem the player to check
+     * @return {@code true} if the specified player matches the stored extra-turn player,
+     *         {@code false} otherwise
+     */
     private boolean isExtraCardTurn(VirtualTotem totem) {
         VirtualTotem extraTurnPlayer = cliContext.getExtraTurnPlayer();
 
@@ -274,7 +283,7 @@ public class CliPrinter implements UIUpdater {
     /**
      * Prints the food bonus or penalty gained from the Order Path.
      *
-     * @param totem the totem of the player who returned to the Order Path
+     * @param totem the virtual totem of the player who returned to the Order Path
      */
     private void printReturningOrderPathFood(VirtualTotem totem) {
         Integer food = getReturningOrderPathFood(totem);
@@ -299,9 +308,11 @@ public class CliPrinter implements UIUpdater {
             );
         }
     }
+
     /**
      * Returns the food bonus or penalty for the player who has just returned to the Order Path.
      *
+     * @param totem the virtual totem of the player returning to the Order Path
      * @return the food bonus or penalty, or {@code null} if unavailable
      */
     private Integer getReturningOrderPathFood(VirtualTotem totem) {
@@ -335,6 +346,13 @@ public class CliPrinter implements UIUpdater {
         return getOrderPathFoodByPosition(orderPathPlayers, returningPosition);
     }
 
+    /**
+     * Finds the index of the bidding cell occupied by the specified virtual totem.
+     *
+     * @param biddingCells the bidding cells to inspect
+     * @param totem the virtual totem to search for
+     * @return the index of the matching cell, or {@code -1} if no matching cell is found
+     */
     private int findBiddingCellIndex(List<VirtualBiddingCell> biddingCells, VirtualTotem totem) {
         for (int i = 0; i < biddingCells.size(); i++) {
             VirtualBiddingCell cell = biddingCells.get(i);
@@ -347,6 +365,13 @@ public class CliPrinter implements UIUpdater {
         return -1;
     }
 
+    /**
+     * Counts the occupied bidding cells before the specified cell index.
+     *
+     * @param biddingCells the bidding cells to inspect
+     * @param cellIndex the exclusive upper bound index
+     * @return the number of occupied cells before {@code cellIndex}
+     */
     private int countOccupiedCellsBefore(List<VirtualBiddingCell> biddingCells, int cellIndex) {
         int occupiedBefore = 0;
 
@@ -359,6 +384,17 @@ public class CliPrinter implements UIUpdater {
         return occupiedBefore;
     }
 
+    /**
+     * Compares two virtual totems using color or player name.
+     *
+     * <p>The method first checks object equality, then compares color when available,
+     * and finally compares player names ignoring case.</p>
+     *
+     * @param a the first virtual totem
+     * @param b the second virtual totem
+     * @return {@code true} if the two virtual totems can be considered the same player,
+     *         {@code false} otherwise
+     */
     private boolean sameVirtualTotem(VirtualTotem a, VirtualTotem b) {
         if (a == null || b == null) {
             return false;
@@ -379,6 +415,16 @@ public class CliPrinter implements UIUpdater {
                 && a.getPlayerName().equalsIgnoreCase(b.getPlayerName());
     }
 
+    /**
+     * Determines the number of players used to evaluate Order Path rewards.
+     *
+     * <p>The value is inferred from the size of the bidding trail when possible.
+     * If that is not possible, the method falls back to the current totem order and
+     * then to the number of player hands.</p>
+     *
+     * @param gameState the current virtual game state
+     * @return the inferred number of players, or {@code 0} if unavailable
+     */
     private int getOrderPathPlayerCount(VirtualGameState gameState) {
         if (gameState.getBiddingTrail() != null
                 && gameState.getBiddingTrail().getBiddingCells() != null
@@ -403,7 +449,6 @@ public class CliPrinter implements UIUpdater {
 
         return 0;
     }
-
 
     /**
      * Returns the food bonus or penalty associated with an Order Path position.
@@ -439,6 +484,7 @@ public class CliPrinter implements UIUpdater {
             default -> 0;
         };
     }
+
     /**
      * Prints a game exception message.
      *
@@ -476,7 +522,7 @@ public class CliPrinter implements UIUpdater {
     /**
      * Prints a message when a new player connects.
      *
-     * @param totem the totem of the connected player
+     * @param totem the virtual totem of the connected player
      */
     @Override
     public void onNewPlayerConnected(VirtualTotem totem) {
@@ -491,7 +537,7 @@ public class CliPrinter implements UIUpdater {
     /**
      * Prints a message when a player becomes ready.
      *
-     * @param totem the totem of the ready player
+     * @param totem the virtual totem of the ready player
      */
     @Override
     public void onReadyToPlay(VirtualTotem totem) {
@@ -506,7 +552,7 @@ public class CliPrinter implements UIUpdater {
     /**
      * Prints a message when a player disconnects.
      *
-     * @param totem the totem of the disconnected player
+     * @param totem the virtual totem of the disconnected player
      */
     @Override
     public void onPlayerDisconnected(VirtualTotem totem) {
@@ -522,7 +568,7 @@ public class CliPrinter implements UIUpdater {
     /**
      * Prints a message when a player reconnects.
      *
-     * @param totem the totem of the reconnected player
+     * @param totem the virtual totem of the reconnected player
      */
     @Override
     public void onPlayerReconnected(VirtualTotem totem) {
@@ -641,7 +687,7 @@ public class CliPrinter implements UIUpdater {
      * Prints a message after the client has been reset because of a disconnection.
      */
     @Override
-    public void onResetAfterDisconnection(){
+    public void onResetAfterDisconnection() {
         CLIConsole.println("You've been disconnected from game");
     }
 }

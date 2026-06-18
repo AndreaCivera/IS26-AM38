@@ -23,12 +23,28 @@ import java.util.Map;
  * This class collects the players involved in the game and the buildings with
  * end-game effects. When end-game scoring is applied, it evaluates all final
  * bonuses, computes the final ranking, and persists the results.
+ * </p>
  */
 public class EndGameObserver {
 
+    /**
+     * The buildings whose effects are applied during end-game scoring.
+     */
     private final List<BuildingOnEndGameEffect> buildingsWithEndGameEffect;
+
+    /**
+     * The players included in end-game scoring.
+     */
     private final List<PlayerHand> players;
+
+    /**
+     * The virtual view associated with the game.
+     */
     private final IVirtualView iView;
+
+    /**
+     * The service used to persist final game results.
+     */
     private final IGameResultSaver gameResultSaver;
 
     /**
@@ -60,6 +76,7 @@ public class EndGameObserver {
      * Bonuses are applied in the following order:
      * building end-game effects, builder bonuses, inventor bonuses,
      * artist bonuses, and bonus-building end-game modifiers.
+     * </p>
      *
      * @return the final scoring results with ranked players
      */
@@ -120,6 +137,7 @@ public class EndGameObserver {
      * <p>
      * The final bonus includes builder bonuses, inventor bonuses, artist bonuses,
      * and bonus-building end-game modifiers.
+     * </p>
      *
      * @param player the player whose final bonus has to be calculated
      * @return the total amount of final bonus prestige points
@@ -146,6 +164,7 @@ public class EndGameObserver {
      * <p>
      * Each inventor gives one prestige point for each different invention type
      * owned by the player.
+     * </p>
      *
      * @param player the player whose inventor bonus has to be calculated
      * @return the inventor bonus as prestige points
@@ -179,6 +198,7 @@ public class EndGameObserver {
      * Calculates the artist end-game bonus for a player.
      * <p>
      * The player receives ten prestige points for every pair of artists.
+     * </p>
      *
      * @param player the player whose artist bonus has to be calculated
      * @return the artist bonus as prestige points

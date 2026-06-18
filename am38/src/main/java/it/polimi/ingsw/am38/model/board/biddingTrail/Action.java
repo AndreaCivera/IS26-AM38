@@ -6,11 +6,11 @@ import it.polimi.ingsw.am38.model.board.playerHand.FoodPoint;
  * Represents an action associated with a position on the bidding trail.
  * <p>
  * An {@code Action} can describe either:
+ * </p>
  * <ul>
  *     <li>the number of cards that a player may take from the upper and bottom rows;</li>
  *     <li>the amount of food points gained by choosing a specific position.</li>
  * </ul>
- * </p>
  *
  * <p>
  * Each action is identified by a {@code position}, which represents its location

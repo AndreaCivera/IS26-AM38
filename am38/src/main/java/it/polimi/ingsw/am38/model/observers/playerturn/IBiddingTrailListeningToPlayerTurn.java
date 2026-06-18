@@ -5,12 +5,12 @@ import it.polimi.ingsw.am38.model.board.biddingTrail.OrderPath;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 
 import java.util.List;
-
 /**
  * Defines the operations exposed by the bidding trail to player-turn observers.
  * <p>
  * Implementations provide access to the current totem order, the action
  * associated with a player totem, and the order path used during turn handling.
+ * </p>
  */
 public interface IBiddingTrailListeningToPlayerTurn {
     /**

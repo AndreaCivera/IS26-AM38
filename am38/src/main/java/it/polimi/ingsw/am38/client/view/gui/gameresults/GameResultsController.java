@@ -13,20 +13,64 @@ import javafx.beans.value.ChangeListener;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 
+/**
+ * Controller for the game results screen.
+ * <p>
+ * This class handles leaderboard selection, updates the results table when
+ * database scoring results change, and manages notification overlays.
+ * </p>
+ */
 public class GameResultsController {
 
+    /**
+     * The router used to navigate between screens.
+     */
     private final GuiRouter router;
+
+    /**
+     * The server connection used to request leaderboard data.
+     */
     private final IConnectionToServer server;
+
+    /**
+     * The game results view controlled by this controller.
+     */
     private final GameResultsView view;
+
+    /**
+     * The notification context used to observe GUI notifications.
+     */
     private final GuiNotificationContext guiNotificationContext;
 
+    /**
+     * The observable list of game result entries.
+     */
     private final ObservableList<GameResultEntry> observableResults;
 
+    /**
+     * The listener used to react to changes in the result list.
+     */
     private ListChangeListener<GameResultEntry> listListener;
+
+    /**
+     * The listener used to react to notification changes.
+     */
     private ChangeListener<Notification> notificationListener;
 
+    /**
+     * The currently selected number of players.
+     */
     private Integer currentSelection;
 
+    /**
+     * Creates a new game results controller.
+     *
+     * @param router the router used to navigate between screens
+     * @param server the server connection used to request leaderboard data
+     * @param guiContext the shared GUI context
+     * @param guiNotificationContext the notification context used to observe GUI notifications
+     * @param view the game results view controlled by this controller
+     */
     public GameResultsController(
             GuiRouter router,
             IConnectionToServer server,
@@ -43,6 +87,9 @@ public class GameResultsController {
         initialize();
     }
 
+    /**
+     * Initializes listeners and view actions.
+     */
     private void initialize() {
         ObjectProperty<Notification> currentNotification =
                 guiNotificationContext.getCurrentNotification();
@@ -85,6 +132,9 @@ public class GameResultsController {
         view.setOnDestroyAction(this::cleanup);
     }
 
+    /**
+     * Removes listeners registered by this controller.
+     */
     private void cleanup() {
         if (notificationListener != null) {
             guiNotificationContext
@@ -100,11 +150,19 @@ public class GameResultsController {
         }
     }
 
+    /**
+     * Navigates back to the main menu.
+     */
     public void handleBack() {
         cleanup();
         router.navigateTo(Screen.MAIN_MENU);
     }
 
+    /**
+     * Requests leaderboard data for the specified number of players.
+     *
+     * @param numPlayers the number of players used to select the leaderboard
+     */
     public void handleChoice(Integer numPlayers) {
         if (server != null) {
             server.showLeaderBoard(numPlayers);

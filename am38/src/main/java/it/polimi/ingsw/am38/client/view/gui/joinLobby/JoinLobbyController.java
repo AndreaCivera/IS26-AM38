@@ -11,22 +11,58 @@ import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.network.GameParameters;
 import javafx.application.Platform;
 import javafx.beans.property.ObjectProperty;
-import javafx.scene.control.Alert;
 import javafx.util.Subscription;
 
 import java.util.List;
 
+/**
+ * Controller for the join lobby screen.
+ * <p>
+ * This class handles lobby selection, lobby creation, refresh requests, and
+ * player reconnection through saved connection tokens.
+ * </p>
+ */
 public class JoinLobbyController {
 
+    /**
+     * The router used to navigate between screens.
+     */
     private final GuiRouter router;
+
+    /**
+     * The server connection used to perform lobby operations.
+     */
     private final IConnectionToServer server;
+
+    /**
+     * The shared GUI context.
+     */
     private final GuiContext guiContext;
+
+    /**
+     * The notification context used to display GUI notifications.
+     */
     private final GuiNotificationContext guiNotificationContext;
 
+    /**
+     * The join lobby view controlled by this controller.
+     */
     private final JoinLobbyView view;
 
+    /**
+     * The file used to store saved connection tokens.
+     */
     private static final String SESSION_FILE = "session.json";
 
+    /**
+     * Creates a new join lobby controller.
+     *
+     * @param router the router used to navigate between screens
+     * @param server the server connection used to perform lobby operations
+     * @param guiContext the shared GUI context
+     * @param guiNotificationContext the notification context used to display GUI notifications
+     * @param view the join lobby view controlled by this controller
+     */
     public JoinLobbyController(GuiRouter router, IConnectionToServer server, GuiContext guiContext, GuiNotificationContext guiNotificationContext, JoinLobbyView view) {
 
         this.router = router;
@@ -38,6 +74,9 @@ public class JoinLobbyController {
         initialize();
     }
 
+    /**
+     * Initializes view actions and notification subscriptions.
+     */
     private void initialize() {
 
         ObjectProperty<Notification> currentNotification = guiNotificationContext.getCurrentNotification();
@@ -93,22 +132,39 @@ public class JoinLobbyController {
         refreshLobbyGame();
     }
 
+    /**
+     * Handles the selection of a lobby.
+     *
+     * @param game the selected game parameters
+     */
     public void handleSelectGame(GameParameters game) {
         guiContext.setGameName(game.gameName());
         Platform.runLater(() -> server.selectLobbyGame(game.gameName()));
         router.navigateTo(Screen.LOADING);
     }
 
+    /**
+     * Navigates back to the main menu.
+     */
     public void handleBack() {
         router.navigateTo(Screen.MAIN_MENU);
     }
 
+    /**
+     * Requests the available lobbies from the server.
+     */
     public void refreshLobbyGame() {
         if (server != null) {
             server.showGames();
         }
     }
 
+    /**
+     * Handles the creation of a new game lobby.
+     *
+     * @param numeroText the number of players as text
+     * @param gameName the name of the game lobby
+     */
     public void handleCreateGame(String numeroText, String gameName) {
         if (numeroText == null || numeroText.isEmpty() || gameName == null || gameName.isEmpty()) {
             guiNotificationContext.triggerNotification("Errore", "Compila tutti i campi");
@@ -135,6 +191,12 @@ public class JoinLobbyController {
         }
     }
 
+    /**
+     * Handles reconnection using the specified game and player identifiers.
+     *
+     * @param gameId the game identifier
+     * @param playerName the player name
+     */
     public void handleReconnect(String gameId, String playerName) {
         System.out.println(gameId + playerName);
         try {
@@ -163,6 +225,11 @@ public class JoinLobbyController {
         }
     }
 
+    /**
+     * Reconnects to a game using the specified connection token.
+     *
+     * @param token the connection token used for reconnection
+     */
     private void reconnectWithToken(ConnectionToken token) {
         Totem totem = new Totem(
                 token.getPlayerName(),
@@ -179,6 +246,9 @@ public class JoinLobbyController {
         router.navigateTo(Screen.LOADING);
     }
 
+    /**
+     * Reconnects using the last saved connection token.
+     */
     private void handleReconnectLast() {
         try {
             List<ConnectionToken> tokens = TokenLoader.loadTokens(SESSION_FILE);

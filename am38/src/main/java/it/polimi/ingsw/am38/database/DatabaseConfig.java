@@ -22,14 +22,7 @@ public class DatabaseConfig {
      * </p>
      */
     public enum DbType {
-        /**
-         * PostgreSQL database type.
-         */
         POSTGRESQL,
-
-        /**
-         * MySQL database type.
-         */
         MYSQL
     }
 

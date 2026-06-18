@@ -7,15 +7,40 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Maps card identifiers to their corresponding JavaFX images.
+ * <p>
+ * Loaded images are cached to avoid loading the same resource multiple times.
+ * </p>
+ */
 public class CardImageMapper {
 
+    /**
+     * The base resource path for card front images.
+     */
     private static final String FRONT_BASE_PATH = "/it/polimi/ingsw/am38/imagesCard/front/";
+
+    /**
+     * The resource path of the default fallback card image.
+     */
     private static final String DEFAULT_BACK_PATH = "/it/polimi/ingsw/am38/imagesCard/back/default.jpg";
 
+    /**
+     * The cache containing already loaded card images.
+     */
     private static final Map<CardId, Image> CACHE = new ConcurrentHashMap<>();
 
+    /**
+     * The fallback image used when a card image cannot be loaded.
+     */
     private static Image fallbackImage;
 
+    /**
+     * Returns the image associated with the specified card identifier.
+     *
+     * @param cardId the card identifier
+     * @return the corresponding card image, or the fallback image if unavailable
+     */
     public static Image getImage(CardId cardId) {
         if (cardId == null) {
             return getFallbackImage();
@@ -24,6 +49,12 @@ public class CardImageMapper {
         return CACHE.computeIfAbsent(cardId, CardImageMapper::loadImage);
     }
 
+    /**
+     * Loads the image associated with the specified card identifier.
+     *
+     * @param cardId the card identifier
+     * @return the loaded card image, or the fallback image if loading fails
+     */
     private static Image loadImage(CardId cardId) {
         String path = FRONT_BASE_PATH + cardId.name() + ".jpg";
 
@@ -50,6 +81,11 @@ public class CardImageMapper {
         }
     }
 
+    /**
+     * Returns the fallback card image.
+     *
+     * @return the fallback image
+     */
     private static Image getFallbackImage() {
         if (fallbackImage == null) {
             var url = Objects.requireNonNull(
@@ -69,6 +105,9 @@ public class CardImageMapper {
         return fallbackImage;
     }
 
+    /**
+     * Clears all cached images.
+     */
     public static void clearCache() {
         CACHE.clear();
         fallbackImage = null;

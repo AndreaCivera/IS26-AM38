@@ -15,6 +15,7 @@ import java.util.List;
  * Each state can override only the operations it supports. Unsupported operations
  * use the default implementations, which throw exceptions indicating that the
  * command is not valid in the current state.
+ * </p>
  */
 public interface IControllerToTurnMachineState {
 
@@ -62,6 +63,7 @@ public interface IControllerToTurnMachineState {
      * <p>
      * By default, the reconnected player's totem is added to the pending totem
      * list if the context is available and the totem is not already present.
+     * </p>
      *
      * @param ctx the context used to access pending totems
      * @param totem the totem of the reconnected player

@@ -25,11 +25,36 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * Utility class used to convert model objects into their DTO representations.
+ *
+ * <p>This mapper centralizes the conversion logic between the domain model and the
+ * data transfer objects used by the network layer. It provides methods to convert
+ * cards, bidding trails, board state, player hands, scoring results, game state and
+ * player turn information.</p>
+ */
 public class DTOMapper {
+
+    /**
+     * Converts a model card into a card DTO.
+     *
+     * @param card the card to convert
+     * @return a DTO containing the card identifier
+     */
     public static CardDTO getDTO(Card card) {
         return new CardDTO(card.getCardId());
     }
 
+    /**
+     * Converts a bidding trail into a bidding trail DTO.
+     *
+     * <p>Each bidding cell is converted into a {@link BiddingCellDTO}. If a cell is
+     * free, its totem field is set to {@code null}; otherwise, the occupying totem is
+     * converted into a {@link TotemDTO}.</p>
+     *
+     * @param biddingTrail the bidding trail to convert
+     * @return the DTO representation of the bidding trail
+     */
     public static BiddingTrailDTO getDTO(BiddingTrail biddingTrail) {
         List<BiddingCellDTO> cells = biddingTrail.getBiddingCells().stream()
                 .map(cell -> new BiddingCellDTO(
@@ -43,6 +68,15 @@ public class DTOMapper {
         return new BiddingTrailDTO(cells);
     }
 
+    /**
+     * Converts the cards currently on the board into a card-on-board DTO.
+     *
+     * <p>The method converts both the bottom row and the upper row, then includes
+     * information about the current era and the remaining size of the play deck.</p>
+     *
+     * @param cardOnBoard the board card container to convert
+     * @return the DTO representation of the cards on the board
+     */
     public static CardOnBoardDTO getDTO(CardOnBoard cardOnBoard) {
         BottomRow bottomRow = cardOnBoard.getBottomRow();
         List<CardDTO> bottomRowIDs = getRowDTO(bottomRow.getCharacters(), bottomRow.getEvents(), bottomRow.getBuildings());
@@ -58,6 +92,16 @@ public class DTOMapper {
         );
     }
 
+    /**
+     * Converts a player's hand into a player hand DTO.
+     *
+     * <p>The conversion includes the player's totem, food points, prestige points,
+     * total number of characters, character counters, invention counters and active
+     * modifiers.</p>
+     *
+     * @param playerHand the player hand to convert
+     * @return the DTO representation of the player hand
+     */
     public static PlayerHandDTO getDTO(PlayerHand playerHand) {
         ModifierTable modifierTable = playerHand.getModifierTable();
         ScoringTable scoringTable = playerHand.getScoringTable();
@@ -95,6 +139,16 @@ public class DTOMapper {
                 );
     }
 
+    /**
+     * Converts end-game scoring results into a scoring results DTO.
+     *
+     * <p>The returned DTO contains the winners, the final order and the final point
+     * values of each player extracted from the game state.</p>
+     *
+     * @param scoringResults the scoring results produced by the end-game logic
+     * @param gameState the game state used to retrieve the final player points
+     * @return the DTO representation of the scoring results
+     */
     public static ScoringResultsDTO getDTO(ScoringResults scoringResults, GameState gameState) {
         return
                 new ScoringResultsDTO(
@@ -104,6 +158,15 @@ public class DTOMapper {
                 );
     }
 
+    /**
+     * Converts the current game state into a game state DTO.
+     *
+     * <p>The conversion includes the game name, player hands, card board state and
+     * bidding trail state.</p>
+     *
+     * @param gameState the game state to convert
+     * @return the DTO representation of the game state
+     */
     public static GameStateDTO getDTO(GameState gameState) {
         List<PlayerHandDTO> playerHandDTOS = new ArrayList<>();
         for (PlayerHand player : gameState.getPlayers()) {
@@ -123,21 +186,38 @@ public class DTOMapper {
         );
     }
 
-    private static List<PlayerPointDTO> getPointDTO(GameState gameState){
+    /**
+     * Creates a list of player point DTOs from the specified game state.
+     *
+     * <p>Each player is represented by its totem, prestige points and food points.</p>
+     *
+     * @param gameState the game state containing the players to convert
+     * @return a list containing the current points of each player
+     */
+    private static List<PlayerPointDTO> getPointDTO(GameState gameState) {
         List<PlayerPointDTO> playerPointDTOS = new ArrayList<>();
         for (PlayerHand player : gameState.getPlayers()) {
             playerPointDTOS.add(
                     new PlayerPointDTO(
-                        new TotemDTO(player.getTotem()),
-                        player.getScoringTable().getPrestigePoints().getValue(),
-                        player.getScoringTable().getFoodPoints().getValue()
+                            new TotemDTO(player.getTotem()),
+                            player.getScoringTable().getPrestigePoints().getValue(),
+                            player.getScoringTable().getFoodPoints().getValue()
                     )
             );
         }
         return playerPointDTOS;
     }
 
-    public static GameStateEndRoundDTO getEndRoundDTO(GameState gameState){
+    /**
+     * Converts the game state at the end of a round into an end-round DTO.
+     *
+     * <p>The returned DTO contains the updated upper row cards, bottom row cards and
+     * the current points of each player.</p>
+     *
+     * @param gameState the game state at the end of the round
+     * @return the DTO representation of the end-round game state
+     */
+    public static GameStateEndRoundDTO getEndRoundDTO(GameState gameState) {
         List<PlayerPointDTO> playerPointDTOS = getPointDTO(gameState);
         BottomRow bottomRow = gameState.getCardOnBoard().getBottomRow();
         List<CardDTO> bottomRowIDs = getRowDTO(bottomRow.getCharacters(), bottomRow.getEvents(), bottomRow.getBuildings());
@@ -151,6 +231,18 @@ public class DTOMapper {
         );
     }
 
+    /**
+     * Converts the cards contained in a board row into card DTOs.
+     *
+     * <p>The row is represented by separate lists of characters, events and buildings.
+     * The method merges them into a single card list and converts each card into a
+     * {@link CardDTO}.</p>
+     *
+     * @param characters the character cards in the row
+     * @param events the event cards in the row
+     * @param buildings the building cards in the row
+     * @return the DTO list representing all cards in the row
+     */
     private static List<CardDTO> getRowDTO(List<Characters> characters, List<Event> events, List<Building> buildings) {
         List<Card> cards = new ArrayList<>();
         cards.addAll(characters);
@@ -162,6 +254,14 @@ public class DTOMapper {
                 .toList();
     }
 
+    /**
+     * Converts a list of player turns into player turn DTOs.
+     *
+     * <p>Each DTO contains the player's totem and the corresponding turn type.</p>
+     *
+     * @param playerTurns the player turns to convert
+     * @return the DTO list representing the player turn order
+     */
     public static List<PlayerTurnDTO> getDTO(List<PlayerTurn> playerTurns) {
         List<PlayerTurnDTO> playerTurnDTOS = new ArrayList<>();
         for (PlayerTurn player : playerTurns) {

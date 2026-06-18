@@ -4,28 +4,29 @@ import java.io.Serializable;
 import java.util.Objects;
 
 /**
- * Immutable parameters that identify a game lobby.
+ * Represents the immutable configuration parameters of a game lobby.
  *
- * <p>This record holds the number of players and the unique game name used
- * to identify a lobby. It implements {@link Serializable} so instances can
- * be transmitted or stored if necessary.</p>
+ * <p>This record stores the number of players associated with a lobby and the
+ * lobby name used to identify it. It implements {@link Serializable} so that
+ * instances can be transferred through the network when required.</p>
  *
- * <p>Equality and hash code are based only on the {@code gameName} field to
- * allow treating lobbies with the same name as identical regardless of the
- * number-of-players value.</p>
+ * <p>The equality and hash code implementations are based only on {@code gameName}.
+ * This means that two {@code GameParameters} instances with the same game name are
+ * considered to represent the same lobby, regardless of their {@code numberOfPlayers}
+ * value.</p>
  *
- * @param numberOfPlayers maximum number of players for the lobby
- * @param gameName unique name identifying the lobby
+ * @param numberOfPlayers the number of players configured for the lobby
+ * @param gameName the name identifying the lobby
  */
 public record GameParameters(Integer numberOfPlayers, String gameName) implements Serializable {
 
     /**
-     * Computes the hash code for this GameParameters.
+     * Returns the hash code of this game configuration.
      *
-     * <p>Only {@code gameName} is used for hashing to reflect the identity
-     * semantics used in this application.</p>
+     * <p>Only {@code gameName} is used to compute the hash code, consistently with
+     * the equality logic of this record.</p>
      *
-     * @return the computed hash code
+     * @return the hash code computed from the game name
      */
     @Override
     public int hashCode() {
@@ -33,13 +34,14 @@ public record GameParameters(Integer numberOfPlayers, String gameName) implement
     }
 
     /**
-     * Compares this instance with another object for equality.
+     * Compares this game configuration with another object.
      *
-     * <p>Two {@code GameParameters} instances are considered equal when they are
-     * of the same class and their {@code gameName} fields are equal.</p>
+     * <p>Two {@code GameParameters} instances are considered equal if they have the
+     * same runtime class and the same {@code gameName} value.</p>
      *
-     * @param obj the object to compare with
-     * @return {@code true} if equal, {@code false} otherwise
+     * @param obj the object to compare with this instance
+     * @return {@code true} if the specified object represents the same lobby name,
+     *         {@code false} otherwise
      */
     @Override
     public boolean equals(Object obj) {

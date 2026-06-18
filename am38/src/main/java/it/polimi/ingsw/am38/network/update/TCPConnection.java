@@ -2,8 +2,6 @@ package it.polimi.ingsw.am38.network.update;
 
 import it.polimi.ingsw.am38.DTO.*;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
-import it.polimi.ingsw.am38.database.GameResultEntry;
-import it.polimi.ingsw.am38.exceptions.ConnectionException;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
 import it.polimi.ingsw.am38.network.message.PlayerState;
@@ -11,7 +9,6 @@ import it.polimi.ingsw.am38.network.servermessage.*;
 import it.polimi.ingsw.am38.network.servermessage.ServerUpdateMapper;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 
-import java.io.IOException;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.List;
@@ -19,22 +16,23 @@ import java.util.List;
 /**
  * TCP-based implementation of {@link IConnection}.
  *
- * <p>This adapter serializes server update objects into JSON using {@link ServerUpdateMapper}
- * and writes them to a client's socket via the provided {@link PrintWriter}.</p>
+ * <p>This connection adapter sends server updates to a client connected through a
+ * TCP socket. Each update method creates the appropriate {@link ServerMessage},
+ * serializes it to JSON through {@link ServerUpdateMapper} and writes it to the
+ * socket output stream using the configured {@link PrintWriter}.</p>
  *
- * <p>Most methods create a specific ServerMessage instance, convert it to JSON and
- * send it to the client. The class intentionally leaves error handling to the caller
- * or upstream code (socket closure is handled in ).</p>
+ * <p>The class does not perform advanced error handling while sending messages.
+ * Socket lifecycle management is handled by the components that own the socket.</p>
  */
 public class TCPConnection implements IConnection {
     private final Socket socket;
     private final PrintWriter out;
 
     /**
-     * Constructs a TCPConnection that sends updates over the given socket writer.
+     * Creates a new TCP connection adapter.
      *
-     * @param socket the client's socket
-     * @param out the PrintWriter used to send serialized updates to the client
+     * @param socket the socket connected to the client
+     * @param out the writer used to send serialized server messages to the client
      */
     public TCPConnection(Socket socket, PrintWriter out) {
         this.socket = socket;
@@ -42,9 +40,9 @@ public class TCPConnection implements IConnection {
     }
 
     /**
-     * Sends a StartGame update to the client.
+     * Sends the initial game state to the client when the game starts.
      *
-     * @param gameStateDTO the game state DTO representing the game start
+     * @param gameStateDTO the DTO containing the initial game state
      */
     @Override
     public void updateStartGame(GameStateDTO gameStateDTO) {
@@ -55,10 +53,10 @@ public class TCPConnection implements IConnection {
     }
 
     /**
-     * Sends a SetPosition update to the client.
+     * Notifies the client that a totem has been placed in a specific position.
      *
-     * @param totemDTO the player's totem DTO
-     * @param position the position index
+     * @param totemDTO the DTO representing the positioned totem
+     * @param position the position assigned to the totem
      */
     @Override
     public void updateSetPosition(TotemDTO totemDTO, Integer position) {
@@ -69,10 +67,10 @@ public class TCPConnection implements IConnection {
     }
 
     /**
-     * Sends a RoundEnded update to the client.
+     * Sends the end-of-round game state to the client.
      *
-     * @param gameStateDTO the end-round game state DTO
-     * @param roundNumber the round number that ended
+     * @param gameStateDTO the DTO containing the game state at the end of the round
+     * @param roundNumber the number of the round that has ended
      */
     @Override
     public void updateRoundEnded(GameStateEndRoundDTO gameStateDTO, Integer roundNumber) {
@@ -83,9 +81,9 @@ public class TCPConnection implements IConnection {
     }
 
     /**
-     * Sends end-game scoring results to the client.
+     * Sends the final scoring results to the client.
      *
-     * @param scoringResultsDTO the scoring results DTO
+     * @param scoringResultsDTO the DTO containing the final scoring results
      */
     @Override
     public void updateEndGame(ScoringResultsDTO scoringResultsDTO) {
@@ -96,25 +94,25 @@ public class TCPConnection implements IConnection {
     }
 
     /**
-     * Sends a choose-card update to the client containing available cards and resulting points.
+     * Notifies the client that a player must choose one or more cards.
      *
-     * @param totemDTO the player's totem DTO
-     * @param cardDTOList list of card DTOs to choose from
-     * @param newFoodPoints new food points value for the player
-     * @param newPrestigePoints new prestige points value for the player
+     * @param totemDTO the DTO representing the player involved in the choice
+     * @param cardDTOList the list of cards available for the choice
+     * @param newFoodPoints the updated amount of food points
+     * @param newPrestigePoints the updated amount of prestige points
      */
     @Override
-    public void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList, Integer newFoodPoints, Integer newPrestigePoints ) {
-        ChooseCardUpdate chooseCardUpdate = new ChooseCardUpdate(cardDTOList, totemDTO,  newFoodPoints, newPrestigePoints);
+    public void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList, Integer newFoodPoints, Integer newPrestigePoints) {
+        ChooseCardUpdate chooseCardUpdate = new ChooseCardUpdate(cardDTOList, totemDTO, newFoodPoints, newPrestigePoints);
         String json = ServerUpdateMapper.convertServerMessage(chooseCardUpdate);
         out.println(json);
         out.flush();
     }
 
     /**
-     * Notifies the client that a new player joined the game.
+     * Notifies the client that a new player has joined the game.
      *
-     * @param totemDTO the DTO of the newly connected player
+     * @param totemDTO the DTO representing the newly connected player
      */
     @Override
     public void updateAddNewPlayer(TotemDTO totemDTO) {
@@ -125,9 +123,9 @@ public class TCPConnection implements IConnection {
     }
 
     /**
-     * Sends a player state update to the client.
+     * Notifies the client that a player's state has changed.
      *
-     * @param totemDTO the player's totem DTO
+     * @param totemDTO the DTO representing the player whose state changed
      * @param playerState the new player state
      */
     @Override
@@ -139,10 +137,10 @@ public class TCPConnection implements IConnection {
     }
 
     /**
-     * Notifies the client that event effects were applied.
+     * Notifies the client that the effects of an event card have been applied.
      *
-     * @param eventEffects list of event effects applied
-     * @param event the event card DTO related to the effects
+     * @param eventEffects the list of effects produced by the event
+     * @param event the DTO representing the applied event card
      */
     @Override
     public void updateEventApplied(List<EventEffect> eventEffects, CardDTO event) {
@@ -152,6 +150,11 @@ public class TCPConnection implements IConnection {
         out.flush();
     }
 
+    /**
+     * Notifies the client that the player turn order has changed.
+     *
+     * @param playerTurns the updated list describing the player turn order
+     */
     @Override
     public void updateNewPlayerTurn(List<PlayerTurnDTO> playerTurns) {
         NewPlayerTurnUpdate newPlayerTurnUpdate = new NewPlayerTurnUpdate(playerTurns);
@@ -161,9 +164,9 @@ public class TCPConnection implements IConnection {
     }
 
     /**
-     * Sends a game error message to the client.
+     * Sends a game-related error to the client.
      *
-     * @param error the {@link GameException} to forward
+     * @param error the game exception to send
      */
     @Override
     public void updateError(GameException error) {
@@ -187,7 +190,7 @@ public class TCPConnection implements IConnection {
     /**
      * Notifies the client that a player has reconnected.
      *
-     * @param totemDTO the reconnected player's totem DTO
+     * @param totemDTO the DTO representing the reconnected player
      */
     @Override
     public void updatePlayerReconnected(TotemDTO totemDTO) {
@@ -198,10 +201,10 @@ public class TCPConnection implements IConnection {
     }
 
     /**
-     * Notifies the client that a player disconnected and includes the current game phase.
+     * Notifies the client that a player has disconnected.
      *
-     * @param totemDTO the disconnected player's totem DTO
-     * @param gamePhase the current {@link GamePhase}
+     * @param totemDTO the DTO representing the disconnected player
+     * @param gamePhase the game phase active when the disconnection occurred
      */
     @Override
     public void updatePlayerDisconnected(TotemDTO totemDTO, GamePhase gamePhase) {
@@ -212,9 +215,9 @@ public class TCPConnection implements IConnection {
     }
 
     /**
-     * Returns whether the underlying socket is closed.
+     * Indicates whether the underlying socket is closed.
      *
-     * @return true if the socket is closed, false otherwise
+     * @return {@code true} if the socket is closed, {@code false} otherwise
      */
     @Override
     public Boolean isClosed() {
@@ -222,12 +225,12 @@ public class TCPConnection implements IConnection {
     }
 
     /**
-     * Notifies the client that their connection has been accepted and provides the assigned totem.
+     * Notifies the client that its connection has been accepted.
      *
-     * @param totem the assigned {@link Totem}
+     * @param totem the totem assigned to the connected player
      */
     @Override
-    public void updateAcceptedConnection(Totem totem){
+    public void updateAcceptedConnection(Totem totem) {
         AcceptedConnectionUpdate acceptedConnectionUpdate = new AcceptedConnectionUpdate(totem);
         String json = ServerUpdateMapper.convertServerMessage(acceptedConnectionUpdate);
         out.println(json);
@@ -236,10 +239,10 @@ public class TCPConnection implements IConnection {
     }
 
     /**
-     * Sends a pong/heartbeat message to the client.
+     * Sends a pong response to the client.
      */
     @Override
-    public void updatePong(){
+    public void updatePong() {
         Pong pong = new Pong();
         String json = ServerUpdateMapper.convertServerMessage(pong);
         out.println(json);
@@ -247,13 +250,16 @@ public class TCPConnection implements IConnection {
     }
 
     /**
-     * Sends a reconnection accepted update including the full game state for activation.
+     * Notifies the client that the player has been activated after reconnection.
      *
-     * @param gameStateDTO the current {@link GameStateDTO}
-     * @param totem the player's {@link Totem}
+     * <p>The update includes the current game state so that the client can restore
+     * its local view of the game.</p>
+     *
+     * @param gameStateDTO the current game state
+     * @param totem the totem of the activated player
      */
     @Override
-    public void updatePlayerActivated(GameStateDTO gameStateDTO, Totem totem){
+    public void updatePlayerActivated(GameStateDTO gameStateDTO, Totem totem) {
         ReconnectionAcceptedUpdate update = new ReconnectionAcceptedUpdate(totem, gameStateDTO);
         String json = ServerUpdateMapper.convertServerMessage(update);
         out.println(json);

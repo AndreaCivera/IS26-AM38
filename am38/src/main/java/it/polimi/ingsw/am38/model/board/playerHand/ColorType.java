@@ -6,28 +6,9 @@ package it.polimi.ingsw.am38.model.board.playerHand;
  */
 public enum ColorType {
 
-    /**
-     * Yellow color.
-     */
     YELLOW,
-
-    /**
-     * Orange color.
-     */
     ORANGE,
-
-    /**
-     * Cyan color.
-     */
     CYAN,
-
-    /**
-     * White color.
-     */
     WHITE,
-
-    /**
-     * Black color.
-     */
     BLACK
 }
