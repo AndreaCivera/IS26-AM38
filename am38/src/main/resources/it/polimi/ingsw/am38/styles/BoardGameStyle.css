@@ -1,29 +1,41 @@
-.root{
+.root {
     -fx-background-color: black;
 }
 
-.conteinerRows {
-    /* Spaziatura interna ed esterna dei figli */
+.containerRows {
     -fx-spacing: 10;
     -fx-alignment: center;
     -fx-padding: 10;
-
-    /* Dimensioni fisse/massime */
-    -fx-pref-width: 850;
-    -fx-max-width: 850;
-    -fx-pref-height: 500;
-    -fx-max-height: 500;
-
-    /* Sfondo e Bordi (dal tuo vecchio inline style) */
-    -fx-background-color: rgba(255, 255, 255, 0.05);
-    -fx-background-radius: 18;
-    -fx-border-color: rgba(255, 200, 120, 0.6);
-    -fx-border-width: 2;
-    -fx-border-radius: 18;
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-border-radius: 0;
 }
 
+.centerBorderPane {
+    -fx-alignment: center;
+}
 
-.confirmButton{
+.labelContainer {
+    -fx-alignment: bottom-left;
+    -fx-min-height: 40;
+    -fx-pref-height: 60;
+    -fx-max-height: 80;
+}
+
+.labelState {
+    -fx-text-fill: white;
+    -fx-padding: 6px 14px;
+    -fx-background-radius: 15px;
+    -fx-font: bold 22px Montserrat;
+}
+
+.confirmContainer {
+    -fx-alignment: center;
+}
+
+.confirmButton {
     -fx-background-color: linear-gradient(#6a2b18, #1d0703);
     -fx-text-fill: #e8bf82;
     -fx-cursor: hand;
@@ -31,7 +43,6 @@
     -fx-border-radius: 30px;
     -fx-pref-width: 120px;
     -fx-min-height: 40px;
-
     -fx-scale-x: 1.0;
     -fx-scale-y: 1.0;
 }
@@ -41,95 +52,162 @@
     -fx-scale-y: 1.1;
 }
 
-.labelState{
-    -fx-text-fill: white;
-    -fx-padding: 6px 14px;
-    -fx-background-radius: 15px;
-    -fx-font: bold 22px Montserrat;
-}
-
-.labelConteiner{
-    -fx-alignment: bottom-left;
-    -fx-pref-height: 100;
-}
-
-.confirmConteiner{
-    -fx-alignment: center;
-}
-
-.centerBorderPane{
-    -fx-alignment: center;
-}
-
-.topButtons{
+.topButtons {
     -fx-spacing: 10;
     -fx-alignment: top-right;
     -fx-max-width: infinity;
+    -fx-padding: 10 10 0 0;
 }
 
-.scrollPaneConteiner{
-    /* Proprietà di comportamento spostate nel CSS */
-    -fx-fit-to-width: true;
-    -fx-pannable: true;
+.title {
+    -fx-text-fill: #e8bf82;
+    -fx-font-size: 20;
+    -fx-font-weight: bold;
+}
 
-    /* Sfondo trasparente sul container principale */
+.round {
+    -fx-text-fill: #e8bf82;
+    -fx-font-size: 14;
+}
+
+.scrollPaneConteiner {
     -fx-background: transparent;
     -fx-background-color: transparent;
+    -fx-padding: 0;
 }
+
 .scrollPaneConteiner .viewport {
     -fx-background-color: transparent;
 }
+
+.scrollPaneConteiner .corner {
+    -fx-background-color: transparent;
+}
+
 .scrollPaneConteiner .edge {
     -fx-background-color: transparent;
 }
 
-.playersWrapper {
-    /* Ordine: Alto Destra Basso Sinistra */
-    -fx-border-pane-margin: 0px 30px 0px 0px;
+.playersButton {
+    -fx-background-color: linear-gradient(to bottom, #8e5a2a, #5a351c);
+    -fx-text-fill: #f5e6d3;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-border-color: #e8bf82;
+    -fx-border-radius: 8;
+    -fx-border-width: 1.5;
+    -fx-padding: 8 14 8 14;
+    -fx-cursor: hand;
 }
 
-.title{
-    -fx-text-fill:#e8bf82;
-    -fx-font-size:20;
-    -fx-font-weight:bold;
+.playersButton:hover {
+    -fx-background-color: linear-gradient(to bottom, #b8793a, #8e5a2a);
+    -fx-text-fill: white;
+    -fx-border-color: #ffd89b;
 }
 
-.round{
-    -fx-text-fill:#e8bf82;
-    -fx-font-size:14;
+.playersOverlay {
+    -fx-background-color: transparent;
+}
+
+.playersOverlayWrapper {
+    -fx-background-color: #1f140f;
+    -fx-background-radius: 18;
+    -fx-border-color: #d35400;
+    -fx-border-width: 2;
+    -fx-border-radius: 18;
+    -fx-padding: 3;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.80), 24, 0.35, 0, 0);
+}
+
+.playersOverlayContent {
+    -fx-background-color: #1f140f;
+    -fx-background-radius: 15;
+}
+
+.playersScrollPane {
+    -fx-background: transparent;
+    -fx-background-color: transparent;
+    -fx-control-inner-background: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.playersScrollPane .viewport {
+    -fx-background-color: transparent;
+}
+
+.playersScrollPane .corner {
+    -fx-background-color: transparent;
+}
+
+.playersScrollPane .edge {
+    -fx-background-color: transparent;
+}
+
+.playersScrollPane .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 13;
+    -fx-padding: 4 2 4 2;
+}
+
+.playersScrollPane .scroll-bar:vertical .track {
+    -fx-background-color: rgba(232, 191, 130, 0.12);
+    -fx-background-radius: 10;
+}
+
+.playersScrollPane .scroll-bar:vertical .thumb {
+    -fx-background-color: linear-gradient(to bottom, #8e5a2a, #d35400);
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(255, 216, 155, 0.55);
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+}
+
+.playersScrollPane .scroll-bar:vertical .thumb:hover {
+    -fx-background-color: linear-gradient(to bottom, #b8793a, #e67e22);
+}
+
+.playersScrollPane .scroll-bar:vertical .increment-button,
+.playersScrollPane .scroll-bar:vertical .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-pref-height: 0;
+}
+
+.playersScrollPane .scroll-bar:vertical .increment-arrow,
+.playersScrollPane .scroll-bar:vertical .decrement-arrow {
+    -fx-shape: "";
+    -fx-padding: 0;
 }
 
 .panel {
-    -fx-padding: 12;
+    -fx-padding: 14;
     -fx-spacing: 10;
-    -fx-background-color: rgba(0, 0, 0, 0.75);
-    -fx-border-color: gold;
-    -fx-text-fill: #e8bf82;
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
 }
 
-.helpButton{
+.card {
+    -fx-spacing: 8;
+    -fx-padding: 10;
+    -fx-background-color: #2d1f18;
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(232, 191, 130, 0.35);
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.35), 8, 0.20, 0, 2);
+}
+
+.helpButton {
     -fx-background-color: gold;
     -fx-text-fill: black;
     -fx-font-weight: bold;
     -fx-background-radius: 20;
     -fx-pref-width: 35;
     -fx-pref-height: 35;
-}
-
-.card {
-    /* Spaziatura tra i nodi figli (il '6' del costruttore VBox) */
-    -fx-spacing: 6;
-
-    /* Spaziatura interna (padding) */
-    -fx-padding: 8;
-
-    /* Sfondo semitrasparente e angoli arrotondati */
-    -fx-background-color: rgba(255, 255, 255, 0.05);
-    -fx-background-radius: 10;
-
-    /* Bordo semitrasparente (arancione/oro soft) e angoli arrotondati */
-    -fx-border-color: rgba(255, 200, 120, 0.3);
-    -fx-border-radius: 10;
 }
 
 .exitButton {
@@ -153,79 +231,58 @@
     -fx-border-radius: 15;
 }
 
-.yesButton{
+.yesButton {
     -fx-background-color: linear-gradient(#6a2b18, #1d0703);
     -fx-text-fill: #e8bf82;
     -fx-background-radius: 10;
     -fx-padding: 6 15;
+    -fx-cursor: hand;
 }
 
-.noButton{
+.noButton {
     -fx-background-color: rgba(255,255,255,0.1);
     -fx-text-fill: #e8bf82;
     -fx-background-radius: 10;
     -fx-padding: 6 15;
+    -fx-cursor: hand;
 }
 
-/* Overlay scuro */
 .overlay {
-    -fx-background-color: rgba(0, 0, 0, 0.7);
+    -fx-background-color: rgba(0,0,0,0.7);
 }
 
-/* Box dialog */
 .warningDialog {
     -fx-background-color: linear-gradient(to bottom, #2b1e1e, #1c1414);
     -fx-background-radius: 20;
-
     -fx-padding: 20;
-
     -fx-border-color: #ffb74d;
     -fx-border-width: 2;
     -fx-border-radius: 20;
-
     -fx-effect: dropshadow(gaussian, black, 20, 0.6, 0, 0);
 }
 
-/* Titolo */
 .warningTitle {
     -fx-text-fill: #ffb74d;
     -fx-font-size: 16px;
     -fx-font-weight: bold;
 }
 
-/* Testo */
 .warningText {
     -fx-text-fill: #e8bf82;
     -fx-font-size: 13px;
 }
 
-/* Bottone OK (se vuoi personalizzarlo meglio del tuo confirmButton) */
 .warningDialog .button {
     -fx-background-color: #ffb74d;
     -fx-text-fill: #1c1414;
     -fx-font-weight: bold;
     -fx-background-radius: 10;
     -fx-padding: 6 12;
-
     -fx-cursor: hand;
 }
 
 .warningDialog .button:hover {
     -fx-background-color: #ffc97a;
-}
-
-/* 🔥 FIX GLOBALE BACKGROUND */
-.border-pane,
-.hbox,
-.vbox,
-.stack-pane,
-.anchor-pane,
-.region {
-    -fx-background-color: transparent;
-}
-
-.overlay {
-    -fx-background-color: rgba(0,0,0,0.7);
 }
 
 .dialog {
@@ -246,4 +303,62 @@
     -fx-border-color: #80cbc4;
     -fx-border-width: 2;
     -fx-border-radius: 20;
+}
+
+.cardRowScroll {
+    -fx-background: transparent;
+    -fx-background-color: transparent;
+    -fx-padding: 0 0 4 0;
+    -fx-fit-to-height: true;
+}
+
+.cardRowScroll .viewport {
+    -fx-background-color: transparent;
+}
+
+.cardRowScroll .corner {
+    -fx-background-color: transparent;
+}
+
+.cardRowScroll .scroll-bar:horizontal {
+    -fx-background-color: transparent;
+    -fx-pref-height: 14;
+    -fx-padding: 2 18 2 18;
+}
+
+.cardRowScroll .scroll-bar:horizontal .track {
+    -fx-background-color: rgba(232, 191, 130, 0.18);
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(232, 191, 130, 0.22);
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+}
+
+.cardRowScroll .scroll-bar:horizontal .thumb {
+    -fx-background-color: linear-gradient(to right, #8e5a2a, #d35400);
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(255, 216, 155, 0.65);
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+}
+
+.cardRowScroll .scroll-bar:horizontal .thumb:hover {
+    -fx-background-color: linear-gradient(to right, #b8793a, #e67e22);
+}
+
+.cardRowScroll .scroll-bar:horizontal .thumb:pressed {
+    -fx-background-color: #e67e22;
+}
+
+.cardRowScroll .scroll-bar:horizontal .increment-button,
+.cardRowScroll .scroll-bar:horizontal .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-pref-width: 0;
+}
+
+.cardRowScroll .scroll-bar:horizontal .increment-arrow,
+.cardRowScroll .scroll-bar:horizontal .decrement-arrow {
+    -fx-shape: "";
+    -fx-padding: 0;
 }

@@ -180,18 +180,4 @@ public final class CardDescriptionCatalog {
         if (name.startsWith("EVENT")) return "⚡";
         return "";
     }
-
-    /**
-     * Extracts a simplified event type from a card name.
-     *
-     * @param name the card name
-     * @return a string representing the event type
-     */
-    private static String extractEventType(String name) {
-        if (name.contains("HUNTING")) return "hunt";
-        if (name.contains("SHAMANIC_RITUAL")) return "ritual";
-        if (name.contains("CAVE_PAINTING")) return "painting";
-        if (name.contains("STARVATION")) return "starvation";
-        return "event";
-    }
 }

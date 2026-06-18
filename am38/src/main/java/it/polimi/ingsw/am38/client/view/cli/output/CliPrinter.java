@@ -3,6 +3,7 @@ package it.polimi.ingsw.am38.client.view.cli.output;
 import it.polimi.ingsw.am38.DTO.PlayerPointDTO;
 import it.polimi.ingsw.am38.DTO.ScoringResultsDTO;
 import it.polimi.ingsw.am38.DTO.TotemDTO;
+import it.polimi.ingsw.am38.client.network.virtualmodel.VirtualBiddingCell;
 import it.polimi.ingsw.am38.client.view.cli.console.CLIConsole;
 import it.polimi.ingsw.am38.client.view.cli.context.CliState;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
@@ -276,7 +277,7 @@ public class CliPrinter implements UIUpdater {
      * @param totem the totem of the player who returned to the Order Path
      */
     private void printReturningOrderPathFood(VirtualTotem totem) {
-        Integer food = getReturningOrderPathFood();
+        Integer food = getReturningOrderPathFood(totem);
 
         if (food == null || food == 0) {
             return;
@@ -303,30 +304,104 @@ public class CliPrinter implements UIUpdater {
      *
      * @return the food bonus or penalty, or {@code null} if unavailable
      */
-    private Integer getReturningOrderPathFood() {
+    private Integer getReturningOrderPathFood(VirtualTotem totem) {
         VirtualGameState gameState = cliContext.getVirtualGameState();
 
         if (gameState == null
-                || gameState.getPlayerHands() == null
-                || gameState.getPlayerTurnOrder() == null) {
+                || gameState.getBiddingTrail() == null
+                || gameState.getBiddingTrail().getBiddingCells() == null
+                || totem == null) {
             return null;
         }
 
-        int numberOfPlayers = gameState.getPlayerHands().size();
+        List<VirtualBiddingCell> biddingCells = gameState.getBiddingTrail().getBiddingCells();
 
-        int remainingNormalTurns = (int) gameState.getPlayerTurnOrder()
-                .stream()
-                .filter(Objects::nonNull)
-                .filter(turn -> turn.getTurnType() != TurnType.EXTRA)
-                .count();
-
-        int returningPosition = numberOfPlayers - remainingNormalTurns - 1;
-
-        if (returningPosition < 0 || returningPosition >= numberOfPlayers) {
+        int orderPathPlayers = getOrderPathPlayerCount(gameState);
+        if (orderPathPlayers <= 0) {
             return null;
         }
 
-        return getOrderPathFoodByPosition(numberOfPlayers, returningPosition);
+        int biddingCellIndex = findBiddingCellIndex(biddingCells, totem);
+        if (biddingCellIndex < 0) {
+            return null;
+        }
+
+        int returningPosition = countOccupiedCellsBefore(biddingCells, biddingCellIndex);
+
+        if (returningPosition < 0 || returningPosition >= orderPathPlayers) {
+            return null;
+        }
+
+        return getOrderPathFoodByPosition(orderPathPlayers, returningPosition);
+    }
+
+    private int findBiddingCellIndex(List<VirtualBiddingCell> biddingCells, VirtualTotem totem) {
+        for (int i = 0; i < biddingCells.size(); i++) {
+            VirtualBiddingCell cell = biddingCells.get(i);
+
+            if (cell.getTotem() != null && sameVirtualTotem(cell.getTotem(), totem)) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private int countOccupiedCellsBefore(List<VirtualBiddingCell> biddingCells, int cellIndex) {
+        int occupiedBefore = 0;
+
+        for (int i = 0; i < cellIndex; i++) {
+            if (biddingCells.get(i).getTotem() != null) {
+                occupiedBefore++;
+            }
+        }
+
+        return occupiedBefore;
+    }
+
+    private boolean sameVirtualTotem(VirtualTotem a, VirtualTotem b) {
+        if (a == null || b == null) {
+            return false;
+        }
+
+        if (a.equals(b)) {
+            return true;
+        }
+
+        if (a.getColorType() != null
+                && b.getColorType() != null
+                && a.getColorType().equals(b.getColorType())) {
+            return true;
+        }
+
+        return a.getPlayerName() != null
+                && b.getPlayerName() != null
+                && a.getPlayerName().equalsIgnoreCase(b.getPlayerName());
+    }
+
+    private int getOrderPathPlayerCount(VirtualGameState gameState) {
+        if (gameState.getBiddingTrail() != null
+                && gameState.getBiddingTrail().getBiddingCells() != null
+                && !gameState.getBiddingTrail().getBiddingCells().isEmpty()) {
+
+            int numberOfBiddingCells = gameState.getBiddingTrail().getBiddingCells().size();
+
+            int inferredPlayers = numberOfBiddingCells - 2;
+
+            if (inferredPlayers >= 2 && inferredPlayers <= 5) {
+                return inferredPlayers;
+            }
+        }
+
+        if (gameState.getTotemInOrder() != null && !gameState.getTotemInOrder().isEmpty()) {
+            return gameState.getTotemInOrder().size();
+        }
+
+        if (gameState.getPlayerHands() != null && !gameState.getPlayerHands().isEmpty()) {
+            return gameState.getPlayerHands().size();
+        }
+
+        return 0;
     }
 
 

@@ -5,12 +5,8 @@ import it.polimi.ingsw.am38.client.view.ClientSessionContext;
 import it.polimi.ingsw.am38.client.view.cli.CardRow;
 import it.polimi.ingsw.am38.model.card.CardId;
 import it.polimi.ingsw.am38.model.card.characters.CharacterType;
-import it.polimi.ingsw.am38.model.gamestate.TurnType;
 
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public class CardPickPermissionResolver {
 
@@ -27,7 +23,13 @@ public class CardPickPermissionResolver {
 
         validateNoDuplicatePicks(picks);
 
-        VirtualBiddingCell currentCell = findCurrentPlayerBiddingCell();
+        Optional<VirtualBiddingCell> currentCellOpt = findCurrentPlayerBiddingCell();
+
+        if (currentCellOpt.isEmpty()) {
+            throw new IllegalStateException("Current player's bidding cell is not available");
+        }
+
+        VirtualBiddingCell currentCell = currentCellOpt.get();
 
         int upperAllowed = currentCell.getNumOfCardsFromUpperRow();
         int lowerAllowed = currentCell.getNumOfCardFromBottomRow();
@@ -66,8 +68,12 @@ public class CardPickPermissionResolver {
             throw new IllegalArgumentException("List of picks cannot be null");
         }
 
-        if (picks.size() != 1) {
-            throw new IllegalArgumentException("During the extra card turn you must pick exactly one card");
+        if (picks.size() > 1) {
+            throw new IllegalArgumentException("During the extra card turn you can pick at most one card");
+        }
+
+        if (picks.isEmpty()) {
+            return;
         }
 
         CardPickInput pick = picks.getFirst();
@@ -84,20 +90,39 @@ public class CardPickPermissionResolver {
     }
 
     public boolean hasAnyValidPickAvailable() {
-        VirtualBiddingCell currentCell = findCurrentPlayerBiddingCell();
+        try {
+            Optional<VirtualBiddingCell> currentCellOpt = findCurrentPlayerBiddingCell();
 
-        int upperAllowed = currentCell.getNumOfCardsFromUpperRow();
-        int lowerAllowed = currentCell.getNumOfCardFromBottomRow();
+            if (currentCellOpt.isEmpty()) {
+                return false;
+            }
 
-        if (upperAllowed > 0 && hasAnySelectableCardInRow(CardRow.UPPER)) {
-            return true;
+            VirtualBiddingCell currentCell = currentCellOpt.get();
+
+            int upperAllowed = currentCell.getNumOfCardsFromUpperRow();
+            int lowerAllowed = currentCell.getNumOfCardFromBottomRow();
+
+            if (upperAllowed > 0 && hasAnySelectableCardInRow(CardRow.UPPER)) {
+                return true;
+            }
+
+            return lowerAllowed > 0 && hasAnySelectableCardInRow(CardRow.LOWER);
+
+        } catch (IllegalStateException e) {
+            return false;
         }
-
-        return lowerAllowed > 0 && hasAnySelectableCardInRow(CardRow.LOWER);
     }
 
     public boolean hasAnyValidExtraCardPickAvailable() {
-        return hasAnySelectableCardInRow(CardRow.UPPER);
+        try {
+            return hasAnySelectableCardInRow(CardRow.UPPER);
+        } catch (IllegalStateException e) {
+            return false;
+        }
+    }
+
+    public boolean isCurrentPlayerOnBiddingTrail() {
+        return findCurrentPlayerBiddingCell().isPresent();
     }
 
     private void validateNoDuplicatePicks(List<CardPickInput> picks) {
@@ -301,32 +326,42 @@ public class CardPickPermissionResolver {
             throw new IllegalStateException("Game state not available yet");
         }
 
+        if (gameState.getPlayerHands() == null) {
+            throw new IllegalStateException("Player hands not available yet");
+        }
+
         return gameState.getPlayerHands()
                 .stream()
-                .filter(playerHand -> playerHand.getTotem().compare(clientSessionContext.getTotem()))
+                .filter(Objects::nonNull)
+                .filter(playerHand -> playerHand.getTotem() != null)
+                .filter(playerHand -> isCurrentPlayerTotem(playerHand.getTotem()))
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("Current player hand not found"));
     }
 
-    private VirtualBiddingCell findCurrentPlayerBiddingCell() {
+    private Optional<VirtualBiddingCell> findCurrentPlayerBiddingCell() {
         VirtualGameState gameState = clientSessionContext.getVirtualGameState();
 
-        if (gameState == null) {
-            throw new IllegalStateException("Game state not available yet");
+        if (gameState == null
+                || gameState.getBiddingTrail() == null
+                || gameState.getBiddingTrail().getBiddingCells() == null) {
+            return Optional.empty();
         }
 
-        if (clientSessionContext.getTotem() == null) {
-            throw new IllegalStateException("Totem is not set yet");
+        return gameState.getBiddingTrail()
+                .getBiddingCells()
+                .stream()
+                .filter(Objects::nonNull)
+                .filter(cell -> isCurrentPlayerTotem(cell.getTotem()))
+                .findFirst();
+    }
+
+    private boolean isCurrentPlayerTotem(VirtualTotem virtualTotem) {
+        if (virtualTotem == null || clientSessionContext.getTotem() == null) {
+            return false;
         }
 
-        List<VirtualPlayerTurn> playerTurns = gameState.getPlayerTurnOrder();
-
-        if(playerTurns != null && !playerTurns.isEmpty() && playerTurns.get(0).getTurnType().equals(TurnType.EXTRA)){
-            return gameState.getBiddingTrail().getExtraTurnCell(clientSessionContext.getTotem());
-        }
-
-        return gameState.getBiddingTrail().getCellForTotem(clientSessionContext.getTotem())
-                .orElseThrow(() -> new IllegalStateException("Current player's bidding cell not found"));
+        return virtualTotem.compare(clientSessionContext.getTotem());
     }
 
     private List<CardId> safeList(List<CardId> cards) {

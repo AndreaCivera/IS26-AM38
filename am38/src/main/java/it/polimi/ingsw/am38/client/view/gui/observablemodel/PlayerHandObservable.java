@@ -13,9 +13,6 @@ import java.util.List;
 
 public class PlayerHandObservable {
 
-    // =========================
-    // PROPERTIES
-    // =========================
     private final ObjectProperty<TotemObservable> totemProperty =
             new SimpleObjectProperty<>();
 
@@ -25,18 +22,12 @@ public class PlayerHandObservable {
     private final ObjectProperty<ScoringTableObservable> scoringTableProperty =
             new SimpleObjectProperty<>();
 
-    // =========================
-    // COSTRUTTORI
-    // =========================
     public PlayerHandObservable() {}
 
     public PlayerHandObservable(VirtualPlayerHand model) {
         setModel(model);
     }
 
-    // =========================
-    // INIT (MODEL -> OBS)
-    // =========================
     public void setModel(VirtualPlayerHand model) {
         if (model == null) return;
 
@@ -54,9 +45,6 @@ public class PlayerHandObservable {
         }
     }
 
-    // =========================
-    // UPDATE
-    // =========================
     public void updateFromModel(VirtualPlayerHand model) {
         if (model == null) return;
 
@@ -85,9 +73,6 @@ public class PlayerHandObservable {
         }
     }
 
-    // =========================
-    // HELPER LIST UPDATE
-    // =========================
     private void updateList(ObservableList<CardId> target, List<CardId> source) {
         if (source == null) {
             target.clear();
@@ -103,9 +88,6 @@ public class PlayerHandObservable {
         }
     }
 
-    // =========================
-    // OBS -> MODEL
-    // =========================
     public VirtualPlayerHand toModel() {
 
         VirtualTotem totemModel = getTotem() != null
@@ -123,9 +105,6 @@ public class PlayerHandObservable {
         return model;
     }
 
-    // =========================
-    // GETTER / SETTER
-    // =========================
     public TotemObservable getTotem() {
         return totemProperty.get();
     }
@@ -158,17 +137,8 @@ public class PlayerHandObservable {
         return scoringTableProperty;
     }
 
-    // =========================
-    // METODI DI COMODO
-    // =========================
     public void addCard(CardId cardId) {
         playerCards.add(cardId);
-    }
-
-    public void addAllCards(List<CardId> cardIds) {
-        if (cardIds != null && !cardIds.isEmpty()) {
-            playerCards.addAll(cardIds);
-        }
     }
 
     public boolean hasExtraCard() {

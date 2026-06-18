@@ -60,6 +60,9 @@ public class PlayerStatsExtractor {
 
         if (hand.getPlayerCard() != null) {
             for (CardId cardId : hand.getPlayerCard()) {
+                if (CardId.isBuilding(cardId) && cardId.equals(CardId.BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW_COST_6_PRESTIGE_4)){
+                    stats.shamanStars += 3;
+                }
 
                 if (!CardId.isCharacter(cardId)) {
                     continue;

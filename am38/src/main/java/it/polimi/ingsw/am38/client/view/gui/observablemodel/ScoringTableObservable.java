@@ -15,33 +15,20 @@ import java.util.Map;
 
 public class ScoringTableObservable {
 
-    // =========================
-    // PROPERTIES
-    // =========================
-    private final ObjectProperty<FoodPoint> foodPointsProperty =
-            new SimpleObjectProperty<>();
+    private final ObjectProperty<FoodPoint> foodPointsProperty = new SimpleObjectProperty<>();
 
-    private final ObjectProperty<PrestigePoint> prestigePointsProperty =
-            new SimpleObjectProperty<>();
+    private final ObjectProperty<PrestigePoint> prestigePointsProperty = new SimpleObjectProperty<>();
 
-    private final Map<CharacterType, IntegerProperty> charactersMap =
-            new HashMap<>();
+    private final Map<CharacterType, IntegerProperty> charactersMap = new HashMap<>();
 
-    private final Map<Invention, IntegerProperty> inventionsMap =
-            new HashMap<>();
+    private final Map<Invention, IntegerProperty> inventionsMap = new HashMap<>();
 
-    // =========================
-    // COSTRUTTORI
-    // =========================
     public ScoringTableObservable() {}
 
     public ScoringTableObservable(VirtualScoringTable model) {
         setModel(model);
     }
 
-    // =========================
-    // INIT
-    // =========================
     public void setModel(VirtualScoringTable model) {
         if (model == null) return;
 
@@ -52,9 +39,6 @@ public class ScoringTableObservable {
         initMap(inventionsMap, model.getNumOfInventionsMap());
     }
 
-    // =========================
-    // UPDATE
-    // =========================
     public void updateFromModel(VirtualScoringTable model) {
         if (model == null) return;
 
@@ -65,9 +49,6 @@ public class ScoringTableObservable {
         updateMap(inventionsMap, model.getNumOfInventionsMap());
     }
 
-    // =========================
-    // MAP HELPERS
-    // =========================
     private <K> void initMap(Map<K, IntegerProperty> target, Map<K, Integer> source) {
         target.clear();
         if (source == null) return;
@@ -93,9 +74,6 @@ public class ScoringTableObservable {
         }
     }
 
-    // =========================
-    // OBS -> MODEL
-    // =========================
     public VirtualScoringTable toModel() {
         Map<CharacterType, Integer> characters = new HashMap<>();
         for (var entry : charactersMap.entrySet()) {
@@ -115,9 +93,6 @@ public class ScoringTableObservable {
         );
     }
 
-    // =========================
-    // GETTER / SETTER
-    // =========================
     public FoodPoint getFoodPoints() {
         return foodPointsProperty.get();
     }

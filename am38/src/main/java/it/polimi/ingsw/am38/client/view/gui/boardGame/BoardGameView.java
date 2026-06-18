@@ -27,11 +27,13 @@ import javafx.scene.control.*;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.util.Duration;
+import javafx.scene.shape.Rectangle;
 
 import java.util.*;
 import java.util.function.BiConsumer;
@@ -64,6 +66,10 @@ public class BoardGameView implements GameView {
 
     private final StackPane loadingOverlay;
     private final StackPane helpOverlay;
+
+    private final StackPane playersOverlay;
+    private ScrollPane playersScroll;
+
 
     private final List<StackPane> biddingCellsUI = new ArrayList<>();
 
@@ -114,26 +120,32 @@ public class BoardGameView implements GameView {
 
         helpOverlay = createHelpOverlay();
         loadingOverlay = createLoadingOverlay();
+
         overlay = new StackPane();
-        this.overlay.setVisible(false);
+        overlay.setVisible(false);
+
+        playersOverlay = createPlayersOverlay();
 
         BorderPane layout = setupLayout();
+        layout.setPadding(new Insets(20));
+
         bindView();
 
         root.setStyle("-fx-background-color: #000000;");
 
         root.getChildren().addAll(
                 layout,
+                playersOverlay,
                 helpOverlay,
                 loadingOverlay,
                 overlay
         );
 
-        layout.setPadding(new Insets(20));
-
         root.getStylesheets().add(Objects.requireNonNull(getClass().getResource(
                 "/it/polimi/ingsw/am38/styles/BoardGameStyle.css"
         )).toExternalForm());
+
+        installGlobalResponsiveRelayoutFix();
     }
 
     private void runCleanup(List<Runnable> actions) {
@@ -176,12 +188,95 @@ public class BoardGameView implements GameView {
         BorderPane layout = new BorderPane();
 
         layout.setCenter(createCenterBorderPaneContainer());
-
         layout.setTop(createTopBorderPane());
 
-        layout.setRight(createRightBorderPane());
+        BorderPane.setAlignment(layout.getCenter(), Pos.CENTER);
 
         return layout;
+    }
+
+    private StackPane createPlayersOverlay() {
+        StackPane overlay = new StackPane();
+
+        overlay.setVisible(false);
+        overlay.setMouseTransparent(true);
+        overlay.setPickOnBounds(true);
+        overlay.getStyleClass().add("playersOverlay");
+
+        playersScroll = createScrollContainer();
+
+        StackPane clippedContent = new StackPane(playersScroll);
+        clippedContent.getStyleClass().add("playersOverlayContent");
+
+        Rectangle clip = new Rectangle();
+        clip.widthProperty().bind(clippedContent.widthProperty());
+        clip.heightProperty().bind(clippedContent.heightProperty());
+        clip.arcWidthProperty().set(28);
+        clip.arcHeightProperty().set(28);
+        clippedContent.setClip(clip);
+
+        StackPane wrapper = new StackPane(clippedContent);
+        wrapper.getStyleClass().add("playersOverlayWrapper");
+
+        double topMargin = 75;
+        double rightMargin = 20;
+        double bottomMargin = 20;
+
+        StackPane.setAlignment(wrapper, Pos.TOP_RIGHT);
+        StackPane.setMargin(wrapper, new Insets(topMargin, rightMargin, bottomMargin, 0));
+
+        var availableHeight = Bindings.createDoubleBinding(
+                () -> Math.max(260, root.getHeight() - topMargin - bottomMargin),
+                root.heightProperty()
+        );
+
+        var responsiveWidth = Bindings.createDoubleBinding(
+                () -> Math.clamp(
+                        root.getWidth() * 0.38,
+                        PLAYERS_PANEL_MIN_WIDTH,
+                        PLAYERS_PANEL_MAX_WIDTH
+                ),
+                root.widthProperty()
+        );
+
+        wrapper.prefHeightProperty().bind(availableHeight);
+        wrapper.maxHeightProperty().bind(availableHeight);
+        wrapper.setMinHeight(220);
+
+        wrapper.prefWidthProperty().bind(responsiveWidth);
+        wrapper.maxWidthProperty().bind(responsiveWidth);
+        wrapper.setMinWidth(PLAYERS_PANEL_MIN_WIDTH);
+
+        playersScroll.prefHeightProperty().bind(availableHeight);
+        playersScroll.maxHeightProperty().bind(availableHeight);
+        playersScroll.setMinHeight(220);
+
+        playersScroll.prefWidthProperty().bind(responsiveWidth);
+        playersScroll.maxWidthProperty().bind(responsiveWidth);
+        playersScroll.setMinWidth(PLAYERS_PANEL_MIN_WIDTH);
+        playersScroll.prefViewportWidthProperty().bind(responsiveWidth);
+
+        overlay.getChildren().add(wrapper);
+
+        overlay.setOnMouseClicked(e -> hidePlayersOverlay());
+        wrapper.setOnMouseClicked(Event::consume);
+
+        return overlay;
+    }
+
+    private void showPlayersOverlay() {
+        playersOverlay.setVisible(true);
+        playersOverlay.setMouseTransparent(false);
+        playersOverlay.toFront();
+
+        if (playersPanel != null) {
+            rebuildPlayers(playersPanel);
+        }
+    }
+
+    private void hidePlayersOverlay() {
+        playersOverlay.setVisible(false);
+        playersOverlay.setMouseTransparent(true);
     }
 
     private VBox createContainerRows() {
@@ -196,9 +291,16 @@ public class BoardGameView implements GameView {
         biddingRow.setFillHeight(false);
 
         Region rightSpacer = new Region();
-        rightSpacer.setMinWidth(115);
-        rightSpacer.setPrefWidth(115);
+
+        rightSpacer.setMinWidth(0);
         rightSpacer.setMaxWidth(115);
+
+        rightSpacer.prefWidthProperty().bind(
+                Bindings.createDoubleBinding(
+                        () -> Math.clamp(root.getWidth() * 0.06, 0, 115),
+                        root.widthProperty()
+                )
+        );
 
         biddingRow.getChildren().addAll(
                 orderPathColumn,
@@ -209,11 +311,19 @@ public class BoardGameView implements GameView {
         StackPane biddingHolder = new StackPane();
         biddingHolder.setAlignment(Pos.CENTER);
         biddingHolder.setMaxWidth(Double.MAX_VALUE);
+        biddingHolder.setMaxHeight(Double.MAX_VALUE);
         biddingHolder.getChildren().add(biddingRow);
 
         VBox container = new VBox(10);
+
         container.setAlignment(Pos.CENTER);
         container.setFillWidth(true);
+        container.setMaxHeight(Double.MAX_VALUE);
+
+        VBox.setVgrow(upperRowScroll, Priority.SOMETIMES);
+        VBox.setVgrow(biddingHolder, Priority.ALWAYS);
+        VBox.setVgrow(bottomRowScroll, Priority.SOMETIMES);
+
         container.getChildren().addAll(
                 upperRowScroll,
                 biddingHolder,
@@ -248,33 +358,25 @@ public class BoardGameView implements GameView {
         return confirmContainer;
     }
 
-    private static final double PLAYERS_PANEL_WIDTH = 420;
+    private static final double PLAYERS_PANEL_MAX_WIDTH = 420;
+    private static final double PLAYERS_PANEL_MIN_WIDTH = 300;
 
-    private StackPane createRightBorderPane() {
-        StackPane playersWrapper = new StackPane(createScrollContainer());
-        playersWrapper.getStyleClass().add("playersWrapper");
-
-        playersWrapper.setPrefWidth(PLAYERS_PANEL_WIDTH);
-        playersWrapper.setMinWidth(PLAYERS_PANEL_WIDTH);
-        playersWrapper.setMaxWidth(PLAYERS_PANEL_WIDTH);
-
-        BorderPane.setMargin(playersWrapper, new Insets(0, 30, 0, 0));
-        return playersWrapper;
-    }
+    private static final double CARD_ROW_MIN_HEIGHT = 145;
+    private static final double CARD_ROW_MAX_HEIGHT = 215;
 
     private ScrollPane createScrollContainer() {
         playersPanel = createPlayersPanel();
+
         ScrollPane scroll = new ScrollPane(playersPanel);
 
         scroll.setFitToWidth(true);
+        scroll.setPannable(true);
 
-        scroll.setPrefWidth(PLAYERS_PANEL_WIDTH);
-        scroll.setMinWidth(PLAYERS_PANEL_WIDTH);
-        scroll.setMaxWidth(PLAYERS_PANEL_WIDTH);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
 
-        scroll.setPrefViewportWidth(PLAYERS_PANEL_WIDTH);
+        scroll.getStyleClass().add("playersScrollPane");
 
-        scroll.getStyleClass().add("scrollPaneConteiner");
         return scroll;
     }
 
@@ -304,13 +406,18 @@ public class BoardGameView implements GameView {
 
         cleanupActions.add(() -> labelState.textProperty().unbind());
 
-        HBox labelContainer = new HBox();
+        HBox labelContainer = new HBox(labelState);
         labelContainer.getStyleClass().add("labelContainer");
-        labelContainer.getChildren().addAll(labelState);
+
+        labelContainer.setAlignment(Pos.CENTER_LEFT);
+        labelContainer.setMinHeight(40);
+        labelContainer.setPrefHeight(60);
+        labelContainer.setMaxHeight(80);
+
+        HBox.setHgrow(labelState, Priority.ALWAYS);
 
         return labelContainer;
     }
-
 
     private HBox createHeader() {
 
@@ -350,20 +457,42 @@ public class BoardGameView implements GameView {
     private VBox createCenterBorderPaneContainer() {
         VBox containerRows = createContainerRows();
         containerRows.getStyleClass().add("containerRows");
+        containerRows.setMaxHeight(Double.MAX_VALUE);
+
         HBox confirmContainer = createConfirmContainer();
         HBox labelStateContainer = createLabelStateContainer();
+
         VBox centerBorderPane = new VBox(10, containerRows, confirmContainer, labelStateContainer);
         centerBorderPane.getStyleClass().add("centerBorderPane");
+        centerBorderPane.setMaxHeight(Double.MAX_VALUE);
+
+        VBox.setVgrow(containerRows, Priority.ALWAYS);
+
         return centerBorderPane;
     }
 
     private HBox createTopButtons() {
+        Button playersButton = createPlayersButton();
         Button helpButton = createHelpButton();
         Button exitButton = createExitButton();
-        HBox topButtons = new HBox(helpButton, exitButton);
+
+        HBox topButtons = new HBox(playersButton, helpButton, exitButton);
         topButtons.setPickOnBounds(false);
         topButtons.getStyleClass().add("topButtons");
+
         return topButtons;
+    }
+
+    private Button createPlayersButton() {
+        Button players = new Button("PLAYERS");
+        players.getStyleClass().add("playersButton");
+
+        players.setOnAction(e -> {
+            e.consume();
+            showPlayersOverlay();
+        });
+
+        return players;
     }
 
     private HBox createTopBorderPane() {
@@ -379,7 +508,6 @@ public class BoardGameView implements GameView {
         VBox panel = new VBox(10);
         panel.getStyleClass().add("panel");
         panel.setFillWidth(true);
-        panel.getChildren().add(new Label("PLAYERS"));
         rebuildPlayers(panel);
 
         return panel;
@@ -402,21 +530,47 @@ public class BoardGameView implements GameView {
         holder.setAlignment(Pos.CENTER);
 
         ScrollPane scroll = new ScrollPane(holder);
+
         scroll.setFitToHeight(true);
-        scroll.setFitToWidth(true);
+        scroll.setFitToWidth(false);
         scroll.setPannable(true);
 
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
 
-        scroll.setMinHeight(170);
-        scroll.setPrefHeight(170);
-        scroll.setMaxHeight(170);
+        var responsiveHeight = Bindings.createDoubleBinding(
+                () -> Math.clamp(
+                        root.getHeight() * 0.22,
+                        CARD_ROW_MIN_HEIGHT,
+                        CARD_ROW_MAX_HEIGHT
+                ),
+                root.heightProperty()
+        );
 
-        scroll.setStyle("""
-        -fx-background-color: transparent;
-        -fx-background: transparent;
-    """);
+        scroll.setMinHeight(115);
+        scroll.prefHeightProperty().bind(responsiveHeight);
+        scroll.maxHeightProperty().bind(responsiveHeight);
+
+        holder.minWidthProperty().bind(
+                Bindings.createDoubleBinding(
+                        () -> scroll.getViewportBounds().getWidth(),
+                        scroll.viewportBoundsProperty()
+                )
+        );
+
+        scroll.getStyleClass().add("cardRowScroll");
+
+        scroll.addEventFilter(ScrollEvent.SCROLL, event -> {
+            if (event.getDeltaY() != 0 && scroll.getHmax() > 0) {
+                double current = scroll.getHvalue();
+                double next = current - event.getDeltaY() / 1200.0;
+
+                next = Math.clamp(next, scroll.getHmin(), scroll.getHmax());
+
+                scroll.setHvalue(next);
+                event.consume();
+            }
+        });
 
         return scroll;
     }
@@ -424,9 +578,7 @@ public class BoardGameView implements GameView {
     private void rebuildPlayers(VBox panel) {
         runCleanup(playersCleanup);
 
-        if (panel.getChildren().size() > 1) {
-            panel.getChildren().subList(1, panel.getChildren().size()).clear();
-        }
+        panel.getChildren().clear();
 
         for (PlayerHandObservable p : gameState.getPlayerHands()) {
 
@@ -988,19 +1140,19 @@ public class BoardGameView implements GameView {
 
         int textWrappingWidth = 500;
 
-        javafx.scene.text.Text txtTitolo = new javafx.scene.text.Text(titolo);
-        txtTitolo.setFill(Color.web("#e67e22"));
-        txtTitolo.setFont(Font.font("Georgia", FontWeight.BOLD, 22));
-        txtTitolo.setWrappingWidth(textWrappingWidth);
-        txtTitolo.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
-        txtTitolo.setEffect(new DropShadow(3, 2, 2, Color.BLACK));
+        javafx.scene.text.Text txtTitol = new javafx.scene.text.Text(titolo);
+        txtTitol.setFill(Color.web("#e67e22"));
+        txtTitol.setFont(Font.font("Georgia", FontWeight.BOLD, 22));
+        txtTitol.setWrappingWidth(textWrappingWidth);
+        txtTitol.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
+        txtTitol.setEffect(new DropShadow(3, 2, 2, Color.BLACK));
 
-        javafx.scene.text.Text txtMessaggio = new javafx.scene.text.Text(messaggio);
-        txtMessaggio.setFill(Color.web("#f5e6d3"));
-        txtMessaggio.setFont(Font.font("Georgia", FontWeight.NORMAL, 16));
-        txtMessaggio.setWrappingWidth(textWrappingWidth);
-        txtMessaggio.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
-        txtMessaggio.setEffect(new DropShadow(3, 2, 2, Color.BLACK));
+        javafx.scene.text.Text txtMessageUI = new javafx.scene.text.Text(messaggio);
+        txtMessageUI.setFill(Color.web("#f5e6d3"));
+        txtMessageUI.setFont(Font.font("Georgia", FontWeight.NORMAL, 16));
+        txtMessageUI.setWrappingWidth(textWrappingWidth);
+        txtMessageUI.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
+        txtMessageUI.setEffect(new DropShadow(3, 2, 2, Color.BLACK));
 
         javafx.scene.text.Text txtTimestamp = new javafx.scene.text.Text(timeStamp);
         txtTimestamp.setFill(Color.web("#8c7a6b"));
@@ -1051,7 +1203,7 @@ public class BoardGameView implements GameView {
             });
         }
 
-        dialogBox.getChildren().addAll(txtTitolo, txtMessaggio, txtTimestamp, okBtn);
+        dialogBox.getChildren().addAll(txtTitol, txtMessageUI, txtTimestamp, okBtn);
         overlay.getChildren().add(dialogBox);
         overlay.setVisible(true);
 
@@ -1681,11 +1833,13 @@ public class BoardGameView implements GameView {
 
         orderPathColumn.getChildren().clear();
 
-        overlay.getChildren().clear();
-        notificationQueue.clear();
-        isNotificationShowing = false;
-        overlay.setVisible(false);
-        overlay.setMouseTransparent(true);
+        if (playersOverlay != null) {
+            playersOverlay.getChildren().clear();
+            playersOverlay.setVisible(false);
+            playersOverlay.setMouseTransparent(true);
+        }
+
+        playersScroll = null;
 
         root.getChildren().clear();
 
@@ -1839,5 +1993,93 @@ public class BoardGameView implements GameView {
 
     public void setGoScoringBtn(Runnable goScoringBtn) {
         this.goScoringBtn = goScoringBtn;
+    }
+
+    private void installGlobalResponsiveRelayoutFix() {
+        root.sceneProperty().addListener((sceneObs, oldScene, newScene) -> {
+            if (newScene == null) {
+                return;
+            }
+
+            ChangeListener<Number> sceneSizeListener = (obs, oldValue, newValue) -> forceFullRelayout();
+
+            newScene.widthProperty().addListener(sceneSizeListener);
+            newScene.heightProperty().addListener(sceneSizeListener);
+
+            cleanupActions.add(() -> {
+                newScene.widthProperty().removeListener(sceneSizeListener);
+                newScene.heightProperty().removeListener(sceneSizeListener);
+            });
+
+            newScene.windowProperty().addListener((windowObs, oldWindow, newWindow) -> {
+                if (newWindow == null) {
+                    return;
+                }
+
+                ChangeListener<Number> windowMoveResizeListener = (obs, oldValue, newValue) -> forceFullRelayout();
+
+                newWindow.xProperty().addListener(windowMoveResizeListener);
+                newWindow.yProperty().addListener(windowMoveResizeListener);
+                newWindow.widthProperty().addListener(windowMoveResizeListener);
+                newWindow.heightProperty().addListener(windowMoveResizeListener);
+
+                cleanupActions.add(() -> {
+                    newWindow.xProperty().removeListener(windowMoveResizeListener);
+                    newWindow.yProperty().removeListener(windowMoveResizeListener);
+                    newWindow.widthProperty().removeListener(windowMoveResizeListener);
+                    newWindow.heightProperty().removeListener(windowMoveResizeListener);
+                });
+            });
+        });
+    }
+
+    private void forceFullRelayout() {
+        runOnFxThread(() -> {
+            root.applyCss();
+            root.requestLayout();
+
+            upperRowScroll.applyCss();
+            upperRowScroll.requestLayout();
+
+            bottomRowScroll.applyCss();
+            bottomRowScroll.requestLayout();
+
+            upperRow.applyCss();
+            upperRow.requestLayout();
+
+            bottomRow.applyCss();
+            bottomRow.requestLayout();
+
+            biddingRow.applyCss();
+            biddingRow.requestLayout();
+
+            biddingTrail.applyCss();
+            biddingTrail.requestLayout();
+
+            orderPathColumn.applyCss();
+            orderPathColumn.requestLayout();
+
+            if (playersOverlay != null) {
+                playersOverlay.applyCss();
+                playersOverlay.requestLayout();
+            }
+
+            if (playersScroll != null) {
+                playersScroll.applyCss();
+                playersScroll.requestLayout();
+            }
+
+            if (playersPanel != null) {
+                playersPanel.applyCss();
+                playersPanel.requestLayout();
+            }
+
+            Platform.runLater(() -> {
+                if (!destroyed) {
+                    root.applyCss();
+                    root.requestLayout();
+                }
+            });
+        });
     }
 }

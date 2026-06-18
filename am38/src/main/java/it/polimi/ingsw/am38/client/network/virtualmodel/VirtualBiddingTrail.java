@@ -2,7 +2,7 @@ package it.polimi.ingsw.am38.client.network.virtualmodel;
 
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 
-import java.util.LinkedList;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -86,5 +86,25 @@ public class VirtualBiddingTrail {
 
     public VirtualBiddingCell getExtraTurnCell(Totem totem){
         return new VirtualBiddingCell(-1, 1, 0, 0, new VirtualTotem(totem.getColor(), totem.getPlayerName()));
+    }
+
+    public Integer getCellForVirtualTotem(VirtualTotem totem) {
+        if (totem == null) {
+            throw new IllegalArgumentException("Totem cannot be null");
+        }
+
+        if (biddingCells == null) {
+            throw new IllegalStateException("Bidding cells not initialized");
+        }
+
+        for (int i = 0; i < biddingCells.size(); i++) {
+            VirtualBiddingCell cell = biddingCells.get(i);
+
+            if (cell.getTotem() != null && cell.getTotem().equals(totem)) {
+                return i;
+            }
+        }
+
+        throw new IllegalStateException("Totem is not on the bidding trail");
     }
 }

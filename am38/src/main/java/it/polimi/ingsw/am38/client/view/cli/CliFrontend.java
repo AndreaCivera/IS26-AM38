@@ -612,7 +612,7 @@ public class CliFrontend implements ClientFrontend {
             CLIConsole.println("\nFirst player choosing cards: " + first.getPlayerTotem().getPlayerName());
 
             if (first.compareTotem(cliContext.getTotem())) {
-                startCardChoiceOrAutoPass("\nChoose a card.", first.getTurnType());
+                startCardChoiceOrAutoPass(null, first.getTurnType());
             } else {
                 CLIConsole.println("\nWait for your turn to choose cards.");
                 cliContext.setState(CliState.WAITING_TURN);
@@ -622,8 +622,9 @@ public class CliFrontend implements ClientFrontend {
         }
 
         if (first.compareTotem(cliContext.getTotem())) {
-            startCardChoiceOrAutoPass("\nIt's your turn to choose a card.", first.getTurnType());
+            startCardChoiceOrAutoPass(null, first.getTurnType());
         } else {
+            CLIConsole.println("\nWait for your turn to choose cards.");
             cliContext.setState(CliState.WAITING_TURN);
         }
     }
@@ -650,26 +651,11 @@ public class CliFrontend implements ClientFrontend {
      * @param message the message to print before enabling card choice
      */
     private void startCardChoiceOrAutoPass(String message, TurnType turnType) {
-        boolean extraTurn = turnType == TurnType.EXTRA;
+        boolean isExtraCardTurn = turnType == TurnType.EXTRA;
 
-        boolean hasAnyValidPick = extraTurn
-                ? cardPickPermissionResolver.hasAnyValidExtraCardPickAvailable()
-                : cardPickPermissionResolver.hasAnyValidPickAvailable();
-
-        if (!hasAnyValidPick) {
-            if (connectionToServer == null) {
-                CLIConsole.error("Connection to server is not available.");
-                cliContext.setState(CliState.WAITING_TURN);
-                return;
-            }
-
-            if (extraTurn) {
-                cliContext.setExtraTurnPlayer(getCurrentTurnTotem());
-            }
-
-            CLIConsole.println("\nNo valid cards available. You get nothing.");
-            cliContext.setState(CliState.WAITING_SERVER);
-            connectionToServer.chooseCard(List.of(), List.of());
+        if (!isExtraCardTurn && !cardPickPermissionResolver.isCurrentPlayerOnBiddingTrail()) {
+            cliContext.setState(CliState.WAITING_TURN);
+            CLIConsole.println("\nWait for your turn.");
             return;
         }
 
@@ -677,11 +663,24 @@ public class CliFrontend implements ClientFrontend {
             CLIConsole.println(message);
         }
 
-        if (extraTurn) {
-            CLIConsole.println("This is an extra turn, you can only choose from the upper cards.");
+        if (isExtraCardTurn) {
             cliContext.setState(CliState.EXTRA_CARD_TURN);
+
+            if (cardPickPermissionResolver.hasAnyValidExtraCardPickAvailable()) {
+                CLIConsole.println("Choose one card from the upper row, or type 'pick' to take nothing.");
+            } else {
+                CLIConsole.println("No selectable cards available. Type 'pick' to take nothing.");
+            }
+
+            return;
+        }
+
+        cliContext.setState(CliState.CHOOSING_CARD);
+
+        if (cardPickPermissionResolver.hasAnyValidPickAvailable()) {
+            CLIConsole.println("Choose a card.");
         } else {
-            cliContext.setState(CliState.CHOOSING_CARD);
+            CLIConsole.println("No selectable cards available. Type 'pick' to take nothing.");
         }
     }
 
