@@ -196,9 +196,6 @@ public class JoinLobbyView implements GameView {
     }
 
 
-
-
-
     public void showOverlay(String title, String message, long timestamp) {
         if (destroyed) return;
         Platform.runLater(() -> {
@@ -356,7 +353,8 @@ public class JoinLobbyView implements GameView {
                         "Or leave all fields empty and click Reconnect to use the last saved session."
         );
         infoLabel.setWrapText(true);
-        infoLabel.setMaxWidth(250);
+        infoLabel.setMaxWidth(250
+        );
         infoLabel.setMinHeight(Region.USE_PREF_SIZE);
         infoLabel.setMaxHeight(45);
         infoLabel.getStyleClass().add("reconnect-info-label");

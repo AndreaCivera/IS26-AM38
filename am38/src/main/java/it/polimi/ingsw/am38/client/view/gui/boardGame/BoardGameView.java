@@ -233,6 +233,13 @@ public class BoardGameView implements GameView {
             }
         });
 
+        confirm.disableProperty().bind(
+                Bindings.createBooleanBinding(() -> {
+                GuiState currentState = guiStateProperty.getValue();
+                return currentState != GuiState.CHOOSING_CARD && currentState != GuiState.CHOOSING_POSITION;
+            }, guiStateProperty)
+        );
+
         confirm.getStyleClass().add("confirmButton");
 
 
@@ -321,7 +328,7 @@ public class BoardGameView implements GameView {
 
         round.textProperty().bind(
                 Bindings.createStringBinding(() -> {
-                    int roundValue = roundNumberProperty.get();
+                    int roundValue = roundNumberProperty.get()+1;
 
                     if (roundValue <= 0) {
                         return "Round: -";

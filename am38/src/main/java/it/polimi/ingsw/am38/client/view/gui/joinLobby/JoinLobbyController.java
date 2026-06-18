@@ -111,7 +111,7 @@ public class JoinLobbyController {
 
     public void handleCreateGame(String numeroText, String gameName) {
         if (numeroText == null || numeroText.isEmpty() || gameName == null || gameName.isEmpty()) {
-            showError("Compila tutti i campi");
+            guiNotificationContext.triggerNotification("Errore", "Compila tutti i campi");
             return;
         }
 
@@ -119,7 +119,7 @@ public class JoinLobbyController {
             int numberOfPlayers = Integer.parseInt(numeroText);
 
             if (numberOfPlayers < 2 || numberOfPlayers > 5) {
-                showError("Numero giocatori deve essere tra 2 e 5");
+                guiNotificationContext.triggerNotification("Errore","Numero giocatori deve essere tra 2 e 5");
                 return;
             }
 
@@ -131,7 +131,7 @@ public class JoinLobbyController {
             refreshLobbyGame();
 
         } catch (NumberFormatException e) {
-            showError("Numero giocatori non valido");
+            guiNotificationContext.triggerNotification("Errore", "Numero di giocatori non valido");
         }
     }
 
@@ -149,7 +149,7 @@ public class JoinLobbyController {
                     .orElse(null);
 
             if (selected == null) {
-                showError("Sessione non trovata. Controlla i dati inseriti.");
+                guiNotificationContext.triggerNotification("Errore", "Sessione non trovata. Controlla i dati inseriti.");
                 return;
             }
 
@@ -157,9 +157,9 @@ public class JoinLobbyController {
             reconnectWithToken(selected);
 
         } catch (ConnectionException e) {
-            showReconnectError("Reconnection failed: " + e.getMessage());
+            guiNotificationContext.triggerNotification("Errore", "Reconnection failed: " + e.getMessage());
         } catch (Exception e) {
-            showReconnectError("Unexpected reconnection error: " + e.getMessage());
+            guiNotificationContext.triggerNotification("Errore", "Unexpected reconnection error: " + e.getMessage());
         }
     }
 
@@ -189,6 +189,7 @@ public class JoinLobbyController {
 
             if (lastValid == null) {
                 CLIConsole.error("No saved sessions found.");
+                guiNotificationContext.triggerNotification("Errore", "No saved sessions found.");
                 return;
             }
 
@@ -196,23 +197,8 @@ public class JoinLobbyController {
 
         } catch (ConnectionException e) {
             CLIConsole.error("Reconnection failed: " + e.getMessage());
+            guiNotificationContext.triggerNotification("Errore", "Reconnection failed: " + e.getMessage());
             guiContext.setState(GuiState.LOBBY);
         }
-    }
-
-    private void showError(String message) {
-        Platform.runLater(() -> {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText(message);
-            alert.show();
-        });
-    }
-
-    private void showReconnectError(String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("Reconnect failed");
-        alert.setHeaderText("Unable to reconnect");
-        alert.setContentText(message);
-        alert.showAndWait();
     }
 }
