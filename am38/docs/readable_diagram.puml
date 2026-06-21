@@ -1,0 +1,182 @@
+@startuml
+title Flusso client-server ad alto livello (senza dettagli di connessione)
+autonumber
+
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 100
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 20
+
+actor "Giocatore" as Player
+
+box "Client"
+participant "UI\n(CLI / GUI)" as UI
+participant "ClientFrontend\n(boundary verso la UI)" as Frontend
+participant "GameContext\n(aggiorna stato locale)" as GameContext
+participant "IConnectionToServer" as ClientAPI
+end box
+
+box "Server"
+participant "ServerConnectionHandler" as ServerConn
+participant "LobbyGameManager / GameEngine" as GameEngine
+database "Database" as DB
+end box
+
+note over GameContext,Frontend
+  Lato client:
+  - UI invia comandi tramite IConnectionToServer
+  - GameContext riceve gli update dal server
+  - aggiorna lo stato locale
+  - notifica il ClientFrontend
+  - il Frontend aggiorna la UI
+end note
+
+== FASE 1 - ACCESSO ALLA LOBBY ==
+Player -> UI : apre schermata lobby
+UI -> ClientAPI : showGames()
+ClientAPI -> ServerConn : richiesta lobby disponibili
+ServerConn --> ClientAPI : lista lobby
+ClientAPI -> GameContext : onConnectionToLobby(gameParameters)
+GameContext -> Frontend : onConnectionToLobby(gameParameters)
+Frontend -> UI : mostra lobby disponibili
+
+alt il giocatore entra in una lobby
+  Player -> UI : seleziona lobby / nome / colore
+  UI -> ClientAPI : selectLobbyGame(gameName)
+  UI -> ClientAPI : addPlayer(color, name)
+  ClientAPI -> ServerConn : richiesta ingresso lobby
+  ServerConn --> ClientAPI : connessione accettata + totem assegnato
+  ClientAPI -> GameContext : onAcceptedConnection(totem)
+  GameContext -> Frontend : onAcceptedConnection(totem)
+  Frontend -> UI : mostra totem assegnato
+
+  ServerConn --> ClientAPI : aggiornamento giocatori in lobby
+  ClientAPI -> GameContext : onShowPlayerInLobby(playerMap)
+  GameContext -> Frontend : onShowPlayerInLobby(playerMap)
+  Frontend -> UI : aggiorna giocatori presenti
+end
+
+== FASE 2 - AVVIO DELLA PARTITA ==
+Player -> UI : si dichiara pronto
+UI -> ClientAPI : readyToPlay()
+ClientAPI -> ServerConn : conferma prontezza
+ServerConn -> GameEngine : markReady(player)
+
+alt tutti pronti
+  GameEngine --> ServerConn : StartGameUpdate(VirtualGameState)
+  ServerConn --> ClientAPI : stato iniziale partita
+  ClientAPI -> GameContext : onStartGame(gameState)
+  GameContext -> Frontend : onStartGame(gameState)
+  Frontend -> UI : inizializza schermata di gioco
+end
+
+== FASE 3 - SETUP DI TURNO ==
+Player -> UI : sceglie posizione
+UI -> ClientAPI : setPosition(position)
+ClientAPI -> ServerConn : posizione scelta
+ServerConn -> GameEngine : applica posizione
+GameEngine --> ServerConn : SetPositionUpdate(totem, position)
+ServerConn --> ClientAPI : aggiornamento posizione
+ClientAPI -> GameContext : onSetPosition(totem, position)
+GameContext -> Frontend : onSetPosition(totem, position)
+Frontend -> UI : aggiorna posizione sul board
+
+Player -> UI : sceglie carte
+UI -> ClientAPI : chooseCard(...)
+ClientAPI -> ServerConn : scelta carte
+ServerConn -> GameEngine : valida e applica scelta
+GameEngine --> ServerConn : ChooseCardUpdate / GameUpdate
+ServerConn --> ClientAPI : aggiornamento stato
+ClientAPI -> GameContext : onChooseCard(totem, cards, newFood, newPrestige)
+GameContext -> Frontend : onChooseCard(totem, cards, newFood, newPrestige)
+Frontend -> UI : aggiorna mano, board e punteggi
+
+== FASE 4 - GAMEPLAY ==
+loop per ogni turno / update di gioco
+  GameEngine --> ServerConn : update di gioco / evento / nuovo ordine / fine round
+  ServerConn --> ClientAPI : server update
+
+  alt aggiornamento stato giocatore
+    ClientAPI -> GameContext : onNewPlayerState(playerState, totem)
+    GameContext -> Frontend : onNewPlayerState(playerState, totem)
+    Frontend -> UI : aggiorna stato giocatore
+
+  else evento applicato
+    ClientAPI -> GameContext : onEventApplied(events, cardId)
+    GameContext -> Frontend : onEventApplied(events, cardId)
+    Frontend -> UI : mostra effetti evento
+
+  else nuovo ordine turni
+    ClientAPI -> GameContext : onNewPlayerOrder(playerTurns)
+    GameContext -> Frontend : onNewPlayerOrder(playerTurns)
+    Frontend -> UI : aggiorna ordine turni
+
+  else fine round
+    ClientAPI -> GameContext : onRoundEnded(endRoundState, roundNumber)
+    GameContext -> Frontend : onRoundEnded(roundNumber)
+    Frontend -> UI : mostra fine round
+  end
+
+  alt il server richiede una nuova azione
+    Frontend -> UI : richiede input al giocatore
+    Player -> UI : inserisce azione
+    UI -> ClientAPI : sendAction(...) / chooseCard(...)
+    ClientAPI -> ServerConn : azione del giocatore
+    ServerConn -> GameEngine : applyAction(...)
+  end
+end
+
+== FASE 5 - ERRORI ==
+alt errore applicativo di gioco
+  ServerConn --> ClientAPI : GameException
+  ClientAPI -> GameContext : onGameException(gameException)
+  GameContext -> Frontend : onGameException(gameException)
+  Frontend -> UI : mostra errore
+else errore di connessione
+  ClientAPI -> GameContext : onConnectionError(errorType)
+  GameContext -> Frontend : onConnectionError(errorType)
+  Frontend -> UI : mostra errore di connessione
+end
+
+== FASE 6 - DISCONNESSIONE E RICONNESSIONE ==
+ServerConn --> ClientAPI : notifica disconnessione player
+ClientAPI -> GameContext : onPlayerDisconnected(totem, gamePhase)
+GameContext -> Frontend : onPlayerDisconnected(totem, gamePhase)
+Frontend -> UI : aggiorna stato disconnessione
+
+alt il giocatore tenta la riconnessione
+  Player -> UI : richiede reconnessione
+  UI -> ClientAPI : reconnect(totem, gameId)
+  ClientAPI -> ServerConn : richiesta reconnessione
+
+  alt riconnessione accettata
+    ServerConn --> ClientAPI : stato corrente della partita
+    ClientAPI -> GameContext : onPlayerReconnectionAccepted(totem, gameState)
+    GameContext -> Frontend : onPlayerReconnectionAccepted(totem, gameState)
+    Frontend -> UI : ripristina la vista
+  else attesa reconnessione
+    ServerConn --> ClientAPI : riconnessione in attesa
+    ClientAPI -> GameContext : onReconnectionWaiting()
+    GameContext -> Frontend : onReconnectionWaiting()
+    Frontend -> UI : mostra messaggio di attesa
+  end
+end
+
+== FASE 7 - FINE PARTITA E LEADERBOARD ==
+GameEngine --> ServerConn : EndGameUpdate(scoringResults)
+ServerConn --> ClientAPI : risultati finali
+ClientAPI -> GameContext : onEndGame(scoringResults)
+GameContext -> Frontend : onEndGame(roundNumber, scoringResults)
+Frontend -> UI : mostra risultati finali
+
+Player -> UI : richiede leaderboard
+UI -> ClientAPI : showLeaderBoard(numOfPlayer)
+ClientAPI -> ServerConn : richiesta leaderboard
+ServerConn -> DB : query risultati
+DB --> ServerConn : risultati
+ServerConn --> ClientAPI : leaderboard
+ClientAPI -> GameContext : onDatabaseScoring(results)
+GameContext -> Frontend : onDatabaseScoring(results)
+Frontend -> UI : mostra classifica
+
+@enduml

@@ -1,0 +1,99 @@
+@startuml
+title MVC distribuito del progetto - vista semplificata
+
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam componentStyle rectangle
+skinparam defaultTextAlignment center
+skinparam wrapWidth 160
+skinparam linetype ortho
+
+package "CLIENT" {
+
+  package "View" #E8F0FE {
+    [UI\n(CLI / GUI)] as UI
+    [ClientFrontend] as Frontend
+  }
+
+  package "Model lato client" #E6F4EA {
+    [GameContext] as GameContext
+    [VirtualGameState] as VirtualState
+    [SessionContext] as SessionCtx
+  }
+
+  package "Virtual Server" #FFF4E5 {
+    interface "IConnectionToServer" as ServerAPI
+  }
+}
+
+package "INFRASTRUTTURA\n(fuori dal core MVC)" #FCE8E6 {
+  [Middleware di rete\n(Socket / RMI + listener + queue + handler)] as NetLayer
+}
+
+package "SERVER" {
+
+  package "Virtual View" #FDE7E7 {
+    [Update Sender] as VirtualView
+  }
+
+  package "Controller" #FDEBD0 {
+    [ServerConnectionHandler] as ServerCtrl
+  }
+
+  package "Model" #F3E8FD {
+    [LobbyGameManager] as LobbyManager
+    [GameEngine] as GameEngine
+  }
+}
+
+package "PERSISTENZA\n(solo risultati)" #EEEEEE {
+  database "Results DB" as ResultsDB
+}
+
+' ===== Relazioni principali =====
+
+UI --> Frontend : input / output
+Frontend --> ServerAPI : invio comandi
+ServerAPI --> NetLayer
+NetLayer --> ServerCtrl : richieste client
+
+ServerCtrl --> LobbyManager : lobby
+ServerCtrl --> GameEngine : partita
+
+LobbyManager --> VirtualView : update lobby
+GameEngine --> VirtualView : update partita
+
+VirtualView --> NetLayer : update client
+NetLayer --> GameContext : eventi / update
+
+GameContext --> VirtualState : aggiorna stato
+GameContext --> SessionCtx : aggiorna sessione
+GameContext --> Frontend : notifica UI
+
+GameEngine --> ResultsDB : salva risultati
+ServerCtrl --> ResultsDB : query leaderboard
+
+note top of ServerAPI
+Virtual Server:
+interfaccia del server
+vista dal client
+end note
+
+note top of VirtualView
+Virtual View:
+interfaccia della view
+vista dal server
+end note
+
+note bottom of NetLayer
+La tecnologia di rete
+è separata dall'MVC
+end note
+
+note bottom of ResultsDB
+Usato solo per risultati finali
+e leaderboard
+end note
+
+@enduml

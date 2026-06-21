@@ -1,0 +1,386 @@
+@startuml
+title Diagramma di sequenza unico - Bootstrap, connessione, lobby, gameplay e reconnessione
+autonumber
+
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 110
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 20
+skinparam BoxPadding 10
+
+legend right
+|= Blocco |= Ruolo |
+| App | Entry point del client |
+| Bootstrap | Avvio CLI o GUI |
+| UI | Interfaccia utente concreta |
+| Frontend | Implementazione di ClientFrontend |
+| GameContext | Implementa IView, aggiorna stato locale e sessione |
+| Runtime | Coordina connessione, heartbeat e update processing |
+| Adapter | Implementazione concreta di IConnectionToServer |
+| Queue | Coda messaggi server -> client |
+| UpdateHandler | Dispatcher asincrono degli update |
+| ServerConn | Handler di rete lato server |
+| GameEngine | Logica di lobby e partita |
+endlegend
+
+actor "Giocatore" as Player
+
+box "Client bootstrap"
+participant "ClientApplication" as App
+participant "ConfigLoader" as Config
+participant "StartupTui" as Startup
+participant "Bootstrap\n(CliBootstrap / GuiBootstrap)" as Boot
+end box
+
+box "Client UI + sessione"
+participant "UI\n(CLI / GUI)" as UI
+participant "ClientFrontend impl\n(CliFrontend / GuiFrontend)" as Frontend
+participant "GameContext\n(implements IView)" as GameContext
+participant "ClientSessionContext" as SessionCtx
+participant "TokenLoader" as TokenLoader
+end box
+
+box "Client networking runtime"
+participant "ClientRuntime" as Runtime
+participant "ConnectionFactory" as Factory
+participant "IConnectionToServer impl\n(Socket / RMI Adapter)" as Adapter
+participant "Listener / Callback receiver" as Listener
+participant "MessageServerQueue" as Queue
+participant "ClientUpdateHandler" as UpdateHandler
+participant "HeartbeatManager" as Heartbeat
+participant "DiscoveryClient\n(opzionale)" as Discovery
+end box
+
+box "Server"
+participant "ServerConnectionHandler" as ServerConn
+participant "LobbyGameManager / GameEngine" as GameEngine
+database "Database" as DB
+end box
+
+note over GameContext,Frontend
+  Lato client gli update arrivano così:
+  Server -> Adapter -> Listener -> Queue -> UpdateHandler
+  -> GameContext -> Frontend -> UI
+end note
+
+== FASE 0 - BOOTSTRAP CLIENT ==
+Player -> App : avvia applicazione
+App -> Config : load("config.properties")
+Config --> App : configurazione
+
+App -> Startup : askLaunchOptions()
+Startup --> App : options(viewType, connectionProtocol)
+
+App -> Boot : start(options, config)
+note right of Boot
+  Caso concreto:
+  - CliBootstrap.start(...)
+  - GuiBootstrap.start(...)
+end note
+
+Boot -> SessionCtx : create()
+Boot -> Frontend : create()
+Boot -> GameContext : create(SessionCtx, Frontend)
+Boot -> UI : initialize()
+
+Boot -> Runtime : create(options, config, GameContext)
+Runtime -> Queue : create()
+Runtime -> Factory : createConnection(protocol, config, Queue, GameContext)
+
+opt discovery server
+  Factory -> Discovery : discoverServer()
+  Discovery -> ServerConn : DISCOVERY_REQUEST
+  ServerConn --> Discovery : DISCOVERY_RESPONSE(serverInfo)
+end
+
+Factory --> Runtime : Adapter
+Runtime -> Heartbeat : create(Adapter, GameContext)
+Runtime -> UpdateHandler : create(Queue, GameContext, Heartbeat)
+
+Boot -> Runtime : start()
+Runtime -> UpdateHandler : run() su executor
+Runtime --> Boot : getConnectionToServer()
+Boot -> Frontend : setConnectionToServer(Adapter)
+Boot -> UI : start input loop / open main view
+
+opt bootstrap fallisce
+  App -> App : restartInNewProcess(args)
+end
+
+== FASE 1 - LOBBY E ACCESSO ALLA PARTITA ==
+Player -> UI : apre lobby / cerca partite
+UI -> Adapter : showGames()
+Adapter -> ServerConn : SHOW_GAMES
+
+ServerConn --> Adapter : ConnectionToLobbyUpdate(gameParameters)
+Adapter -> Listener : deliver(ConnectionToLobbyUpdate)
+Listener -> Queue : enqueue(message)
+Queue -> UpdateHandler : take() / dispatch()
+UpdateHandler -> GameContext : onConnectionToLobby(gameParameters)
+GameContext -> Frontend : onConnectionToLobby(gameParameters)
+Frontend -> UI : mostra lobby disponibili
+
+alt il giocatore entra in una lobby
+  Player -> UI : seleziona lobby
+  UI -> Adapter : selectLobbyGame(gameName)
+  UI -> Adapter : addPlayer(color, name)
+
+  Adapter -> ServerConn : ADD_PLAYER(color, name)
+  ServerConn --> Adapter : AcceptedConnectionUpdate(totem)
+
+  Adapter -> Listener : deliver(AcceptedConnectionUpdate)
+  Listener -> Queue : enqueue(message)
+  Queue -> UpdateHandler : take() / dispatch()
+  UpdateHandler -> GameContext : onAcceptedConnection(totem)
+
+  GameContext -> SessionCtx : setTotem(totem)
+  GameContext -> Config : getInt("network.client.sessiontoken.seconds")
+  Config --> GameContext : tokenSeconds
+  GameContext -> Config : getString("network.client.sessionfile")
+  Config --> GameContext : fileName
+  GameContext -> TokenLoader : writeToken(ConnectionToken(totem, gameName, tokenSeconds), fileName)
+
+  GameContext -> Frontend : onAcceptedConnection(totem)
+  Frontend -> UI : mostra totem assegnato
+
+  ServerConn --> Adapter : ShowPlayerInLobbyUpdate(playerMap)
+  Adapter -> Listener : deliver(ShowPlayerInLobbyUpdate)
+  Listener -> Queue : enqueue(message)
+  Queue -> UpdateHandler : take() / dispatch()
+  UpdateHandler -> GameContext : onShowPlayerInLobby(playerMap)
+  GameContext -> Frontend : onShowPlayerInLobby(playerMap)
+  Frontend -> UI : aggiorna giocatori in lobby
+end
+
+== FASE 2 - SETUP PRE-PARTITA ==
+Player -> UI : si dichiara pronto
+UI -> Adapter : readyToPlay()
+Adapter -> ServerConn : READY_TO_PLAY
+ServerConn -> GameEngine : markReady(player)
+
+alt tutti i giocatori pronti
+  GameEngine --> ServerConn : StartGameUpdate(VirtualGameState)
+  ServerConn --> Adapter : StartGameUpdate
+  Adapter -> Listener : deliver(StartGameUpdate)
+  Listener -> Queue : enqueue(message)
+  Queue -> UpdateHandler : take() / dispatch()
+  UpdateHandler -> GameContext : onStartGame(gameState)
+
+  GameContext -> SessionCtx : setVirtualGameState(gameState)
+  note right of GameContext
+    Inizializza anche l'ordine
+    locale dei turni se disponibile
+  end note
+
+  GameContext -> Frontend : onStartGame(gameState)
+  Frontend -> UI : inizializza la vista di gioco
+end
+
+Player -> UI : sceglie posizione
+UI -> Adapter : setPosition(position)
+Adapter -> ServerConn : SET_POSITION(position)
+ServerConn --> Adapter : SetPositionUpdate(totem, position)
+Adapter -> Listener : deliver(SetPositionUpdate)
+Listener -> Queue : enqueue(message)
+Queue -> UpdateHandler : take() / dispatch()
+UpdateHandler -> GameContext : onSetPosition(totem, position)
+
+note right of GameContext
+  Aggiorna:
+  - bidding trail locale
+  - ordine turni locale
+end note
+
+GameContext -> Frontend : onSetPosition(totem, position)
+Frontend -> UI : aggiorna posizione
+
+Player -> UI : sceglie carte
+UI -> Adapter : chooseCard(selectedCharacters, selectedBuilding)
+Adapter -> ServerConn : CHOOSE_CARD(...)
+ServerConn -> GameEngine : validateChoice() / apply()
+GameEngine --> ServerConn : ChooseCardUpdate / GameUpdate
+ServerConn --> Adapter : ChooseCardUpdate
+Adapter -> Listener : deliver(ChooseCardUpdate)
+Listener -> Queue : enqueue(message)
+Queue -> UpdateHandler : take() / dispatch()
+UpdateHandler -> GameContext : onChooseCard(totem, cards, newFood, newPrestige)
+
+note right of GameContext
+  Aggiorna stato locale:
+  - mano virtuale
+  - board virtuale
+  - food points
+  - prestige points
+  - ordine turni
+end note
+
+GameContext -> Frontend : onChooseCard(totem, cards, newFood, newPrestige)
+Frontend -> UI : aggiorna board / mano / punteggi
+
+== FASE 3 - GAMEPLAY ==
+loop per ogni turno / update rilevante
+  GameEngine --> ServerConn : RequestAction / StateUpdate / EventUpdate / OrderUpdate / EndRoundUpdate
+  ServerConn --> Adapter : ServerUpdate
+  Adapter -> Listener : deliver(ServerUpdate)
+  Listener -> Queue : enqueue(message)
+  Queue -> UpdateHandler : take() / dispatch()
+
+  alt richiesta scelta / input giocatore
+    UpdateHandler -> GameContext : onChooseCard(...) o onNewPlayerState(...)
+    GameContext -> Frontend : onChooseCard(...) / onNewPlayerState(...)
+    Frontend -> UI : richiede input / aggiorna stato
+    Player -> UI : inserisce azione
+    UI -> Adapter : sendAction(...) / chooseCard(...)
+    Adapter -> ServerConn : PLAYER_ACTION(...)
+    ServerConn -> GameEngine : applyAction(...)
+  else evento applicato
+    UpdateHandler -> GameContext : onEventApplied(events, cardId)
+    note right of GameContext
+      Aggiorna punteggi locali
+      e rimuove la carta dalla board
+    end note
+    GameContext -> Frontend : onEventApplied(events, cardId)
+    Frontend -> UI : mostra effetto evento
+  else nuovo ordine turni
+    UpdateHandler -> GameContext : onNewPlayerOrder(playerTurns)
+    GameContext -> Frontend : onNewPlayerOrder(playerTurns)
+    Frontend -> UI : aggiorna ordine turni
+  else fine round
+    UpdateHandler -> GameContext : onRoundEnded(endRoundState, roundNumber)
+    note right of GameContext
+      Aggiorna:
+      - currentRoundNumber
+      - bidding trail
+      - nuove righe board
+      - punti
+      - era corrente
+    end note
+    GameContext -> Frontend : onRoundEnded(roundNumber)
+    Frontend -> UI : mostra fine round
+  end
+end
+
+== FASE 4 - ERRORI E KEEPALIVE ==
+group errore applicativo dal server
+  ServerConn --> Adapter : ErrorConnectionMessage(GameException)
+  Adapter -> Listener : deliver(ErrorConnectionMessage)
+  Listener -> Queue : enqueue(message)
+  Queue -> UpdateHandler : take() / dispatch()
+  UpdateHandler -> GameContext : onGameException(gameException)
+  GameContext -> Frontend : onGameException(gameException)
+  Frontend -> UI : mostra errore di gioco
+end
+
+group errore di connessione
+  alt errore socket
+    Adapter -> GameContext : onSocketConnectionError()
+    GameContext -> Frontend : onSocketConnectionError()
+    Frontend -> UI : mostra errore socket
+  else errore RMI
+    Adapter -> GameContext : onRmiConnectionError()
+    GameContext -> Frontend : onRmiConnectionError()
+    Frontend -> UI : mostra errore RMI
+  else errore logico / timeout
+    Adapter -> GameContext : onConnectionError(ConnectionErrorType)
+    GameContext -> Frontend : onConnectionError(ConnectionErrorType)
+    Frontend -> UI : suggerisce reconnect / reset
+  end
+end
+
+loop heartbeat ogni N secondi
+  Heartbeat -> Adapter : ping()
+  Adapter -> ServerConn : PING
+  ServerConn --> Adapter : PONG
+  Adapter -> Listener : deliver(PONG)
+  Listener -> Queue : enqueue(PONG)
+  Queue -> UpdateHandler : take() / dispatch()
+  UpdateHandler -> Heartbeat : notifyPong()
+end
+
+alt PONG mancante
+  Heartbeat -> GameContext : onConnectionError(CONNECTION_TIMEOUT)
+  GameContext -> Frontend : onConnectionError(CONNECTION_TIMEOUT)
+  Frontend -> UI : mostra timeout / propone riconnessione
+end
+
+== FASE 5 - DISCONNESSIONE E RICONNESSIONE ==
+group disconnessione ricevuta dal server
+  ServerConn --> Adapter : PlayerDisconnectedUpdate(totem, gamePhase)
+  Adapter -> Listener : deliver(PlayerDisconnectedUpdate)
+  Listener -> Queue : enqueue(message)
+  Queue -> UpdateHandler : take() / dispatch()
+  UpdateHandler -> GameContext : onPlayerDisconnected(totem, gamePhase)
+
+  alt gamePhase == IN_LOBBY oppure round non avviato
+    GameContext -> Frontend : onPlayerDisconnected(totem, gamePhase)
+    Frontend -> UI : mostra disconnessione
+  else durante la partita
+    note right of GameContext
+      Rimuove il totem disconnesso
+      dal bidding trail locale
+    end note
+    GameContext -> Frontend : onPlayerDisconnected(totem, gamePhase)
+    Frontend -> UI : aggiorna stato partita
+  end
+end
+
+alt il client richiede riconnessione
+  Player -> UI : richiede reconnect
+  UI -> Adapter : reconnect(totem, gameId)
+  Adapter -> ServerConn : RECONNECT_REQUEST(totem, gameId)
+
+  alt riconnessione accettata
+    ServerConn --> Adapter : ReconnectionAcceptedUpdate(totem, gameState)
+    Adapter -> Listener : deliver(ReconnectionAcceptedUpdate)
+    Listener -> Queue : enqueue(message)
+    Queue -> UpdateHandler : take() / dispatch()
+    UpdateHandler -> GameContext : onPlayerReconnectionAccepted(totem, gameState)
+
+    GameContext -> SessionCtx : setTotem(totem)
+    GameContext -> SessionCtx : setVirtualGameState(gameState)
+    GameContext -> Frontend : onPlayerReconnectionAccepted(totem, gameState)
+    Frontend -> UI : ripristina la vista di gioco
+
+  else riconnessione in attesa
+    ServerConn --> Adapter : ReconnectionWaitingUpdate
+    Adapter -> Listener : deliver(ReconnectionWaitingUpdate)
+    Listener -> Queue : enqueue(message)
+    Queue -> UpdateHandler : take() / dispatch()
+    UpdateHandler -> GameContext : onReconnectionWaiting()
+    GameContext -> Frontend : onReconnectionWaiting()
+    Frontend -> UI : mostra attesa riconnessione
+  end
+end
+
+group reset locale dopo disconnessione definitiva
+  UpdateHandler -> GameContext : onResetAfterDisconnection()
+  GameContext -> SessionCtx : setVirtualGameState(null)
+  GameContext -> SessionCtx : setTotem(null)
+  GameContext -> Frontend : onResetAfterDisconnection()
+  Frontend -> UI : torna al menu / resetta stato locale
+end
+
+== FASE 6 - FINE PARTITA E LEADERBOARD ==
+GameEngine --> ServerConn : EndGameUpdate(scoringResults)
+ServerConn --> Adapter : EndGameUpdate(scoringResults)
+Adapter -> Listener : deliver(EndGameUpdate)
+Listener -> Queue : enqueue(message)
+Queue -> UpdateHandler : take() / dispatch()
+UpdateHandler -> GameContext : onEndGame(scoringResults)
+GameContext -> Frontend : onEndGame(currentRoundNumber, scoringResults)
+Frontend -> UI : mostra risultati finali
+
+Player -> UI : richiede leaderboard
+UI -> Adapter : showLeaderBoard(numOfPlayer)
+Adapter -> ServerConn : LEADERBOARD_REQUEST(num)
+ServerConn -> DB : queryTop(num)
+DB --> ServerConn : results
+ServerConn --> Adapter : DatabaseScoringUpdate(results)
+Adapter -> Listener : deliver(DatabaseScoringUpdate)
+Listener -> Queue : enqueue(message)
+Queue -> UpdateHandler : take() / dispatch()
+UpdateHandler -> GameContext : onDatabaseScoring(results)
+GameContext -> Frontend : onDatabaseScoring(results)
+Frontend -> UI : mostra classifica
+
+@enduml

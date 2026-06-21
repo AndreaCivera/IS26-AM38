@@ -1,0 +1,278 @@
+@startuml
+title Diagramma riassuntivo dei thread - client & server (Socket + RMI)
+autonumber
+
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 160
+skinparam ParticipantPadding 18
+skinparam responseMessageBelowArrow true
+
+actor "Giocatore" as Player
+
+' =========================
+' CLIENT THREADS
+' =========================
+box "CLIENT" #E8F0FE
+participant "UI thread\n(CLI / GUI)" as UI
+participant "Frontend\n(CliFrontend / GuiFrontend)" as Frontend
+participant "ClientAPI\n(IConnectionToServer / ClientToServer stub)" as ClientAPI
+participant "SocketListener\n(thread)" as SocketListener
+participant "RMI Callback\n(thread)" as RMIThread
+participant "MessageServerQueue\n(shared)" as MsgQueue
+participant "ClientUpdateHandler\n(executor thread)" as UpdateHandler
+participant "Heartbeat\n(scheduled)" as Heartbeat
+participant "Prompt thread\n(CLIConsole.prompt)" as PromptThread
+end box
+
+' =========================
+' SERVER THREADS / COMPONENTS
+' =========================
+box "SERVER" #FDEBD0
+participant "UDP Discovery\n(thread)" as UDPThread
+participant "SocketServer.start()\n(accept loop thread)" as SocketServerThread
+participant "ServerSocket" as ServerSocket
+participant "SocketClientHandler\n(pool thread)" as Worker
+
+participant "TCPConnection\n(sendServerMessage helper)" as TCPConnection
+note right of TCPConnection
+  Suggerimenti di refactor:
+  - sendServerMessage(Object) centralizzato e synchronized
+  - Objects.requireNonNull(socket,out) in constructor
+  - uso di Logger per warning/error
+  - out.checkError() dopo println/flush
+end note
+
+participant "RMI Registry" as Registry
+participant "RmiFactory\n(remote object)" as RmiFactory
+participant "RmiClientHandler\n(remote handler)" as RmiHandler
+
+participant "LobbyGame / GameEngine\n(gameExecutor thread)" as LobbyGameThread
+participant "TimeoutManager\n(scheduled)" as TimeoutManager
+participant "SessionManager" as SessionManager
+database "Results DB\n(GameResultDAO / DBManager)" as ResultsDB
+end box
+
+note over UI, ResultsDB
+  Diagramma dei thread e dei canali concorrenti:
+  - path Socket
+  - path RMI
+  - update asincroni lato client
+  - thread di gioco, timeout e persistenza lato server
+end note
+
+== 1. Input utente e invio comandi ==
+Player -> UI : input (selectLobby / chooseCard / ready)
+UI -> Frontend : handle input
+Frontend -> ClientAPI : selectLobbyGame(...) / chooseCard(...) / readyToPlay()
+
+note right of ClientAPI
+  Il client usa:
+  - SocketConnectionHandler
+  oppure
+  - stub RMI ClientToServer
+end note
+
+== 2. Bootstrap del canale RMI ==
+opt connessione via RMI
+  ClientAPI -> Registry : lookup(IRmiFactory)
+  Registry --> ClientAPI : stub della factory
+  ClientAPI -> RmiFactory : connect()
+
+  RmiFactory -> RmiHandler : new RmiClientHandler(lobbyGameManager)
+  RmiFactory -> RmiHandler : exportObject(handler, 0)
+  RmiFactory --> ClientAPI : ClientToServer stub dedicato
+
+  note right of RmiFactory
+    La factory crea un handler dedicato
+    per ogni client e lo conserva in activeHandlers
+    per evitarne la garbage collection.
+  end note
+end
+
+== 3. Client: ricezione messaggi server ==
+alt path Socket
+  ClientAPI -> SocketListener : avvia listener / ricezione
+
+  loop socket reading
+    SocketListener -> MsgQueue : enqueue(ServerMessage deserializzato)
+  end
+
+  note right of SocketListener
+    Creato da SocketConnectionHandler
+    e dedicato alla ricezione asincrona
+  end note
+
+else path RMI
+  RMIThread -> MsgQueue : enqueue(ServerMessage)\n(callback server -> client)
+  note right of RMIThread
+    Gli update arrivano tramite callback RMI
+    e vengono inoltrati nella coda condivisa
+  end note
+end
+
+== 4. Client: dispatch degli update ==
+UpdateHandler -> MsgQueue : take() / poll()
+MsgQueue --> UpdateHandler : ServerMessage
+UpdateHandler -> Frontend : update UI\n(via GameContext -> ClientFrontend)
+UpdateHandler -> Heartbeat : notifyServerAlive() / notifyPong()
+
+note right of UpdateHandler
+  Consumer eseguito da executor
+  creato in ClientRuntime
+end note
+
+== 5. Heartbeat keepalive ==
+loop scheduled ogni N ms
+  Heartbeat -> ClientAPI : ping()
+
+  alt path Socket
+    ClientAPI -> Worker : send PING
+    Worker --> ClientAPI : PONG
+  else path RMI
+    ClientAPI -> RmiHandler : ping()
+    RmiHandler --> ClientAPI : pong / ack
+  end
+
+  ClientAPI -> MsgQueue : deliver(PONG)
+  MsgQueue -> UpdateHandler : dispatch PONG
+  UpdateHandler -> Heartbeat : notifyPong()
+end
+
+alt no PONG / timeout
+  Heartbeat -> Frontend : onConnectionError(timeout)
+end
+
+== 6. Prompt CLI ==
+opt client CLI
+  Player -> UI : uso console
+  UI -> PromptThread : CLIConsole.prompt()
+  PromptThread -> UI : print("> ")\n(synchronized on LOCK)
+end
+
+== 7. Server: discovery e bootstrap socket ==
+loop UDP discovery
+  UDPThread --> ClientAPI : discovery response
+end
+
+alt path Socket
+  SocketServerThread -> ServerSocket : new ServerSocket(port)
+  loop while running
+    SocketServerThread -> ServerSocket : accept()
+    ServerSocket --> SocketServerThread : Socket
+
+    SocketServerThread -> Worker : new SocketClientHandler(socket, lobbyGameManager)
+    SocketServerThread -> Worker : pool.submit(handler)
+  end
+
+  note right of SocketServerThread
+    SocketServer.start():
+    - apre il ServerSocket
+    - esegue accept() in loop bloccante
+    - crea un SocketClientHandler per client
+    - lo sottomette all'ExecutorService
+    Alla chiusura:
+    - close(serverSocket)
+    - pool.shutdownNow()
+  end note
+
+else path RMI
+  note right of Registry
+    Il Registry espone la factory remota.
+    Ogni connect() produce un RmiClientHandler dedicato.
+  end note
+end
+
+== 8. Server: gestione richieste client ==
+alt path Socket
+  loop client connection loop
+    Worker -> Worker : read ClientMessage
+    Worker -> LobbyGameThread : forward events / connect / perform actions
+
+    alt richiesta leaderboard
+      Worker -> ResultsDB : query leaderboard
+      ResultsDB --> Worker : results
+      Worker --> SocketListener : DatabaseScoringUpdate
+    end
+  end
+
+else path RMI
+  loop invocazioni remote
+    ClientAPI -> RmiHandler : chiamata remota\n(ready / chooseCard / reconnect / ...)
+    RmiHandler -> LobbyGameThread : forward events / connect / perform actions
+
+    alt richiesta leaderboard
+      RmiHandler -> ResultsDB : query leaderboard
+      ResultsDB --> RmiHandler : results
+      RmiHandler --> RMIThread : callback DatabaseScoringUpdate
+    end
+  end
+end
+
+note right of RmiHandler
+  Handler dedicato per client RMI.
+  Creato da RmiFactory e associato
+  al LobbyGameManager condiviso.
+end note
+
+== 9. Server: game thread ==
+loop lobby / game loop
+  LobbyGameThread -> LobbyGameThread : apply events (TurnMachine / GameEngine)
+
+  alt client socket
+    ' dettaglio invio update via Worker -> TCPConnection -> Mapper -> PrintWriter
+    LobbyGameThread -> Worker : send update\n(StartGameUpdate, ChooseCardUpdate,\nRoundEnded, EndGame)
+    Worker -> TCPConnection : sendServerMessage(ServerMessage)
+    note right of TCPConnection
+      sendServerMessage(Object serverMessage)
+      - centralizza serializzazione e invio
+      - metodo synchronized per evitare interleaving
+      - esegue ServerUpdateMapper.convertServerMessage(...)
+      - println(json) + flush()
+      - out.checkError() -> LOGGER.warning(...)
+      - cattura eccezioni e LOG (non propaga)
+    end note
+
+    TCPConnection -> ServerUpdateMapper : convertServerMessage(ServerMessage)
+    ServerUpdateMapper --> TCPConnection : json
+
+    TCPConnection -> "PrintWriter(out)" : println(json)
+    TCPConnection -> "PrintWriter(out)" : flush()
+    "PrintWriter(out)" --> TCPConnection : (ok)
+
+    alt out.checkError() == true
+      TCPConnection -> "Logger" : warning("PrintWriter reported an error")
+    end
+
+    alt exception while sending
+      TCPConnection -> "Logger" : log(Level.WARNING, "Failed to send server message", e)
+    end
+
+  else client RMI
+    LobbyGameThread -> RmiHandler : invoke callback / update
+    RmiHandler --> RMIThread : callback verso client
+  end
+
+  alt endgame
+    LobbyGameThread -> ResultsDB : save final results
+  end
+end
+
+note right of LobbyGameThread
+  Esegue la logica di gioco e produce update
+  per entrambi i canali: Socket e RMI
+end note
+
+== 10. Server: timeout checks ==
+loop scheduled
+  TimeoutManager -> SessionManager : check inactivity / last ping
+
+  alt session expired
+    SessionManager -> LobbyGameThread : mark disconnected / remove player
+  end
+end
+
+note right of TimeoutManager
+  ScheduledExecutorService lato server
+end note
+
+@enduml
