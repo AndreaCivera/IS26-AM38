@@ -29,6 +29,9 @@ public class TurnMachineStateTest {
         boolean eventCalled = false;
         boolean endRoundCalled = false;
         boolean endGameCalled = false;
+        boolean newOrderCalled = false;
+
+        final List<Totem> reconnectedTotems = new ArrayList<>();
 
         boolean remainingPlayers = false;
         int round = 1;
@@ -40,6 +43,7 @@ public class TurnMachineStateTest {
         @Override
         public void notifyReconnection(Totem totem) {
             reconnectionCount++;
+            reconnectedTotems.add(totem);
         }
 
         @Override
@@ -83,7 +87,8 @@ public class TurnMachineStateTest {
         }
 
         @Override
-        public void notifyNewOrder(){
+        public void notifyNewOrder() {
+            newOrderCalled = true;
         }
     }
     // =========================
@@ -167,7 +172,11 @@ public class TurnMachineStateTest {
         TurnMachineState.CHOOSE_ACTION.setPosition(ctx,
                 new Totem("P1", ColorType.BLACK), 1);
 
-        assertEquals(TurnMachineState.PLAYER_TURN, ctx.getState());
+        assertAll(
+                () -> assertTrue(gs.setPositionCalled),
+                () -> assertTrue(gs.newOrderCalled),
+                () -> assertEquals(TurnMachineState.PLAYER_TURN, ctx.getState())
+        );
     }
 
     // =========================
@@ -351,4 +360,121 @@ public class TurnMachineStateTest {
         assertTrue(gs.endGameCalled);
         assertEquals(TurnMachineState.IDLE, ctx.getState());
     }
+
+
+    // =========================
+    //  IS AUTOMATIC
+    // =========================
+    @Test
+    void isAutomatic_shouldReturnExpectedValueForEveryState() {
+        assertAll(
+                () -> assertFalse(TurnMachineState.INIT_GAME.isAutomatic()),
+                () -> assertFalse(TurnMachineState.CHOOSE_ACTION.isAutomatic()),
+                () -> assertFalse(TurnMachineState.PLAYER_TURN.isAutomatic()),
+                () -> assertTrue(TurnMachineState.EVENT_APPLICATION.isAutomatic()),
+                () -> assertTrue(TurnMachineState.NEXT_ROUND.isAutomatic()),
+                () -> assertTrue(TurnMachineState.END_GAME.isAutomatic()),
+                () -> assertFalse(TurnMachineState.IDLE.isAutomatic())
+        );
+    }
+
+    // =========================
+    //  TRANSIZIONI DIRETTE
+    // =========================
+    @Test
+    void initGame_transitionToNextState_shouldMoveToChooseAction() {
+        FakeGameState gs = new FakeGameState();
+        FakeContext ctx = new FakeContext(gs);
+
+        TurnMachineState.INIT_GAME.transitionToNextState(ctx);
+
+        assertEquals(TurnMachineState.CHOOSE_ACTION, ctx.getState());
+    }
+
+    @Test
+    void chooseAction_transitionToNextState_shouldMoveToPlayerTurn() {
+        FakeGameState gs = new FakeGameState();
+        FakeContext ctx = new FakeContext(gs);
+
+        TurnMachineState.CHOOSE_ACTION.transitionToNextState(ctx);
+
+        assertEquals(TurnMachineState.PLAYER_TURN, ctx.getState());
+    }
+
+    @Test
+    void playerTurn_transitionToNextState_shouldMoveToEventApplication() {
+        FakeGameState gs = new FakeGameState();
+        FakeContext ctx = new FakeContext(gs);
+
+        TurnMachineState.PLAYER_TURN.transitionToNextState(ctx);
+
+        assertEquals(TurnMachineState.EVENT_APPLICATION, ctx.getState());
+    }
+
+    // =========================
+    //  NEXT_ROUND + RECONNECTIONS
+    // =========================
+    @Test
+    void nextRound_withPendingTotems_shouldNotifyEveryReconnectionAndClearList() {
+        FakeGameState gs = new FakeGameState();
+        gs.round = 4;
+
+        FakeContext ctx = new FakeContext(gs);
+
+        Totem p1 = new Totem("P1", ColorType.BLACK);
+        Totem p2 = new Totem("P2", ColorType.WHITE);
+
+        List<Totem> pending = new ArrayList<>(List.of(p1, p2));
+        ctx.setPendingTotems(pending);
+
+        TurnMachineState.NEXT_ROUND.transitionToNextState(ctx);
+
+        assertAll(
+                () -> assertEquals(2, gs.reconnectionCount),
+                () -> assertEquals(List.of(p1, p2), gs.reconnectedTotems),
+                () -> assertTrue(ctx.getPendingTotems().isEmpty()),
+                () -> assertTrue(gs.endRoundCalled),
+                () -> assertEquals(TurnMachineState.CHOOSE_ACTION, ctx.getState())
+        );
+    }
+
+    @Test
+    void nextRound_withoutPendingTotems_shouldNotNotifyReconnection() {
+        FakeGameState gs = new FakeGameState();
+        gs.round = 4;
+
+        FakeContext ctx = new FakeContext(gs);
+
+        TurnMachineState.NEXT_ROUND.transitionToNextState(ctx);
+
+        assertAll(
+                () -> assertEquals(0, gs.reconnectionCount),
+                () -> assertTrue(gs.reconnectedTotems.isEmpty()),
+                () -> assertTrue(ctx.getPendingTotems().isEmpty()),
+                () -> assertTrue(gs.endRoundCalled),
+                () -> assertEquals(TurnMachineState.CHOOSE_ACTION, ctx.getState())
+        );
+    }
+
+    @Test
+    void nextRound_atRoundTen_shouldProcessReconnectionsBeforeEndGameTransition() {
+        FakeGameState gs = new FakeGameState();
+        gs.round = 10;
+
+        FakeContext ctx = new FakeContext(gs);
+
+        Totem player = new Totem("P1", ColorType.BLACK);
+        ctx.setPendingTotems(new ArrayList<>(List.of(player)));
+
+        TurnMachineState.NEXT_ROUND.transitionToNextState(ctx);
+
+        assertAll(
+                () -> assertEquals(1, gs.reconnectionCount),
+                () -> assertEquals(List.of(player), gs.reconnectedTotems),
+                () -> assertTrue(ctx.getPendingTotems().isEmpty()),
+                () -> assertTrue(gs.endRoundCalled),
+                () -> assertEquals(TurnMachineState.END_GAME, ctx.getState())
+        );
+    }
+
 }

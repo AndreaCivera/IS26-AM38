@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.board.cardOnBoard;
 
 import it.polimi.ingsw.am38.exceptions.NoValidActionException;
+import it.polimi.ingsw.am38.exceptions.NoValidEraException;
 import it.polimi.ingsw.am38.model.board.biddingTrail.Action;
 import it.polimi.ingsw.am38.model.board.cardOnBoard.CardOnBoard;
 import it.polimi.ingsw.am38.model.board.deck.Deck;
@@ -8,6 +9,7 @@ import it.polimi.ingsw.am38.model.board.deck.DeckType;
 import it.polimi.ingsw.am38.model.board.playerHand.FoodPoint;
 import it.polimi.ingsw.am38.model.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.model.card.Card;
+import it.polimi.ingsw.am38.model.card.CardCatalog;
 import it.polimi.ingsw.am38.model.card.CardId;
 import it.polimi.ingsw.am38.model.card.buildings.Building;
 import it.polimi.ingsw.am38.model.card.buildings.BuildingEffectName;
@@ -25,6 +27,9 @@ import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,6 +50,60 @@ class CardOnBoardTest {
 
     private static boolean containsSameCard(List<? extends Card> cards, Card selectedCard) {
         return cards.stream().anyMatch(card -> card == selectedCard);
+    }
+
+
+    private static void setPrivateField(
+            Object target,
+            String fieldName,
+            Object value
+    ) {
+        try {
+            Field field = target.getClass().getDeclaredField(fieldName);
+            field.setAccessible(true);
+            field.set(target, value);
+        } catch (ReflectiveOperationException e) {
+            fail("Unable to set private field: " + fieldName, e);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> T invokePrivateMethod(
+            Object target,
+            String methodName,
+            Class<?>[] parameterTypes,
+            Object... arguments
+    ) {
+        try {
+            Method method = target.getClass()
+                    .getDeclaredMethod(methodName, parameterTypes);
+            method.setAccessible(true);
+            return (T) method.invoke(target, arguments);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+
+            if (cause instanceof Error error) {
+                throw error;
+            }
+
+            return fail(
+                    "Private method threw an unexpected checked exception: "
+                            + methodName,
+                    cause
+            );
+        } catch (ReflectiveOperationException e) {
+            return fail("Unable to invoke private method: " + methodName, e);
+        }
+    }
+
+    private static void emptyDeck(Deck deck) {
+        while (deck.size() > 0) {
+            deck.drawCard();
+        }
     }
 
     @Test
@@ -1090,6 +1149,362 @@ class CardOnBoardTest {
                         List.of(first, second),
                         cardOnBoard.getEvents()
                 )
+        );
+    }
+
+
+
+    // =========================
+    // TEST MIRATI SENZA MOCKITO
+    // =========================
+
+    @Test
+    void drawPlayCardOrFail_whenRealDeckIsEmpty_shouldWrapNoValidEraException() {
+        Deck emptyPlayDeck = new Deck(3, 2, DeckType.PLAYDECK);
+        emptyDeck(emptyPlayDeck);
+
+        setPrivateField(cardOnBoard, "playDeck", emptyPlayDeck);
+
+        IllegalStateException exception = assertThrows(
+                IllegalStateException.class,
+                () -> invokePrivateMethod(
+                        cardOnBoard,
+                        "drawPlayCardOrFail",
+                        new Class<?>[]{String.class},
+                        "custom error"
+                )
+        );
+
+        assertAll(
+                () -> assertEquals("custom error", exception.getMessage()),
+                () -> assertInstanceOf(
+                        NoValidEraException.class,
+                        exception.getCause()
+                )
+        );
+    }
+
+    @Test
+    void refillUpperRow_whenEraThreeDeckIsEmpty_shouldReturnNormally() {
+        Deck emptyEraThreeDeck = new Deck(3, 2, DeckType.PLAYDECK);
+        emptyDeck(emptyEraThreeDeck);
+
+        setPrivateField(cardOnBoard, "playDeck", emptyEraThreeDeck);
+        setPrivateField(cardOnBoard, "numOfPlayers", 2);
+
+        assertDoesNotThrow(cardOnBoard::refillUpperRow);
+
+        assertEquals(3, emptyEraThreeDeck.getConfig().getEra());
+    }
+
+    @Test
+    void advanceEra_whenCurrentEraIsThree_shouldReturnFalse() {
+        Deck eraThreePlayDeck = new Deck(3, 2, DeckType.PLAYDECK);
+
+        setPrivateField(cardOnBoard, "playDeck", eraThreePlayDeck);
+
+        boolean advanced = invokePrivateMethod(
+                cardOnBoard,
+                "advanceEra",
+                new Class<?>[0]
+        );
+
+        assertAll(
+                () -> assertFalse(advanced),
+                () -> assertEquals(
+                        3,
+                        eraThreePlayDeck.getConfig().getEra()
+                )
+        );
+    }
+
+    @Test
+    void advanceEra_fromEraOne_shouldMoveUpperBuildingsToBottom() {
+        Deck playDeck = new Deck(1, 2, DeckType.PLAYDECK);
+        Deck buildingDeck = new Deck(1, 2, DeckType.BUILDINGDECK);
+
+        // Evita che refillBuildingsUpperRow aggiunga carte non pertinenti.
+        emptyDeck(buildingDeck);
+
+        Building upperBuilding = new BuildingOnEndGameEffect(
+                2,
+                new PrestigePoint(5),
+                BuildingEffectName.PRESTIGE_POINT_ENDGAME,
+                new FoodPoint(3),
+                CardId.TEST_UNIT
+        );
+
+        cardOnBoard.getUpperRow().addCard(upperBuilding);
+
+        setPrivateField(cardOnBoard, "playDeck", playDeck);
+        setPrivateField(cardOnBoard, "buildingDeck", buildingDeck);
+
+        boolean advanced = invokePrivateMethod(
+                cardOnBoard,
+                "advanceEra",
+                new Class<?>[0]
+        );
+
+        assertAll(
+                () -> assertTrue(advanced),
+                () -> assertEquals(2, playDeck.getConfig().getEra()),
+                () -> assertEquals(2, buildingDeck.getConfig().getEra()),
+                () -> assertFalse(
+                        containsSameCard(
+                                cardOnBoard.getUpperRow().getBuildings(),
+                                upperBuilding
+                        )
+                ),
+                () -> assertTrue(
+                        containsSameCard(
+                                cardOnBoard.getBottomRow().getBuildings(),
+                                upperBuilding
+                        )
+                )
+        );
+    }
+
+    @Test
+    void advanceEra_enteringEraThree_shouldDiscardOldBottomBuildings() {
+        Deck playDeck = new Deck(2, 2, DeckType.PLAYDECK);
+        Deck buildingDeck = new Deck(2, 2, DeckType.BUILDINGDECK);
+
+        emptyDeck(buildingDeck);
+
+        Building oldBottomBuilding = new BuildingOnEndGameEffect(
+                2,
+                new PrestigePoint(5),
+                BuildingEffectName.PRESTIGE_POINT_ENDGAME,
+                new FoodPoint(3),
+                CardId.TEST_UNIT
+        );
+
+        Building upperBuilding = new BuildingOnEndGameEffect(
+                3,
+                new PrestigePoint(7),
+                BuildingEffectName.PRESTIGE_POINT_ENDGAME,
+                new FoodPoint(4),
+                CardId.TEST_UNIT
+        );
+
+        cardOnBoard.getBottomRow().addCard(oldBottomBuilding);
+        cardOnBoard.getUpperRow().addCard(upperBuilding);
+
+        setPrivateField(cardOnBoard, "playDeck", playDeck);
+        setPrivateField(cardOnBoard, "buildingDeck", buildingDeck);
+
+        boolean advanced = invokePrivateMethod(
+                cardOnBoard,
+                "advanceEra",
+                new Class<?>[0]
+        );
+
+        assertAll(
+                () -> assertTrue(advanced),
+                () -> assertEquals(3, playDeck.getConfig().getEra()),
+                () -> assertEquals(3, buildingDeck.getConfig().getEra()),
+
+                // Il vecchio edificio della bottom viene eliminato.
+                () -> assertFalse(
+                        containsSameCard(
+                                cardOnBoard.getBottomRow().getBuildings(),
+                                oldBottomBuilding
+                        )
+                ),
+
+                // L'edificio della upper dell'era 2 viene spostato nella bottom.
+                () -> assertTrue(
+                        containsSameCard(
+                                cardOnBoard.getBottomRow().getBuildings(),
+                                upperBuilding
+                        )
+                ),
+
+                // La upper viene riempita con gli edifici dell'era 3.
+                () -> assertFalse(
+                        cardOnBoard.getUpperRow().getBuildings().isEmpty()
+                ),
+
+                // L'edificio precedente non deve restare nella upper.
+                () -> assertFalse(
+                        containsSameCard(
+                                cardOnBoard.getUpperRow().getBuildings(),
+                                upperBuilding
+                        )
+                )
+        );
+    }
+
+    @Test
+    void discardBottomBuildings_shouldClearOnlyBuildings() {
+        Building bottomBuilding = new BuildingOnEndGameEffect(
+                2,
+                new PrestigePoint(5),
+                BuildingEffectName.PRESTIGE_POINT_ENDGAME,
+                new FoodPoint(3),
+                CardId.TEST_UNIT
+        );
+
+        Characters bottomCharacter =
+                new Hunter(2, false, CardId.TEST_UNIT);
+
+        cardOnBoard.getBottomRow().addCard(bottomBuilding);
+        cardOnBoard.getBottomRow().addCard(bottomCharacter);
+
+        invokePrivateMethod(
+                cardOnBoard,
+                "discardBottomBuildings",
+                new Class<?>[0]
+        );
+
+        assertAll(
+                () -> assertTrue(
+                        cardOnBoard.getBottomRow().getBuildings().isEmpty()
+                ),
+                () -> assertTrue(
+                        containsSameCard(
+                                cardOnBoard.getBottomRow().getCharacters(),
+                                bottomCharacter
+                        )
+                )
+        );
+    }
+
+    @Test
+    void moveBuildingsUpperToBottom_shouldMoveAllBuildings() {
+        Building first = new BuildingOnEndGameEffect(
+                2,
+                new PrestigePoint(5),
+                BuildingEffectName.PRESTIGE_POINT_ENDGAME,
+                new FoodPoint(3),
+                CardId.TEST_UNIT
+        );
+
+        Building second = new BuildingOnEndGameEffect(
+                3,
+                new PrestigePoint(8),
+                BuildingEffectName.PRESTIGE_POINT_ENDGAME,
+                new FoodPoint(5),
+                CardId.TEST_UNIT
+        );
+
+        cardOnBoard.getUpperRow().addCard(first);
+        cardOnBoard.getUpperRow().addCard(second);
+
+        invokePrivateMethod(
+                cardOnBoard,
+                "moveBuildingsUpperToBottom",
+                new Class<?>[0]
+        );
+
+        assertAll(
+                () -> assertTrue(
+                        cardOnBoard.getUpperRow().getBuildings().isEmpty()
+                ),
+                () -> assertEquals(
+                        List.of(first, second),
+                        cardOnBoard.getBottomRow().getBuildings()
+                )
+        );
+    }
+
+    @Test
+    void moveTribeCardsUpperToBottom_shouldPutStarvationLast() {
+        Event starvation = (Event) CardCatalog.get(
+                CardId.EVENT_E1_STARVATION_FOOD_1_PRESTIGE_1
+        );
+
+        Event normalEvent = (Event) CardCatalog.get(
+                CardId.EVENT_E1_HUNTING_FOOD_1_PRESTIGE_1
+        );
+
+        Characters character =
+                new Hunter(2, false, CardId.TEST_UNIT);
+
+        cardOnBoard.getUpperRow().addCard(starvation);
+        cardOnBoard.getUpperRow().addCard(normalEvent);
+        cardOnBoard.getUpperRow().addCard(character);
+
+        invokePrivateMethod(
+                cardOnBoard,
+                "moveTribeCardsUpperToBottom",
+                new Class<?>[0]
+        );
+
+        assertAll(
+                () -> assertEquals(
+                        List.of(normalEvent, starvation),
+                        cardOnBoard.getBottomRow().getEvents()
+                ),
+                () -> assertEquals(
+                        List.of(character),
+                        cardOnBoard.getBottomRow().getCharacters()
+                ),
+                () -> assertTrue(
+                        cardOnBoard.getUpperRow().getEvents().isEmpty()
+                ),
+                () -> assertTrue(
+                        cardOnBoard.getUpperRow().getCharacters().isEmpty()
+                )
+        );
+    }
+
+    @Test
+    void moveTribeCardsUpperToBottom_withNullCardId_shouldTreatEventAsNormal() {
+        Event nullIdEvent = new Hunting(2, 3, 1, null);
+
+        Event starvation = (Event) CardCatalog.get(
+                CardId.EVENT_E1_STARVATION_FOOD_1_PRESTIGE_1
+        );
+
+        cardOnBoard.getUpperRow().addCard(starvation);
+        cardOnBoard.getUpperRow().addCard(nullIdEvent);
+
+        invokePrivateMethod(
+                cardOnBoard,
+                "moveTribeCardsUpperToBottom",
+                new Class<?>[0]
+        );
+
+        assertEquals(
+                List.of(nullIdEvent, starvation),
+                cardOnBoard.getBottomRow().getEvents()
+        );
+    }
+
+    @Test
+    void getAllEvents_shouldReturnNormalEventsBeforeStarvationEvents() {
+        Event starvation = (Event) CardCatalog.get(
+                CardId.EVENT_E1_STARVATION_FOOD_1_PRESTIGE_1
+        );
+
+        Event normalEvent = (Event) CardCatalog.get(
+                CardId.EVENT_E1_HUNTING_FOOD_1_PRESTIGE_1
+        );
+
+        cardOnBoard.getUpperRow().addCard(starvation);
+        cardOnBoard.getUpperRow().addCard(normalEvent);
+
+        assertEquals(
+                List.of(normalEvent, starvation),
+                cardOnBoard.getAllEvents()
+        );
+    }
+
+    @Test
+    void getAllEvents_withNullCardId_shouldTreatEventAsNormal() {
+        Event nullIdEvent = new Hunting(2, 3, 1, null);
+
+        Event starvation = (Event) CardCatalog.get(
+                CardId.EVENT_E1_STARVATION_FOOD_1_PRESTIGE_1
+        );
+
+        cardOnBoard.getUpperRow().addCard(starvation);
+        cardOnBoard.getUpperRow().addCard(nullIdEvent);
+
+        assertEquals(
+                List.of(nullIdEvent, starvation),
+                cardOnBoard.getAllEvents()
         );
     }
 
