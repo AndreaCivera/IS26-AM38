@@ -725,4 +725,372 @@ class CardOnBoardTest {
                 )
         );
     }
+
+
+    // =========================
+    // TEST AGGIUNTIVI DI COPERTURA
+    // =========================
+
+    @Test
+    void init_withNullConfiguration_shouldThrowNullPointerException() {
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> cardOnBoard.init(null)
+        );
+
+        assertEquals(
+                "Game configuration cannot be null",
+                exception.getMessage()
+        );
+    }
+
+    @Test
+    void drawSetOfCard_withNullAction_shouldThrowNullPointerException() {
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> cardOnBoard.drawSetOfCard(null, List.of(), List.of())
+        );
+
+        assertEquals("Action cannot be null", exception.getMessage());
+    }
+
+    @Test
+    void drawSetOfCard_withNullSelectionListsAndNoCharacters_shouldAllowPass() {
+        Building upperBuilding = new BuildingOnEndGameEffect(
+                2,
+                new PrestigePoint(5),
+                BuildingEffectName.PRESTIGE_POINT_ENDGAME,
+                new FoodPoint(3),
+                CardId.TEST_UNIT
+        );
+
+        Building bottomBuilding = new BuildingOnEndGameEffect(
+                2,
+                new PrestigePoint(5),
+                BuildingEffectName.PRESTIGE_POINT_ENDGAME,
+                new FoodPoint(3),
+                CardId.TEST_UNIT
+        );
+
+        cardOnBoard.getUpperRow().addCard(upperBuilding);
+        cardOnBoard.getBottomRow().addCard(bottomBuilding);
+
+        Action action = new Action(1, 1, 1);
+
+        assertDoesNotThrow(() ->
+                cardOnBoard.drawSetOfCard(action, null, null)
+        );
+
+        assertAll(
+                () -> assertTrue(containsSameCard(
+                        cardOnBoard.getUpperRow().getBuildings(),
+                        upperBuilding
+                )),
+                () -> assertTrue(containsSameCard(
+                        cardOnBoard.getBottomRow().getBuildings(),
+                        bottomBuilding
+                ))
+        );
+    }
+
+    @Test
+    void drawSetOfCard_shouldRemoveCharacterFromBottomRow() {
+        Characters character = new Hunter(2, false, CardId.TEST_UNIT);
+        cardOnBoard.getBottomRow().addCard(character);
+
+        Action action = new Action(1, 1, 0);
+
+        assertDoesNotThrow(() ->
+                cardOnBoard.drawSetOfCard(
+                        action,
+                        List.of(character),
+                        List.of()
+                )
+        );
+
+        assertFalse(containsSameCard(
+                cardOnBoard.getBottomRow().getCharacters(),
+                character
+        ));
+    }
+
+    @Test
+    void drawSetOfCard_shouldRemoveBuildingFromUpperRow() {
+        Building building = new BuildingOnEndGameEffect(
+                2,
+                new PrestigePoint(5),
+                BuildingEffectName.PRESTIGE_POINT_ENDGAME,
+                new FoodPoint(3),
+                CardId.TEST_UNIT
+        );
+
+        cardOnBoard.getUpperRow().addCard(building);
+
+        Action action = new Action(1, 0, 1);
+
+        assertDoesNotThrow(() ->
+                cardOnBoard.drawSetOfCard(
+                        action,
+                        List.of(),
+                        List.of(building)
+                )
+        );
+
+        assertFalse(containsSameCard(
+                cardOnBoard.getUpperRow().getBuildings(),
+                building
+        ));
+    }
+
+    @Test
+    void drawSetOfCard_shouldRejectTooManyBottomCards() {
+        Characters first = new Hunter(2, false, CardId.TEST_UNIT);
+        Characters second = new Artist(1, CardId.TEST_UNIT);
+
+        cardOnBoard.getBottomRow().addCard(first);
+        cardOnBoard.getBottomRow().addCard(second);
+
+        Action action = new Action(1, 1, 0);
+
+        NoValidActionException exception = assertThrows(
+                NoValidActionException.class,
+                () -> cardOnBoard.drawSetOfCard(
+                        action,
+                        List.of(first, second),
+                        List.of()
+                )
+        );
+
+        assertAll(
+                () -> assertTrue(exception.getMessage().contains(
+                        "got 0 from upper row and 2 from bottom row"
+                )),
+                () -> assertTrue(containsSameCard(
+                        cardOnBoard.getBottomRow().getCharacters(),
+                        first
+                )),
+                () -> assertTrue(containsSameCard(
+                        cardOnBoard.getBottomRow().getCharacters(),
+                        second
+                ))
+        );
+    }
+
+    @Test
+    void drawSetOfCard_shouldRejectTooManyUpperCards() {
+        Characters first = new Hunter(2, false, CardId.TEST_UNIT);
+        Characters second = new Artist(1, CardId.TEST_UNIT);
+
+        cardOnBoard.getUpperRow().addCard(first);
+        cardOnBoard.getUpperRow().addCard(second);
+
+        Action action = new Action(1, 0, 1);
+
+        NoValidActionException exception = assertThrows(
+                NoValidActionException.class,
+                () -> cardOnBoard.drawSetOfCard(
+                        action,
+                        List.of(first, second),
+                        List.of()
+                )
+        );
+
+        assertAll(
+                () -> assertTrue(exception.getMessage().contains(
+                        "got 2 from upper row and 0 from bottom row"
+                )),
+                () -> assertTrue(containsSameCard(
+                        cardOnBoard.getUpperRow().getCharacters(),
+                        first
+                )),
+                () -> assertTrue(containsSameCard(
+                        cardOnBoard.getUpperRow().getCharacters(),
+                        second
+                ))
+        );
+    }
+
+    @Test
+    void drawSetOfCard_shouldUseIdentityInsteadOfCardData() {
+        Characters cardOnBoardInstance =
+                new Hunter(2, false, CardId.TEST_UNIT);
+
+        Characters equivalentButDifferentInstance =
+                new Hunter(2, false, CardId.TEST_UNIT);
+
+        cardOnBoard.getUpperRow().addCard(cardOnBoardInstance);
+
+        Action action = new Action(1, 0, 1);
+
+        NoValidActionException exception = assertThrows(
+                NoValidActionException.class,
+                () -> cardOnBoard.drawSetOfCard(
+                        action,
+                        List.of(equivalentButDifferentInstance),
+                        List.of()
+                )
+        );
+
+        assertAll(
+                () -> assertEquals(
+                        "Selected card is not available on the board",
+                        exception.getMessage()
+                ),
+                () -> assertTrue(containsSameCard(
+                        cardOnBoard.getUpperRow().getCharacters(),
+                        cardOnBoardInstance
+                ))
+        );
+    }
+
+    @Test
+    void drawSetOfCard_shouldRejectCardPresentInBothRows() {
+        Characters sameCard = new Hunter(2, false, CardId.TEST_UNIT);
+
+        cardOnBoard.getUpperRow().addCard(sameCard);
+        cardOnBoard.getBottomRow().addCard(sameCard);
+
+        Action action = new Action(1, 1, 1);
+
+        NoValidActionException exception = assertThrows(
+                NoValidActionException.class,
+                () -> cardOnBoard.drawSetOfCard(
+                        action,
+                        List.of(sameCard),
+                        List.of()
+                )
+        );
+
+        assertEquals(
+                "Selected card position is ambiguous",
+                exception.getMessage()
+        );
+    }
+
+    @Test
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    void drawSetOfCard_shouldRejectEventPassedThroughRawList() {
+        Event event = new Hunting(2, 3, 1, CardId.TEST_UNIT);
+        cardOnBoard.getUpperRow().addCard(event);
+
+        List<Characters> invalidCharacters = (List) List.of(event);
+
+        Action action = new Action(1, 0, 1);
+
+        NoValidActionException exception = assertThrows(
+                NoValidActionException.class,
+                () -> cardOnBoard.drawSetOfCard(
+                        action,
+                        invalidCharacters,
+                        List.of()
+                )
+        );
+
+        assertEquals("Events cannot be picked", exception.getMessage());
+    }
+
+    @Test
+    void drawSetOfCard_shouldRejectNullBuilding() {
+        List<Building> selectedBuildings = new ArrayList<>();
+        selectedBuildings.add(null);
+
+        Action action = new Action(1, 0, 1);
+
+        NoValidActionException exception = assertThrows(
+                NoValidActionException.class,
+                () -> cardOnBoard.drawSetOfCard(
+                        action,
+                        List.of(),
+                        selectedBuildings
+                )
+        );
+
+        assertEquals(
+                "Selected card cannot be null",
+                exception.getMessage()
+        );
+    }
+
+    @Test
+    void showUpperRow_shouldReturnIndependentList() {
+        Characters character = new Hunter(2, false, CardId.TEST_UNIT);
+
+        Building building = new BuildingOnEndGameEffect(
+                2,
+                new PrestigePoint(5),
+                BuildingEffectName.PRESTIGE_POINT_ENDGAME,
+                new FoodPoint(3),
+                CardId.TEST_UNIT
+        );
+
+        cardOnBoard.getUpperRow().addCard(character);
+        cardOnBoard.getUpperRow().addCard(building);
+
+        List<Card> shownCards = cardOnBoard.showUpperRow();
+        shownCards.clear();
+
+        assertAll(
+                () -> assertTrue(shownCards.isEmpty()),
+                () -> assertTrue(containsSameCard(
+                        cardOnBoard.getUpperRow().getCharacters(),
+                        character
+                )),
+                () -> assertTrue(containsSameCard(
+                        cardOnBoard.getUpperRow().getBuildings(),
+                        building
+                ))
+        );
+    }
+
+    @Test
+    void showBottomRow_shouldReturnIndependentList() {
+        Characters character = new Hunter(2, false, CardId.TEST_UNIT);
+
+        Building building = new BuildingOnEndGameEffect(
+                2,
+                new PrestigePoint(5),
+                BuildingEffectName.PRESTIGE_POINT_ENDGAME,
+                new FoodPoint(3),
+                CardId.TEST_UNIT
+        );
+
+        cardOnBoard.getBottomRow().addCard(character);
+        cardOnBoard.getBottomRow().addCard(building);
+
+        List<Card> shownCards = cardOnBoard.showBottomRow();
+        shownCards.remove(character);
+
+        assertAll(
+                () -> assertFalse(shownCards.contains(character)),
+                () -> assertTrue(containsSameCard(
+                        cardOnBoard.getBottomRow().getCharacters(),
+                        character
+                )),
+                () -> assertTrue(containsSameCard(
+                        cardOnBoard.getBottomRow().getBuildings(),
+                        building
+                ))
+        );
+    }
+
+    @Test
+    void getEvents_shouldReturnSameBottomRowEventList() {
+        Event first = new Hunting(2, 3, 1, CardId.TEST_UNIT);
+        Event second = new Hunting(3, 4, 2, CardId.TEST_UNIT);
+
+        cardOnBoard.getBottomRow().addCard(first);
+        cardOnBoard.getBottomRow().addCard(second);
+
+        assertAll(
+                () -> assertSame(
+                        cardOnBoard.getBottomRow().getEvents(),
+                        cardOnBoard.getEvents()
+                ),
+                () -> assertEquals(
+                        List.of(first, second),
+                        cardOnBoard.getEvents()
+                )
+        );
+    }
+
 }

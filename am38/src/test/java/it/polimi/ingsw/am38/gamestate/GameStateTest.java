@@ -4,10 +4,15 @@ import it.polimi.ingsw.am38.DTO.*;
 import it.polimi.ingsw.am38.exceptions.GameException;
 import it.polimi.ingsw.am38.model.API.IVirtualView;
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.model.board.playerHand.FoodPoint;
 import it.polimi.ingsw.am38.model.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
+import it.polimi.ingsw.am38.model.board.cardOnBoard.CardOnBoard;
+import it.polimi.ingsw.am38.model.card.buildings.Building;
 import it.polimi.ingsw.am38.model.card.characters.Characters;
 import it.polimi.ingsw.am38.model.gamestate.GameState;
+import it.polimi.ingsw.am38.model.gamestate.PlayerTurn;
+import it.polimi.ingsw.am38.model.gamestate.TurnType;
 import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;
 import it.polimi.ingsw.am38.model.turnmachine.GamePhase;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.ErrorType;
@@ -15,6 +20,7 @@ import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Field;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
@@ -167,6 +173,36 @@ class GameStateTest {
         }
 
         return result;
+    }
+
+    private List<Building> pickOneBottomBuilding() {
+        List<Building> result = new ArrayList<>();
+
+        if (!gameState.getCardOnBoard().getBottomRow().getBuildings().isEmpty()) {
+            result.add(gameState.getCardOnBoard().getBottomRow().getBuildings().getFirst());
+        }
+
+        return result;
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<PlayerTurn> getInternalPlayerOrder() throws ReflectiveOperationException {
+        Field field = GameState.class.getDeclaredField("playerOrder");
+        field.setAccessible(true);
+        return (List<PlayerTurn>) field.get(gameState);
+    }
+
+    private Totem getInternalExtraCardPlayer() throws ReflectiveOperationException {
+        Field field = GameState.class.getDeclaredField("extraCardPlayer");
+        field.setAccessible(true);
+        return (Totem) field.get(gameState);
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<Totem> getInternalReconnectedPlayers() throws ReflectiveOperationException {
+        Field field = GameState.class.getDeclaredField("playerReconnected");
+        field.setAccessible(true);
+        return (List<Totem>) field.get(gameState);
     }
 
     private static GameConfiguration createConfig(String gameName, Totem... totems) {
@@ -538,4 +574,157 @@ class GameStateTest {
         assertDoesNotThrow(() -> gameState.notifyEndGame());
         assertTrue(view.endGameCalled);
     }
+
+    // =========================
+    // ADDITIONAL COVERAGE
+    // =========================
+    @Test
+    void notifyStartGame_calledAgain_shouldResetPlayersAndGameName() {
+        startTwoPlayerGame();
+
+        Totem replacementP1 = new Totem("P3", ColorType.YELLOW);
+        Totem replacementP2 = new Totem("P4", ColorType.BLACK);
+        GameConfiguration replacementConfig = createConfig(
+                "replacement-game",
+                replacementP1,
+                replacementP2
+        );
+
+        gameState.notifyStartGame(replacementConfig);
+
+        assertAll(
+                () -> assertEquals("replacement-game", gameState.getGameName()),
+                () -> assertEquals(2, gameState.getPlayers().size()),
+                () -> assertEquals(replacementP1, gameState.getPlayers().getFirst().getTotem()),
+                () -> assertEquals(replacementP2, gameState.getPlayers().get(1).getTotem()),
+                () -> assertEquals(2, gameState.getPlayers().getFirst()
+                        .getScoringTable().getFoodPoints().getValue()),
+                () -> assertEquals(3, gameState.getPlayers().get(1)
+                        .getScoringTable().getFoodPoints().getValue()),
+                () -> assertTrue(gameState.validRemainingPlayer())
+        );
+    }
+
+    private List<Building> pickAnyBuilding() {
+        if (!gameState.getCardOnBoard()
+                .getBottomRow()
+                .getBuildings()
+                .isEmpty()) {
+
+            return List.of(
+                    gameState.getCardOnBoard()
+                            .getBottomRow()
+                            .getBuildings()
+                            .getFirst()
+            );
+        }
+
+        if (!gameState.getCardOnBoard()
+                .getUpperRow()
+                .getBuildings()
+                .isEmpty()) {
+
+            return List.of(
+                    gameState.getCardOnBoard()
+                            .getUpperRow()
+                            .getBuildings()
+                            .getFirst()
+            );
+        }
+
+        return List.of();
+    }
+
+    @Test
+    void notifyChooseCard_withNullCharacters_shouldTreatThemAsEmptyList() {
+        enterChooseCardPhase();
+
+        GameException exception = assertThrows(
+                GameException.class,
+                () -> gameState.notifyChooseCard(
+                        null,
+                        new ArrayList<>(),
+                        p1
+                )
+        );
+
+        assertAll(
+                () -> assertNotNull(exception.getMessage()),
+                () -> assertTrue(
+                        exception.getMessage().contains(
+                                "must pick at least one card from bottom row"
+                        )
+                ),
+                () -> assertFalse(view.chooseCardCalled)
+        );
+    }
+
+    @Test
+    void setCardOnBoard_shouldReplaceReturnedBoard() {
+        CardOnBoard replacement = new CardOnBoard();
+
+        gameState.setCardOnBoard(replacement);
+
+        assertSame(replacement, gameState.getCardOnBoard());
+    }
+
+    @Test
+    void setExtraCardPlayer_whenAlreadySet_shouldKeepFirstPlayer() throws ReflectiveOperationException {
+        gameState.setExtraCardPlayer(p1);
+        gameState.setExtraCardPlayer(p2);
+
+        assertEquals(p1, getInternalExtraCardPlayer());
+    }
+
+    @Test
+    void notifyNewOrder_withExtraCardPlayer_shouldAppendExtraTurn() throws ReflectiveOperationException {
+        startTwoPlayerGame();
+        completePositionPhase();
+        gameState.setExtraCardPlayer(p1);
+
+        gameState.notifyNewOrder();
+
+        List<PlayerTurn> order = getInternalPlayerOrder();
+        assertAll(
+                () -> assertEquals(3, order.size()),
+                () -> assertEquals(p1, order.get(0).getTotem()),
+                () -> assertEquals(TurnType.REGULAR, order.get(0).getTurnType()),
+                () -> assertEquals(p2, order.get(1).getTotem()),
+                () -> assertEquals(TurnType.REGULAR, order.get(1).getTurnType()),
+                () -> assertEquals(p1, order.get(2).getTotem()),
+                () -> assertEquals(TurnType.EXTRA, order.get(2).getTurnType())
+        );
+    }
+
+    @Test
+    void notifyDisconnectedPlayer_forExtraCardPlayer_shouldClearExtraTurn() throws ReflectiveOperationException {
+        startTwoPlayerGame();
+        gameState.setExtraCardPlayer(p1);
+
+        gameState.notifyDisconnectedPlayer(p1, GamePhase.CHOOSE_CARD);
+
+        assertNull(getInternalExtraCardPlayer());
+    }
+
+    @Test
+    void notifyEndRound_shouldAppendReconnectedPlayerAndClearPendingList() throws ReflectiveOperationException {
+        startTwoPlayerGame();
+        completePositionPhase();
+        gameState.notifyDisconnectedPlayer(p2, GamePhase.CHOOSE_CARD);
+        gameState.notifyReconnection(p2);
+
+        gameState.notifyEndRound();
+
+        List<PlayerTurn> firstOrder = getInternalPlayerOrder();
+        assertAll(
+                () -> assertEquals(2, firstOrder.size()),
+                () -> assertEquals(p1, firstOrder.get(0).getTotem()),
+                () -> assertEquals(TurnType.REGULAR, firstOrder.get(0).getTurnType()),
+                () -> assertEquals(p2, firstOrder.get(1).getTotem()),
+                () -> assertEquals(TurnType.RECONNECTED, firstOrder.get(1).getTurnType())
+        );
+
+        assertTrue(getInternalReconnectedPlayers().isEmpty());
+    }
+
 }
