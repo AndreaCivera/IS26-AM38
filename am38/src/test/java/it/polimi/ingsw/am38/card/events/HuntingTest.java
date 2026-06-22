@@ -131,4 +131,80 @@ public class HuntingTest extends BaseEventTest{
         assertEquals(0, p2.getScoringTable().getFoodPoints().getValue());
         assertEquals(0, p2.getScoringTable().getPrestigePoints().getValue());
     }
+
+    @Test
+    void applyWithMultiplePlayersAndNoHunters_shouldNotChangeAnyScore() {
+        Hunting hunting = new Hunting(1, 2, 3, CardId.TEST_UNIT);
+
+        players.add(playerHand);
+        players.add(secondPlayerHand);
+
+        hunting.apply(players, buildings);
+
+        assertEquals(0, scoringTable.getFoodPoints().getValue());
+        assertEquals(0, scoringTable.getPrestigePoints().getValue());
+
+        assertEquals(0, secondScoringTable.getFoodPoints().getValue());
+        assertEquals(0, secondScoringTable.getPrestigePoints().getValue());
+    }
+
+    @Test
+    void applyWithHuntingBuildingButNoHunters_shouldNotApplyBuildingBonus() {
+        BuildingOnHunting building = new BuildingOnHunting(
+                1,
+                new PrestigePoint(0),
+                BuildingEffectName.HUNTING_EVENT,
+                new FoodPoint(0),
+                CardId.TEST_UNIT
+        );
+
+        building.onDraw(playerHand, noOpBuildingVisitor);
+        buildings.add(building);
+
+        Hunting hunting = new Hunting(1, 1, 1, CardId.TEST_UNIT);
+
+        players.add(playerHand);
+
+        hunting.apply(players, buildings);
+
+        assertEquals(0, scoringTable.getFoodPoints().getValue());
+        assertEquals(0, scoringTable.getPrestigePoints().getValue());
+    }
+
+    @Test
+    void applyWithMultipleHuntingBuildings_shouldApplyAllBonuses() {
+        Hunter hunter = new Hunter(1, false, CardId.TEST_UNIT);
+        hunter.onDrawFromCardOnBoard(playerHand);
+
+        BuildingOnHunting firstBuilding = new BuildingOnHunting(
+                1,
+                new PrestigePoint(0),
+                BuildingEffectName.HUNTING_EVENT,
+                new FoodPoint(0),
+                CardId.TEST_UNIT
+        );
+
+        BuildingOnHunting secondBuilding = new BuildingOnHunting(
+                1,
+                new PrestigePoint(0),
+                BuildingEffectName.HUNTING_EVENT,
+                new FoodPoint(0),
+                CardId.TEST_UNIT
+        );
+
+        firstBuilding.onDraw(playerHand, noOpBuildingVisitor);
+        secondBuilding.onDraw(playerHand, noOpBuildingVisitor);
+
+        buildings.add(firstBuilding);
+        buildings.add(secondBuilding);
+
+        Hunting hunting = new Hunting(1, 1, 1, CardId.TEST_UNIT);
+
+        players.add(playerHand);
+
+        hunting.apply(players, buildings);
+
+        assertEquals(3, scoringTable.getFoodPoints().getValue());
+        assertEquals(3, scoringTable.getPrestigePoints().getValue());
+    }
 }

@@ -547,4 +547,96 @@ class EventObserverTest {
             // not needed
         }
     }
+
+    @Test
+    void addCardOnBoardAsListener_shouldReplacePreviousCardOnBoard() {
+        FakeVirtualView virtualView = new FakeVirtualView();
+        EventObserver eventObserver = new EventObserver(virtualView);
+
+        SpyHuntingEvent firstEvent = new SpyHuntingEvent();
+        SpyHuntingEvent secondEvent = new SpyHuntingEvent();
+
+        eventObserver.addCardOnBoardAsListener(
+                new FakeCardOnBoard(List.of(firstEvent))
+        );
+
+        eventObserver.addCardOnBoardAsListener(
+                new FakeCardOnBoard(List.of(secondEvent))
+        );
+
+        eventObserver.applyEvent();
+
+        assertFalse(firstEvent.applyCalled);
+        assertTrue(secondEvent.applyCalled);
+        assertEquals(1, virtualView.updateEventAppliedCalls);
+    }
+
+
+    @Test
+    void applyEvent_withEventButNoPlayers_shouldStillApplyEventAndUpdateView() {
+        FakeVirtualView virtualView = new FakeVirtualView();
+        EventObserver eventObserver = new EventObserver(virtualView);
+
+        SpyHuntingEvent event = new SpyHuntingEvent();
+
+        eventObserver.addCardOnBoardAsListener(
+                new FakeCardOnBoard(List.of(event))
+        );
+
+        eventObserver.applyEvent();
+
+        assertTrue(event.applyCalled);
+        assertNotNull(event.playerHands);
+        assertTrue(event.playerHands.isEmpty());
+
+        assertEquals(1, virtualView.updateEventAppliedCalls);
+        assertNotNull(virtualView.lastEventEffects);
+        assertTrue(virtualView.lastEventEffects.isEmpty());
+    }
+
+    @Test
+    void selectBuildingOnEvent_forCavePainting_shouldNotReturnBuildingsFromOtherEvents() {
+        EventObserver eventObserver = new EventObserver(new FakeVirtualView());
+
+        BuildingOnHunting huntingBuilding = new BuildingOnHunting(
+                1,
+                new PrestigePoint(0),
+                BuildingEffectName.HUNTING_EVENT,
+                new FoodPoint(0),
+                CardId.TEST_UNIT
+        );
+
+        eventObserver.addBuildingAsListener(huntingBuilding);
+
+        List<BuildingOnEventEffect> result =
+                eventObserver.selectBuildingOnEvent(
+                        new CavePainting(1, 1, -1, 1, 2, CardId.TEST_UNIT)
+                );
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void selectBuildingOnEvent_forShamanicRitual_shouldNotReturnBuildingsFromOtherEvents() {
+        EventObserver eventObserver = new EventObserver(new FakeVirtualView());
+
+        BuildingOnCavePainting cavePaintingBuilding = new BuildingOnCavePainting(
+                1,
+                new PrestigePoint(0),
+                BuildingEffectName.CAVE_PAINTING_EVENT,
+                new FoodPoint(0),
+                CardId.TEST_UNIT
+        );
+
+        eventObserver.addBuildingAsListener(cavePaintingBuilding);
+
+        List<BuildingOnEventEffect> result =
+                eventObserver.selectBuildingOnEvent(
+                        new ShamanicRitual(1, 5, -3, CardId.TEST_UNIT)
+                );
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
 }

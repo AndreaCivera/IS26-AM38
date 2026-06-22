@@ -153,4 +153,94 @@ public class ShamanicRitualTest extends BaseEventTest{
         assertEquals(0, immuneLoser.getScoringTable().getPrestigePoints().getValue());
         assertEquals(-3, loser.getScoringTable().getPrestigePoints().getValue());
     }
+
+    @Test
+    void applyWithNoShamans_shouldApplyBonusAndMalusToAllPlayersIfAllTiedAtZero() {
+        ShamanicRitual ritual = new ShamanicRitual(1, 5, -3, CardId.TEST_UNIT);
+
+        players.add(playerHand);
+        players.add(secondPlayerHand);
+
+        ritual.apply(players, buildings);
+
+        assertEquals(2, scoringTable.getPrestigePoints().getValue());
+        assertEquals(2, secondScoringTable.getPrestigePoints().getValue());
+    }
+
+    @Test
+    void applyWithSinglePlayer_shouldApplyBonusAndMalusToSamePlayer() {
+        Shaman shaman = new Shaman(1, 2, CardId.TEST_UNIT);
+        shaman.onDrawFromCardOnBoard(playerHand);
+
+        ShamanicRitual ritual = new ShamanicRitual(1, 5, -3, CardId.TEST_UNIT);
+
+        players.add(playerHand);
+
+        ritual.apply(players, buildings);
+
+        assertEquals(2, scoringTable.getPrestigePoints().getValue());
+    }
+
+    @Test
+    void applyWithMultiplierMissing_shouldUseDefaultMultiplierOne() {
+        Shaman firstPlayerShaman = new Shaman(1, 3, CardId.TEST_UNIT);
+        Shaman secondPlayerShaman = new Shaman(1, 1, CardId.TEST_UNIT);
+
+        firstPlayerShaman.onDrawFromCardOnBoard(playerHand);
+        secondPlayerShaman.onDrawFromCardOnBoard(secondPlayerHand);
+
+        ShamanicRitual ritual = new ShamanicRitual(1, 5, -3, CardId.TEST_UNIT);
+
+        players.add(playerHand);
+        players.add(secondPlayerHand);
+
+        ritual.apply(players, buildings);
+
+        assertEquals(5, scoringTable.getPrestigePoints().getValue());
+        assertEquals(-3, secondScoringTable.getPrestigePoints().getValue());
+    }
+
+    @Test
+    void applyWithShamanImmunityFalse_shouldStillSubtractPrestige() {
+        Shaman firstPlayerShaman = new Shaman(1, 2, CardId.TEST_UNIT);
+        Shaman secondPlayerShaman = new Shaman(1, 1, CardId.TEST_UNIT);
+
+        firstPlayerShaman.onDrawFromCardOnBoard(playerHand);
+        secondPlayerShaman.onDrawFromCardOnBoard(secondPlayerHand);
+
+        secondModifierTable.put(ModifierKey.SHAMANIMMUNITY, false);
+
+        ShamanicRitual ritual = new ShamanicRitual(1, 5, -3, CardId.TEST_UNIT);
+
+        players.add(playerHand);
+        players.add(secondPlayerHand);
+
+        ritual.apply(players, buildings);
+
+        assertEquals(5, scoringTable.getPrestigePoints().getValue());
+        assertEquals(-3, secondScoringTable.getPrestigePoints().getValue());
+    }
+
+    @Test
+    void applyWithThreePlayersAndMiddlePlayer_shouldOnlyAffectHighestAndLowest() {
+        Shaman highestShaman = new Shaman(1, 3, CardId.TEST_UNIT);
+        Shaman middleShaman = new Shaman(1, 2, CardId.TEST_UNIT);
+        Shaman lowestShaman = new Shaman(1, 1, CardId.TEST_UNIT);
+
+        highestShaman.onDrawFromCardOnBoard(playerHand);
+        middleShaman.onDrawFromCardOnBoard(secondPlayerHand);
+        lowestShaman.onDrawFromCardOnBoard(thirdPlayerHand);
+
+        ShamanicRitual ritual = new ShamanicRitual(1, 5, -3, CardId.TEST_UNIT);
+
+        players.add(playerHand);
+        players.add(secondPlayerHand);
+        players.add(thirdPlayerHand);
+
+        ritual.apply(players, buildings);
+
+        assertEquals(5, scoringTable.getPrestigePoints().getValue());
+        assertEquals(0, secondScoringTable.getPrestigePoints().getValue());
+        assertEquals(-3, thirdScoringTable.getPrestigePoints().getValue());
+    }
 }

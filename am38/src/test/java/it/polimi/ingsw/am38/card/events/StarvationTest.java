@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.card.events;
 
 import it.polimi.ingsw.am38.model.board.playerHand.*;
+import it.polimi.ingsw.am38.model.card.buildings.onevent.BuildingOnHunting;
 import it.polimi.ingsw.am38.model.card.characters.*;
 import it.polimi.ingsw.am38.model.card.events.Starvation;
 import it.polimi.ingsw.am38.model.card.buildings.BuildingEffectName;
@@ -170,5 +171,70 @@ public class StarvationTest extends BaseEventTest{
         ev.apply(List.of(pEnough, pNotEnough), List.of());
         assertEquals(4, pEnough.getScoringTable().getFoodPoints().getValue());
         assertEquals(-2, pNotEnough.getScoringTable().getPrestigePoints().getValue());
+    }
+
+    @Test
+    void applyWithNoCharacters_shouldNotSpendFoodOrPrestige() {
+        scoringTable.addFoodPoints(new FoodPoint(5));
+
+        Starvation starvation = new Starvation(2, -2, CardId.TEST_UNIT);
+
+        players.add(playerHand);
+
+        starvation.apply(players, buildings);
+
+        assertEquals(5, scoringTable.getFoodPoints().getValue());
+        assertEquals(0, scoringTable.getPrestigePoints().getValue());
+    }
+
+    @Test
+    void applyWithNotEnoughFood_shouldUseCustomPrestigeMalusPerMissingFood() {
+        Hunter hunter = new Hunter(1, false, CardId.TEST_UNIT);
+        Artist artist = new Artist(1, CardId.TEST_UNIT);
+
+        hunter.onDrawFromCardOnBoard(playerHand);
+        artist.onDrawFromCardOnBoard(playerHand);
+
+        scoringTable.addFoodPoints(new FoodPoint(1));
+
+        Starvation starvation = new Starvation(3, -5, CardId.TEST_UNIT);
+
+        players.add(playerHand);
+
+        starvation.apply(players, buildings);
+
+        assertEquals(0, scoringTable.getFoodPoints().getValue());
+        assertEquals(-5, scoringTable.getPrestigePoints().getValue());
+    }
+
+    @Test
+    void applyWithPickerCounterStarvationBuilding_shouldApplyPickerCounterEffect() throws NotEnoughFoodException {
+        Picker picker = new Picker(1, CardId.TEST_UNIT);
+        Hunter hunter = new Hunter(1, false, CardId.TEST_UNIT);
+
+        picker.onDrawFromCardOnBoard(playerHand);
+        hunter.onDrawFromCardOnBoard(playerHand);
+
+        scoringTable.addFoodPoints(new FoodPoint(1));
+
+        BuildingOnStarvation building = new BuildingOnStarvation(
+                1,
+                new PrestigePoint(0),
+                BuildingEffectName.PICKER_COUNTER_STARVATION_EVENT,
+                new FoodPoint(0),
+                CardId.TEST_UNIT
+        );
+
+        building.onDraw(playerHand, noOpBuildingVisitor);
+        buildings.add(building);
+
+        Starvation starvation = new Starvation(2, -2, CardId.TEST_UNIT);
+
+        players.add(playerHand);
+
+        starvation.apply(players, buildings);
+
+        assertEquals(2, scoringTable.getFoodPoints().getValue());
+        assertEquals(0, scoringTable.getPrestigePoints().getValue());
     }
 }

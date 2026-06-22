@@ -73,4 +73,95 @@ public class CavePaintingTest extends BaseEventTest{
         assertEquals(4, scoringTable.getPrestigePoints().getValue());
         assertEquals(2, scoringTable.getFoodPoints().getValue());
     }
+
+    @Test
+    void applyWithNoArtists_shouldApplyMalus() {
+        CavePainting cavePainting = new CavePainting(2, 2, -2, 1, 2, CardId.TEST_UNIT);
+
+        players.add(playerHand);
+
+        cavePainting.apply(players, buildings);
+
+        assertEquals(0, scoringTable.getNumOfCharacters(CharacterType.ARTIST));
+        assertEquals(-2, scoringTable.getPrestigePoints().getValue());
+    }
+
+    @Test
+    void applyWithArtistsBetweenMalusAndBonusThreshold_shouldNotChangePrestige() {
+        Artist artist = new Artist(1, CardId.TEST_UNIT);
+        artist.onDrawFromCardOnBoard(playerHand);
+
+        CavePainting cavePainting = new CavePainting(3, 2, -2, 0, 2, CardId.TEST_UNIT);
+
+        players.add(playerHand);
+
+        cavePainting.apply(players, buildings);
+
+        assertEquals(1, scoringTable.getNumOfCharacters(CharacterType.ARTIST));
+        assertEquals(0, scoringTable.getPrestigePoints().getValue());
+    }
+
+    @Test
+    void applyWithMultiplePlayers_shouldApplyIndependently() {
+        Artist firstArtist = new Artist(1, CardId.TEST_UNIT);
+        Artist secondArtist = new Artist(1, CardId.TEST_UNIT);
+        Artist thirdArtist = new Artist(1, CardId.TEST_UNIT);
+
+        firstArtist.onDrawFromCardOnBoard(playerHand);
+
+        secondArtist.onDrawFromCardOnBoard(secondPlayerHand);
+        thirdArtist.onDrawFromCardOnBoard(secondPlayerHand);
+
+        CavePainting cavePainting = new CavePainting(2, 2, -2, 1, 2, CardId.TEST_UNIT);
+
+        players.add(playerHand);
+        players.add(secondPlayerHand);
+
+        cavePainting.apply(players, buildings);
+
+        assertEquals(-2, scoringTable.getPrestigePoints().getValue());
+        assertEquals(4, secondScoringTable.getPrestigePoints().getValue());
+    }
+
+    @Test
+    void applyWithCavePaintingBuildingButNoArtists_shouldApplyMalusAndNoFoodBonus() {
+        BuildingOnCavePainting building = new BuildingOnCavePainting(
+                1,
+                new PrestigePoint(0),
+                BuildingEffectName.CAVE_PAINTING_EVENT,
+                new FoodPoint(0),
+                CardId.TEST_UNIT
+        );
+
+        building.onDraw(playerHand, noOpBuildingVisitor);
+        buildings.add(building);
+
+        CavePainting cavePainting = new CavePainting(2, 2, -2, 1, 2, CardId.TEST_UNIT);
+
+        players.add(playerHand);
+
+        cavePainting.apply(players, buildings);
+
+        assertEquals(-2, scoringTable.getPrestigePoints().getValue());
+        assertEquals(0, scoringTable.getFoodPoints().getValue());
+    }
+
+    @Test
+    void applyWithCustomBonusAndMalusValues_shouldApplyCorrectPrestige() {
+        Artist firstArtist = new Artist(1, CardId.TEST_UNIT);
+        Artist secondArtist = new Artist(1, CardId.TEST_UNIT);
+        Artist thirdArtist = new Artist(1, CardId.TEST_UNIT);
+
+        firstArtist.onDrawFromCardOnBoard(playerHand);
+        secondArtist.onDrawFromCardOnBoard(playerHand);
+        thirdArtist.onDrawFromCardOnBoard(playerHand);
+
+        CavePainting cavePainting = new CavePainting(3, 4, -5, 1, 3, CardId.TEST_UNIT);
+
+        players.add(playerHand);
+
+        cavePainting.apply(players, buildings);
+
+        assertEquals(12, scoringTable.getPrestigePoints().getValue());
+    }
 }
