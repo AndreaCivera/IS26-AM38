@@ -1,10 +1,16 @@
 package it.polimi.ingsw.am38.card.events;
 
+import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.model.board.playerHand.PlayerHand;
+import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import it.polimi.ingsw.am38.model.card.events.ShamanicRitual;
 import it.polimi.ingsw.am38.model.board.playerHand.ModifierKey;
 import it.polimi.ingsw.am38.model.card.characters.Shaman;
 import it.polimi.ingsw.am38.model.card.CardId;
 import org.junit.jupiter.api.Test;
+
+import java.math.BigInteger;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -128,5 +134,23 @@ public class ShamanicRitualTest extends BaseEventTest{
 
         assertEquals(5, scoringTable.getPrestigePoints().getValue());
         assertEquals(0, secondScoringTable.getPrestigePoints().getValue());
+    }
+
+    @Test
+    void winnerGetsBonusAndLoserPenaltyRespectedByImmunity() {
+        PlayerHand winner = new PlayerHand(new Totem("W", ColorType.CYAN, BigInteger.ONE));
+        PlayerHand immuneLoser = new PlayerHand(new Totem("I", ColorType.ORANGE, BigInteger.TEN));
+        PlayerHand loser = new PlayerHand(new Totem("L", ColorType.YELLOW, BigInteger.valueOf(2)));
+        winner.getScoringTable().put(ModifierKey.SHAMANSTARS, 3);
+        winner.getScoringTable().put(ModifierKey.SHAMANICRITUALMULTIPLIER, 2);
+        immuneLoser.getScoringTable().put(ModifierKey.SHAMANSTARS, 1);
+        immuneLoser.getScoringTable().put(ModifierKey.SHAMANIMMUNITY, true);
+        loser.getScoringTable().put(ModifierKey.SHAMANSTARS, 1);
+        loser.getScoringTable().put(ModifierKey.SHAMANIMMUNITY, false);
+        ShamanicRitual ev = new ShamanicRitual(1, 5, -3, CardId.EVENT_E1_SHAMANIC_RITUAL_BONUS_5_MALUS_3);
+        ev.apply(List.of(winner, immuneLoser, loser), List.of());
+        assertEquals(10, winner.getScoringTable().getPrestigePoints().getValue());
+        assertEquals(0, immuneLoser.getScoringTable().getPrestigePoints().getValue());
+        assertEquals(-3, loser.getScoringTable().getPrestigePoints().getValue());
     }
 }

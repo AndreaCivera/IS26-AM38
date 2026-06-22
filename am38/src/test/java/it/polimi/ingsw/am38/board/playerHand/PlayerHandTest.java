@@ -1,10 +1,13 @@
 package it.polimi.ingsw.am38.board.playerHand;
 
 import it.polimi.ingsw.am38.model.board.playerHand.ColorType;
+import it.polimi.ingsw.am38.model.board.playerHand.ModifierKey;
 import it.polimi.ingsw.am38.model.board.playerHand.PlayerHand;
 import it.polimi.ingsw.am38.model.board.playerHand.Totem;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.math.BigInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -35,5 +38,15 @@ class PlayerHandTest {
                 playerHand.getScoringTable().getModifiers(),
                 playerHand.getModifierTable()
         );
+    }
+
+    @Test
+    void constructorAndAccessors() {
+        Totem t = new Totem("Alice", ColorType.YELLOW, BigInteger.ONE);
+        PlayerHand ph = new PlayerHand(t);
+        assertSame(t, ph.getTotem());
+        assertNotNull(ph.getScoringTable());
+        assertNotNull(ph.getModifierTable());
+        assertEquals(1, ph.getModifierTable().get(ModifierKey.SHAMANICRITUALMULTIPLIER));
     }
 }

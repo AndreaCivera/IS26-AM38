@@ -442,4 +442,26 @@ public class TurnMachineTest {
 
         assertTrue(view.roundEndedCalled);
     }
+
+    @Test
+    void gettersAndReferenceBehavior() {
+        Totem t1 = new Totem("Alice", ColorType.YELLOW, BigInteger.ONE);
+        Totem t2 = new Totem("Bob", ColorType.BLACK, BigInteger.TEN);
+        List<Totem> totems = new ArrayList<>(List.of(t1, t2));
+        GameConfiguration cfg = new GameConfiguration(2, BigInteger.valueOf(42), "MyGame", totems);
+        assertEquals(2, cfg.getNumOfPlayer());
+        assertEquals(BigInteger.valueOf(42), cfg.getGameId());
+        assertEquals("MyGame", cfg.getGameName());
+        assertSame(totems, cfg.getTotems());
+        totems.remove(t1);
+        assertEquals(1, cfg.getTotems().size());
+    }
+
+    @Test    void nullsAreAccepted() {
+        GameConfiguration cfg = new GameConfiguration(null, null, null, null);
+        assertNull(cfg.getNumOfPlayer());
+        assertNull(cfg.getGameId());
+        assertNull(cfg.getGameName());
+        assertNull(cfg.getTotems());
+    }
 }

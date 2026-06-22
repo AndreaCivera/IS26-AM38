@@ -61,4 +61,20 @@ class ModifierTableTest {
                 () -> table.put((ModifierKey) ModifierKey.SHAMANSTARS, true)
         );
     }
+
+    @Test
+    void defaultsAndPutGet() {
+        ModifierTable mt = new ModifierTable();
+        assertEquals(1, mt.get(ModifierKey.SHAMANICRITUALMULTIPLIER));
+        assertFalse(mt.get(ModifierKey.EXTRACARD));
+        assertEquals(0, mt.get(ModifierKey.BUILDERDISCOUNT));
+        assertFalse(mt.get(ModifierKey.ISINVENTOR));
+        assertEquals(0, mt.get(ModifierKey.SHAMANSTARS));
+        mt.put(ModifierKey.SHAMANICRITUALMULTIPLIER, 5);
+        mt.put(ModifierKey.EXTRACARD, true);
+        mt.put(ModifierKey.BUILDERDISCOUNT, 3);
+        assertEquals(5, mt.get(ModifierKey.SHAMANICRITUALMULTIPLIER));
+        assertTrue(mt.get(ModifierKey.EXTRACARD));
+        assertEquals(3, mt.get(ModifierKey.BUILDERDISCOUNT));
+    }
 }

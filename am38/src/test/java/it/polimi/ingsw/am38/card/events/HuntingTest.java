@@ -1,14 +1,16 @@
 package it.polimi.ingsw.am38.card.events;
 
+import it.polimi.ingsw.am38.model.board.playerHand.*;
 import it.polimi.ingsw.am38.model.card.events.Hunting;
-import it.polimi.ingsw.am38.model.board.playerHand.FoodPoint;
-import it.polimi.ingsw.am38.model.board.playerHand.PrestigePoint;
 import it.polimi.ingsw.am38.model.card.buildings.BuildingEffectName;
 import it.polimi.ingsw.am38.model.card.buildings.onevent.BuildingOnHunting;
 import it.polimi.ingsw.am38.model.card.characters.CharacterType;
 import it.polimi.ingsw.am38.model.card.characters.Hunter;
 import it.polimi.ingsw.am38.model.card.CardId;
 import org.junit.jupiter.api.Test;
+
+import java.math.BigInteger;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -114,5 +116,19 @@ public class HuntingTest extends BaseEventTest{
         assertEquals(2, scoringTable.getNumOfCharacters(CharacterType.HUNTER));
         assertEquals(4, scoringTable.getFoodPoints().getValue());
         assertEquals(4, scoringTable.getPrestigePoints().getValue());
+    }
+
+    @Test
+    void applyAddsFoodAndPrestigePerHunter() {
+        PlayerHand p1 = new PlayerHand(new Totem("p1", ColorType.ORANGE, BigInteger.ONE));
+        PlayerHand p2 = new PlayerHand(new Totem("p2", ColorType.CYAN, BigInteger.TEN));
+        p1.getScoringTable().incrementCharacters(CharacterType.HUNTER);
+        p1.getScoringTable().incrementCharacters(CharacterType.HUNTER);
+        Hunting ev = new Hunting(1, 1, 1, CardId.EVENT_E1_HUNTING_FOOD_1_PRESTIGE_1);
+        ev.apply(List.of(p1, p2), List.of());
+        assertEquals(2, p1.getScoringTable().getFoodPoints().getValue());
+        assertEquals(2, p1.getScoringTable().getPrestigePoints().getValue());
+        assertEquals(0, p2.getScoringTable().getFoodPoints().getValue());
+        assertEquals(0, p2.getScoringTable().getPrestigePoints().getValue());
     }
 }

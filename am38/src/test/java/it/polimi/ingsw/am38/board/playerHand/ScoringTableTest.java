@@ -107,4 +107,28 @@ class ScoringTableTest {
 
         assertEquals(2, scoringTable.getNumOfInventions(Invention.BAKERY));
     }
+
+    @Test
+    void defaultsAndMutations() {
+        ScoringTable table = new ScoringTable();
+        assertEquals(0, table.getFoodPoints().getValue());
+        assertEquals(0, table.getPrestigePoints().getValue());
+        assertEquals(1, table.getModifiers().get(ModifierKey.SHAMANICRITUALMULTIPLIER));
+        assertEquals(CharacterType.values().length, table.getNumOfCharactersMap().size());
+        for (Integer v : table.getNumOfCharactersMap().values())
+            assertEquals(0, v);
+        table.incrementCharacters(CharacterType.HUNTER);
+        table.incrementCharacters(CharacterType.HUNTER);
+        assertEquals(2, table.getNumOfCharacters(CharacterType.HUNTER));
+        assertEquals(2, table.getTotalCharacters());
+        table.incrementInventions(Invention.MUSIC);
+        table.incrementInventions(Invention.MUSIC);
+        assertEquals(2, table.getNumOfInventions(Invention.MUSIC));
+        table.addFoodPoints(new FoodPoint(5));
+        table.addPrestigePoints(new PrestigePoint(3));
+        assertEquals(5, table.getFoodPoints().getValue());
+        assertEquals(3, table.getPrestigePoints().getValue());
+        table.put(ModifierKey.BUILDERDISCOUNT, 2);
+        assertEquals(2, table.get(ModifierKey.BUILDERDISCOUNT));
+    }
 }
