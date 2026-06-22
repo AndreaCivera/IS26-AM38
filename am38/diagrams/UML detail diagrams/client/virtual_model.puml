@@ -1,0 +1,177 @@
+@startuml
+
+!theme plain
+top to bottom direction
+skinparam linetype ortho
+
+class DTOVirtualMapper {
+  + DTOVirtualMapper():
+  - gameStateDTO: GameStateDTO
+  + conventTo(CardOnBoardDTO): VirtualCardOnBoard
+  + convertTo(BiddingTrailDTO): VirtualBiddingTrail
+  + convertTo(TotemDTO): VirtualTotem
+  + convertTo(List<PlayerTurnDTO>): List<VirtualPlayerTurn>
+  + convertTo(GameStateEndRoundDTO): VirtualGameStateEndRound
+  + convertTo(GameStateDTO): VirtualGameState
+  + convertTo(PlayerHandDTO): VirtualPlayerHand
+}
+class StartGameVirtualGameState {
+  + StartGameVirtualGameState(Map<VirtualTotem, VirtualScoringTable>, VirtualBiddingTrail, VirtualCardOnBoard):
+  - playerHands: Map<VirtualTotem, VirtualScoringTable>
+  - biddingTrail: VirtualBiddingTrail
+  - cardOnBoard: VirtualCardOnBoard
+  + getBiddingTrail(): VirtualBiddingTrail
+  + getPlayerHands(): Map<VirtualTotem, VirtualScoringTable>
+  + getCardOnBoard(): VirtualCardOnBoard
+}
+class VirtualBiddingCell {
+  + VirtualBiddingCell(Integer, Integer, Integer, Integer, VirtualTotem):
+  - numOfCardFromBottomRow: Integer
+  - position: Integer
+  - totem: VirtualTotem
+  - numOfCardsFromUpperRow: Integer
+  - foodGains: Integer
+  + getFoodGains(): Integer
+  + getPosition(): Integer
+  + getNumOfCardsFromUpperRow(): Integer
+  + setPosition(Integer): void
+  + getTotem(): VirtualTotem
+  + setTotem(VirtualTotem): void
+  + getNumOfCardFromBottomRow(): Integer
+}
+class VirtualBiddingTrail {
+  + VirtualBiddingTrail(List<VirtualBiddingCell>):
+  + biddingCells: List<VirtualBiddingCell>
+  + removeTotem(VirtualTotem): void
+  + clearBiddingCells(): void
+  + getBiddingCells(): List<VirtualBiddingCell>
+}
+class VirtualBottomRow {
+  + VirtualBottomRow(List<CardId>, List<CardId>, List<CardId>):
+  - events: List<CardId>
+  - characters: List<CardId>
+  - buildings: List<CardId>
+  + setCharacters(List<CardId>): void
+  + setBuildings(List<CardId>): void
+  + getBuildings(): List<CardId>
+  + removeCard(CardId): boolean
+  + getEvents(): List<CardId>
+  + setEvents(List<CardId>): void
+  + getCharacters(): List<CardId>
+}
+class VirtualCardOnBoard {
+  + VirtualCardOnBoard(VirtualUpperRow, VirtualBottomRow, Integer, Integer):
+  - virtualUpperRow: VirtualUpperRow
+  - virtualBottomRow: VirtualBottomRow
+  - era: Integer
+  - numOfCard: Integer
+  + setVirtualUpperRow(VirtualUpperRow): void
+  + setVirtualBottomRow(VirtualBottomRow): void
+  + setEra(Integer): void
+  + getVirtualBottomRow(): VirtualBottomRow
+  + getEra(): Integer
+  + getNumOfCard(): Integer
+  + getVirtualUpperRow(): VirtualUpperRow
+  + removeCard(CardId): void
+}
+class VirtualGameState {
+  + VirtualGameState():
+  + VirtualGameState(String, List<VirtualPlayerHand>, VirtualBiddingTrail, VirtualCardOnBoard):
+  - gameName: String
+  - biddingTrail: VirtualBiddingTrail
+  - totemsOrder: List<VirtualPlayerTurn>
+  - playerHands: List<VirtualPlayerHand>
+  - cardOnBoard: VirtualCardOnBoard
+  + setTotemsOrder(List<VirtualPlayerTurn>): void
+  + getPlayerHands(): List<VirtualPlayerHand>
+  + setGameName(String): void
+  + getTotemInOrder(): List<VirtualTotem>
+  + setBiddingTrail(VirtualBiddingTrail): void
+  + getGameName(): String
+  + getBiddingTrail(): VirtualBiddingTrail
+  + getCardOnBoard(): VirtualCardOnBoard
+  + add(StartGameVirtualGameState): void
+  + getPlayerTurnOrder(): List<VirtualPlayerTurn>
+  + setCardOnBoard(VirtualCardOnBoard): void
+}
+class VirtualGameStateEndRound {
+  + VirtualGameStateEndRound(List<CardDTO>, List<CardDTO>, List<PlayerPointDTO>):
+  - currentEra: OptionalInt
+  - playerPointDTOS: List<PlayerPointDTO>
+  - newBottomRow: List<CardId>
+  - newUpperRow: List<CardId>
+  + getBottomEvents(): List<CardId>
+  + getBottomBuildings(): List<CardId>
+  + getBottomCharacters(): List<CardId>
+  + getUpperEvents(): List<CardId>
+  + getNewPrestigePoints(): Map<VirtualTotem, Integer>
+  + getUpperCharacters(): List<CardId>
+  + getCurrentEra(): OptionalInt
+  + getUpperBuildings(): List<CardId>
+  + getNewFoodPoints(): Map<VirtualTotem, Integer>
+}
+class VirtualPlayerHand {
+  + VirtualPlayerHand(VirtualTotem, VirtualScoringTable):
+  - playerCard: List<CardId>
+  - totem: VirtualTotem
+  - scoringTable: VirtualScoringTable
+  + getScoringTable(): VirtualScoringTable
+  - applyCard(CardId): void
+  + addAllCards(List<CardId>): void
+  + setScoringTable(VirtualScoringTable): void
+  + getVirtualScoringTable(): VirtualScoringTable
+  + getTotem(): VirtualTotem
+  + getPlayerCard(): List<CardId>
+  + addCard(CardId): void
+  + hasExtraCard(): Boolean
+}
+class VirtualPlayerTurn {
+  + VirtualPlayerTurn(VirtualTotem, TurnType):
+  - turnType: TurnType
+  - playerTotem: VirtualTotem
+  + getTurnType(): TurnType
+  + getPlayerTotem(): VirtualTotem
+  + compareTotem(Totem): boolean
+}
+class VirtualScoringTable {
+  + VirtualScoringTable(FoodPoint, PrestigePoint, Map<CharacterType, Integer>, Map<Invention, Integer>):
+  - numOfCharacters: Map<CharacterType, Integer>
+  - foodPoints: FoodPoint
+  - numOfInventions: Map<Invention, Integer>
+  - prestigePoints: PrestigePoint
+  + getPrestigePoints(): PrestigePoint
+  + getNumOfCharacters(CharacterType): Integer
+  + getNumOfInventionsMap(): Map<Invention, Integer>
+  + setFoodPoints(FoodPoint): void
+  + getNumOfCharactersMap(): Map<CharacterType, Integer>
+  + getTotalCharacters(): int
+  + setPrestigePoints(PrestigePoint): void
+  + getFoodPoints(): FoodPoint
+  + addInvention(Invention): void
+  + addCharacter(CharacterType): void
+}
+class VirtualTotem {
+  + VirtualTotem(ColorType, String):
+  - colorType: ColorType
+  - playerName: String
+  + getColorType(): ColorType
+  + compare(Totem): Boolean
+  + getPlayerName(): String
+  + equals(Object): boolean
+  + hashCode(): int
+}
+class VirtualUpperRow {
+  + VirtualUpperRow(List<CardId>, List<CardId>, List<CardId>):
+  - events: List<CardId>
+  - characters: List<CardId>
+  - buildings: List<CardId>
+  + setBuildings(List<CardId>): void
+  + getBuildings(): List<CardId>
+  + removeCard(CardId): boolean
+  + setCharacters(List<CardId>): void
+  + getEvents(): List<CardId>
+  + setEvents(List<CardId>): void
+  + getCharacters(): List<CardId>
+}
+
+@enduml

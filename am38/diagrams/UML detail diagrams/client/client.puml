@@ -1,0 +1,50 @@
+@startuml
+
+!theme plain
+top to bottom direction
+skinparam linetype ortho
+
+class CardDescriptionCatalog {
+  - CardDescriptionCatalog():
+  - buildDescription(CardId): String
+  - buildBuilding(CardId, String): String
+  + getDescription(CardId): String
+  - getTypeName(CardId): String
+  - getIcon(CardId): String
+}
+entity ClientLaunchOptions << record >> {
+  + ClientLaunchOptions(ViewType, ConnectionProtocol):
+  + connectionProtocol(): ConnectionProtocol
+  + viewType(): ViewType
+}
+interface ClientStateView << interface >> {
+   virtualGameState: VirtualGameState
+}
+class GameContext {
+  + GameContext(ClientSessionContext, ClientFrontend):
+  + onConnectionToLobby(List<GameParameters>): void
+  - removeFirstTotemFromOrder(): void
+  + onResetAfterDisconnection(): void
+  + onChooseCard(VirtualTotem, List<CardId>, Integer, Integer): void
+  + onPlayerDisconnected(VirtualTotem, GamePhase): void
+  + onNewPlayerOrder(List<VirtualPlayerTurn>): void
+  + onStartGame(VirtualGameState): void
+  + onConnectionError(ConnectionErrorType): void
+  + onNewPlayerState(PlayerState, VirtualTotem): void
+  + onRmiConnectionError(): void
+  + onNewPlayerConnected(VirtualTotem): void
+  + onSocketConnectionError(): void
+  + onPlayerReconnected(VirtualTotem): void
+  + onReconnectionWaiting(): void
+  + onEventApplied(List<EventEffect>, CardId): void
+  + onAcceptedConnection(Totem): void
+  + onShowPlayerInLobby(Map<VirtualTotem, PlayerState>): void
+  + onRoundEnded(VirtualGameStateEndRound, Integer): void
+  + onEndGame(ScoringResultsDTO): void
+  + onPlayerReconnectionAccepted(Totem, VirtualGameState): void
+  + onSetPosition(VirtualTotem, Integer): void
+  + onGameException(GameException): void
+  + onDatabaseScoring(List<GameResultEntry>): void
+}
+
+@enduml

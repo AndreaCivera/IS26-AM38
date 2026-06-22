@@ -1,0 +1,265 @@
+@startuml
+
+!theme plain
+top to bottom direction
+skinparam linetype ortho
+
+class CallBackHandler {
+  + CallBackHandler(MessageServerQueue):
+  - queue: MessageServerQueue
+  + onRoundEnded(GameStateEndRoundDTO, Integer): void
+  + onNewStatePlayer(TotemDTO, PlayerState): void
+  + updateAcceptedConnection(Totem): void
+  + onRmiConnectionError(): void
+  + updateEventApplied(List<EventEffect>, CardDTO): void
+  + onSendGameParameters(List<GameParameters>): void
+  + onReconnectionWaiting(): void
+  + updatePlayerDisconnected(TotemDTO, GamePhase): void
+  + onScoringDatabase(List<GameResultEntry>): void
+  + onError(GameException): void
+  + updatePlayerReconnected(TotemDTO): void
+  + onEndGame(ScoringResultsDTO): void
+  + onStartGame(GameStateDTO): void
+  + onError(ConnectionException): void
+  + updateNewPlayerTurn(List<PlayerTurnDTO>): void
+  + onChooseCard(TotemDTO, List<CardDTO>, Integer, Integer): void
+  + onSelectedLobby(List<PlayerInLobbyDTO>): void
+  + onAddNewPlayer(TotemDTO): void
+  + onPlayerActivated(Totem, GameStateDTO): void
+  + onQuitGame(): void
+  + onSetPosition(TotemDTO, Integer): void
+  + onPong(): void
+}
+interface ClientFrontend << interface >> {
+  + onResetAfterDisconnection(): void
+  + onChooseCard(VirtualTotem, List<CardId>, Integer, Integer): void
+  + onReconnectionWaiting(): void
+  + onConnectionError(ConnectionErrorType): void
+  + onSetPosition(VirtualTotem, Integer): void
+  + onNewPlayerState(PlayerState, VirtualTotem): void
+  + onStartGame(VirtualGameState): void
+  + onEventApplied(List<EventEffect>, CardId): void
+  + onEndGame(Integer, ScoringResultsDTO): void
+  + onGameException(GameException): void
+  + onNewPlayerOrder(List<VirtualPlayerTurn>): void
+  + onPlayerReconnected(VirtualTotem): void
+  + onAcceptedConnection(Totem): void
+  + onRoundEnded(Integer): void
+  + onConnectionToLobby(List<GameParameters>): void
+  + onSocketConnectionError(): void
+  + onShowPlayerInLobby(Map<VirtualTotem, PlayerState>): void
+  + onRmiConnectionError(): void
+  + onPlayerDisconnected(VirtualTotem, GamePhase): void
+  + onNewPlayerConnected(VirtualTotem): void
+  + onDatabaseScoring(List<GameResultEntry>): void
+  + onPlayerReconnectionAccepted(Totem, VirtualGameState): void
+}
+class ClientUpdateHandler {
+  + ClientUpdateHandler(MessageServerQueue, IView, HeartbeatManager):
+  - heartbeatManager: HeartbeatManager
+  - running: boolean
+  - serverQueue: MessageServerQueue
+  - messageMethodMap: Map<Class<?>, HandleUpdateMessageMethod<?>>
+  - view: IView
+  - handle(ReconnectionAcceptedUpdate): void
+  - handle(ReconnectionWaitingUpdate): void
+  - handle(EndGameScoringUpdate): void
+  - handle(ChooseCardUpdate): void
+  - handle(PlayerInLobbyUpdate): void
+  - handle(NewPlayerTurnUpdate): void
+  - handle(GameLobbyListUpdate): void
+  + run(): void
+  - handle(SetPositionUpdate): void
+  - handle(QuitFromLobbyUpdate): void
+  - handle(EventEffectUpdate): void
+  - register(Class<T>, HandleUpdateMessageMethod<T>): void
+  - handle(StartGameUpdate): void
+  - handle(Pong): void
+  - handle(ErrorRmiConnectionMessage): void
+  - handle(ErrorConnectionMessage): void
+  - handle(RoundEndedUpdate): void
+  - handle(PlayerDisconnectedUpdate): void
+  - handle(NewPlayerConnectedUpdate): void
+  - handle(PlayerReconnectedUpdate): void
+  - handle(DatabaseScoringUpdate): void
+  - handle(ErrorGameMessage): void
+  + stop(): void
+  - dispatch(T): void
+  - handle(NewPlayerStateUpdate): void
+  - handle(ErrorSocketConnectionMessage): void
+  - handle(AcceptedConnectionUpdate): void
+}
+class ConnectionFactory {
+  + ConnectionFactory():
+  + createConnection(ConnectionProtocol, ConfigLoader, MessageServerQueue, IView): IConnectionToServer
+  - createRMI(ConfigLoader, MessageServerQueue): IConnectionToServer
+  - createSocket(ConfigLoader, MessageServerQueue, IView): IConnectionToServer
+}
+enum ConnectionProtocol << enumeration >> {
+  + ConnectionProtocol():
+  + SOCKET:
+  + RMI:
+  + valueOf(String): ConnectionProtocol
+  + values(): ConnectionProtocol[]
+}
+class ConnectionToken {
+  + ConnectionToken(String, String, BigInteger, ColorType, Instant, Instant):
+  + ConnectionToken(Totem, String, Integer):
+  - colorType: ColorType
+  - tokenId: BigInteger
+  - createdAt: Instant
+  - playerName: String
+  - gameId: String
+  - expiresAt: Instant
+  + getPlayerName(): String
+  + getGameId(): String
+  + getColorType(): ColorType
+  + isExpired(): boolean
+  + getTokenId(): BigInteger
+}
+interface HandleUpdateMessageMethod<T> << interface >> {
+  + handle(T): void
+}
+class HeartbeatManager {
+  + HeartbeatManager(PingAction, IView):
+  - scheduler: ScheduledExecutorService
+  - connectionLost: AtomicBoolean
+  - playerInactiveMillis: Long
+  - view: IView
+  - lastReceivedPong: long
+  - timeoutMillis: Long
+  - heartbeatTask: ScheduledFuture<?>
+  - running: AtomicBoolean
+  - pingAction: PingAction
+  + start(): void
+  + stop(): void
+  + notifyPong(): void
+  + notifyServerAlive(): void
+  - onConnectionLost(): void
+}
+interface IConnectionToServer << interface >> {
+  + showGames(): void
+  + reconnect(Totem, String): void
+  + addPlayer(ColorType, String): void
+  + showPlayersInLobby(): void
+  + chooseCard(List<CardDTO>, List<CardDTO>): void
+  + ping(): void
+  + setPosition(Integer): void
+  + disconnectFromPlay(): void
+  + showLeaderBoard(Integer): void
+  + readyToPlay(): void
+  + addNewGameLobby(GameParameters): void
+  + selectLobbyGame(String): void
+}
+interface IView << interface >> {
+  + onSocketConnectionError(): void
+  + onNewPlayerConnected(VirtualTotem): void
+  + onNewPlayerState(PlayerState, VirtualTotem): void
+  + onSetPosition(VirtualTotem, Integer): void
+  + onStartGame(VirtualGameState): void
+  + onShowPlayerInLobby(Map<VirtualTotem, PlayerState>): void
+  + onAcceptedConnection(Totem): void
+  + onConnectionError(ConnectionErrorType): void
+  + onRmiConnectionError(): void
+  + onEndGame(ScoringResultsDTO): void
+  + onResetAfterDisconnection(): void
+  + onPlayerDisconnected(VirtualTotem, GamePhase): void
+  + onGameException(GameException): void
+  + onConnectionToLobby(List<GameParameters>): void
+  + onPlayerReconnectionAccepted(Totem, VirtualGameState): void
+  + onDatabaseScoring(List<GameResultEntry>): void
+  + onChooseCard(VirtualTotem, List<CardId>, Integer, Integer): void
+  + onNewPlayerOrder(List<VirtualPlayerTurn>): void
+  + onEventApplied(List<EventEffect>, CardId): void
+  + onReconnectionWaiting(): void
+  + onRoundEnded(VirtualGameStateEndRound, Integer): void
+  + onPlayerReconnected(VirtualTotem): void
+}
+class MessageServerQueue {
+  + MessageServerQueue():
+  - queue: BlockingQueue<ServerMessage>
+  + take(): ServerMessage
+  + enqueue(ServerMessage): void
+}
+interface PingAction << interface >> {
+  + ping(): void
+}
+class RMIConnectionHandler {
+  + RMIConnectionHandler(ClientToServer, Callback):
+  - connected: AtomicBoolean
+  - clientCallback: Callback
+  - server: ClientToServer
+  - executeVoid(RemoteCall<Void>): void
+  + chooseCard(List<CardDTO>, List<CardDTO>): void
+  + addNewGameLobby(GameParameters): void
+  + showLeaderBoard(Integer): void
+  - execute(RemoteCall<T>): T
+  + addPlayer(ColorType, String): void
+  + selectLobbyGame(String): void
+  + setPosition(Integer): void
+  + showGames(): void
+  - handleRemoteDisconnection(RemoteException): void
+  + readyToPlay(): void
+  + disconnectFromPlay(): void
+  - handleException(Exception): void
+  + ping(): void
+  - ensureConnected(): void
+  - notifyApplicationError(ConnectionException): void
+  + isConnected(): boolean
+  + reconnect(Totem, String): void
+  + showPlayersInLobby(): void
+}
+entity ServerInfo << record >> {
+  + ServerInfo(String):
+  - ip: String
+  + ip(): String
+}
+class SocketConnectionHandler {
+  + SocketConnectionHandler(Socket, MessageServerQueue, IView):
+  - listenerThread: Thread
+  - lock: Object
+  - socket: Socket
+  - out: BufferedWriter
+  - in: BufferedReader
+  - closed: boolean
+  + setPosition(Integer): void
+  + disconnectFromPlay(): void
+  + chooseCard(List<CardDTO>, List<CardDTO>): void
+  + addNewGameLobby(GameParameters): void
+  + showGames(): void
+  + selectLobbyGame(String): void
+  + showPlayersInLobby(): void
+  + readyToPlay(): void
+  - send(ClientMessage): void
+  + showLeaderBoard(Integer): void
+  + addPlayer(ColorType, String): void
+  + ping(): void
+  + reconnect(Totem, String): void
+  + close(): void
+}
+class SocketListener {
+  + SocketListener(BufferedReader, MessageServerQueue, SocketConnectionHandler, IView):
+  - connectionHandler: SocketConnectionHandler
+  - view: IView
+  - in: BufferedReader
+  - handler: MessageServerQueue
+  - objectMapper: ObjectMapper
+  + run(): void
+}
+class TokenLoader {
+  + TokenLoader():
+  - cache: Map<String, List<ConnectionToken>>
+  - lastModifiedMap: Map<String, Long>
+  - mapper: ObjectMapper
+  + writeToken(ConnectionToken, String): void
+  + loadTokens(String): List<ConnectionToken>
+}
+class UdpDiscoveryClient {
+  + UdpDiscoveryClient():
+  + discover(int): ServerInfo
+}
+
+IConnectionToServer        -[#008200,plain]-^  PingAction
+RMIConnectionHandler       -[#008200,dashed]-^  IConnectionToServer
+SocketConnectionHandler    -[#008200,dashed]-^  IConnectionToServer
+@enduml

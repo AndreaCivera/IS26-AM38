@@ -1,0 +1,451 @@
+@startuml
+
+!theme plain
+top to bottom direction
+skinparam linetype ortho
+
+class AddRmiPlayer {
+  + AddRmiPlayer(String, RmiClientHandler, ColorType, Callback):
+  - rmiClientHandler: RmiClientHandler
+  - color: ColorType
+  - playerName: String
+  - callback: Callback
+  + getColor(): ColorType
+  + getCallback(): Callback
+  + getPlayerName(): String
+  + getRmiClientHandler(): RmiClientHandler
+}
+class AddSocketPlayer {
+  + AddSocketPlayer(ColorType, String, SocketClientHandler):
+  - playerName: String
+  - color: ColorType
+  - socketClientHandler: SocketClientHandler
+  + getPlayerName(): String
+  + getSocketClientHandler(): SocketClientHandler
+  + getColor(): ColorType
+}
+interface Callback << interface >> {
+  + onError(ConnectionException): void
+  + onAddNewPlayer(TotemDTO): void
+  + onPong(): void
+  + onReconnectionWaiting(): void
+  + updatePlayerDisconnected(TotemDTO, GamePhase): void
+  + onSendGameParameters(List<GameParameters>): void
+  + onQuitGame(): void
+  + onPlayerActivated(Totem, GameStateDTO): void
+  + updateNewPlayerTurn(List<PlayerTurnDTO>): void
+  + updateAcceptedConnection(Totem): void
+  + onSetPosition(TotemDTO, Integer): void
+  + onNewStatePlayer(TotemDTO, PlayerState): void
+  + onChooseCard(TotemDTO, List<CardDTO>, Integer, Integer): void
+  + updatePlayerReconnected(TotemDTO): void
+  + onRoundEnded(GameStateEndRoundDTO, Integer): void
+  + onRmiConnectionError(): void
+  + onError(GameException): void
+  + updateEventApplied(List<EventEffect>, CardDTO): void
+  + onStartGame(GameStateDTO): void
+  + onScoringDatabase(List<GameResultEntry>): void
+  + onSelectedLobby(List<PlayerInLobbyDTO>): void
+  + onEndGame(ScoringResultsDTO): void
+}
+class ChooseCard {
+  + ChooseCard(Totem, List<CardDTO>, List<CardDTO>):
+  - characterCards: List<CardDTO>
+  - buildingCards: List<CardDTO>
+  - totem: Totem
+  + getTotem(): Totem
+  + getBuildingCards(): List<CardDTO>
+  + getCharacterCards(): List<CardDTO>
+}
+class ClientActionApplier {
+  + ClientActionApplier(IVirtualView, SessionManager):
+  - sessionManager: SessionManager
+  - controller: IControllerToTurnMachine
+  + handle(PlayerDisconnected): void
+  + startGame(GameConfiguration): void
+  + handle(ChooseCard): void
+  + handle(PlayerReconnected): void
+  + handle(SetPosition): void
+}
+class ClientRequestMapper {
+  + ClientRequestMapper():
+  - mapper: ObjectMapper
+  + convertClientRequest(ClientMessage): String
+}
+interface ClientToServer << interface >> {
+  + handleDBScoring(Integer, Callback): void
+  + ping(): void
+  + addNewGameLobby(GameParameters): void
+  + reconnect(Totem, String, Callback): void
+  + readyToPlay(): void
+  + quitFromGame(): void
+  + selectLobbyGame(String, Callback): void
+  + showPlayerInLobby(): void
+  + getGames(): List<GameParameters>
+  + chooseCard(List<CardDTO>, List<CardDTO>): void
+  + addPlayer(ColorType, String): void
+  + setPosition(Integer): void
+}
+class ConnectRmiPlayer {
+  + ConnectRmiPlayer(RmiClientHandler):
+  - handler: RmiClientHandler
+  + getHandler(): RmiClientHandler
+}
+class ConnectSocketPlayer {
+  + ConnectSocketPlayer(SocketClientHandler):
+  - socketClientHandler: SocketClientHandler
+  + getSocketClientHandler(): SocketClientHandler
+}
+class ConnectionBroadcaster {
+  + ConnectionBroadcaster(SessionManager):
+  - sessionManager: SessionManager
+  + updateGameException(GameException): void
+  + updateSetPosition(TotemDTO, Integer): void
+  + updateReadyToPlay(Totem): void
+  + updateChooseCard(TotemDTO, List<CardDTO>, Integer, Integer): void
+  + updatePlayerDisconnected(TotemDTO, GamePhase): void
+  + updateEventApplied(List<EventEffect>, CardDTO): void
+  + updateStartGame(GameStateDTO): void
+  - updatePlayerReconnected(Totem, GameStateDTO): void
+  + updateEndGame(ScoringResultsDTO): void
+  - broadcast(ConnectionAction): void
+  + updateRoundEnded(GameStateEndRoundDTO, Integer): void
+  + updateNewPlayerOrder(List<PlayerTurnDTO>): void
+  + activateReconnectedPlayer(Totem, GameStateDTO): void
+  + updateNewPlayer(Totem): void
+}
+class EventQueue {
+  + EventQueue():
+  - queue: BlockingQueue<GameEvent>
+  + take(): GameEvent
+  + enqueue(GameEvent): void
+}
+class GameEvent {
+  + GameEvent():
+}
+entity GameParameters << record >> {
+  + GameParameters(Integer, String):
+  - numberOfPlayers: Integer
+  - gameName: String
+  + hashCode(): int
+  + equals(Object): boolean
+  + numberOfPlayers(): Integer
+  + gameName(): String
+}
+interface HandleClientTCPMessageMethod<T> << interface >> {
+  + handle(T): void
+}
+interface IConnection << interface >> {
+  + updateChooseCard(TotemDTO, List<CardDTO>, Integer, Integer): void
+  + updatePlayerDisconnected(TotemDTO, GamePhase): void
+  + updateSetPosition(TotemDTO, Integer): void
+  + updateEndGame(ScoringResultsDTO): void
+  + updateEventApplied(List<EventEffect>, CardDTO): void
+  + updateAcceptedConnection(Totem): void
+  + updatePlayerWaitingForReconnecting(): void
+  + updateError(GameException): void
+  + updateAddNewPlayer(TotemDTO): void
+  + updatePlayerActivated(GameStateDTO, Totem): void
+  + updateRoundEnded(GameStateEndRoundDTO, Integer): void
+  + updateStartGame(GameStateDTO): void
+  + updateNewPlayerTurn(List<PlayerTurnDTO>): void
+  + isClosed(): Boolean
+  + updatePlayerState(TotemDTO, PlayerState): void
+  + updatePong(): void
+  + updatePlayerReconnected(TotemDTO): void
+}
+interface IEventHandlerMethod<T> << interface >> {
+  + handle(T): void
+}
+interface IGameEventReceiver << interface >> {
+  + handle(PlayerReconnected): void
+  + startGame(GameConfiguration): void
+  + handle(SetPosition): void
+  + handle(ChooseCard): void
+  + handle(PlayerDisconnected): void
+}
+interface IRmiFactory << interface >> {
+  + connect(): ClientToServer
+}
+class LobbyGame {
+  + LobbyGame(GameParameters, LobbyGameManager):
+  - eventQueue: EventQueue
+  - sessionManager: SessionManager
+  - connectionBroadcaster: ConnectionBroadcaster
+  - gameStarted: boolean
+  - timeoutManager: TimeoutManager
+  - gameParameters: GameParameters
+  - gameEventReceivers: Map<Class<GameEvent>, IEventHandlerMethod<GameEvent>>
+  - messageReceiver: IGameEventReceiver
+  - lobbyGameManager: LobbyGameManager
+  - connectLobby(ConnectRmiPlayer): void
+  + getPlayers(): List<PlayerInLobbyDTO>
+  - playerConnectionAlive(PingEvent): void
+  - destroyLobby(): void
+  + addGameEvent(GameEvent): void
+  + onPlayerReconnected(Totem, IConnection): void
+  - readyToStartGame(): boolean
+  - connectLobby(ConnectSocketPlayer): void
+  + onPlayerDisconnected(Totem): void
+  - registerHandler(Class<E>, IEventHandlerMethod<E>): void
+  - setPlayerReady(ReadyToPlay): void
+  - startGame(): void
+  + run(): void
+  - handleDisconnection(PlayerDisconnected): void
+  - dispatch(GameEvent): void
+  - handleReconnection(PlayerReconnected): void
+  - initGameEventReceiver(): void
+  - addPlayer(AddSocketPlayer): void
+  - addPlayer(AddRmiPlayer): void
+  - handleChooseCard(ChooseCard): void
+  - dispatchSafe(GameEvent, IEventHandlerMethod<GameEvent>): void
+  - handleSetPosition(SetPosition): void
+}
+class LobbyGameManager {
+  + LobbyGameManager():
+  - gameExecutor: ExecutorService
+  - gameConfigurations: Map<GameParameters, LobbyGame>
+  - gameIdMap: Map<String, LobbyGame>
+  + getAllGamesAsList(): List<GameParameters>
+  + addNewGameLobby(GameParameters): void
+  + removeLobby(GameParameters): void
+  + getGameById(String): LobbyGame
+  - initFromConfig(): void
+}
+class PingEvent {
+  + PingEvent(Totem):
+  - totem: Totem
+  + getTotem(): Totem
+}
+class PlayerDisconnected {
+  + PlayerDisconnected(Totem):
+  - totem: Totem
+  + getTotem(): Totem
+}
+class PlayerReconnected {
+  + PlayerReconnected(Totem):
+  - totem: Totem
+  + getTotem(): Totem
+}
+class PlayerSession {
+  + PlayerSession(Totem, IConnection):
+  - totem: Totem
+  - reconnectionPending: boolean
+  - lastServerCallTime: long
+  - disconnected: boolean
+  - lastClientMessageTime: long
+  - playerState: PlayerState
+  - connection: IConnection
+  + activateAfterReconnection(): void
+  + setPlayerState(PlayerState): void
+  + getTotem(): Totem
+  + markServerCallSuccess(): void
+  + isReconnectionPending(): boolean
+  + closeSession(): void
+  + canReceiveGameUpdates(): boolean
+  + setConnection(IConnection): void
+  + getLastClientMessageTime(): long
+  + updatePong(): void
+  + setReconnectionPending(boolean): void
+  + setDisconnected(boolean): void
+  + getPlayerState(): PlayerState
+  + markClientAlive(): void
+  + getConnection(): IConnection
+  + beginReconnectionPending(IConnection): void
+  + isDisconnected(): boolean
+}
+class RMIConnection {
+  + RMIConnection(Callback):
+  - callback: Callback
+  - closed: boolean
+  - lastSuccesfulCall: long
+  + updatePlayerReconnected(TotemDTO): void
+  + updatePlayerDisconnected(TotemDTO, GamePhase): void
+  + updateEndGame(ScoringResultsDTO): void
+  + updateAddNewPlayer(TotemDTO): void
+  + updateError(GameException): void
+  + updatePong(): void
+  + updatePlayerState(TotemDTO, PlayerState): void
+  + isClosed(): Boolean
+  + updateSetPosition(TotemDTO, Integer): void
+  + updatePlayerWaitingForReconnecting(): void
+  + updatePlayerActivated(GameStateDTO, Totem): void
+  + updateStartGame(GameStateDTO): void
+  + updateEventApplied(List<EventEffect>, CardDTO): void
+  - safeCall(Runnable): void
+  + updateChooseCard(TotemDTO, List<CardDTO>, Integer, Integer): void
+  + updateAcceptedConnection(Totem): void
+  + updateRoundEnded(GameStateEndRoundDTO, Integer): void
+  + updateNewPlayerTurn(List<PlayerTurnDTO>): void
+}
+class ReadyToPlay {
+  + ReadyToPlay(Totem):
+  - totem: Totem
+  + getTotem(): Totem
+}
+class RmiClientHandler {
+  # RmiClientHandler(LobbyGameManager):
+  - callback: Callback
+  - lock: Object
+  - lobbyGameManager: LobbyGameManager
+  - lobbyGame: LobbyGame
+  - totem: Totem
+  + showPlayerInLobby(): void
+  - handleConnectionError(ConnectionException): void
+  - checkLobby(): void
+  + addNewGameLobby(GameParameters): void
+  + acceptConnection(Totem, Callback): void
+  - safeCallback(CallbackCall): void
+  + addPlayer(ColorType, String): void
+  + ping(): void
+  + reconnect(Totem, String, Callback): void
+  + selectLobbyGame(String, Callback): void
+  + getGames(): List<GameParameters>
+  + getCallback(): Callback
+  + handleDBScoring(Integer, Callback): void
+  - isPlayerReady(): boolean
+  + readyToPlay(): void
+  + setPosition(Integer): void
+  + chooseCard(List<CardDTO>, List<CardDTO>): void
+  + acceptLobby(LobbyGame): void
+  + quitFromGame(): void
+  - handleDisconnection(Exception): void
+  - checkPlayer(): void
+}
+class RmiFactory {
+  + RmiFactory(LobbyGameManager):
+  - activeHandlers: Set<RmiClientHandler>
+  - lobbyGameManager: LobbyGameManager
+  + connect(): ClientToServer
+}
+class ServerBootstrap {
+  + ServerBootstrap():
+  + getLocalIp(): String
+  + start(): void
+}
+class SessionManager {
+  + SessionManager():
+  - sessions: ConcurrentHashMap<Totem, PlayerSession>
+  + addPlayer(Totem, PlayerSession): void
+  + getPlayerSession(Totem): PlayerSession
+  + getAllTotems(): List<Totem>
+  + removePlayer(Totem): void
+  + isConnected(Totem): boolean
+  + setPlayerState(Totem, PlayerState): void
+  + isAlreadyChosen(ColorType, String): boolean
+  + getConnection(Totem): IConnection
+  + getPlayerStateMap(): List<PlayerInLobbyDTO>
+  + size(): int
+  + getAllSessions(): Collection<PlayerSession>
+  + makePlayerDisconnected(Totem): void
+  + isLobbyAlive(): Boolean
+  + readyToStartPlayers(): Integer
+  + setAllInGame(): void
+}
+class SetPosition {
+  + SetPosition(Totem, Integer):
+  - totem: Totem
+  - position: Integer
+  + getPosition(): Integer
+  + getTotem(): Totem
+}
+class SocketClientHandler {
+  + SocketClientHandler(Socket, LobbyGameManager):
+  - lobbyGame: LobbyGame
+  - mapper: ObjectMapper
+  - socket: Socket
+  - totem: Totem
+  - out: PrintWriter
+  - in: BufferedReader
+  - handleMap: Map<Class<?>, HandleClientTCPMessageMethod<?>>
+  - lobbyGameManager: LobbyGameManager
+  - initHandlers(): void
+  - checkPlayer(): void
+  - handleAddPlayer(AddPlayerMessage): void
+  - cleanup(): void
+  - handleQuit(QuitFromGameMessage): void
+  - handleSetPosition(SetPositionMessage): void
+  - handleChooseCard(ChooseCardMessage): void
+  - handleSelectLobby(SelectLobbyGameMessage): void
+  - handleShowPlayerInLobby(ShowPlayerInLobbyMessage): void
+  + run(): void
+  - handleReady(ReadyToPlayMessage): void
+  - dispatch(T): void
+  + getOut(): PrintWriter
+  - checkLobby(): void
+  + acceptLobby(LobbyGame): void
+  - handlePing(Ping): void
+  - handleShowGameMessage(ShowGameLobbyMessage): void
+  - handleReconnection(ReconnectMessage): void
+  + getSocket(): Socket
+  + acceptConnection(Totem): void
+  - handleDBScoring(DBScoringMessage): void
+  - handleAddNewGame(AddNewGameLobbyMessage): void
+  - handleConnectionError(ConnectionException): void
+}
+class SocketServer {
+  + SocketServer(int, ExecutorService, LobbyGameManager):
+  - pool: ExecutorService
+  - port: int
+  - serverSocket: ServerSocket
+  - lobbyGameManager: LobbyGameManager
+  - running: boolean
+  + start(): void
+  + stop(): void
+}
+class TCPConnection {
+  + TCPConnection(Socket, PrintWriter):
+  - socket: Socket
+  - out: PrintWriter
+  + updatePlayerState(TotemDTO, PlayerState): void
+  + updatePlayerWaitingForReconnecting(): void
+  + updatePlayerDisconnected(TotemDTO, GamePhase): void
+  + updateNewPlayerTurn(List<PlayerTurnDTO>): void
+  + updateEventApplied(List<EventEffect>, CardDTO): void
+  + updateError(GameException): void
+  + updatePlayerActivated(GameStateDTO, Totem): void
+  + updateChooseCard(TotemDTO, List<CardDTO>, Integer, Integer): void
+  + updateAddNewPlayer(TotemDTO): void
+  + updateEndGame(ScoringResultsDTO): void
+  + updateSetPosition(TotemDTO, Integer): void
+  + updatePlayerReconnected(TotemDTO): void
+  + isClosed(): Boolean
+  + updateAcceptedConnection(Totem): void
+  + updateRoundEnded(GameStateEndRoundDTO, Integer): void
+  + updatePong(): void
+  + updateStartGame(GameStateDTO): void
+}
+class TimeoutManager {
+  + TimeoutManager(SessionManager, long, LobbyGame):
+  - scheduler: ScheduledExecutorService
+  - lobby: LobbyGame
+  - sessionManager: SessionManager
+  - clientTimeout: long
+  - running: boolean
+  - handleDisconnect(PlayerSession): void
+  + stop(): void
+  + start(): void
+  - checkTimeouts(): void
+}
+class UdpDiscoveryServer {
+  + UdpDiscoveryServer():
+  + run(): void
+}
+
+AddRmiPlayer                  -[#000082,plain]-^  GameEvent
+AddSocketPlayer               -[#000082,plain]-^  GameEvent
+ChooseCard                    -[#000082,plain]-^  GameEvent
+ClientActionApplier           -[#008200,dashed]-^  IGameEventReceiver
+ConnectRmiPlayer              -[#000082,plain]-^  GameEvent
+ConnectSocketPlayer           -[#000082,plain]-^  GameEvent
+IEventHandlerMethod           -[#595959,dashed]->  GameEvent
+PingEvent                     -[#000082,plain]-^  GameEvent
+PlayerDisconnected            -[#000082,plain]-^  GameEvent
+PlayerReconnected             -[#000082,plain]-^  GameEvent
+RMIConnection                 -[#008200,dashed]-^  IConnection
+ReadyToPlay                   -[#000082,plain]-^  GameEvent
+RmiClientHandler              -[#008200,dashed]-^  ClientToServer
+RmiFactory                    -[#008200,dashed]-^  IRmiFactory
+SetPosition                   -[#000082,plain]-^  GameEvent
+TCPConnection                 -[#008200,dashed]-^  IConnection
+@enduml

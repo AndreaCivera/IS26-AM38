@@ -1,0 +1,326 @@
+@startuml
+
+!theme plain
+top to bottom direction
+skinparam linetype ortho
+
+class AcceptedConnectionUpdate {
+  + AcceptedConnectionUpdate(Totem):
+  - totem: Totem
+  + getTotem(): Totem
+}
+class AddNewGameLobbyMessage {
+  + AddNewGameLobbyMessage(GameParameters):
+  - gameParameters: GameParameters
+  + getGameParameters(): GameParameters
+}
+class AddPlayerMessage {
+  + AddPlayerMessage(ColorType, String):
+  - playerName: String
+  - color: ColorType
+  + getColor(): ColorType
+  + getPlayerName(): String
+}
+class AddRmiPlayer {
+  + AddRmiPlayer(String, RmiClientHandler, ColorType, Callback):
+  - rmiClientHandler: RmiClientHandler
+  - color: ColorType
+  - playerName: String
+  - callback: Callback
+  + getColor(): ColorType
+  + getCallback(): Callback
+  + getPlayerName(): String
+  + getRmiClientHandler(): RmiClientHandler
+}
+class AddSocketPlayer {
+  + AddSocketPlayer(ColorType, String, SocketClientHandler):
+  - playerName: String
+  - color: ColorType
+  - socketClientHandler: SocketClientHandler
+  + getPlayerName(): String
+  + getSocketClientHandler(): SocketClientHandler
+  + getColor(): ColorType
+}
+class ChooseCard {
+  + ChooseCard(Totem, List<CardDTO>, List<CardDTO>):
+  - characterCards: List<CardDTO>
+  - buildingCards: List<CardDTO>
+  - totem: Totem
+  + getTotem(): Totem
+  + getBuildingCards(): List<CardDTO>
+  + getCharacterCards(): List<CardDTO>
+}
+class ChooseCardMessage {
+  + ChooseCardMessage(List<CardDTO>, List<CardDTO>):
+  - characterCard: List<CardDTO>
+  - buildingCard: List<CardDTO>
+  + getBuildingCard(): List<CardDTO>
+  + getCharacterCard(): List<CardDTO>
+}
+class ChooseCardUpdate {
+  + ChooseCardUpdate(List<CardDTO>, TotemDTO, Integer, Integer):
+  - newPrestigePoints: Integer
+  - newFoodPoints: Integer
+  - playerTotem: TotemDTO
+  - chosenCard: List<CardDTO>
+  + getNewPrestigePoints(): Integer
+  + getNewFoodPoints(): Integer
+  + getPlayerTotem(): TotemDTO
+  + getChosenCard(): List<CardDTO>
+}
+class ClientMessage {
+  + ClientMessage():
+}
+class ConnectRmiPlayer {
+  + ConnectRmiPlayer(RmiClientHandler):
+  - handler: RmiClientHandler
+  + getHandler(): RmiClientHandler
+}
+class ConnectSocketPlayer {
+  + ConnectSocketPlayer(SocketClientHandler):
+  - socketClientHandler: SocketClientHandler
+  + getSocketClientHandler(): SocketClientHandler
+}
+class DBScoringMessage {
+  + DBScoringMessage(Integer):
+  - numOfPlayer: Integer
+  + getNumOfPlayer(): Integer
+}
+class DatabaseScoringUpdate {
+  + DatabaseScoringUpdate(List<GameResultEntry>):
+  - scoringResults: List<GameResultEntry>
+  + getScoringResults(): List<GameResultEntry>
+}
+class EndGameScoringUpdate {
+  + EndGameScoringUpdate(ScoringResultsDTO):
+  - scoringResultsDTO: ScoringResultsDTO
+  + getScoringResultsDTO(): ScoringResultsDTO
+}
+class ErrorConnectionMessage {
+  + ErrorConnectionMessage(ConnectionException):
+  - connectionException: ConnectionException
+  + getConnectionException(): ConnectionException
+}
+class ErrorGameMessage {
+  + ErrorGameMessage(GameException):
+  - gameException: GameException
+  + getGameException(): GameException
+}
+class ErrorRmiConnectionMessage {
+  + ErrorRmiConnectionMessage(ConnectionErrorType):
+  - errorType: ConnectionErrorType
+  + getErrorType(): ConnectionErrorType
+}
+class ErrorSocketConnectionMessage {
+  + ErrorSocketConnectionMessage(ConnectionErrorType):
+  - errorType: ConnectionErrorType
+  + getErrorType(): ConnectionErrorType
+}
+class EventEffectUpdate {
+  + EventEffectUpdate(CardDTO, List<EventEffect>):
+  - event: CardDTO
+  - effectOnPlayers: List<EventEffect>
+  + getEvent(): CardDTO
+  + getEffectOnPlayers(): List<EventEffect>
+}
+class GameEvent {
+  + GameEvent():
+}
+class GameLobbyListUpdate {
+  + GameLobbyListUpdate(List<GameParameters>):
+  - gameList: List<GameParameters>
+  + getGameList(): List<GameParameters>
+}
+class NewPlayerConnectedUpdate {
+  + NewPlayerConnectedUpdate(TotemDTO):
+  - newPlayer: TotemDTO
+  + getNewPlayer(): TotemDTO
+}
+class NewPlayerStateUpdate {
+  + NewPlayerStateUpdate(PlayerState, TotemDTO):
+  - playerState: PlayerState
+  - totemDTO: TotemDTO
+  + getPlayerState(): PlayerState
+  + getTotemDTO(): TotemDTO
+}
+class NewPlayerTurnUpdate {
+  + NewPlayerTurnUpdate(List<PlayerTurnDTO>):
+  - playerTurns: List<PlayerTurnDTO>
+  + getPlayerTurns(): List<PlayerTurnDTO>
+}
+class Ping {
+  + Ping():
+}
+class PingEvent {
+  + PingEvent(Totem):
+  - totem: Totem
+  + getTotem(): Totem
+}
+class PlayerDisconnected {
+  + PlayerDisconnected(Totem):
+  - totem: Totem
+  + getTotem(): Totem
+}
+class PlayerDisconnectedUpdate {
+  + PlayerDisconnectedUpdate(TotemDTO, GamePhase):
+  - totem: TotemDTO
+  - gamePhase: GamePhase
+  + getGamePhase(): GamePhase
+  + getTotem(): TotemDTO
+}
+class PlayerInLobbyUpdate {
+  + PlayerInLobbyUpdate(List<PlayerInLobbyDTO>):
+  - playerInLobby: List<PlayerInLobbyDTO>
+  + getPlayerInLobby(): List<PlayerInLobbyDTO>
+}
+class PlayerReconnected {
+  + PlayerReconnected(Totem):
+  - totem: Totem
+  + getTotem(): Totem
+}
+class PlayerReconnectedUpdate {
+  + PlayerReconnectedUpdate(TotemDTO):
+  - totem: TotemDTO
+  + getTotem(): TotemDTO
+}
+enum PlayerState << enumeration >> {
+  + PlayerState():
+  + WAITING_FOR_PLAY:
+  + READY_TO_PLAY:
+  + IN_GAME:
+  + DISCONNECTED:
+  + WAITING_RECONNECTION:
+  + values(): PlayerState[]
+  + valueOf(String): PlayerState
+}
+class Pong {
+  + Pong():
+}
+class QuitFromGameMessage {
+  + QuitFromGameMessage():
+}
+class QuitFromLobbyUpdate {
+  + QuitFromLobbyUpdate():
+}
+class ReadyToPlay {
+  + ReadyToPlay(Totem):
+  - totem: Totem
+  + getTotem(): Totem
+}
+class ReadyToPlayMessage {
+  + ReadyToPlayMessage():
+}
+class ReconnectMessage {
+  + ReconnectMessage(String, Totem):
+  - gameId: String
+  - totem: Totem
+  + getGameId(): String
+  + getTotem(): Totem
+}
+class ReconnectionAcceptedUpdate {
+  + ReconnectionAcceptedUpdate(Totem, GameStateDTO):
+  - totem: Totem
+  - gameStateDTO: GameStateDTO
+  + getGameStateDTO(): GameStateDTO
+  + getTotem(): Totem
+}
+class ReconnectionWaitingUpdate {
+  + ReconnectionWaitingUpdate():
+}
+class RoundEndedUpdate {
+  + RoundEndedUpdate(GameStateEndRoundDTO, Integer):
+  - gameStateDTO: GameStateEndRoundDTO
+  - roundNumber: Integer
+  + getGameStateDTO(): GameStateEndRoundDTO
+  + getRoundNumber(): Integer
+}
+class SelectLobbyGameMessage {
+  + SelectLobbyGameMessage(String):
+  - lobbyId: String
+  + getLobbyId(): String
+}
+class ServerMessage {
+  # ServerMessage():
+}
+class ServerUpdateMapper {
+  + ServerUpdateMapper():
+  - objectMapper: ObjectMapper
+  + convertServerMessage(ServerMessage): String
+}
+class SetPosition {
+  + SetPosition(Totem, Integer):
+  - totem: Totem
+  - position: Integer
+  + getPosition(): Integer
+  + getTotem(): Totem
+}
+class SetPositionMessage {
+  + SetPositionMessage(Integer):
+  - position: Integer
+  + getPosition(): Integer
+}
+class SetPositionUpdate {
+  + SetPositionUpdate(Integer, TotemDTO):
+  - position: Integer
+  - totem: TotemDTO
+  + getPosition(): Integer
+  + getTotem(): TotemDTO
+}
+class ShowGameLobbyMessage {
+  + ShowGameLobbyMessage():
+}
+class ShowPlayerInLobbyMessage {
+  + ShowPlayerInLobbyMessage():
+}
+class StartGameUpdate {
+  + StartGameUpdate(GameStateDTO):
+  - gameStateDTO: GameStateDTO
+  + getGameStateDTO(): GameStateDTO
+}
+
+AcceptedConnectionUpdate      -[#000082,plain]-^  ServerMessage
+AddNewGameLobbyMessage        -[#000082,plain]-^  ClientMessage
+AddPlayerMessage              -[#000082,plain]-^  ClientMessage
+AddRmiPlayer                  -[#000082,plain]-^  GameEvent
+AddSocketPlayer               -[#000082,plain]-^  GameEvent
+ChooseCard                    -[#000082,plain]-^  GameEvent
+ChooseCardMessage             -[#000082,plain]-^  ClientMessage
+ChooseCardUpdate              -[#000082,plain]-^  ServerMessage
+ConnectRmiPlayer              -[#000082,plain]-^  GameEvent
+ConnectSocketPlayer           -[#000082,plain]-^  GameEvent
+DBScoringMessage              -[#000082,plain]-^  ClientMessage
+DatabaseScoringUpdate         -[#000082,plain]-^  ServerMessage
+EndGameScoringUpdate          -[#000082,plain]-^  ServerMessage
+ErrorConnectionMessage        -[#000082,plain]-^  ServerMessage
+ErrorGameMessage              -[#000082,plain]-^  ServerMessage
+ErrorRmiConnectionMessage     -[#000082,plain]-^  ServerMessage
+ErrorSocketConnectionMessage  -[#000082,plain]-^  ServerMessage
+EventEffectUpdate             -[#000082,plain]-^  ServerMessage
+GameLobbyListUpdate           -[#000082,plain]-^  ServerMessage
+NewPlayerConnectedUpdate      -[#000082,plain]-^  ServerMessage
+NewPlayerStateUpdate          -[#000082,plain]-^  ServerMessage
+NewPlayerTurnUpdate           -[#000082,plain]-^  ServerMessage
+Ping                          -[#000082,plain]-^  ClientMessage
+PingEvent                     -[#000082,plain]-^  GameEvent
+PlayerDisconnected            -[#000082,plain]-^  GameEvent
+PlayerDisconnectedUpdate      -[#000082,plain]-^  ServerMessage
+PlayerInLobbyUpdate           -[#000082,plain]-^  ServerMessage
+PlayerReconnected             -[#000082,plain]-^  GameEvent
+PlayerReconnectedUpdate       -[#000082,plain]-^  ServerMessage
+Pong                          -[#000082,plain]-^  ServerMessage
+QuitFromGameMessage           -[#000082,plain]-^  ClientMessage
+QuitFromLobbyUpdate           -[#000082,plain]-^  ServerMessage
+ReadyToPlay                   -[#000082,plain]-^  GameEvent
+ReadyToPlayMessage            -[#000082,plain]-^  ClientMessage
+ReconnectMessage              -[#000082,plain]-^  ClientMessage
+ReconnectionAcceptedUpdate    -[#000082,plain]-^  ServerMessage
+ReconnectionWaitingUpdate     -[#000082,plain]-^  ServerMessage
+RoundEndedUpdate              -[#000082,plain]-^  ServerMessage
+SelectLobbyGameMessage        -[#000082,plain]-^  ClientMessage
+SetPosition                   -[#000082,plain]-^  GameEvent
+SetPositionMessage            -[#000082,plain]-^  ClientMessage
+SetPositionUpdate             -[#000082,plain]-^  ServerMessage
+ShowGameLobbyMessage          -[#000082,plain]-^  ClientMessage
+ShowPlayerInLobbyMessage      -[#000082,plain]-^  ClientMessage
+StartGameUpdate               -[#000082,plain]-^  ServerMessage
+@enduml

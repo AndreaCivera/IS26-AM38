@@ -1,0 +1,598 @@
+@startuml
+
+!theme plain
+top to bottom direction
+skinparam linetype ortho
+
+class BoardGameController {
+  + BoardGameController(GuiRouter, GuiContext, GuiNotificationContext, IConnectionToServer, BoardGameView):
+  - selectedPosition: IntegerProperty
+  - maxUpperCards: int
+  - maxLowerCards: int
+  - guiNotificationContext: GuiNotificationContext
+  - guiContext: GuiContext
+  - router: GuiRouter
+  - server: IConnectionToServer
+  - selectedQueue: Deque<SelectedCard>
+  + addChosenBuildingCard(CardId, CardRow): void
+  - isBuilding(CardId): boolean
+  + getMyTotem(): Totem
+  - removeFirstOfRow(CardRow): void
+  + addChosenCharacterCard(CardId, CardRow): void
+  - countCards(CardRow): long
+  + sendSelectedCards(): void
+  + setSelectedPosition(int): void
+  - addToQueue(CardId, CardRow): void
+  + handleConfirm(): void
+  - markCurrentPlayerAsExtraTurnPlayer(): void
+  + getGameState(): GameStateObservable
+  + setMaxLowerCards(int): void
+  + handleExitGame(): void
+  + getSelectedCards(): List<CardId>
+  + setMaxUpperCards(int): void
+  - bindView(BoardGameView): void
+  + hasSelectedCell(): boolean
+}
+class BoardGameView {
+  + BoardGameView(GameStateObservable, ObservableValue<GuiState>, StringProperty, IntegerProperty):
+  - playersScroll: ScrollPane
+  - boundBottomRow: Object
+  - selectedPositionProperty: IntegerProperty
+  - biddingRow: HBox
+  - boundHands: List<PlayerHandObservable>
+  - selectedCardsSupplier: Supplier<List<CardId>>
+  - onCharacterCardSelected: BiConsumer<CardId, CardRow>
+  - orderPathCleanup: List<Runnable>
+  - destroyed: boolean
+  - upperRow: HBox
+  - loadingOverlay: StackPane
+  - root: StackPane
+  - onExitGame: Runnable
+  - bottomRowScroll: ScrollPane
+  - biddingTrail: HBox
+  - bottomRow: HBox
+  - overlay: StackPane
+  - biddingCellsUI: List<StackPane>
+  - boundUpperRow: Object
+  - bottomRowCleanup: List<Runnable>
+  - boundScoringTables: List<ScoringTableObservable>
+  - onBuildingCardSelected: BiConsumer<CardId, CardRow>
+  - PLAYERS_PANEL_MIN_WIDTH: double
+  - cleanupActions: List<Runnable>
+  - guiStateProperty: ObservableValue<GuiState>
+  - upperRowScroll: ScrollPane
+  - roundNumberProperty: IntegerProperty
+  - imageCache: Map<String, Image>
+  - CARD_ROW_MIN_HEIGHT: double
+  - isNotificationShowing: boolean
+  - bottomRowListenersCleanup: List<Runnable>
+  - notificationQueue: Queue<List<String>>
+  - myTotemSupplier: Supplier<Totem>
+  - playersPanel: VBox
+  - playersCleanup: List<Runnable>
+  - onPositionSelected: IntConsumer
+  - CARD_ROW_MAX_HEIGHT: double
+  - PLAYERS_PANEL_MAX_WIDTH: double
+  - onSelectionLimitsDetected: BiConsumer<Integer, Integer>
+  - gameNameProperty: StringProperty
+  - upperRowListenersCleanup: List<Runnable>
+  - biddingTrailCleanup: List<Runnable>
+  - upperRowCleanup: List<Runnable>
+  - gameState: GameStateObservable
+  - goScoringBtn: Runnable
+  - onConfirm: Runnable
+  - orderPathColumn: VBox
+  - playersOverlay: StackPane
+  - helpOverlay: StackPane
+  - createPlayersButton(): Button
+  - createPlayersOverlay(): StackPane
+  - addHoverAnimation(Node): void
+  - createExitButton(): Button
+  - createScrollContainer(): ScrollPane
+  - createBiddingCell(BiddingCellObservable): StackPane
+  + showOverlay(List<String>): void
+  - createCellImage(String): ImageView
+  + setOnPositionSelected(IntConsumer): void
+  - installGlobalResponsiveRelayoutFix(): void
+  + setOnConfirm(Runnable): void
+  - bindScoringTableListener(ScoringTableObservable): void
+  - rebuildOrderPath(): void
+  + setOnSelectionLimitsDetected(BiConsumer<Integer, Integer>): void
+  - runCleanup(List<Runnable>): void
+  - listenPropertyTemp(ObservableValue<T>, ChangeListener<T>, List<Runnable>): void
+  - listenList(ObservableList<T>, ListChangeListener<T>): void
+  - forceFullRelayout(): void
+  - createCenterBorderPaneContainer(): VBox
+  + setHasSelectedCellSupplier(Supplier<Boolean>): void
+  - createCardRowScroll(HBox): ScrollPane
+  - rebuildBottomRow(): void
+  - canSelectLowerCards(): boolean
+  - createHeader(): HBox
+  - rebuildBiddingTrail(): void
+  - getOrderPathPoints(int): List<RelativePoint>
+  - rebuildPlayers(VBox): void
+  - isExtraCardTurn(): boolean
+  - showWarning(String): void
+  + setGoScoringBtn(Runnable): void
+  - exitGame(): void
+  - canSelectUpperCards(): boolean
+  - createContainerRows(): VBox
+  - displayNextNotification(): void
+  + setOnBuildingCardSelected(BiConsumer<CardId, CardRow>): void
+  + destroy(): void
+  + setSelectedPositionProperty(IntegerProperty): void
+  - getDisplayedHeight(ImageView): double
+  - rebuildUpperRow(): void
+  - createPlayersPanel(): VBox
+  - createTopButtons(): HBox
+  + getRoot(): Parent
+  - bindPlayersListeners(GameStateObservable): void
+  - bindView(): void
+  - createOrderCellImage(): ImageView
+  - listenListTemp(ObservableList<T>, ListChangeListener<T>, List<Runnable>): void
+  - createHelpOverlay(): StackPane
+  - getCachedImage(String): Image
+  - formatInvention(Invention): String
+  - createTopBorderPane(): HBox
+  - listenProperty(ObservableValue<T>, ChangeListener<T>): void
+  - mapCell(int): String
+  - bindSinglePlayerListeners(PlayerHandObservable): void
+  + setOnExitGame(Runnable): void
+  - hidePlayersOverlay(): void
+  - createHelpButton(): Button
+  + setMyTotemSupplier(Supplier<Totem>): void
+  + setSelectedCardsSupplier(Supplier<List<CardId>>): void
+  - createConfirmContainer(): HBox
+  - formatCharacter(CharacterType): String
+  - bindCardRowsListeners(GameStateObservable): void
+  + addCleanupAction(Runnable): void
+  - createLabelStateContainer(): HBox
+  - wrapCard(CardView): StackPane
+  - onExitClicked(): void
+  - createLoadingOverlay(): StackPane
+  - refreshSelectionUI(): void
+  - setupLayout(): BorderPane
+  - createTotemImage(TotemObservable): ImageView
+  + setOnCharacterCardSelected(BiConsumer<CardId, CardRow>): void
+  - runOnFxThread(Runnable): void
+  - isNormalCardTurn(): boolean
+  - clamp(double, double, double): double
+  - showPlayersOverlay(): void
+  - createStatLabel(String, String, int, String): Label
+}
+class CardImageMapper {
+  + CardImageMapper():
+  - DEFAULT_BACK_PATH: String
+  - fallbackImage: Image
+  - FRONT_BASE_PATH: String
+  - CACHE: Map<CardId, Image>
+  - getFallbackImage(): Image
+  - loadImage(CardId): Image
+  + clearCache(): void
+  + getImage(CardId): Image
+}
+class CardView {
+  + CardView(CardId):
+  - cardId: CardId
+  - imageView: ImageView
+  + dispose(): void
+  + getCardId(): CardId
+}
+class FormMenuController {
+  + FormMenuController(GuiRouter, FormMenuView, GuiNotificationContext):
+  - guiNotificationContext: GuiNotificationContext
+  - router: GuiRouter
+  - view: FormMenuView
+  + initialize(): void
+  + handleResults(): void
+  + handleJoinLobby(): void
+  + handleMenu(): void
+}
+class FormMenuView {
+  + FormMenuView():
+  - runningAnimations: List<Animation>
+  - cleanupActions: List<Runnable>
+  - root: StackPane
+  - btnJoinAction: Runnable
+  - destroyed: boolean
+  - btnResultsAction: Runnable
+  - btnBackAction: Runnable
+  - overlay: StackPane
+  - setBackgroundImage(): void
+  - loadPrimitiveFont(): String
+  - createFloatingTotems(): Pane
+  + setBtnJoinAction(Runnable): void
+  + showOverlay(String, String, long): void
+  - createImageButton(String, String): Button
+  + getRoot(): Parent
+  + setBtnBackAction(Runnable): void
+  + setBtnResultsAction(Runnable): void
+  + destroy(): void
+  - playIntro(VBox): void
+}
+class GameResultsController {
+  + GameResultsController(GuiRouter, IConnectionToServer, GuiContext, GuiNotificationContext, GameResultsView):
+  - server: IConnectionToServer
+  - listListener: ListChangeListener<GameResultEntry>
+  - router: GuiRouter
+  - guiNotificationContext: GuiNotificationContext
+  - view: GameResultsView
+  - notificationListener: ChangeListener<Notification>
+  - observableResults: ObservableList<GameResultEntry>
+  - currentSelection: Integer
+  - initialize(): void
+  + handleBack(): void
+  - cleanup(): void
+  + handleChoice(Integer): void
+}
+class GameResultsView {
+  + GameResultsView():
+  - root: ScrollPane
+  - lblRisultato: Label
+  - resultsPlaceholder: VBox
+  - lobbySelectionAction: Consumer<Integer>
+  - overlay: StackPane
+  - destroyed: boolean
+  - backBtn: Button
+  - backBtnAction: Runnable
+  - onDestroyAction: Runnable
+  - chooseLobby: ComboBox<Integer>
+  - buttonImage: Image
+  + showOverlay(String, String, long): void
+  + destroy(): void
+  - runFx(Runnable): void
+  - createImageButton(String, String): Button
+  - loadPrimitiveFont(): String
+  + showLoadingMessage(int): void
+  - formatPlayedAt(Object): String
+  - createLabelBox(): VBox
+  - setBackgroundImage(): void
+  + showResultsMessage(int): void
+  + getRoot(): Parent
+  + setBackBtnAction(Runnable): void
+  - createHeaderCell(String, double): Label
+  + populateResultsTable(List<GameResultEntry>): void
+  + setLobbySelectionAction(Consumer<Integer>): void
+  + setOnDestroyAction(Runnable): void
+  - createDataCell(String, double): Label
+}
+interface GameView << interface >> {
+  + getRoot(): Parent
+  + destroy(): void
+}
+class GuiBootstrap {
+  + GuiBootstrap():
+  - options: ClientLaunchOptions
+  - loader: ConfigLoader
+  + start(ClientLaunchOptions, ConfigLoader): void
+  + getLoader(): ConfigLoader
+  + getOptions(): ClientLaunchOptions
+}
+class GuiContext {
+  + GuiContext():
+  - gameNameProperty: StringProperty
+  - runningProperty: BooleanProperty
+  - availableGamesProperty: ObjectProperty<List<GameParameters>>
+  - gameStateObservable: ObjectProperty<GameStateObservable>
+  - totemProperty: ObjectProperty<Totem>
+  - positionProperty: IntegerProperty
+  - waitingReconnectionProperty: BooleanProperty
+  - readyProperty: BooleanProperty
+  - lobbyPlayersState: ObservableMap<VirtualTotem, PlayerState>
+  - guiStateObjectProperty: ObjectProperty<GuiState>
+  - roundNumberProperty: IntegerProperty
+  - scoringResultsObservable: ObservableList<GameResultEntry>
+  + readyProperty(): BooleanProperty
+  + updatePlayerState(VirtualTotem, PlayerState): void
+  + setGameName(String): void
+  + setTotem(Totem): void
+  + gameNameProperty(): StringProperty
+  + getLobbyPlayersState(): ObservableMap<VirtualTotem, PlayerState>
+  + setPosition(Integer, VirtualTotem): void
+  + setRunning(boolean): void
+  + isMyTotem(VirtualTotem): boolean
+  + getScoringResultsObservable(): ObservableList<GameResultEntry>
+  + setReady(boolean): void
+  + roundNumberPropertyProperty(): IntegerProperty
+  + getGuiStateProperty(): ObjectProperty<GuiState>
+  + setLobbyPlayersState(Map<VirtualTotem, PlayerState>): void
+  + getGuiState(): GuiState
+  + setAvailableGames(List<GameParameters>): void
+  + getTotem(): Totem
+  + setScoringResultsContext(List<GameResultEntry>): void
+  + getGameStateObservable(): GameStateObservable
+  + availableGamesProperty(): ObjectProperty<List<GameParameters>>
+  + setRoundNumber(Integer): void
+  + setState(GuiState): void
+  + getVirtualGameState(): VirtualGameState
+  + setVirtualGameState(VirtualGameState): void
+  + setWaitingReconnection(boolean): void
+}
+class GuiFrontend {
+  + GuiFrontend(GuiRouter, GuiContext, GuiNotificationContext):
+  - guiModelContext: GuiContext
+  - guiRouter: GuiRouter
+  - guiNotificationContext: GuiNotificationContext
+  + onGameException(GameException): void
+  - restartClientJvm(): void
+  - updateSinglePlacedTotemOnBidding(VirtualTotem, Integer): void
+  - buildChosenCardsMessage(VirtualTotem, List<CardId>, Integer, Integer): String
+  - getCurrentCardTurn(VirtualGameState): VirtualPlayerTurn
+  - resolveStateFromGameState(VirtualGameState): GuiState
+  - updateBiddingTrailFromModel(): void
+  - buildEndGameMessage(ScoringResultsDTO): String
+  - resolveCardChoiceState(TurnType): GuiState
+  + onNewPlayerState(PlayerState, VirtualTotem): void
+  + onPlayerDisconnected(VirtualTotem, GamePhase): void
+  - findBiddingCellIndex(List<VirtualBiddingCell>, VirtualTotem): int
+  - sameTotem(TotemDTO, TotemDTO): boolean
+  - getOrderPathFoodByPosition(int, int): Integer
+  - refreshAllPlayerScores(): void
+  - safePlayerName(VirtualTotem): String
+  - getCurrentPositionPlayer(VirtualGameState): VirtualTotem
+  + onEventApplied(List<EventEffect>, CardId): void
+  + onResetAfterDisconnection(): void
+  - updateSinglePlayerHand(VirtualPlayerHand): void
+  + onShowPlayerInLobby(Map<VirtualTotem, PlayerState>): void
+  + onStartGame(VirtualGameState): void
+  + onChooseCard(VirtualTotem, List<CardId>, Integer, Integer): void
+  - updateWholeObservableGame(): void
+  + onRoundEnded(Integer): void
+  + onPlayerReconnected(VirtualTotem): void
+  - countOccupiedCellsBefore(List<VirtualBiddingCell>, int): int
+  - runFx(Runnable): void
+  + onReconnectionWaiting(): void
+  - resolveStateForPositionPhase(VirtualGameState): GuiState
+  - resolveStateForCardPhase(VirtualGameState): GuiState
+  - isMyTotem(VirtualTotem): boolean
+  + onRmiConnectionError(): void
+  + onEndGame(Integer, ScoringResultsDTO): void
+  - sameVirtualTotem(VirtualTotem, VirtualTotem): boolean
+  - showOrderPathFoodNotification(VirtualTotem, Integer): void
+  - buildEventAppliedMessage(List<EventEffect>, CardId): String
+  - showErrorAlert(String, String): void
+  + onNewPlayerOrder(List<VirtualPlayerTurn>): void
+  - findFinalScore(ScoringResultsDTO, TotemDTO): Integer
+  - isCurrentlyExtraCardTurn(): boolean
+  - buildChosenCardsTitle(VirtualTotem): String
+  - getReturningOrderPathFood(VirtualTotem): Integer?
+  + onNewPlayerConnected(VirtualTotem): void
+  - rememberNextExtraTurnPlayer(): void
+  + onSetPosition(VirtualTotem, Integer): void
+  + onSocketConnectionError(): void
+  - showInfoAlert(String, String): void
+  - findPlayerHand(VirtualGameState, VirtualTotem): VirtualPlayerHand
+  - getOrderPathPlayerCount(VirtualGameState): int
+  - updateCardsOnBoard(): void
+  + onConnectionError(ConnectionErrorType): void
+  + onConnectionToLobby(List<GameParameters>): void
+  + onDatabaseScoring(List<GameResultEntry>): void
+  + onAcceptedConnection(Totem): void
+  + onPlayerReconnectionAccepted(Totem, VirtualGameState): void
+  - isExtraCardTurn(VirtualTotem): boolean
+}
+class GuiNotificationContext {
+  + GuiNotificationContext():
+  - currentNotification: ObjectProperty<Notification>
+  + getCurrentNotification(): ObjectProperty<Notification>
+  + currentNotificationProperty(): ObjectProperty<Notification>
+  + triggerNotification(String, String): void
+}
+class GuiRouteConfigurator {
+  + GuiRouteConfigurator(IConnectionToServer, GuiContext, GuiNotificationContext):
+  - connectionToServer: IConnectionToServer
+  - guiModelContext: GuiContext
+  - guiNotificationContext: GuiNotificationContext
+  + configure(GuiRouter): void
+}
+class GuiRouter {
+  + GuiRouter(Stage):
+  - factories: Map<Screen, ViewFactory>
+  - stage: Stage
+  - currentView: GameView
+  - scene: Scene
+  - currentScreen: Screen
+  + navigateTo(Screen): void
+  + getRoot(): StackPane
+  + registerRoute(Screen, ViewFactory): void
+  + getCurrentScreen(): Screen
+}
+enum GuiState << enumeration >> {
+  + GuiState():
+  + CHOOSING_CARD:
+  + WAITING_FOR_SERVER:
+  + WAITING_RECONNECTION:
+  + WAITING_TURN:
+  + LOBBY:
+  + EXTRA_CARD_TURN:
+  + MAIN_MENU:
+  + CHOOSING_POSITION:
+  + GAME_OVER:
+  + values(): GuiState[]
+  + valueOf(String): GuiState
+}
+class JoinLobbyController {
+  + JoinLobbyController(GuiRouter, IConnectionToServer, GuiContext, GuiNotificationContext, JoinLobbyView):
+  - SESSION_FILE: String
+  - guiNotificationContext: GuiNotificationContext
+  - router: GuiRouter
+  - guiContext: GuiContext
+  - server: IConnectionToServer
+  - view: JoinLobbyView
+  + handleReconnect(String, String): void
+  - handleReconnectLast(): void
+  - reconnectWithToken(ConnectionToken): void
+  + handleCreateGame(String, String): void
+  + handleBack(): void
+  + handleSelectGame(GameParameters): void
+  - initialize(): void
+  + refreshLobbyGame(): void
+}
+class JoinLobbyView {
+  + JoinLobbyView():
+  - reconnectBtnAction: BiConsumer<String, String>
+  - joinLobbyAction: Consumer<GameParameters>
+  - reconnectErrorLabel: Label
+  - root: StackPane
+  - destroyed: boolean
+  - tfPlayerName: TextField
+  - overlay: StackPane
+  - listBox: VBox
+  - refreshBtnAction: Runnable
+  - backBtnAction: Runnable
+  - tfPlayers: TextField
+  - tfGameId: TextField
+  - createBtnAction: BiConsumer<String, String>
+  - createErrorLabel: Label
+  - onDestroyAction: Runnable
+  - tfName: TextField
+  + setBackBtnAction(Runnable): void
+  + setReconnectErrorLabel(String): void
+  + showOverlay(String, String, long): void
+  + destroy(): void
+  + setRefreshBtnAction(Runnable): void
+  - loadPrimitiveFont(): String
+  - setBackgroundImage(): void
+  - buildReconnectForm(Button): VBox
+  + setCreateBtnAction(BiConsumer<String, String>): void
+  + getRoot(): Parent
+  + setJoinLobbyAction(Consumer<GameParameters>): void
+  + clearReconnectErrorLabel(): void
+  - buildLobbyForm(Button): VBox
+  - createStyledField(String): TextField
+  + setReconnectBtnAction(BiConsumer<String, String>): void
+  - createImageButton(String, String): Button
+  + setOnDestroyAction(Runnable): void
+  + updateLobbyList(List<GameParameters>): void
+}
+class LoadingController {
+  + LoadingController(GuiRouter, IConnectionToServer, GuiContext, LoadingView):
+  - view: LoadingView
+  - router: GuiRouter
+  - guiContext: GuiContext
+  - availableGamesListener: ChangeListener<List<?>>
+  + initialize(): void
+  + receiveServerOK(): void
+}
+class LoadingView {
+  + LoadingView():
+  - destroyed: boolean
+  - root: StackPane
+  - onDestroyAction: Runnable
+  + getRoot(): Parent
+  + setOnDestroyAction(Runnable): void
+  + destroy(): void
+}
+class LobbyDetailsController {
+  + LobbyDetailsController(IConnectionToServer, GuiContext, GuiNotificationContext, LobbyDetailsView):
+  - server: IConnectionToServer
+  - context: GuiContext
+  - view: LobbyDetailsView
+  - cleanupActions: List<Runnable>
+  - guiNotificationContext: GuiNotificationContext
+  - initialize(): void
+  - refreshViewPlayers(): void
+  - performCleanup(): void
+}
+class LobbyDetailsView {
+  + LobbyDetailsView():
+  - refreshAction: Runnable
+  - root: StackPane
+  - lastState: Map<VirtualTotem, PlayerState>
+  - destroyed: boolean
+  - joined: BooleanProperty
+  - nameInput: TextField
+  - joinBtn: Button
+  - joinAction: BiConsumer<String, ColorType>
+  - onDestroyHook: Runnable
+  - loadingOverlay: StackPane
+  - colorInput: ComboBox<ColorType>
+  - playersBox: VBox
+  - leaveAction: Runnable
+  - leaveBtn: Button
+  - readyAction: Runnable
+  - readyBtn: Button
+  - overlay: StackPane
+  - errorLabel: Label
+  + setOnDestroyHook(Runnable): void
+  + setupButtonBindings(ObservableBooleanValue, ObservableBooleanValue): void
+  + showLoadingOverlay(String): void
+  + showJoinNotification(String): void
+  - loadPrimitiveFont(): String
+  + showOverlay(String, String, long): void
+  - buildPlayerRow(VirtualTotem, PlayerState, boolean): HBox
+  - animateJoin(Node): void
+  - animateReady(Node): void
+  + setErrorText(String): void
+  + setReadyAction(Runnable): void
+  + setReadyButtonText(boolean): void
+  + updatePlayers(Map<VirtualTotem, PlayerState>, Predicate<VirtualTotem>): void
+  + setRefreshAction(Runnable): void
+  + destroy(): void
+  + setJoinAction(BiConsumer<String, ColorType>): void
+  + clearErrorText(): void
+  - createImageButton(String, String): Button
+  - setBackgroundImage(): void
+  + unbindButtons(): void
+  + getRoot(): Parent
+  + setLeaveAction(Runnable): void
+  + setJoined(boolean): void
+}
+class MainMenuController {
+  + MainMenuController(GuiRouter, MainMenuView, GuiNotificationContext):
+  - view: MainMenuView
+  - router: GuiRouter
+  - guiNotificationContext: GuiNotificationContext
+  + initialize(): void
+  + handlePlay(): void
+  + handleCredits(): void
+}
+class MainMenuView {
+  + MainMenuView():
+  - destroyed: boolean
+  - root: StackPane
+  - playBtnAction: Runnable
+  - creditsBtnAction: Runnable
+  - onDestroyAction: Runnable
+  - overlay: StackPane
+  - setBackgroundImage(): void
+  - createParticlesLayer(): Pane
+  + setOnDestroyAction(Runnable): void
+  + showOverlay(String, String, long): void
+  - createFireLightLayer(): void
+  + setCreditsBtnAction(Runnable): void
+  + setPlayBtnAction(Runnable): void
+  + destroy(): void
+  + getRoot(): Parent
+  - createImageButton(String, String): Button
+  - spawnParticle(Pane): void
+  - loadPrimitiveFont(): String
+  - createMenu(): VBox
+  - playIntro(VBox): void
+}
+enum Screen << enumeration >> {
+  + Screen():
+  + LOBBY_DETAILS:
+  + LOADING:
+  + JOIN_LOBBY:
+  + MAIN_MENU:
+  + FORM_MENU:
+  + BOARD_GAME:
+  + END_GAME:
+  + CREDITS:
+  + SCOREBOARD:
+  + values(): Screen[]
+  + valueOf(String): Screen
+}
+interface ViewFactory << interface >> {
+  + createView(GuiRouter): GameView
+}
+
+BoardGameView           -[#008200,dashed]-^  GameView
+FormMenuView            -[#008200,dashed]-^  GameView
+GameResultsView         -[#008200,dashed]-^  GameView
+JoinLobbyView           -[#008200,dashed]-^  GameView
+LoadingView             -[#008200,dashed]-^  GameView
+LobbyDetailsView        -[#008200,dashed]-^  GameView
+MainMenuView            -[#008200,dashed]-^  GameView
+@enduml

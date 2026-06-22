@@ -1,0 +1,42 @@
+@startuml
+
+!theme plain
+top to bottom direction
+skinparam linetype ortho
+
+class ClientRuntime {
+  + ClientRuntime(ClientLaunchOptions, ConfigLoader, IView):
+  - connectionToServer: IConnectionToServer
+  + start(): void
+  + stop(): void
+   connectionToServer: IConnectionToServer
+}
+class ClientSessionContext {
+  + ClientSessionContext():
+  - extraTurnPlayer: AtomicReference<VirtualTotem>
+  - totem: AtomicReference<Totem>
+  - gameName: AtomicReference<String>
+  - running: AtomicBoolean
+  - virtualGameState: AtomicReference<VirtualGameState>
+  + stop(): void
+  + refreshContext(): void
+   totem: Totem
+   extraTurnPlayer: VirtualTotem
+   virtualGameState: VirtualGameState
+   gameName: String
+   running: boolean
+}
+class StartupTui {
+  + StartupTui(InputReader):
+  + askViewType(): ViewType
+  + askConnectionProtocol(): ConnectionProtocol
+  + askLaunchOptions(): ClientLaunchOptions
+  + askConfirmation(ViewType, ConnectionProtocol): boolean
+}
+enum ViewType << enumeration >> {
+  + ViewType():
+  + valueOf(String): ViewType
+  + values(): ViewType[]
+}
+
+@enduml

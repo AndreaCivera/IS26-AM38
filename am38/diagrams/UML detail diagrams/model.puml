@@ -1,0 +1,987 @@
+@startuml
+
+!theme plain
+top to bottom direction
+skinparam linetype ortho
+
+class Action {
+  + Action(Integer, Integer, Integer):
+  + Action(Integer, Integer):
+  - position: Integer
+  - numOfCardsFromUpperRow: Integer
+  - numOfCardsFromBottomRow: Integer
+  - foodGains: FoodPoint
+  + getNumOfCardsFromUpperRow(): Integer
+  + getFoodGains(): FoodPoint
+  + getNumOfCardsFromBottomRow(): Integer
+  + getPosition(): Integer
+}
+class Artist {
+  + Artist(Integer, CardId):
+  + onDrawFromCardOnBoard(PlayerHand): void
+}
+class BiddingCell {
+  + BiddingCell(Action):
+  - action: Action
+  - totem: Totem
+  + isFree(): boolean
+  # clear(): void
+  + placeTotem(Totem): void
+  + getAction(): Action
+  + getTotem(): Totem
+}
+class BiddingTrail {
+  + BiddingTrail():
+  - biddingCells: List<BiddingCell>
+  - orderPath: OrderPath
+  - addThreePlayerSet(): void
+  - addFourPlayerSet(): void
+  + init(GameConfiguration): void
+  + playerDisconnected(Totem): void
+  + getOrderPath(): OrderPath
+  + placeTotemBackToOrderPath(Totem): int
+  - addFivePlayerSet(): void
+  + getBiddingCells(): List<BiddingCell>
+  + getTotemsOrder(): List<Totem>
+  + setForNextRound(): void
+  - addCardCell(int, int, int): void
+  - getCell(int): BiddingCell?
+  + getAction(Totem): Action
+  - addFoodCell(int, int): void
+  - addBaseSet(): void
+  + placeTotem(Totem, int): void
+}
+class BottomRow {
+  + BottomRow():
+  - charactersCards: List<Characters>
+  - eventCards: List<Event>
+  - buildingCards: List<Building>
+  + getBuildings(): List<Building>
+  + getEvents(): List<Event>
+  + addCard(Building): void
+  + addCard(Characters): void
+  + addCard(Event): void
+  + getCharacters(): List<Characters>
+}
+class Builder {
+  + Builder(Integer, FoodPoint, PrestigePoint, CardId):
+  - buildingDiscountPoints: FoodPoint
+  - prestigePointBonus: PrestigePoint
+  + onDrawFromCardOnBoard(PlayerHand): void
+}
+class Building {
+  + Building(Integer, PrestigePoint, BuildingEffectName, FoodPoint, CardId):
+  - buildingBuilder: BuildingBuilder
+  - owner: PlayerHand
+  - effectName: BuildingEffectName
+  - effect: BuildingEffect
+  - prestigePointBonus: PrestigePoint
+  - requiredFood: FoodPoint
+  + onDraw(PlayerHand, IBuildingOnPlayVisitor): void
+  + addBuildingOnPlay(IBuildingOnPlayVisitor): void
+  + acceptCardParser(ICardVisitor): void
+  + getPrestigePointBonus(): PrestigePoint
+  - setOwner(PlayerHand): void
+  + applyEffect(): void
+  + getRequiredFood(): FoodPoint
+}
+class BuildingBuilder {
+  + BuildingBuilder():
+  - eventEffect: Map<BuildingEffectName, BuildingEffect>
+  + createEventEffect(BuildingEffectName): BuildingEffect
+}
+interface BuildingEffect << interface >> {
+  + applyEffect(PlayerHand): void
+}
+enum BuildingEffectName << enumeration >> {
+  + BuildingEffectName():
+  + CAVE_PAINTING_EVENT:
+  + ARTIST_POINT_ENDGAME:
+  + INVENTOR_COUNTER_STARVATION_EVENT:
+  + PICKER_POINT_ENDGAME:
+  + EXTRA_SHAMAN_STAR_ONDRAW:
+  + BUILDER_POINT_ENDGAME:
+  + EXTRA_FOOD_BONUS_ONDRAW:
+  + PRESTIGE_POINT_ENDGAME:
+  + CHARACTER_SET_BONUS_ONDRAW:
+  + HUNTER_POINT_ENDGAME:
+  + COUPLE_OF_INVENTORS_BONUS_ONDRAW:
+  + HUNTING_EVENT:
+  + ARTIST_COUNTER_STARVATION_EVENT:
+  + PICKER_COUNTER_STARVATION_EVENT:
+  + SHAMAN_POINT_ENDGAME:
+  + IMMUNITY_SHAMANIC_EVENT_ONDRAW:
+  + EXTRA_CARD_BONUS_ONDRAW:
+  + SET_CHARACTER_POINT_ENDGAME:
+  + DOUBLE_BUILDER_POINT_ENDGAME:
+  + DOUBLE_BONUS_SHAMANIC_EVENT_ONDRAW:
+  + INVENTOR_POINT_ENDGAME:
+  + values(): BuildingEffectName[]
+  + valueOf(String): BuildingEffectName
+}
+class BuildingMethods {
+  + BuildingMethods():
+  + shamannImmunityOnLossEffect(PlayerHand): void
+  + endGameSetCharacterBonusEffect(PlayerHand): void
+  + builderMultiplierPrestigePointEffect(PlayerHand): void
+  + endGameCharacterBonusEffect(PlayerHand, CharacterType, Integer): void
+  + endGamePrestigePointBonusEffect(PlayerHand): void
+  + foodInventorBonusEffect(PlayerHand): void
+  + shamannMultiplierOnWinEffect(PlayerHand): void
+  + foodBonusForAllCharacterSetEffect(PlayerHand): void
+  + huntingBonusEffect(PlayerHand): void
+  + starvationDiscountEffect(PlayerHand, CharacterType): void
+  + isDrawnExtraFoodEffect(PlayerHand): void
+  + extraDrawCardEffect(PlayerHand): void
+  + cavePaintingBonusEffect(PlayerHand): void
+  + extraShamanStarEffect(PlayerHand): void
+}
+class BuildingOnCavePainting {
+  + BuildingOnCavePainting(Integer, PrestigePoint, BuildingEffectName, FoodPoint, CardId):
+  + acceptCardParser(ICardVisitor): void
+  + addBuildingOnPlay(IBuildingOnPlayVisitor): void
+  + addAsEffectListener(IBuildingOnEventVisitor): void
+}
+class BuildingOnDrawEffect {
+  + BuildingOnDrawEffect(Integer, PrestigePoint, BuildingEffectName, FoodPoint, CardId):
+  + addBuildingOnPlay(IBuildingOnPlayVisitor): void
+}
+class BuildingOnEndGameEffect {
+  + BuildingOnEndGameEffect(Integer, PrestigePoint, BuildingEffectName, FoodPoint, CardId):
+  + addBuildingOnPlay(IBuildingOnPlayVisitor): void
+}
+class BuildingOnEventEffect {
+  + BuildingOnEventEffect(Integer, PrestigePoint, BuildingEffectName, FoodPoint, CardId):
+  + addAsEffectListener(IBuildingOnEventVisitor): void
+}
+class BuildingOnHunting {
+  + BuildingOnHunting(Integer, PrestigePoint, BuildingEffectName, FoodPoint, CardId):
+  + acceptCardParser(ICardVisitor): void
+  + addBuildingOnPlay(IBuildingOnPlayVisitor): void
+  + addAsEffectListener(IBuildingOnEventVisitor): void
+}
+class BuildingOnShamanicRitual {
+  + BuildingOnShamanicRitual(Integer, PrestigePoint, BuildingEffectName, FoodPoint, CardId):
+  + addAsEffectListener(IBuildingOnEventVisitor): void
+  + acceptCardParser(ICardVisitor): void
+  + addBuildingOnPlay(IBuildingOnPlayVisitor): void
+}
+class BuildingOnStarvation {
+  + BuildingOnStarvation(Integer, PrestigePoint, BuildingEffectName, FoodPoint, CardId):
+  + addAsEffectListener(IBuildingOnEventVisitor): void
+  + addBuildingOnPlay(IBuildingOnPlayVisitor): void
+  + acceptCardParser(ICardVisitor): void
+}
+class Card {
+  + Card(Integer, CardId):
+  - cardId: CardId
+  - era: int
+  + getCardId(): CardId
+  + acceptCardParser(ICardVisitor): void
+  + hashCode(): int
+  + getEra(): int
+  + equals(Object): boolean
+}
+class CardCatalog {
+  - CardCatalog():
+  - CARDS: Map<CardId, Card>
+  + get(CardId): Card
+}
+enum CardId << enumeration >> {
+  + CardId():
+  + BUILDER_E2_FOOD_MINUS_1_PRESTIGE_2_3P:
+  + BUILDER_E3_FOOD_MINUS_1_PRESTIGE_5:
+  + INVENTOR_E3_FISHING:
+  - EVENT_CARDS: Set<CardId>
+  + INVENTOR_E2_POTTERY:
+  + SHAMAN_E3_STAR_2_4P:
+  + HUNTER_E2_NO_BONUS_MAN_5P:
+  + BUILDER_E1_FOOD_MINUS_1_PRESTIGE_3:
+  + BUILDING_E3_EXTRA_CARD_ONDRAW_COST_9_PRESTIGE_3:
+  + INVENTOR_E2_KNOTTING:
+  + PICKER_E1_MAN:
+  + INVENTOR_E3_TOYMAKING:
+  + INVENTOR_E3_NAVIGATION_3P:
+  + PICKER_E1_MAN_5P:
+  + INVENTOR_E2_MUSIC:
+  + SHAMAN_E3_STAR_3_A:
+  + INVENTOR_E3_JEWELLERY:
+  + EVENT_E2_STARVATION_FOOD_1_PRESTIGE_2:
+  + BUILDING_E3_BUILDER_ENDGAME_COST_6_PRESTIGE_3:
+  + BUILDER_E1_FOOD_MINUS_2_PRESTIGE_1_5P:
+  + PICKER_E2_WOMAN:
+  + INVENTOR_E1_KNOTTING_4P:
+  + EVENT_E1_SHAMANIC_RITUAL_BONUS_5_MALUS_3:
+  + INVENTOR_E3_BAKERY:
+  + ARTIST_E1_WOMAN_B:
+  + BUILDING_E3_PICKER_ENDGAME_COST_7_PRESTIGE_6:
+  + INVENTOR_E1_NAVIGATION:
+  + SHAMAN_E1_STAR_2:
+  + PICKER_E2_MAN_3P:
+  + EVENT_E3_CAVE_PAINTING_ARTIST_2_MALUS_2_BONUS_3:
+  + INVENTOR_E2_FISHING_4P:
+  + INVENTOR_E1_MUSIC_4P:
+  + BUILDER_E3_FOOD_MINUS_1_PRESTIGE_4_5P:
+  + INVENTOR_E1_WEAPONRY:
+  + PICKER_E2_WOMAN_4P:
+  + TEST_UNIT:
+  + INVENTOR_E2_LEATHERWORKING:
+  + BUILDER_E3_FOOD_MINUS_2_PRESTIGE_3:
+  + SHAMAN_E3_STAR_3_B:
+  - CHARACTER_CARDS: Set<CardId>
+  + EVENT_E3_STARVATION_FINAL_FOOD_1_PRESTIGE_3:
+  + ARTIST_E1_MAN_3P:
+  + BUILDER_E1_FOOD_MINUS_2_PRESTIGE_0:
+  + PICKER_E2_MAN_5P:
+  + PICKER_E1_WOMAN_3P:
+  + EVENT_E1_STARVATION_FOOD_1_PRESTIGE_1:
+  + ARTIST_E3_WOMAN_B:
+  + PICKER_E3_WOMAN:
+  + ARTIST_E2_MAN_A:
+  + BUILDING_E2_HUNTING_EVENT_COST_7_PRESTIGE_2:
+  + INVENTOR_E1_LEATHERWORKING:
+  + EVENT_E1_HUNTING_FOOD_1_PRESTIGE_1:
+  + BUILDING_E1_CHARACTER_SET_ONDRAW_COST_4_PRESTIGE_3:
+  + HUNTER_E2_NO_BONUS_MAN:
+  + EVENT_E3_SHAMANIC_RITUAL_FINAL_BONUS_15_MALUS_7:
+  + BUILDING_E2_CAVE_PAINTING_EVENT_COST_5_PRESTIGE_6:
+  + HUNTER_E1_NO_BONUS_BOY_3P:
+  + SHAMAN_E2_STAR_2_A:
+  + ARTIST_E2_WOMAN_3P:
+  + BUILDING_E3_HUNTER_ENDGAME_COST_8_PRESTIGE_8:
+  + BUILDER_E3_FOOD_MINUS_2_PRESTIGE_2:
+  + SHAMAN_E1_STAR_1:
+  + SHAMAN_E1_STAR_1_4P:
+  + PICKER_E1_WOMAN:
+  + HUNTER_E1_NO_BONUS_MAN_3P:
+  + ARTIST_E1_MAN:
+  + HUNTER_E2_NO_BONUS_BOY:
+  + BUILDING_E1_EXTRA_FOOD_ONDRAW_COST_3_PRESTIGE_3:
+  + BUILDING_E3_SHAMAN_ENDGAME_COST_7_PRESTIGE_4:
+  + BUILDING_E2_DOUBLE_BUILDER_ENDGAME_COST_6_PRESTIGE_4:
+  + EVENT_E2_HUNTING_FOOD_1_PRESTIGE_2:
+  + ARTIST_E2_WOMAN:
+  + PICKER_E3_WOMAN_5P:
+  + HUNTER_E3_NO_BONUS_BOY:
+  + ARTIST_E1_WOMAN_4P:
+  + BUILDER_E2_FOOD_MINUS_2_PRESTIGE_1:
+  + BUILDING_E1_ARTIST_COUNTER_STARVATION_COST_5_PRESTIGE_3:
+  + ARTIST_E3_MAN_5P:
+  + BUILDER_E2_FOOD_MINUS_1_PRESTIGE_4:
+  + BUILDING_E1_IMMUNITY_SHAMANIC_ONDRAW_COST_5_PRESTIGE_2:
+  + BUILDING_E1_COUPLE_INVENTORS_ONDRAW_COST_3_PRESTIGE_4:
+  + SHAMAN_E2_STAR_1_5P:
+  + HUNTER_E3_WITH_BONUS_BOY_5P:
+  + ARTIST_E2_MAN_B:
+  + PICKER_E3_MAN_4P:
+  + BUILDING_E2_INVENTOR_COUNTER_STARVATION_COST_7_PRESTIGE_4:
+  + EVENT_E1_CAVE_PAINTING_ARTIST_0_MALUS_2_BONUS_1:
+  + SHAMAN_E3_STAR_2:
+  + INVENTOR_E1_BAKERY:
+  + ARTIST_E3_MAN:
+  + SHAMAN_E1_STAR_2_5P:
+  + HUNTER_E2_WITH_BONUS_MAN:
+  + INVENTOR_E2_TOYMAKING:
+  + HUNTER_E2_WITH_BONUS_BOY_4P:
+  + HUNTER_E1_WITH_BONUS_MAN:
+  + HUNTER_E1_NO_BONUS_MAN:
+  + INVENTOR_E1_POTTERY_4P:
+  + INVENTOR_E3_WEAPONRY_3P:
+  + HUNTER_E1_WITH_BONUS_BOY:
+  + EVENT_E2_SHAMANIC_RITUAL_BONUS_10_MALUS_5:
+  + BUILDER_E1_FOOD_MINUS_1_PRESTIGE_2:
+  + HUNTER_E2_WITH_BONUS_BOY_3P:
+  + HUNTER_E3_NO_BONUS_MAN:
+  + ARTIST_E3_WOMAN_A:
+  + SHAMAN_E2_STAR_2_B:
+  + EVENT_E2_CAVE_PAINTING_ARTIST_1_MALUS_2_BONUS_2:
+  + BUILDING_E1_PICKER_COUNTER_STARVATION_COST_4_PRESTIGE_4:
+  + BUILDING_E2_EXTRA_SHAMAN_STAR_ONDRAW_COST_6_PRESTIGE_4:
+  + EVENT_E3_HUNTING_FOOD_1_PRESTIGE_3:
+  + INVENTOR_E3_JEWELLERY_4P:
+  + SHAMAN_E2_STAR_2_5P:
+  + BUILDING_E3_INVENTOR_ENDGAME_COST_6_PRESTIGE_6:
+  + BUILDING_E3_ARTIST_ENDGAME_COST_7_PRESTIGE_4:
+  + BUILDING_E2_DOUBLE_SHAMANIC_ONDRAW_COST_7:
+  - BUILDING_CARDS: Set<CardId>
+  + ARTIST_E1_WOMAN_A:
+  + BUILDER_E2_FOOD_MINUS_2_PRESTIGE_3:
+  + HUNTER_E3_WITH_BONUS_MAN:
+  + SHAMAN_E3_STAR_2_3P:
+  + BUILDING_E3_PRESTIGE_ENDGAME_COST_10:
+  + BUILDING_E2_SET_CHARACTER_ENDGAME_COST_5_PRESTIGE_6:
+  + getBuilderPrestigePoint(CardId): Integer?
+  - buildStarvationEvent(CardId): String
+  + contains(String): boolean
+  + isCharacter(CardId): boolean
+  + getBuildingFoodCost(CardId): int
+  + getInvention(CardId): Invention?
+  - buildRitualEvent(CardId): String
+  + isEvent(CardId): boolean
+  + getHunterBonus(CardId): Boolean?
+  - buildPaintingEvent(CardId): String
+  + isBuilding(CardId): boolean
+  - extractValue(CardId, String): int
+  + getShamansStars(CardId): Integer?
+  + getBuildingPrestige(CardId): Integer
+  + getEra(CardId): int
+  + isExtraCard(CardId): boolean
+  + getBuildingDiscountPoint(CardId): Integer
+  + getCharacterType(CardId): CharacterType?
+  + buildEventDescription(CardId): String
+  - buildHuntingEvent(CardId): String
+  + valueOf(String): CardId
+  + values(): CardId[]
+}
+class CardOnBoard {
+  + CardOnBoard():
+  - cardFromBottomRow: BottomRow
+  - playDeck: Deck
+  - numOfPlayers: Integer
+  - buildingDeck: Deck
+  - cardFromUpperRow: UpperRow
+  - classifySelectedCardsByRow(List<Card>): SelectedCardsByRow
+  - removeFromUpperRow(Card): void
+  + refillUpperRow(): void
+  - advanceEra(): boolean
+  - drawPlayCardOrFail(String): Card
+  + showUpperRow(): List<Card>
+  - mergeSelectedCards(List<Characters>, List<Building>): List<Card>
+  + getEvents(): List<Event>
+  + drawSetOfCard(Action, List<Characters>, List<Building>): void
+  + addCard(Building): void
+  - isSelectableCardInUpperRow(Card): boolean
+  + addCard(Characters): void
+  + init(GameConfiguration): void
+  - discardBottomTribeCards(): void
+  + getPlayDeck(): Deck
+  + getBottomRow(): BottomRow
+  + showBottomRow(): List<Card>
+  + getUpperRow(): UpperRow
+  + getAllEvents(): List<Event>
+  - initTable(): void
+  - removeSameCharacter(List<Characters>, Card): void
+  - validateNoPassWhenCharactersAreAvailable(SelectedCardsByRow, int, int): void
+  + getBuildingDeck(): Deck
+  - moveTribeCardsUpperToBottom(): void
+  - removeSelectedCards(SelectedCardsByRow): void
+  - refillBuildingsUpperRow(): void
+  - validateSelectedAmount(SelectedCardsByRow, int, int): void
+  - containsSameCharacter(List<Characters>, Card): boolean
+  - validateNoPassFromUpperRow(List<Card>, int): void
+  - removeSameBuilding(List<Building>, Card): void
+  + setForNextRound(): void
+  - validateNoPassFromBottomRow(List<Card>, int): void
+  + addCard(Event): void
+  - moveBuildingsUpperToBottom(): void
+  - upperRowTribeCardsCount(): int
+  - isSelectableCardInBottomRow(Card): boolean
+  - discardBottomBuildings(): void
+  - removeFromBottomRow(Card): void
+  + getNumOfPlayers(): Integer
+  - fillBottomRowWithInitialCharacters(): void
+  - containsSameBuilding(List<Building>, Card): boolean
+}
+class CavePainting {
+  + CavePainting(Integer, Integer, Integer, Integer, Integer, CardId):
+  - maxArtistsForMalus: Integer
+  - minArtistsForBonus: Integer
+  - type: EventType
+  - prestigePointBonus: PrestigePoint
+  - prestigePointMalus: PrestigePoint
+  + apply(List<PlayerHand>, List<BuildingOnEventEffect>): void
+  + chooseBuildingOnEventObserver(IBuildingEventParserVisitor): List<BuildingOnEventEffect>
+}
+enum CharacterType << enumeration >> {
+  + CharacterType():
+  + BUILDER:
+  + HUNTER:
+  + ARTIST:
+  + PICKER:
+  + INVENTOR:
+  + SHAMAN:
+  + valueOf(String): CharacterType
+  + createCharacterTypesList(): List<CharacterType>
+  + values(): CharacterType[]
+}
+class Characters {
+  + Characters(Integer, CardId):
+  + onDrawFromCardOnBoard(PlayerHand): void
+  + acceptCardParser(ICardVisitor): void
+}
+enum ColorType << enumeration >> {
+  + ColorType():
+  + ORANGE:
+  + YELLOW:
+  + CYAN:
+  + BLACK:
+  + WHITE:
+  + values(): ColorType[]
+  + valueOf(String): ColorType
+}
+class Currency {
+  + Currency():
+  + getValue(): int
+}
+class Deck {
+  + Deck(Integer, Integer, DeckType):
+  - config: DeckConfig
+  - cardList: List<Card>
+  - deckBuilder: DeckBuilder
+  + getCurrentEra(): Integer
+  + getDeckBuilder(): DeckBuilder
+  + getCardList(): List<Card>
+  + getConfig(): DeckConfig
+  + shuffle(): void
+  + drawCard(): Card
+  + nextEraDeck(): void
+  + size(): Integer
+}
+class DeckBuilder {
+  + DeckBuilder():
+  - methodConfiguration: Map<DeckConfig, DeckCreateMethod>
+  + getMethodConfiguration(): Map<DeckConfig, DeckCreateMethod>
+  + createDeck(DeckConfig): List<Card>
+}
+class DeckConfig {
+  + DeckConfig(Integer, Integer, DeckType):
+  - deckType: DeckType
+  - numOfPlayers: Integer
+  - era: Integer
+  + hashCode(): int
+  + getEra(): Integer
+  + getNumOfPlayers(): Integer
+  + equals(Object): boolean
+  + getDeckType(): DeckType
+}
+interface DeckCreateMethod << interface >> {
+  + create(): List<Card>
+}
+enum DeckType << enumeration >> {
+  + DeckType():
+  + PLAYDECK:
+  + BUILDINGDECK:
+  + values(): DeckType[]
+  + valueOf(String): DeckType
+}
+class DeckUtils {
+  + DeckUtils():
+  - createBasicSecondEraDeck(): List<Card>
+  + createThirdEraDeck(Integer): List<Card>
+  - createBasicThirdEraDeck(): List<Card>
+  + createSecondBuildingEraDeck(Integer): List<Card>
+  - createBasicFirstEraDeck(): List<Card>
+  + createFirstBuildingEraDeck(Integer): List<Card>
+  + createSecondEraDeck(Integer): List<Card>
+  + createThirdBuildingEraDeck(Integer): List<Card>
+  + createFirstEraDeck(Integer): List<Card>
+}
+class EndGameObserver {
+  + EndGameObserver(IVirtualView, IGameResultSaver):
+  + EndGameObserver(IVirtualView):
+  - buildingsWithEndGameEffect: List<BuildingOnEndGameEffect>
+  - players: List<PlayerHand>
+  - gameResultSaver: IGameResultSaver
+  - iView: IVirtualView
+  - applyPlayerEndGameBonuses(): void
+  - calculateFinalBonusPrestigePoints(PlayerHand): PrestigePoint
+  + addPlayerListener(PlayerHand): void
+  + addBuildingAsListener(BuildingOnEndGameEffect): void
+  - countDifferentInventions(PlayerHand): int
+  - applyBuildingEndGameEffects(): void
+  - calculateInventorBonus(PlayerHand): PrestigePoint
+  - calculateArtistBonus(PlayerHand): PrestigePoint
+  + applyEndGameScoring(): ScoringResults
+}
+class Event {
+  + Event(Integer, CardId):
+  + apply(List<PlayerHand>, List<BuildingOnEventEffect>): void
+  + acceptCardParser(ICardVisitor): void
+  + chooseBuildingOnEventObserver(IBuildingEventParserVisitor): List<BuildingOnEventEffect>
+}
+class EventObserver {
+  + EventObserver(IVirtualView):
+  - cardOnBoard: ICardOnBoard
+  - virtualView: IVirtualView
+  - buildings: Map<EventType, List<BuildingOnEventEffect>>
+  - observedPlayer: List<PlayerHand>
+  + selectBuildingOnEvent(Hunting): List<BuildingOnEventEffect>
+  + addPlayerAsListener(PlayerHand): void
+  + selectBuildingOnEvent(ShamanicRitual): List<BuildingOnEventEffect>
+  - notifyEventApplied(Event): void
+  + selectBuildingOnEvent(Starvation): List<BuildingOnEventEffect>
+  + addCardOnBoardAsListener(CardOnBoard): void
+  + addBuildingAsListener(BuildingOnCavePainting): void
+  + addBuildingAsListener(BuildingOnShamanicRitual): void
+  + applyEvent(): void
+  + selectBuildingOnEvent(CavePainting): List<BuildingOnEventEffect>
+  - applyEvents(List<Event>): void
+  + applyFinalEvent(): void
+  + addBuildingAsListener(BuildingOnHunting): void
+  + addBuildingAsListener(BuildingOnStarvation): void
+  - buildEventEffects(): List<EventEffect>
+  - applySingleEvent(Event): void
+}
+enum EventType << enumeration >> {
+  + EventType():
+  + SHAMANICRITUAL:
+  + HUNTING:
+  + CAVEPAINTING:
+  + STARVATION:
+  + values(): EventType[]
+  + valueOf(String): EventType
+}
+interface ExtraPlayerTurnManager << interface >> {
+  + setExtraCardPlayer(Totem): void
+}
+class FoodPoint {
+  + FoodPoint(int):
+  - foodValue: int
+  + getValue(): int
+  + add(FoodPoint): void
+}
+class GameConfiguration {
+  + GameConfiguration(Integer, BigInteger, String, List<Totem>):
+  - gameName: String
+  - totems: List<Totem>
+  - gameId: BigInteger
+  - numOfPlayer: Integer
+  + getGameId(): BigInteger
+  + getNumOfPlayer(): Integer
+  + getGameName(): String
+  + getTotems(): List<Totem>
+}
+enum GamePhase << enumeration >> {
+  + GamePhase():
+  + IN_LOBBY:
+  + POSITION:
+  + CHOOSE_CARD:
+  + valueOf(String): GamePhase
+  + values(): GamePhase[]
+}
+class GameState {
+  + GameState(IVirtualView):
+  - cardOnBoard: CardOnBoard
+  - players: List<PlayerHand>
+  - biddingTrail: BiddingTrail
+  - endGameEnabler: EndGameObserver
+  - playerTurnEnabler: PlayerTurnObserver
+  - gameName: String
+  - eventEnabler: EventObserver
+  - playerOrder: List<PlayerTurn>
+  - playerReconnected: List<Totem>
+  - extraCardPlayer: Totem
+  - view: IVirtualView
+  - nextRoundEnabler: NextRoundObserver
+  - connectObservers(): void
+  + setCardOnBoard(CardOnBoard): void
+  + notifyChooseCard(List<Characters>, List<Building>, Totem): void
+  - validateTurn(Totem): void
+  + addBuildingAsListener(BuildingOnDrawEffect): void
+  + getPlayers(): List<PlayerHand>
+  + notifyReconnection(Totem): void
+  + notifyEndRound(): void
+  + getBiddingTrail(): BiddingTrail
+  + setExtraCardPlayer(Totem): void
+  + notifyNewOrder(): void
+  + getGameName(): String
+  + notifyEndGame(): void
+  - assignInitialFood(): void
+  + notifyDisconnectedPlayer(Totem, GamePhase): void
+  - sendDTOUpdate(Totem, List<Characters>, List<Building>): void
+  + validRemainingPlayer(): Boolean
+  - isExtraTurn(Totem): boolean
+  + notifyStartGame(GameConfiguration): void
+  + addBuildingAsListener(BuildingOnEndGameEffect): void
+  + getCurrentRound(): Integer
+  + notifySetPosition(Totem, Integer): void
+  - registerPlayer(PlayerHand): void
+  + notifyEventApplication(): void
+  + getCardOnBoard(): CardOnBoard
+  + addBuildingAsListener(BuildingOnEventEffect): void
+}
+class Hunter {
+  + Hunter(Integer, boolean, CardId):
+  - immediateFoodGain: boolean
+  + onDrawFromCardOnBoard(PlayerHand): void
+}
+class Hunting {
+  + Hunting(Integer, Integer, Integer, CardId):
+  - foodPointBonus: FoodPoint
+  - prestigePointBonus: PrestigePoint
+  - type: EventType
+  + chooseBuildingOnEventObserver(IBuildingEventParserVisitor): List<BuildingOnEventEffect>
+  + apply(List<PlayerHand>, List<BuildingOnEventEffect>): void
+}
+interface IBiddingTrail << interface >> {
+  + playerDisconnected(Totem): void
+  + placeTotem(Totem, int): void
+  + init(GameConfiguration): void
+  + getTotemsOrder(): List<Totem>
+  + getAction(Totem): Action
+}
+interface IBiddingTrailListeningToPlayerTurn << interface >> {
+  + getAction(Totem): Action
+  + getTotemsOrder(): List<Totem>
+  + placeTotemBackToOrderPath(Totem): int
+  + getOrderPath(): OrderPath
+}
+interface IBuildingEventParserVisitor << interface >> {
+  + selectBuildingOnEvent(Hunting): List<BuildingOnEventEffect>
+  + selectBuildingOnEvent(CavePainting): List<BuildingOnEventEffect>
+  + selectBuildingOnEvent(ShamanicRitual): List<BuildingOnEventEffect>
+  + selectBuildingOnEvent(Starvation): List<BuildingOnEventEffect>
+}
+interface IBuildingOnEventVisitor << interface >> {
+  + addBuildingAsListener(BuildingOnShamanicRitual): void
+  + addBuildingAsListener(BuildingOnCavePainting): void
+  + addBuildingAsListener(BuildingOnStarvation): void
+  + addBuildingAsListener(BuildingOnHunting): void
+}
+interface IBuildingOnPlayVisitor << interface >> {
+  + addBuildingAsListener(BuildingOnEndGameEffect): void
+  + addBuildingAsListener(BuildingOnEventEffect): void
+  + addBuildingAsListener(BuildingOnDrawEffect): void
+}
+interface ICardOnBoard << interface >> {
+  + init(GameConfiguration): void
+  + drawSetOfCard(Action, List<Characters>, List<Building>): void
+  + getAllEvents(): List<Event>
+}
+interface ICardOnBoardListeningToEvent << interface >> {
+  + getEvents(): List<Event>
+}
+interface ICardOnBoardListeningToPlayerTurn << interface >> {
+  + drawSetOfCard(Action, List<Characters>, List<Building>): void
+}
+interface ICardVisitor << interface >> {
+  + addCard(Event): void
+  + addCard(Characters): void
+  + addCard(Building): void
+}
+interface IControllerToTurnMachine << interface >> {
+  + chooseCard(List<Characters>, List<Building>, Totem): void
+  + playerReconnected(Totem): void
+  + startGame(GameConfiguration): void
+  + setPosition(Totem, Integer): void
+  + playerDisconnected(Totem): void
+}
+interface IControllerToTurnMachineState << interface >> {
+  + playerReconnected(ITurnMachineNextStateSetter, Totem): void
+  + startGame(ITurnMachineNextStateSetter, GameConfiguration): void
+  + setPosition(ITurnMachineNextStateSetter, Totem, Integer): void
+  + transitionToNextState(ITurnMachineNextStateSetter): void
+  + chooseCard(ITurnMachineNextStateSetter, List<Characters>, List<Building>, Totem): void
+  + isAutomatic(): boolean
+}
+interface ITurnMachineNextStateSetter << interface >> {
+  + getPendingTotems(): List<Totem>
+  + getGameState(): ITurnMachineToGameState
+  + setState(TurnMachineState): void
+}
+interface ITurnMachineToGameState << interface >> {
+  + notifySetPosition(Totem, Integer): void
+  + notifyEndRound(): void
+  + notifyStartGame(GameConfiguration): void
+  + notifyEndGame(): void
+  + notifyReconnection(Totem): void
+  + notifyEventApplication(): void
+  + validRemainingPlayer(): Boolean
+  + notifyDisconnectedPlayer(Totem, GamePhase): void
+  + getCurrentRound(): Integer
+  + notifyNewOrder(): void
+  + notifyChooseCard(List<Characters>, List<Building>, Totem): void
+}
+interface IVirtualView << interface >> {
+  + updateGameException(GameException): void
+  + updateSetPosition(TotemDTO, Integer): void
+  + activateReconnectedPlayer(Totem, GameStateDTO): void
+  + updateNewPlayerOrder(List<PlayerTurnDTO>): void
+  + updateStartGame(GameStateDTO): void
+  + updateEndGame(ScoringResultsDTO): void
+  + updateRoundEnded(GameStateEndRoundDTO, Integer): void
+  + updateChooseCard(TotemDTO, List<CardDTO>, Integer, Integer): void
+  + updatePlayerDisconnected(TotemDTO, GamePhase): void
+  + updateEventApplied(List<EventEffect>, CardDTO): void
+}
+enum Invention << enumeration >> {
+  + Invention():
+  + FISHING:
+  + JEWELLERY:
+  + MUSIC:
+  + WEAPONRY:
+  + KNOTTING:
+  + BAKERY:
+  + NAVIGATION:
+  + TOYMAKING:
+  + LEATHERWORKING:
+  + POTTERY:
+  + valueOf(String): Invention
+  + values(): Invention[]
+}
+class Inventor {
+  + Inventor(Integer, Invention, CardId):
+  - inventionSymbol: Invention
+  + onDrawFromCardOnBoard(PlayerHand): void
+}
+class ModifierKey<T> {
+  - ModifierKey(String, Class<T>):
+  + SHAMANSTARS: ModifierKey<Integer>
+  + BUILDERDISCOUNT: ModifierKey<Integer>
+  + EXTRACARD: ModifierKey<Boolean>
+  + SHAMANICRITUALMULTIPLIER: ModifierKey<Integer>
+  + ISINVENTOR: ModifierKey<Boolean>
+  - type: Class<T>
+  + BONUSBUILDINGENDGAME: ModifierKey<PrestigePoint>
+  + EXTRAFOODONBIDDINGTRAIL: ModifierKey<Boolean>
+  - name: String
+  + SHAMANIMMUNITY: ModifierKey<Boolean>
+  + SETCHARACTERFLAG: ModifierKey<Boolean>
+  + BUILDERSENDGAMEBONUS: ModifierKey<PrestigePoint>
+  + toString(): String
+  + getType(): Class<T>
+}
+class ModifierTable {
+  + ModifierTable():
+  - map: Map<ModifierKey<?>, Object>
+  + put(ModifierKey<T>, T): void
+  + get(ModifierKey<T>): T
+}
+class NextRoundObserver {
+  + NextRoundObserver():
+  - currentRound: Integer
+  - cardOnBoard: CardOnBoard
+  - biddingTrail: BiddingTrail
+  + getCurrentRound(): Integer
+  + addCardOnBoardAsListener(CardOnBoard): void
+  + addBiddingTrailAsListener(BiddingTrail): void
+  + applySetForNextRound(): void
+}
+class OrderPath {
+  + OrderPath(int):
+  - orderPathCells: OrderPathCell[]
+  + getFirstFreeIndex(): Integer
+  + getNumOfCells(): Integer
+  + getOrderPathCell(int): OrderPathCell
+  + placeTotem(Totem): int
+  + clear(): void
+  - initCells(int): void
+  + isLastIndex(int): boolean
+}
+class OrderPathCell {
+  + OrderPathCell(FoodPoint):
+  - foodGains: FoodPoint
+  - totem: Totem
+  + getTotem(): Totem
+  + placeTotem(Totem): void
+  + clear(): void
+  + getFoodGains(): FoodPoint
+  + isFree(): boolean
+}
+class Picker {
+  + Picker(Integer, CardId):
+  + onDrawFromCardOnBoard(PlayerHand): void
+}
+class PlayerHand {
+  + PlayerHand(Totem):
+  ~ totemId: Totem
+  ~ scoringTable: ScoringTable
+  + getModifierTable(): ModifierTable
+  + getTotem(): Totem
+  + getScoringTable(): ScoringTable
+}
+class PlayerTurn {
+  + PlayerTurn(Totem, TurnType):
+  - totem: Totem
+  - turnType: TurnType
+  + compareTotem(Totem): Boolean
+  + getTotem(): Totem
+  + getTurnType(): TurnType
+}
+class PlayerTurnObserver {
+  + PlayerTurnObserver(IBuildingOnPlayVisitor):
+  - biddingTrail: IBiddingTrailListeningToPlayerTurn
+  - visitor: IBuildingOnPlayVisitor
+  - cardOnBoard: ICardOnBoardListeningToPlayerTurn
+  - buildingsOnDrawEffect: List<BuildingOnDrawEffect>
+  - playerHands: List<PlayerHand>
+  - manager: ExtraPlayerTurnManager
+  - drawSelectedCards(Action, List<Characters>, List<Building>, PlayerHand, Totem): void
+  - applyBuildingsOnDrawEffects(): void
+  + addBuildingAsListener(BuildingOnDrawEffect): void
+  + addPlayerAsListener(PlayerHand): void
+  - hasEnoughFoodForSelectedBuildings(List<Building>, PlayerHand): boolean
+  - applyCharacterSetBonusIfNeeded(PlayerHand, int): void
+  - normalizeCharacters(List<Characters>): List<Characters>
+  - drawBuildings(List<Building>, PlayerHand): void
+  - countCharacterSetsIfEnabled(PlayerHand): int
+  - applyFoodAction(Action, List<Characters>, List<Building>, PlayerHand, Totem): void
+  - normalizeBuildings(List<Building>): List<Building>
+  - drawCharacters(List<Characters>, PlayerHand): void
+  - applyInventorPairBonusIfNeeded(PlayerHand, int): void
+  - getPlayerHandOrThrow(Totem): PlayerHand
+  - countCoupleOfInventionsIfEnabled(PlayerHand): int
+  - applyOrderPathReturn(PlayerHand): void
+  + applyPlayerTurn(List<Characters>, List<Building>, Totem): void
+  - validateSelectedBuildings(List<Building>, PlayerHand, Totem): void
+  + addCardOnBoardAsListener(CardOnBoard): void
+  + addBiddingTrailAsListener(BiddingTrail): void
+  - getActionOrThrow(Totem): Action
+  + setExtraPlayerTurnManager(ExtraPlayerTurnManager): void
+  + applyExtraCardTurn(List<Characters>, List<Building>, Totem): void
+}
+class PrestigePoint {
+  + PrestigePoint(int):
+  - prestigeValue: int
+  + getValue(): int
+  + add(PrestigePoint): void
+}
+class ScoringResults {
+  + ScoringResults(List<PlayerHand>):
+  - COMPARATOR: Comparator<PlayerHand>
+  - players: List<PlayerHand>
+  + getResults(): Map<Totem, Integer>
+  + getOrder(): List<TotemDTO>
+  + getWinners(): List<TotemDTO>
+  + getBestResults(): Map<Totem, Integer>
+}
+class ScoringTable {
+  + ScoringTable():
+  - prestigePoints: PrestigePoint
+  - numOfCharacters: Map<CharacterType, Integer>
+  - buildingDiscountPoints: FoodPoint
+  - modifiers: ModifierTable
+  - foodPoints: FoodPoint
+  - numOfInventions: Map<Invention, Integer>
+  + getNumOfCharacters(CharacterType): Integer
+  + getNumOfInventions(Invention): Integer
+  + addFoodPoints(FoodPoint): void
+  + getNumOfCharactersMap(): Map<CharacterType, Integer>
+  + incrementCharacters(CharacterType): void
+  + getNumOfInventionsMap(): Map<Invention, Integer>
+  + get(ModifierKey<T>): T
+  + addPrestigePoints(PrestigePoint): void
+  + getModifiers(): ModifierTable
+  + put(ModifierKey<T>, T): void
+  + getTotalCharacters(): int
+  + getFoodPoints(): FoodPoint
+  + getPrestigePoints(): PrestigePoint
+  + incrementInventions(Invention): void
+}
+class Shaman {
+  + Shaman(Integer, int, CardId):
+  - religionStar: int
+  + onDrawFromCardOnBoard(PlayerHand): void
+}
+class ShamanicRitual {
+  + ShamanicRitual(Integer, Integer, Integer, CardId):
+  - prestigePointBonus: PrestigePoint
+  - type: EventType
+  - prestigePointMalus: PrestigePoint
+  + apply(List<PlayerHand>, List<BuildingOnEventEffect>): void
+  + chooseBuildingOnEventObserver(IBuildingEventParserVisitor): List<BuildingOnEventEffect>
+}
+class Starvation {
+  + Starvation(Integer, Integer, CardId):
+  - prestigePointMalus: PrestigePoint
+  - type: EventType
+  + apply(List<PlayerHand>, List<BuildingOnEventEffect>): void
+  + chooseBuildingOnEventObserver(IBuildingEventParserVisitor): List<BuildingOnEventEffect>
+}
+class Totem {
+  + Totem(String, ColorType):
+  + Totem(String, ColorType, BigInteger):
+  - id: BigInteger
+  - color: ColorType
+  - playerName: String
+  + getId(): BigInteger
+  + getPlayerName(): String
+  + equals(Object): boolean
+  + getColor(): ColorType
+  + hashCode(): int
+}
+class TurnMachine {
+  + TurnMachine(IVirtualView):
+  - state: IControllerToTurnMachineState
+  - virtualView: IVirtualView
+  - playerReconnected: List<Totem>
+  - gameState: GameState
+  + getPendingTotems(): List<Totem>
+  + getGameState(): GameState
+  + startGame(GameConfiguration): void
+  + playerDisconnected(Totem): void
+  + playerReconnected(Totem): void
+  + setState(TurnMachineState): void
+  + chooseCard(List<Characters>, List<Building>, Totem): void
+  + setPosition(Totem, Integer): void
+}
+enum TurnMachineState << enumeration >> {
+  + TurnMachineState():
+  + INIT_GAME:
+  + EVENT_APPLICATION:
+  + NEXT_ROUND:
+  + PLAYER_TURN:
+  + CHOOSE_ACTION:
+  + END_GAME:
+  + IDLE:
+  + valueOf(String): TurnMachineState
+  + values(): TurnMachineState[]
+}
+enum TurnType << enumeration >> {
+  + TurnType():
+  + RECONNECTED:
+  + REGULAR:
+  + EXTRA:
+  + values(): TurnType[]
+  + valueOf(String): TurnType
+}
+class UpperRow {
+  + UpperRow():
+  - eventCards: List<Event>
+  - charactersCards: List<Characters>
+  - buildingCards: List<Building>
+  + addCard(Characters): void
+  + addCard(Event): void
+  + getEvents(): List<Event>
+  + getCharacters(): List<Characters>
+  + addCard(Building): void
+  + getBuildings(): List<Building>
+}
+
+Artist                              -[#000082,plain]-^  Characters
+BiddingTrail                        -[#008200,dashed]-^  IBiddingTrail
+Builder                             -[#000082,plain]-^  Characters
+Building                            -[#000082,plain]-^  Card
+BuildingOnCavePainting              -[#000082,plain]-^  BuildingOnEventEffect
+BuildingOnDrawEffect                -[#000082,plain]-^  Building
+BuildingOnEndGameEffect             -[#000082,plain]-^  Building
+BuildingOnEventEffect               -[#000082,plain]-^  Building
+BuildingOnHunting                   -[#000082,plain]-^  BuildingOnEventEffect
+BuildingOnShamanicRitual            -[#000082,plain]-^  BuildingOnEventEffect
+BuildingOnStarvation                -[#000082,plain]-^  BuildingOnEventEffect
+CardOnBoard                         -[#008200,dashed]-^  ICardOnBoard
+CardOnBoard                         -[#008200,dashed]-^  ICardVisitor
+CavePainting                        -[#000082,plain]-^  Event
+Characters                          -[#000082,plain]-^  Card
+Event                               -[#000082,plain]-^  Card
+EventObserver                       -[#008200,dashed]-^  IBuildingEventParserVisitor
+EventObserver                       -[#008200,dashed]-^  IBuildingOnEventVisitor
+FoodPoint                           -[#000082,plain]-^  Currency
+GameState                           -[#008200,dashed]-^  ExtraPlayerTurnManager
+GameState                           -[#008200,dashed]-^  IBuildingOnPlayVisitor
+GameState                           -[#008200,dashed]-^  ITurnMachineToGameState
+Hunter                              -[#000082,plain]-^  Characters
+Hunting                             -[#000082,plain]-^  Event
+IBiddingTrail                       -[#008200,plain]-^  IBiddingTrailListeningToPlayerTurn
+ICardOnBoard                        -[#008200,plain]-^  ICardOnBoardListeningToEvent
+ICardOnBoard                        -[#008200,plain]-^  ICardOnBoardListeningToPlayerTurn
+Inventor                            -[#000082,plain]-^  Characters
+Picker                              -[#000082,plain]-^  Characters
+PrestigePoint                       -[#000082,plain]-^  Currency
+Shaman                              -[#000082,plain]-^  Characters
+ShamanicRitual                      -[#000082,plain]-^  Event
+Starvation                          -[#000082,plain]-^  Event
+TurnMachine                         -[#008200,dashed]-^  IControllerToTurnMachine
+TurnMachine                         -[#008200,dashed]-^  ITurnMachineNextStateSetter
+TurnMachineState                    -[#008200,dashed]-^  IControllerToTurnMachineState
+@enduml
