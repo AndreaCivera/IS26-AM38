@@ -1,0 +1,368 @@
+@startuml
+
+!theme plain
+top to bottom direction
+skinparam linetype ortho
+
+entity AddNewGameParametersControl << record >> {
+  + AddNewGameParametersControl(GameParameters):
+  + gameParameters(): GameParameters
+}
+entity BackMenuCommand << record >> {
+  + BackMenuCommand():
+}
+class BiddingTrailView {
+  + BiddingTrailView():
+  + print(VirtualBiddingTrail): void
+}
+class BoxUtils {
+  + BoxUtils():
+  - generateBorder(int): String
+  - centerText(String, int): String
+  + printHorizontalBoxes(List<String[]>): void
+}
+class CLIConsole {
+  + CLIConsole():
+  + println(String): void
+  + prompt(): void
+  + error(String): void
+}
+entity CardPickInput << record >> {
+  + CardPickInput(CardRow, int):
+  + row(): CardRow
+  + index(): int
+}
+class CardPickPermissionResolver {
+  + CardPickPermissionResolver(ClientSessionContext):
+  + validatePicks(List<CardPickInput>): void
+  - validateSingleSelectablePick(CardPickInput): void
+  + hasAnyValidExtraCardPickAvailable(): boolean
+  - getCardIdFromPick(CardPickInput): CardId
+  - getRowCards(CardRow): RowCards
+  + hasAnyValidPickAvailable(): boolean
+  - hasAnySelectableCardInRow(CardRow): boolean
+  - validateNoDuplicatePicks(List<CardPickInput>): void
+  - isSelectable(CardId): boolean
+  - findCurrentPlayerBiddingCell(): Optional<VirtualBiddingCell>
+  - canAffordBuilding(CardId): boolean
+  - safeList(List<CardId>): List<CardId>
+  + validateExtraCardPick(List<CardPickInput>): void
+  - isCurrentPlayerTotem(VirtualTotem): boolean
+   currentPlayerHand: VirtualPlayerHand
+   currentPlayerFood: int
+   currentBuilderDiscount: int
+   cardOnBoard: VirtualCardOnBoard
+   currentPlayerOnBiddingTrail: boolean
+}
+enum CardRow << enumeration >> {
+  + CardRow():
+  + values(): CardRow[]
+  + valueOf(String): CardRow
+}
+class CardRowPrinter {
+  - CardRowPrinter():
+  + printCards(int, String, List<CardId>): int
+}
+entity CardSelection << record >> {
+  + CardSelection(List<CardDTO>, List<CardDTO>):
+  + building(CardDTO): CardSelection
+  + selectedBuildings(): List<CardDTO>
+  + character(CardDTO): CardSelection
+  + selectedCharacters(): List<CardDTO>
+}
+class CardSelectionResolver {
+  + CardSelectionResolver(ClientSessionContext):
+  - getRowCards(VirtualCardOnBoard, CardRow): RowCards
+  - safeList(List<CardId>): List<CardId>
+  + resolveCardSelection(CardRow, int): CardSelection
+  - canAffordBuilding(CardId): boolean
+  + resolveCardSelection(VirtualCardOnBoard, CardRow, int): CardSelection
+   currentPlayerHand: VirtualPlayerHand
+   currentPlayerFood: int
+   currentBuilderDiscount: int
+}
+class CliBootstrap {
+  + CliBootstrap():
+  + start(ClientLaunchOptions, ConfigLoader): void
+}
+class CliContext {
+  + CliContext(CliState, ClientSessionContext):
+  - state: AtomicReference<CliState>
+  + stop(): void
+  + refreshContext(): void
+   totem: Totem
+   extraTurnPlayer: VirtualTotem
+   virtualGameState: VirtualGameState
+   gameName: String
+   state: CliState
+   running: boolean
+}
+class CliController {
+  + CliController(CliContext, IConnectionToServer, CardSelectionResolver, CardPickPermissionResolver):
+  - handleShowGames(): void
+  - handleBackToMenu(): void
+  - initHandlers(): void
+  - handlePlaceTotem(PlaceTotemCommand): void
+  - handleShowPlayer(ShowPlayerCommand): void
+  - handleColors(): void
+  - handleQuitGame(): void
+  - handleDisconnect(): void
+  - handleReconnectLast(): void
+  - register(Class<T>, Consumer<T>): void
+  - showHelp(): void
+  - handleDBScoring(DBScoringCommand): void
+  - register(Class<ParsedCommand>, Runnable): void
+  - handleShowBoard(): void
+  - handleExtraCardPick(List<CardPickInput>): void
+  - handlePickCard(PickCardCommand): void
+  - handleAddGameConfiguration(AddNewGameParametersControl): void
+  - handleShowPlayersInLobby(): void
+  - handleReconnection(ReconnectCommand): void
+  + handleCommand(ParsedCommand): void
+  - handleReady(): void
+  - reconnectWithToken(ConnectionToken): void
+  - handleSelectGame(SelectGameCommand): void
+  - markCurrentPlayerAsExtraTurnPlayer(): void
+}
+class CliFrontend {
+  + CliFrontend(CliContext, CliPrinter, CardPickPermissionResolver):
+  - connectionToServer: IConnectionToServer
+  + onSocketConnectionError(): void
+  + onReconnectionWaiting(): void
+  - rememberExtraTurnPlayer(List<VirtualPlayerTurn>): void
+  + onStartGame(VirtualGameState): void
+  + onRmiConnectionError(): void
+  + onChooseCard(VirtualTotem, List<CardId>, Integer, Integer): void
+  + onRoundEnded(Integer): void
+  + onNewPlayerConnected(VirtualTotem): void
+  + onEndGame(Integer, ScoringResultsDTO): void
+  + onAcceptedConnection(Totem): void
+  + onPlayerDisconnected(VirtualTotem, GamePhase): void
+  - startCardChoiceOrAutoPass(String, TurnType): void
+  + onSetPosition(VirtualTotem, Integer): void
+  + onResetAfterDisconnection(): void
+  + onPlayerReconnectionAccepted(Totem, VirtualGameState): void
+  + onConnectionError(ConnectionErrorType): void
+  + onShowPlayerInLobby(Map<VirtualTotem, PlayerState>): void
+  + onNewPlayerOrder(List<VirtualPlayerTurn>): void
+  + onDatabaseScoring(List<GameResultEntry>): void
+  + onPlayerReconnected(VirtualTotem): void
+  + onEventApplied(List<EventEffect>, CardId): void
+  + onConnectionToLobby(List<GameParameters>): void
+  - rememberNextExtraTurnPlayer(): void
+  - printTurnOrder(List<VirtualTotem>): void
+  + onGameException(GameException): void
+  + onNewPlayerState(PlayerState, VirtualTotem): void
+   currentTurnTotem: VirtualTotem?
+   currentlyExtraCardTurn: boolean
+   connectionToServer: IConnectionToServer
+}
+class CliPrinter {
+  + CliPrinter(CliContext):
+  - sameVirtualTotem(VirtualTotem, VirtualTotem): boolean
+  + onNewPlayerConnected(VirtualTotem): void
+  + onPlayerDisconnected(VirtualTotem): void
+  - safeGameName(VirtualGameState): String
+  + onGameException(GameException): void
+  - getOrderPathPlayerCount(VirtualGameState): int
+  - sameTotem(TotemDTO, TotemDTO): boolean
+  + onConnectionException(ConnectionErrorType): void
+  + onRoundEnded(VirtualGameState, Integer): void
+  + onSetPosition(VirtualTotem, Integer): void
+  + onConnectionToLobby(Map<VirtualTotem, PlayerState>): void
+  - printCards(List<CardId>): void
+  - isExtraCardTurn(VirtualTotem): boolean
+  - findBiddingCellIndex(List<VirtualBiddingCell>, VirtualTotem): int
+  + onAcceptedInGame(Totem): void
+  - cellFromPosition(int): char
+  - countOccupiedCellsBefore(List<VirtualBiddingCell>, int): int
+  + onPlayerReconnected(VirtualTotem): void
+  + onDatabaseScoring(List<GameResultEntry>): void
+  + onChooseCard(VirtualTotem, List<CardId>, Integer, Integer): void
+  + onConnectionServerFailed(): void
+  + onStartGame(VirtualGameState): void
+  + onEndGame(ScoringResultsDTO): void
+  - getReturningOrderPathFood(VirtualTotem): Integer?
+  - printReturningOrderPathFood(VirtualTotem): void
+  + onReconnectionWaiting(): void
+  + onShowLobby(List<GameParameters>): void
+  - getOrderPathFoodByPosition(int, int): Integer
+  + onResetAfterDisconnection(): void
+  + onReadyToPlay(VirtualTotem): void
+  + onEventApplied(List<EventEffect>, CardId): void
+}
+enum CliState << enumeration >> {
+  + CliState():
+  + values(): CliState[]
+  + valueOf(String): CliState
+}
+entity ColorsCommand << record >> {
+  + ColorsCommand():
+}
+class CommandParser {
+  + CommandParser():
+  - parsePosition(String[]): ParsedCommand
+  - parseJoin(String[]): ParsedCommand
+  - parseBoard(String[]): ParsedCommand
+  - parseReconnect(String[]): ParsedCommand
+  - parsePick(String[]): ParsedCommand
+  - parseColors(String[]): ParsedCommand
+  - parseSelect(String[]): ParsedCommand
+  - parseGames(String[]): ParsedCommand
+  - parseCreate(String[]): ParsedCommand
+  - parsePlayer(String[]): ParsedCommand
+  - parseQuit(String[]): ParsedCommand
+  - parseReady(String[]): ParsedCommand
+  - parseDisconnect(String[]): ParsedCommand
+  - parseDBScoring(String[]): ParsedCommand
+  - parseShowPlayersInLobby(String[]): ParsedCommand
+  - parseHelp(String[]): ParsedCommand
+  - cellPosition(char): int
+  + parse(String): ParsedCommand
+}
+entity DBScoringCommand << record >> {
+  + DBScoringCommand(Integer):
+  + numOfPlayer(): Integer
+}
+entity DisconnectCommand << record >> {
+  + DisconnectCommand():
+}
+entity GamesCommand << record >> {
+  + GamesCommand():
+}
+entity HelpCommand << record >> {
+  + HelpCommand():
+}
+class InputReader {
+  + InputReader(Reader):
+  + readLine(): String
+}
+entity InvalidCommand << record >> {
+  + InvalidCommand(String):
+  + reason(): String
+}
+entity JoinCommand << record >> {
+  + JoinCommand(String, ColorType):
+  + playerName(): String
+  + color(): ColorType
+}
+interface ParsedCommand << interface >>
+entity PickCardCommand << record >> {
+  + PickCardCommand(List<CardPickInput>):
+  + picks(): List<CardPickInput>
+}
+entity PlaceTotemCommand << record >> {
+  + PlaceTotemCommand(int):
+  + biddingCellPosition(): int
+}
+class PlayerStats {
+  + PlayerStats():
+}
+class PlayerStatsExtractor {
+  + PlayerStatsExtractor():
+  + extract(PlayerHandObservable): PlayerStats
+  - safeValue(Object): int
+  + extract(VirtualPlayerHand): PlayerStats
+}
+entity QuitCommand << record >> {
+  + QuitCommand():
+}
+entity ReadyCommand << record >> {
+  + ReadyCommand():
+}
+entity ReconnectCommand << record >> {
+  + ReconnectCommand(String, String):
+  + gameName(): String
+  + playerName(): String
+}
+entity ReconnectLastCommand << record >> {
+  + ReconnectLastCommand():
+}
+entity RowCards << record >> {
+  - RowCards(List<CardId>, List<CardId>, List<CardId>):
+  + buildings(): List<CardId>
+  + events(): List<CardId>
+  + characters(): List<CardId>
+}
+entity RowCards << record >> {
+  - RowCards(List<CardId>, List<CardId>, List<CardId>):
+  + buildings(): List<CardId>
+  + characters(): List<CardId>
+  + events(): List<CardId>
+}
+entity SelectGameCommand << record >> {
+  + SelectGameCommand(String):
+  + gameName(): String
+}
+entity ShowBoardCommand << record >> {
+  + ShowBoardCommand():
+}
+entity ShowPlayerCommand << record >> {
+  + ShowPlayerCommand(String):
+  + playerName(): String
+}
+entity ShowPlayersInLobbyCommand << record >> {
+  + ShowPlayersInLobbyCommand():
+}
+interface UIUpdater << interface >> {
+  + onConnectionException(ConnectionErrorType): void
+  + onPlayerReconnected(VirtualTotem): void
+  + onConnectionServerFailed(): void
+  + onAcceptedInGame(Totem): void
+  + onGameException(GameException): void
+  + onPlayerDisconnected(VirtualTotem): void
+  + onEndGame(ScoringResultsDTO): void
+  + onRoundEnded(VirtualGameState, Integer): void
+  + onConnectionToLobby(Map<VirtualTotem, PlayerState>): void
+  + onEventApplied(List<EventEffect>, CardId): void
+  + onResetAfterDisconnection(): void
+  + onShowLobby(List<GameParameters>): void
+  + onDatabaseScoring(List<GameResultEntry>): void
+  + onChooseCard(VirtualTotem, List<CardId>, Integer, Integer): void
+  + onReadyToPlay(VirtualTotem): void
+  + onStartGame(VirtualGameState): void
+  + onReconnectionWaiting(): void
+  + onNewPlayerConnected(VirtualTotem): void
+  + onSetPosition(VirtualTotem, Integer): void
+}
+class ViewBottomRow {
+  - ViewBottomRow():
+  + print(VirtualCardOnBoard): void
+}
+class ViewPlayer {
+  + ViewPlayer():
+  - printScoringTableSummary(VirtualScoringTable): void
+  - printCharactersSummary(VirtualScoringTable): void
+  - formatCharacterType(CharacterType): String
+  - printCardAttributes(VirtualPlayerHand): void
+  + print(VirtualPlayerHand): void
+  - printInventions(VirtualScoringTable): void
+}
+class ViewUpperRow {
+  + ViewUpperRow():
+  + print(VirtualCardOnBoard): void
+}
+
+AddNewGameParametersControl  -[#008200,dashed]-^  ParsedCommand
+BackMenuCommand              -[#008200,dashed]-^  ParsedCommand
+CliPrinter                   -[#008200,dashed]-^  UIUpdater
+ColorsCommand                -[#008200,dashed]-^  ParsedCommand
+DBScoringCommand             -[#008200,dashed]-^  ParsedCommand
+DisconnectCommand            -[#008200,dashed]-^  ParsedCommand
+GamesCommand                 -[#008200,dashed]-^  ParsedCommand
+HelpCommand                  -[#008200,dashed]-^  ParsedCommand
+InvalidCommand               -[#008200,dashed]-^  ParsedCommand
+JoinCommand                  -[#008200,dashed]-^  ParsedCommand
+PickCardCommand              -[#008200,dashed]-^  ParsedCommand
+PlaceTotemCommand            -[#008200,dashed]-^  ParsedCommand
+QuitCommand                  -[#008200,dashed]-^  ParsedCommand
+ReadyCommand                 -[#008200,dashed]-^  ParsedCommand
+ReconnectCommand             -[#008200,dashed]-^  ParsedCommand
+ReconnectLastCommand         -[#008200,dashed]-^  ParsedCommand
+RowCards                     +-[#820000,plain]-  CardPickPermissionResolver
+RowCards                     +-[#820000,plain]-  CardSelectionResolver
+SelectGameCommand            -[#008200,dashed]-^  ParsedCommand
+ShowBoardCommand             -[#008200,dashed]-^  ParsedCommand
+ShowPlayerCommand            -[#008200,dashed]-^  ParsedCommand
+ShowPlayersInLobbyCommand    -[#008200,dashed]-^  ParsedCommand
+@enduml
