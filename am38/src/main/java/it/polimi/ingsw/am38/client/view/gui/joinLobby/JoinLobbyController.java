@@ -148,6 +148,7 @@ public class JoinLobbyController {
      */
     public void handleBack() {
         router.navigateTo(Screen.MAIN_MENU);
+        guiContext.setState(GuiState.MAIN_MENU);
     }
 
     /**

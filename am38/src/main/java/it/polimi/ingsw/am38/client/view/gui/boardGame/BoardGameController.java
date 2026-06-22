@@ -406,7 +406,9 @@ public class BoardGameController {
         view.setMyTotemSupplier(this::getMyTotem);
 
         view.setSelectedPositionProperty(selectedPosition);
-
-        view.setGoScoringBtn(() -> router.navigateTo(Screen.SCOREBOARD));
+        view.setGoScoringBtn(() -> {
+            router.navigateTo(Screen.SCOREBOARD);
+            guiContext.setState(GuiState.MAIN_MENU);
+        });
     }
 }
