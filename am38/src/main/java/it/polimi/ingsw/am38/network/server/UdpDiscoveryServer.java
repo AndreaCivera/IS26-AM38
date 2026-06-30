@@ -64,7 +64,7 @@ public class UdpDiscoveryServer implements Runnable {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            System.err.println("UDP discovery server error: " + e.getMessage());
         }
     }
 }

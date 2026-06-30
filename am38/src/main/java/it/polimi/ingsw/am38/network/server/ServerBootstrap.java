@@ -5,9 +5,14 @@ import it.polimi.ingsw.am38.network.server.rmi.RmiFactory;
 import it.polimi.ingsw.am38.utlis.ConfigLoader;
 
 import java.io.IOException;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.net.SocketException;
 import java.rmi.Naming;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.server.UnicastRemoteObject;
+import java.util.Enumeration;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -26,20 +31,48 @@ import java.util.concurrent.Executors;
 public class ServerBootstrap {
 
     /**
-     * Returns the local IP address used by the machine to reach an external network.
+     * Returns a non-loopback local IPv4 address assigned to an active network interface.
      *
-     * <p>The method creates a UDP socket and connects it to a well-known external
-     * address. This allows the operating system to select the network interface that
-     * would be used for outbound traffic, avoiding the loopback address in common
-     * multi-interface environments.</p>
+     * <p>The method scans the available network interfaces and returns the first IPv4
+     * address found on an interface that is up, not loopback, and not virtual. This
+     * approach does not require an active Internet connection and can retrieve the
+     * local IP address even when the machine is connected only to a local network.</p>
      *
-     * @return the detected local IP address
-     * @throws IOException if an error occurs while creating or using the socket
+     * <p>If no suitable address is found, the loopback address is returned as a
+     * fallback.</p>
+     *
+     * @return the detected local IPv4 address, or the loopback address if no suitable
+     *         network interface address is available
+     * @throws IOException if an error occurs while reading the network interfaces
      */
     public static String getLocalIp() throws IOException {
-        try (java.net.DatagramSocket socket = new java.net.DatagramSocket()) {
-            socket.connect(java.net.InetAddress.getByName("8.8.8.8"), 10002);
-            return socket.getLocalAddress().getHostAddress();
+        try {
+            Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
+
+            while (interfaces.hasMoreElements()) {
+                NetworkInterface networkInterface = interfaces.nextElement();
+
+                if (!networkInterface.isUp()
+                        || networkInterface.isLoopback()
+                        || networkInterface.isVirtual()) {
+                    continue;
+                }
+
+                Enumeration<InetAddress> addresses = networkInterface.getInetAddresses();
+
+                while (addresses.hasMoreElements()) {
+                    InetAddress address = addresses.nextElement();
+
+                    if (address instanceof Inet4Address && !address.isLoopbackAddress()) {
+                        return address.getHostAddress();
+                    }
+                }
+            }
+
+            return InetAddress.getLoopbackAddress().getHostAddress();
+
+        } catch (SocketException e) {
+            throw new IOException("Impossibile ottenere l'indirizzo IP locale", e);
         }
     }
 
