@@ -34,13 +34,7 @@ participant "ServerSocket" as ServerSocket
 participant "SocketClientHandler\n(pool thread)" as Worker
 
 participant "TCPConnection\n(sendServerMessage helper)" as TCPConnection
-note right of TCPConnection
-  Suggerimenti di refactor:
-  - sendServerMessage(Object) centralizzato e synchronized
-  - Objects.requireNonNull(socket,out) in constructor
-  - uso di Logger per warning/error
-  - out.checkError() dopo println/flush
-end note
+
 
 participant "RMI Registry" as Registry
 participant "RmiFactory\n(remote object)" as RmiFactory
