@@ -1,0 +1,80 @@
+# CLI Gameplay & Command Reference
+
+This guide covers starting a match and interacting with **Mesos** through the terminal **CLI** interface. The JavaFX **GUI** exposes the exact same game flow visually.
+
+---
+
+## Typical Match Flow
+
+1. Start the server (`java -jar mesos-server/target/mesos-server.jar`).
+2. Start one client per player (`java -jar mesos-client/target/mesos-client.jar`).
+3. When prompted, select:
+   - **Interface:** `CLI` or `GUI`
+   - **Protocol:** `SOCKET` or `RMI`
+   The client automatically discovers the server on the LAN via UDP (port `8888`) and falls back to `localhost` if running locally.
+4. Create a new lobby or select an existing one.
+5. Each player joins with a nickname and totem color:
+   ```text
+   join <playerName> <color>
+   ```
+6. Each player marks themselves ready:
+   ```text
+   ready
+   ```
+7. Once all required players are ready, the server automatically starts the game.
+
+---
+
+## Lobby & Match Management Commands
+
+| Command | Description |
+| :--- | :--- |
+| `help` | Prints the list of available commands for the current phase. |
+| `games` | Lists all active game lobbies on the server. |
+| `create game <gameName> <numOfPlayers>` | Creates a new lobby (2 to 5 players). |
+| `select game <gameName>` | Selects an existing lobby to join. |
+| `colors` | Shows the totem colors still available in the selected lobby. |
+| `join <playerName> <color>` | Joins the selected lobby with the chosen nickname and color. |
+| `players` | Displays the players currently in the lobby and their ready status. |
+| `ready` | Marks your player as ready to start the match. |
+
+---
+
+## Gameplay Commands
+
+| Command | Description |
+| :--- | :--- |
+| `board` | Renders the current board (Bidding Trail, Upper Row, Lower Row, active era). |
+| `player <playerName>` | Displays the tribe cards, food, prestige points, and modifiers of a player. |
+| `position <cell>` | Places your totem on a cell of the Bidding Trail (e.g., `position A`). |
+| `pick <upper\|lower> <n>` | Picks card slot `n` from the upper or lower row (e.g., `pick upper 2`, `pick lower 1`, `pick lower 2 upper 3`). |
+| `pick` | Performs an empty pick (skips drawing a card) when allowed: no Character cards are available, you placed your totem on cell `A` in a 5-player game, or you choose not to use an `ExtraTurn` building ability. |
+
+---
+
+## Leaderboard, Reconnection & Exit
+
+| Command | Description |
+| :--- | :--- |
+| `scoring <numOfPlayers>` | Queries the SQL leaderboard for matches with `<numOfPlayers>` players (requires database setup). |
+| `reconnect` | Reconnects to your most recent active session using the token stored in `session.json`. |
+| `reconnect <gameName> <playerName>` | Reconnects explicitly to a specific lobby and player name. |
+| `quit` | Leaves the current match/lobby and returns to the Main Menu. |
+
+---
+
+## Troubleshooting
+
+### Client cannot find the server
+- Verify the server is running.
+- If playing across multiple machines, ensure client and server are on the same LAN and UDP port `8888`, TCP socket port `5104`, and RMI ports (`1099` / `6969`) are allowed through the firewall.
+- When running locally on one machine, the client automatically falls back to `localhost`.
+
+### RMI issues
+- Ensure ports `1099` (RMI registry) and `6969` (RMI exported object) in `mesos-common/src/main/resources/config.properties` are free.
+- `ServerBootstrap` automatically sets `java.rmi.server.hostname` using the detected local IPv4 address.
+
+### Leaderboard unavailable
+- Start MySQL with `docker compose up -d` (or run `mesos-persistence/src/main/resources/db/schema.sql` manually).
+- Copy `mesos-persistence/src/main/resources/.env.example` to `mesos-persistence/src/main/resources/.env`, update the credentials, and rebuild (`mvn package`).
+- Supported `db.type` values: `mysql`, `postgresql`.
