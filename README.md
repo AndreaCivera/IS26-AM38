@@ -1,392 +1,175 @@
-# Mesos (am38) — Istruzioni per eseguire e giocare
+# Mesos — Distributed Multiplayer Board Game
 
-## Requisiti
+![Java 21](https://img.shields.io/badge/Java-21_JPMS-ED8B00?logo=openjdk&logoColor=white)
+![Maven Multi-Module](https://img.shields.io/badge/Maven-4_Modules-C71A36?logo=apachemaven&logoColor=white)
+![JavaFX 21](https://img.shields.io/badge/UI-JavaFX_21_%2B_CLI-007396)
+![Tests](https://img.shields.io/badge/JUnit_5-562_Tests_Passing-2EA44F)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
-Per eseguire il progetto sono necessari:
+A distributed, multi-lobby Java 21 digital implementation of the board game **Mesos** (2–5 players), built as a Software Engineering capstone project at **Politecnico di Milano** (A.Y. 2025/2026) and refactored into a clean **4-module Maven + JPMS** repository.
 
-- **JDK 21**
-- **Maven**
-- **MySQL** o **PostgreSQL** *(opzionale, necessario per la leaderboard)*
-- **Rete LAN** con porta **UDP 8888** aperta per la discovery automatica del server
+The implementation fulfills the full specification tier (**Complete Rules + CLI & JavaFX GUI + TCP Socket & Java RMI + 3 Advanced Features**: multiple concurrent matches, disconnection resilience, and persistent SQL leaderboard). Players compete across three prehistoric eras—bidding on the turn-order trail, recruiting Characters, constructing Buildings, surviving Era Events, and maximizing Tribe Prestige—mixing **GUI/CLI** and **Socket/RMI** clients seamlessly in the same match.
 
 ---
 
-## File di configurazione importanti
+## Key Engineering Highlights
 
-### `src/main/resources/config.properties`
+- **Clean 4-Module Maven & JPMS Architecture:** strict acyclic dependency graph (`mesos-common`, `mesos-persistence`, `mesos-server`, `mesos-client`) enforced by `module-info.java`. Separating modules cut the runnable server fat JAR from **74 MB down to 8 MB** by stripping JavaFX and ~65 MB of GUI assets out of the server build.
+- **Dual-Transport Networking (Socket + RMI):** TCP Socket (polymorphic Jackson JSON wire protocol) and Java RMI (per-client remote factory stubs + client callbacks) run concurrently against the same authoritative game engine.
+- **Distributed MVC & Concurrency Isolation:** each lobby executes its own sequential `EventQueue` consumer thread so concurrent Socket/RMI worker requests mutate game state safely without global cross-lobby locking.
+- **LAN Auto-Discovery & Session Reconnection:** automatic server discovery via UDP broadcast (port `8888`, with `localhost` fallback), periodic client heartbeat (`PING`/`PONG`), server-side inactivity timeouts (`ScheduledExecutorService`), and local session token persistence (`session.json`) for seamless reconnection.
+- **Dependency Inversion for Persistence:** the domain model depends solely on the `IGameResultSaver` SPI interface in `mesos-common`; `mesos-persistence` provides the JDBC implementation (`MySQL` / `PostgreSQL`) via Java `ServiceLoader`.
+- **Automated CI & Dockerized Leaderboard DB:** GitHub Actions workflow ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) compiles all 4 modules, runs all 562 tests with JaCoCo coverage, and verifies shaded JAR isolation; [`docker-compose.yml`](docker-compose.yml) boots a pre-initialized MySQL 8 leaderboard database in one command.
 
-Questo file contiene i principali parametri di rete e di gioco, tra cui socket, RMI, timeout, numero di giocatori e altre impostazioni del gioco.
+---
 
-Valori principali:
+## Repository & Module Structure
 
-```properties
-rmi.registry.port=1099
-rmi.service.name=RMIMesosGames
-rmi.server.port=6969
+```mermaid
+flowchart TD
+    Common["mesos-common<br/>Domain Model, TurnMachine, Observers,<br/>Shared Protocol (API & Messages), DTOs<br/>(455 unit tests)"]
+    Persistence["mesos-persistence<br/>JDBC DAO, DBManager, SQL Schemas,<br/>ServiceLoader Provider (MySQL / PostgreSQL)"]
+    Server["mesos-server<br/>Socket & RMI Servers, UDP Discovery,<br/>Multi-Lobby Event Loop, Timeouts<br/>→ target/mesos-server.jar (8 MB)"]
+    Client["mesos-client<br/>Client Network, Virtual Model, Heartbeat,<br/>CLI + JavaFX GUI (+ UI Assets)<br/>→ target/mesos-client.jar (107 unit tests)"]
 
-socket.server.port=5104
-socket.service.name=SocketMesosGame
-
-udp.timeout.message=<timeout discovery in ms>
+    Persistence --> Common
+    Server --> Common
+    Server --> Persistence
+    Client --> Common
 ```
 
-Sono inoltre presenti proprietà relative alla configurazione del gioco, come nomi delle partite e numero massimo di giocatori.
+| Module | Responsibilities | Dependencies | Artifact |
+| :--- | :--- | :--- | :--- |
+| [`mesos-common`](mesos-common) | Core game rules, board, cards, turn state machine, observers, DTOs, exceptions, `config.properties`, shared Socket/RMI contracts | Jackson only | Library JAR |
+| [`mesos-persistence`](mesos-persistence) | JDBC connection handler, `GameResultDAO`, SQL schemas (`MySQL` & `PostgreSQL`), `ServiceLoader` implementation of `IGameResultSaver` | `mesos-common`, JDBC drivers | Library JAR |
+| [`mesos-server`](mesos-server) | Authoritative server bootstrap, UDP discovery, TCP Socket server, RMI factory/handlers, multi-lobby `EventQueue`, session/timeout manager | `mesos-common`, `mesos-persistence` | `mesos-server/target/mesos-server.jar` |
+| [`mesos-client`](mesos-client) | Socket/RMI client handlers, client virtual model, heartbeat & session token reconnection, interactive CLI, JavaFX GUI & card/board assets | `mesos-common`, JavaFX 21 | `mesos-client/target/mesos-client.jar` |
+
+For the full Distributed MVC diagram, concurrency/threading sequence, and design patterns breakdown, see **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)** (and original PlantUML sources in [`docs/diagrams/`](docs/diagrams/)).
 
 ---
 
-### `src/main/resources/.env`
+## Testing & Code Coverage
 
-Questo file contiene la configurazione del database ed è caricato dalla classe `DatabaseConfigFactory`.
+Running `mvn test` executes **562 JUnit 5 + Mockito unit tests** (0 failures, 0 errors, 0 skipped):
 
-Esempio di configurazione:
+- **`mesos-common` (455 tests):** full coverage of the game engine, board rows, bidding trail, deck builder, character/building/event cards, turn state machine, and end-game/event/round observers.
+- **`mesos-client` (107 tests):** CLI command parser, lobby/gameplay controllers, and terminal rendering components.
 
-```properties
-db.host=localhost
-db.port=3306
-db.type=mysql
-db.database=mesos_db
-db.user=<tuo_user_db>
-db.password=<tua_password_db>
-```
+| Core Package | Line Coverage | Branch Coverage |
+| :--- | :---: | :---: |
+| `model.board.cardOnBoard` | 100.0% | 98.7% |
+| `model.card.characters` | 100.0% | 100.0% |
+| `model.board.biddingTrail` | 99.2% | 96.7% |
+| `model.board.deck` | 99.1% | 97.6% |
+| `model.board.playerHand` | 99.0% | 83.3% |
+| `model.turnmachine` | 99.0% | 93.8% |
+| `model.card` & `buildings` | 96.7% – 97.6% | 76.4% – 100% |
+| `model.gamestate` & `observers` | 89.9% – 100% | 85.2% – 100% |
+| `client.view.cli.input` & `commands` | 95.3% – 100% | 98.0% |
 
-Valori supportati per `db.type`:
+*(JavaFX views and raw socket/RMI I/O wrappers are intentionally excluded from unit test counts and verified via integration/manual runs.)*
 
-- `mysql`
-- `postgresql`
-
-> Il progetto carica la risorsa `.env` dalla classpath.  
-> Assicurarsi quindi di modificare il file `src/main/resources/.env` prima della build.
-
----
-
-## Database per la leaderboard
-
-La leaderboard richiede un database configurato correttamente.
-
-Lo script SQL per creare il database e la tabella si trova in:
-
-```text
-src/main/java/it/polimi/ingsw/am38/database/sql_script.sql
-```
-
-Per configurare il database:
-
-1. Eseguire lo script SQL su MySQL o PostgreSQL.
-2. Verificare che venga creato il database `mesos_db`.
-3. Assicurarsi che esista la tabella `game_results`.
-4. Controllare che il file `.env` punti al database corretto.
-5. Verificare che l’utente configurato abbia permessi di lettura e scrittura.
-
----
-
-## Build del progetto
-
-Aprire PowerShell o CMD nella cartella del progetto:
+Generate fresh JaCoCo HTML reports across all modules with:
 
 ```bash
-cd am38
+./mvnw test -Pcoverage
 ```
 
-Eseguire quindi:
+---
+
+## Quick Start
+
+### Prerequisites
+- **JDK 21** (or newer with release 21 support)
+- **Maven 3.9+** (or use the bundled `./mvnw` / `mvnw.cmd` wrapper)
+- **Docker** *(optional — only needed for the persistent SQL leaderboard)*
+
+### 1. Build & Run All Tests
 
 ```bash
-mvn -DskipTests package
+./mvnw clean package
 ```
 
-Al termine della build, i JAR generati saranno disponibili nella cartella `target`:
+This compiles all 4 modules, executes all **562 unit tests**, and produces the two standalone runnable JARs:
+- `mesos-server/target/mesos-server.jar`
+- `mesos-client/target/mesos-client.jar`
 
-```text
-target/am38-server.jar
-target/am38-client.jar
-```
-
----
-
-## Esecuzione
-
-### 1. Avviare il server
+### 2. Optional: Start the Leaderboard Database
 
 ```bash
-java -jar target/am38-server.jar
+docker compose up -d
 ```
 
-All’avvio, il server:
+Copy `mesos-persistence/src/main/resources/.env.example` to `mesos-persistence/src/main/resources/.env` with matching credentials (`mesos` / `mesos_pass` for the default `docker-compose.yml`), then rebuild (`./mvnw package -DskipTests`). The game also runs fully without a database configured.
 
-- avvia la discovery UDP sulla porta `8888`;
-- avvia il socket server;
-- registra il servizio RMI.
+### 3. Launch Server & Clients
 
----
-
-### 2. Avviare il client
-
-Avviare un client per ogni giocatore:
-
+**Terminal 1 — Server:**
 ```bash
-java -jar target/am38-client.jar
+java -jar mesos-server/target/mesos-server.jar
 ```
 
-All’avvio, il client richiede:
-
-1. L’interfaccia da utilizzare:
-   - `CLI`
-   - `GUI`
-
-2. Il protocollo di comunicazione:
-   - `SOCKET`
-   - `RMI`
-
-Il client cerca automaticamente il server tramite UDP nella LAN.
-
----
-
-## Flusso per iniziare una partita da CLI
-
-Flusso tipico:
-
-1. Avviare il server.
-2. Ogni giocatore avvia il proprio client.
-3. Ogni giocatore sceglie interfaccia e protocollo.
-4. Un giocatore crea una partita oppure ne seleziona una esistente.
-5. Ogni giocatore entra nella lobby con:
-
-```text
-join <playerName> <color>
-```
-
-6. Ogni giocatore segnala di essere pronto con:
-
-```text
-ready
-```
-
-7. Quando tutti i requisiti sono soddisfatti, il server avvia automaticamente la partita.
-
----
-
-## Comandi principali della CLI
-
-### Comandi di lobby e gestione partita
-
-```text
-help
-```
-
-Mostra la lista dei comandi disponibili.
-
-```text
-games
-```
-
-Mostra le partite disponibili.
-
-```text
-create game <gameName> <numOfPlayers>
-```
-
-Crea una nuova partita.
-
-```text
-select game <gameName>
-```
-
-Seleziona una partita esistente.
-
-```text
-colors
-```
-
-Mostra i colori disponibili.
-
-```text
-join <playerName> <color>
-```
-
-Permette a un giocatore di entrare nella lobby.
-
-```text
-ready
-```
-
-Segnala che il giocatore è pronto.
-
-```text
-players
-```
-
-Mostra i giocatori presenti nella lobby.
-
----
-
-### Comandi di gioco
-
-```text
-board
-```
-
-Mostra il tabellone.
-
-```text
-player <playerName>
-```
-
-Mostra la tribù di un giocatore.
-
-```text
-position <cell>
-```
-
-Permette di scegliere una cella del Bidding Trail.
-
-```text
-pick
-```
-
-Esegue una pescata vuota, ovvero consente al giocatore di non pescare alcuna carta.
-
-Questo comando può essere utilizzato nei seguenti casi:
-
-- non sono presenti carte `Characters` disponibili;
-- il giocatore si è posizionato nella prima cella del Bidding Trail, ovvero la cella `A` in una partita da 5 player;
-- il giocatore possiede la carta Building `ExtraTurn`, ma sceglie di non effettuare il turno extra.
-
-```text
-pick <upper/lower> <n>
-```
-
-Prende la carta numero `n` dalla riga indicata.
-
-Esempi:
-
-```text
-pick upper 2
-pick lower 1
-pick lower 2 upper 3
-pick upper 4 upper 3
-```
-
----
-
-### Leaderboard
-
-```text
-scoring <numOfPlayers>
-```
-
-Mostra la leaderboard.
-
-> Questo comando richiede che il database sia configurato correttamente.
-
----
-
-### Riconnessione e uscita
-
-```text
-reconnect
-```
-
-Permette di riconnettersi a una partita salvata.
-
-```text
-reconnect <gameName> <playerName>
-```
-
-Permette di riconnettersi specificando nome della partita e nome del giocatore.
-
-```text
-quit
-```
-
-Permette di uscire dalla partita e tornare al Main Menu.
-
----
-
-## GUI
-
-La GUI è realizzata con **JavaFX**.
-
-La logica di gioco è equivalente a quella della CLI.
-
----
-
-## Riconnessione e sessioni
-
-I token di sessione vengono salvati nel file:
-
-```text
-session.json
-```
-
-Il nome del file è configurabile in `config.properties`.
-
-I comandi `reconnect` permettono di riprendere partite salvate o interrotte.
-
----
-
-## Troubleshooting
-
-### Il client non trova il server
-
-Verificare che:
-
-- il server sia in esecuzione;
-- client e server siano sulla stessa rete LAN;
-- la porta UDP `8888` non sia bloccata;
-- il firewall non blocchi le porte usate dal progetto;
-- le porte RMI e socket configurate in `config.properties` siano aperte.
-
----
-
-### Problemi con RMI
-
-Verificare che:
-
-- la porta del registry RMI sia libera;
-- la porta del server RMI sia libera;
-- le porte RMI siano raggiungibili dal client;
-- il firewall non blocchi la comunicazione.
-
-Il server imposta automaticamente:
-
-```text
-java.rmi.server.hostname
-```
-
-usando l’indirizzo IP locale rilevato.
-
----
-
-### La leaderboard non funziona
-
-Verificare che:
-
-- il database esista;
-- lo script SQL sia stato eseguito correttamente;
-- la tabella `game_results` sia presente;
-- il file `.env` contenga credenziali corrette;
-- l’utente del database abbia permessi di scrittura;
-- il valore di `db.type` sia tra quelli supportati:
-  - `mysql`
-  - `postgresql`
-
----
-
-## Esempio rapido di avvio
-
-### Terminale 1 — server
-
+**Terminal 2 & 3 — Clients (2 to 5 players):**
 ```bash
-java -jar target/am38-server.jar
+java -jar mesos-client/target/mesos-client.jar
 ```
 
-### Terminale 2 — client giocatore 1
+At startup, each client lets you pick:
+1. **Interface:** `GUI` (JavaFX) or `CLI` (terminal)
+2. **Transport:** `SOCKET` (TCP + JSON) or `RMI` (Java RMI)
 
-```bash
-java -jar target/am38-client.jar
-```
+See **[`docs/CLI_GUIDE.md`](docs/CLI_GUIDE.md)** for the complete CLI command reference and network/database troubleshooting.
 
-### Terminale 3 — client giocatore 2
+---
 
-```bash
-java -jar target/am38-client.jar
-```
+## Configuration
+
+| File | Purpose |
+| :--- | :--- |
+| [`mesos-common/src/main/resources/config.properties`](mesos-common/src/main/resources/config.properties) | Socket/RMI ports, UDP discovery timeout, heartbeat/inactivity timeouts, session token TTL, and default server lobbies. |
+| [`mesos-persistence/src/main/resources/.env.example`](mesos-persistence/src/main/resources/.env.example) | Database connection template (`mysql` or `postgresql`). Copy to `.env` (gitignored) for local DB persistence. |
+| [`mesos-persistence/src/main/resources/db/schema.sql`](mesos-persistence/src/main/resources/db/schema.sql) | Idempotent MySQL 8 schema for the `game_results` leaderboard table (PostgreSQL variant in `schema-postgres.sql`). |
+
+---
+
+## Documentation
+
+- **[Architecture & Concurrency Deep-Dive](docs/ARCHITECTURE.md)** — Multi-module boundaries, Distributed MVC, dual-transport protocol, threading model, and design patterns.
+- **[CLI Gameplay & Command Reference](docs/CLI_GUIDE.md)** — Match flow, lobby/game/reconnection commands, and troubleshooting.
+- **[Project Requirements (Politecnico di Milano, IT)](docs/references/project-requirements.pdf)** — Official Software Engineering 2025/2026 project specification and evaluation criteria.
+- **[Mesos Official Rulebook (IT)](docs/references/mesos-rules-it.pdf)** — Complete tabletop game rules, character/building abilities, events, and scoring reference.
+- **[UML Diagrams](docs/diagrams/)** — Original PlantUML class, sequence, thread, and package detail diagrams.
+- **[Screenshots](docs/screenshots/)** — Visual gallery directory for GUI & CLI captures.
+
+---
+
+## Team & Contributions
+
+Built by a 4-student team for the **Ingegneria del Software** course at **Politecnico di Milano** (A.Y. 2025/2026):
+
+- **Marco** (`Marco-Was-Taken`) — Lead contributor (236 commits): client/view architecture (CLI & GUI integration), client/server networking layer (Socket/RMI handlers, protocol messages, virtual model, reconnection), core card & board domain components, and post-submission **4-module Maven + JPMS architecture refactoring & CI setup**.
+- **Aurora Bramati** — Client views, card model, and testing.
+- **Andrea Civera** — Networking infrastructure, DTOs, and domain model.
+- **Tommaso Danese** — JavaFX GUI views, styling, and board assets.
+
+---
+
+## Board Game Credits & Attribution
+
+This software is an unofficial, non-commercial academic and portfolio transposition of the tabletop board game **Mesos**. All game rules, mechanics, illustrations, graphic assets, and trademarks belong to their respective owners and publishers:
+
+- **Publishers:** [Cranio Creations S.r.l.](https://www.craniocreations.it) & Gravitix Games
+- **Game Designers:** Yaniv Kahana, Simone Luciani
+- **Illustrations:** Kerri Aitken
+- **Art Direction:** Arianna Santini
+- **Graphic Design:** Arianna Santini, Giada Lo Duca
+- **Rulebook:** Stefania Niccolini
+- **Editing & Revision:** John A. Camplani, Simona Greco, Davide Malvestuto, Marco Rava
+- **Edition Editor:** Giuliano Acquati
+
+---
+
+## License
+
+The source code in this repository is released under the [MIT License](LICENSE). Third-party game rules, artwork, and visual assets from *Mesos* remain the exclusive intellectual property of **Cranio Creations S.r.l.** and **Gravitix Games** and are included strictly for non-commercial educational/portfolio demonstration.
