@@ -1,0 +1,46 @@
+name: Java CI (Maven Multi-Module)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Compile and run all unit tests with JaCoCo coverage
+        run: mvn -B clean test -Pcoverage
+
+      - name: Package runnable server and client fat JARs
+        run: mvn -B package -DskipTests
+
+      - name: Verify shaded JAR artifacts
+        run: |
+          ls -lh mesos-server/target/mesos-server.jar mesos-client/target/mesos-client.jar
+          if jar tf mesos-server/target/mesos-server.jar | grep -q '^javafx/'; then
+            echo "ERROR: Server JAR unexpectedly contains JavaFX classes!"
+            exit 1
+          fi
+          if jar tf mesos-client/target/mesos-client.jar | grep -q 'ServerBootstrap\.class'; then
+            echo "ERROR: Client JAR unexpectedly contains server classes!"
+            exit 1
+          fi
+
+      - name: Upload JaCoCo coverage reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-coverage-reports
+          path: '**/target/site/jacoco/**'
