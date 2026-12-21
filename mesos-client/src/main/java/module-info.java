@@ -11,7 +11,6 @@ module it.polimi.ingsw.am38.client {
     exports it.polimi.ingsw.am38.client.view;
     exports it.polimi.ingsw.am38.client.view.gui;
     exports it.polimi.ingsw.am38.client.view.gui.lobbydetails;
-    exports it.polimi.ingsw.am38.client.view.gui.boardGame.testing;
     exports it.polimi.ingsw.am38.client.view.gui.observablemodel;
     exports it.polimi.ingsw.am38.client.view.gui.observableNotification;
     exports it.polimi.ingsw.am38.client.view.cli.input;
