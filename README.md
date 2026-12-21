@@ -12,6 +12,22 @@ The implementation fulfills the full specification tier (**Complete Rules + CLI 
 
 ---
 
+## Visual Showcase
+
+| JavaFX Main Menu | Active 4-Player Board (Bidding Trail & Card Rows) |
+| :---: | :---: |
+| ![Mesos Main Menu](docs/screenshots/gui-main-menu.png) | ![Mesos Active Board](docs/screenshots/gui-board.png) |
+
+| Multi-Lobby Browser & Session Reconnection | Persistent SQL Leaderboard |
+| :---: | :---: |
+| ![Mesos Lobby Browser](docs/screenshots/gui-lobby.png) | ![Mesos SQL Leaderboard](docs/screenshots/gui-leaderboard.png) |
+
+**Interactive Terminal CLI (TCP Socket / Java RMI):**
+
+![Mesos CLI Board](docs/screenshots/cli-board.png)
+
+---
+
 ## Key Engineering Highlights
 
 - **Clean 4-Module Maven & JPMS Architecture:** strict acyclic dependency graph (`mesos-common`, `mesos-persistence`, `mesos-server`, `mesos-client`) enforced by `module-info.java`. Separating modules cut the runnable server fat JAR from **74 MB down to 8 MB** by stripping JavaFX and ~65 MB of GUI assets out of the server build.
@@ -140,7 +156,7 @@ See **[`docs/CLI_GUIDE.md`](docs/CLI_GUIDE.md)** for the complete CLI command re
 - **[Project Requirements (Politecnico di Milano, IT)](docs/references/project-requirements.pdf)** — Official Software Engineering 2025/2026 project specification and evaluation criteria.
 - **[Mesos Official Rulebook (IT)](docs/references/mesos-rules-it.pdf)** — Complete tabletop game rules, character/building abilities, events, and scoring reference.
 - **[UML Diagrams](docs/diagrams/)** — Original PlantUML class, sequence, thread, and package detail diagrams.
-- **[Screenshots](docs/screenshots/)** — Visual gallery directory for GUI & CLI captures.
+- **[Screenshots](docs/screenshots/)** — Full-resolution captures of the JavaFX GUI and terminal CLI.
 
 ---
 
