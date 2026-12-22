@@ -9,7 +9,7 @@ services:
       MYSQL_USER: ${DB_USER:-mesos}
       MYSQL_PASSWORD: ${DB_PASSWORD:-mesos_pass}
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
     volumes:
       - mesos_mysql_data:/var/lib/mysql
       - ./mesos-persistence/src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro

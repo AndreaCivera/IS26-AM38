@@ -235,7 +235,8 @@ public class TCPConnection implements IConnection {
         String json = ServerUpdateMapper.convertServerMessage(acceptedConnectionUpdate);
         out.println(json);
         out.flush();
-        System.out.println("Accepted connection: " + json);
+        System.out.println("Accepted connection for player: "
+                + totem.getPlayerName() + " [" + totem.getColor() + "]");
     }
 
     /**

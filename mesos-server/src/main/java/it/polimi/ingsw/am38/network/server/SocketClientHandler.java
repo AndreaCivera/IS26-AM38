@@ -454,13 +454,9 @@ public class SocketClientHandler implements Runnable {
      * @param message the database scoring request containing the number of entries to retrieve
      */
     private void handleDBScoring(DBScoringMessage message) {
-        GameResultDAO gameResultDAO;
-
         try {
-            Connection connection = DBManager.getInstance().getConnection();
-            gameResultDAO = new GameResultDAO(connection);
             ServerMessage serverMessage = new DatabaseScoringUpdate(
-                    gameResultDAO.getLeaderboard(message.getNumOfPlayer())
+                    DBManager.getLeaderboard(message.getNumOfPlayer())
             );
             out.println(ServerUpdateMapper.convertServerMessage(serverMessage));
 

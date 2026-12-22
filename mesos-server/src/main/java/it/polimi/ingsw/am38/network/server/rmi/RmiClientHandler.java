@@ -430,17 +430,14 @@ public class RmiClientHandler implements ClientToServer {
      * @param callbackDB the callback used to send the leaderboard results to the client
      */
     public void handleDBScoring(Integer numOfPlayer, Callback callbackDB) {
-        GameResultDAO gameResultDAO;
         try {
-            Connection connection = DBManager.getInstance().getConnection();
-            gameResultDAO = new GameResultDAO(connection);
-            List<GameResultEntry> gameResultEntries = gameResultDAO.getLeaderboard(numOfPlayer);
+            List<GameResultEntry> gameResultEntries = DBManager.getLeaderboard(numOfPlayer);
             safeCallback(() -> callbackDB.onScoringDatabase(gameResultEntries));
         } catch (Exception e) {
-            handleConnectionError(new ConnectionException(
+            safeCallback(() -> callbackDB.onError(new ConnectionException(
                     "DB connection failed",
                     ConnectionErrorType.DB_CONNECTION_FAILURE
-            ));
+            )));
         }
     }
 

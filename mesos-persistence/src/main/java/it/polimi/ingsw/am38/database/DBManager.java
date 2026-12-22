@@ -1,10 +1,16 @@
 package it.polimi.ingsw.am38.database;
 
+import it.polimi.ingsw.am38.DTO.GameResultEntry;
+
+import java.sql.Connection;
+import java.util.List;
+
 /**
- * Manages the singleton instance of {@link ConnectionDBHandler}.
+ * Manages the singleton instance of {@link ConnectionDBHandler} and provides
+ * lifecycle-safe leaderboard query helpers.
  * <p>
- * This class is responsible for lazily initializing the database connection handler
- * using the configuration loaded from the {@code .env} file.
+ * Configuration is lazily loaded from external {@code .env} / {@code DB_*}
+ * environment variables via {@link DatabaseConfigFactory#fromEnvironmentOrDefaultFile()}.
  * </p>
  */
 public class DBManager {
@@ -16,11 +22,6 @@ public class DBManager {
 
     /**
      * Returns the singleton instance of {@link ConnectionDBHandler}.
-     * <p>
-     * If the instance has not been created yet, this method loads the database
-     * configuration from the {@code .env} file, creates a new
-     * {@link ConnectionDBHandler}, and stores it for future calls.
-     * </p>
      *
      * @return the singleton instance of {@link ConnectionDBHandler}
      * @throws Exception if an error occurs while loading the configuration
@@ -28,9 +29,37 @@ public class DBManager {
      */
     public static synchronized ConnectionDBHandler getInstance() throws Exception {
         if (instance == null) {
-            DatabaseConfig config = DatabaseConfigFactory.fromProperties(".env");
+            DatabaseConfig config = DatabaseConfigFactory.fromEnvironmentOrDefaultFile();
             instance = new ConnectionDBHandler(config);
         }
         return instance;
+    }
+
+    /**
+     * Retrieves the leaderboard for matches with {@code numOfPlayers} players,
+     * ensuring the underlying JDBC connection is always closed.
+     *
+     * @param numOfPlayers the player count used to filter leaderboard entries
+     * @return the ordered list of leaderboard entries
+     * @throws Exception if configuration is missing or the query fails
+     */
+    public static List<GameResultEntry> getLeaderboard(int numOfPlayers) throws Exception {
+        return getLeaderboard(getInstance(), numOfPlayers);
+    }
+
+    /**
+     * Retrieves the leaderboard using the provided connection handler and closes
+     * the JDBC connection via try-with-resources.
+     *
+     * @param handler the connection handler used to open the JDBC connection
+     * @param numOfPlayers the player count used to filter leaderboard entries
+     * @return the ordered list of leaderboard entries
+     * @throws Exception if opening the connection or executing the query fails
+     */
+    static List<GameResultEntry> getLeaderboard(ConnectionDBHandler handler, int numOfPlayers) throws Exception {
+        try (Connection connection = handler.getConnection()) {
+            GameResultDAO dao = new GameResultDAO(connection);
+            return dao.getLeaderboard(numOfPlayers);
+        }
     }
 }
