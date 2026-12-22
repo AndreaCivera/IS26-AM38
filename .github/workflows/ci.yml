@@ -38,6 +38,10 @@ jobs:
             echo "ERROR: Server JAR unexpectedly contains a .env secrets file!"
             exit 1
           fi
+          if jar tf mesos-server/target/mesos-server.jar | grep -q '^com/google/protobuf/'; then
+            echo "ERROR: Server JAR unexpectedly contains transitive protobuf-java classes!"
+            exit 1
+          fi
           if jar tf mesos-client/target/mesos-client.jar | grep -q 'ServerBootstrap\.class'; then
             echo "ERROR: Client JAR unexpectedly contains server classes!"
             exit 1

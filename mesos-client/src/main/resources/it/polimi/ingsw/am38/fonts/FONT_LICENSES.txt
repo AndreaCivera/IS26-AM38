@@ -1,0 +1,18 @@
+Third-Party Font Notices (SIL Open Font License 1.1)
+====================================================
+
+The font files in this directory are licensed separately from the project's MIT
+source code under the SIL Open Font License, Version 1.1 (see OFL.txt in this
+same directory, which is also packaged inside mesos-client.jar):
+
+1. Montserrat-VariableFont_wght.ttf
+   Montserrat-Italic-VariableFont_wght.ttf
+   - Family: Montserrat
+   - Copyright: Copyright 2011 The Montserrat Project Authors
+     (https://github.com/JulietaUla/Montserrat)
+   - License: SIL Open Font License 1.1 (https://openfontlicense.org)
+
+2. primitive.ttf
+   - Original Font Family: Caveat Brush (renamed locally to primitive.ttf)
+   - Copyright: Copyright 2015 Google Inc. All Rights Reserved.
+   - License: SIL Open Font License 1.1 (http://scripts.sil.org/OFL)
