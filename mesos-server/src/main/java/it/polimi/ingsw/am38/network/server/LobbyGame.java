@@ -32,6 +32,8 @@ import java.io.PrintWriter;
 import java.math.BigInteger;
 import java.net.Socket;
 import java.util.*;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Represents a single game lobby managed by the server.
@@ -60,6 +62,10 @@ public class LobbyGame implements Runnable {
     private TimeoutManager timeoutManager;
 
     private final LobbyGameManager lobbyGameManager;
+
+    private final AtomicBoolean destroyed = new AtomicBoolean(false);
+    private volatile Thread consumerThread;
+    private volatile Future<?> consumerTask;
 
     private final Map<Class<? extends GameEvent>, IEventHandlerMethod<? extends GameEvent>> gameEventReceivers;
 
@@ -128,36 +134,46 @@ public class LobbyGame implements Runnable {
      */
     @Override
     public void run() {
-        while (true) {
-            try {
-                GameEvent gameEvent = eventQueue.take();
-                dispatch(gameEvent);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                break;
-            } catch (ConnectionException e) {
-                System.err.println("Connection error: " + e.getMessage());
-                break;
-            } catch (RmiException e) {
-                Callback callback = e.getCallback();
+        consumerThread = Thread.currentThread();
+        try {
+            while (!destroyed.get()) {
                 try {
-                    callback.onError(new ConnectionException(e.getMessage(), e.getErrorType()));
-                } catch (Exception ex) {
-                    System.err.println("Error sending request to RMI client: " + ex.getMessage());
+                    GameEvent gameEvent = eventQueue.take();
+                    if (destroyed.get()) {
+                        break;
+                    }
+                    dispatch(gameEvent);
+                } catch (InterruptedException e) {
+                    if (!destroyed.get()) {
+                        Thread.currentThread().interrupt();
+                    }
+                    break;
+                } catch (ConnectionException e) {
+                    System.err.println("Connection error: " + e.getMessage());
+                    break;
+                } catch (RmiException e) {
+                    Callback callback = e.getCallback();
+                    try {
+                        callback.onError(new ConnectionException(e.getMessage(), e.getErrorType()));
+                    } catch (Exception ex) {
+                        System.err.println("Error sending request to RMI client: " + ex.getMessage());
+                    }
+                } catch (SocketException e) {
+                    Socket socket = e.getSocket();
+                    try {
+                        PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+                        out.println(ServerUpdateMapper.convertServerMessage(new ErrorConnectionMessage(new ConnectionException(e.getMessage(), e.getErrorType()))));
+                        out.flush();
+                    } catch (IOException ex) {
+                        System.err.println("Error sending request to socket: " + ex.getMessage());
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    destroyLobby();
                 }
-            } catch (SocketException e) {
-                Socket socket = e.getSocket();
-                try {
-                    PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
-                    out.println(ServerUpdateMapper.convertServerMessage(new ErrorConnectionMessage(new ConnectionException(e.getMessage(), e.getErrorType()))));
-                    out.flush();
-                } catch (IOException ex) {
-                    System.err.println("Error sending request to socket: " + ex.getMessage());
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-                destroyLobby();
             }
+        } finally {
+            consumerThread = null;
         }
     }
 
@@ -501,21 +517,65 @@ public class LobbyGame implements Runnable {
     }
 
     /**
-     * Destroys this lobby and removes it from the lobby manager.
+     * Stores the future representing this lobby's event-loop consumer task.
+     * If the lobby was already destroyed before registration completed, the
+     * task is cancelled immediately.
      *
-     * <p>The current thread is interrupted, the timeout manager is stopped if present
-     * and the lobby is removed from the owning {@link LobbyGameManager}.</p>
+     * @param consumerTask the future returned by submitting this lobby to the executor
      */
-    private void destroyLobby() {
-        System.out.println("[LOBBY] Destroying lobby: " + gameParameters.gameName());
+    void setConsumerTask(Future<?> consumerTask) {
+        this.consumerTask = consumerTask;
+        if (destroyed.get() && consumerTask != null) {
+            consumerTask.cancel(true);
+        }
+    }
 
-        Thread.currentThread().interrupt();
+    /**
+     * Indicates whether this lobby has been destroyed.
+     *
+     * @return {@code true} if {@link #destroyLobby()} has been executed
+     */
+    boolean isDestroyed() {
+        return destroyed.get();
+    }
+
+    /**
+     * Indicates whether the lobby's event-loop consumer thread is currently active.
+     *
+     * @return {@code true} while {@link #run()} is executing
+     */
+    boolean isConsumerRunning() {
+        Thread target = consumerThread;
+        return target != null && target.isAlive();
+    }
+
+    /**
+     * Destroys this lobby once, stops its timeout scheduler, removes it from the
+     * owning {@link LobbyGameManager}, and terminates its event-loop consumer
+     * thread without interrupting unrelated caller threads.
+     */
+    void destroyLobby() {
+        if (!destroyed.compareAndSet(false, true)) {
+            return;
+        }
+
+        System.out.println("[LOBBY] Destroying lobby: " + gameParameters.gameName());
 
         if (timeoutManager != null) {
             timeoutManager.stop();
         }
 
-        lobbyGameManager.removeLobby(gameParameters);
+        lobbyGameManager.removeLobby(gameParameters, this);
+
+        Thread target = consumerThread;
+        if (target != null && target != Thread.currentThread()) {
+            target.interrupt();
+        } else {
+            Future<?> task = consumerTask;
+            if (task != null && target == null) {
+                task.cancel(true);
+            }
+        }
     }
 
     /**

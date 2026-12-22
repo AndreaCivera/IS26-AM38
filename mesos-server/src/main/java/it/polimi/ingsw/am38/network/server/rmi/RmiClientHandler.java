@@ -183,6 +183,7 @@ public class RmiClientHandler implements ClientToServer {
                 checkPlayer();
             } catch (ConnectionException e) {
                 handleConnectionError(e);
+                return;
             }
         }
 

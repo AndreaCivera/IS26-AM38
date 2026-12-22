@@ -54,4 +54,14 @@ public enum ConnectionErrorType {
      * The game has already started.
      */
     GAME_ALREADY_STARTED,
+
+    /**
+     * A lobby with the requested name already exists.
+     */
+    LOBBY_ALREADY_EXISTS,
+
+    /**
+     * The requested lobby parameters (name or player count) are invalid.
+     */
+    INVALID_LOBBY_PARAMETERS,
 }
