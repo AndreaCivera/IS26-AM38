@@ -90,6 +90,33 @@ class CommandParserTest {
     }
 
     @Test
+    void parseCreateWithNonNumericPlayersReturnsInvalidCommand() {
+        ParsedCommand command = parser.parse("create game testGame abc");
+
+        assertInstanceOf(InvalidCommand.class, command);
+    }
+
+    @Test
+    void parseCreateWithWrongKeywordReturnsInvalidCommand() {
+        ParsedCommand command = parser.parse("create xxx testGame 3");
+
+        assertInstanceOf(InvalidCommand.class, command);
+    }
+
+    @Test
+    void parseCreateWithOutOfRangePlayersReturnsInvalidCommand() {
+        assertInstanceOf(InvalidCommand.class, parser.parse("create game testGame 1"));
+        assertInstanceOf(InvalidCommand.class, parser.parse("create game testGame 6"));
+    }
+
+    @Test
+    void parseSelectWithWrongKeywordReturnsInvalidCommand() {
+        ParsedCommand command = parser.parse("select lobby testGame");
+
+        assertInstanceOf(InvalidCommand.class, command);
+    }
+
+    @Test
     void parseSelectCommand() {
         ParsedCommand command = parser.parse("select game testGame");
 
