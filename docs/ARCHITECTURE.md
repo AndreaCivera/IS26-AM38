@@ -22,9 +22,10 @@ flowchart TD
 ```
 
 ### Key Boundary Decisions
-- **Zero UI bleed into the server:** `mesos-server` has no compile or runtime dependency on JavaFX or the ~65 MB of card/board/background assets, keeping the runnable server JAR lightweight.
+- **Zero UI bleed into the server:** `mesos-server` has no compile or runtime dependency on JavaFX or the ~65 MB of card/board/background assets, keeping the runnable server JAR at **~6.5 MiB**.
 - **Zero server or DB bleed into the client:** `mesos-client` only depends on `mesos-common` and JavaFX; it never touches server orchestration or JDBC drivers.
 - **Dependency Inversion via Java `ServiceLoader`:** the core domain model (`EndGameObserver` in `mesos-common`) depends only on the `IGameResultSaver` SPI interface. At runtime on the server, `mesos-persistence` supplies `DatabaseGameResultSaver` via both `module-info.java` (`provides ... with ...`) and `META-INF/services`. During unit tests in `mesos-common`, a clean no-op fallback runs without requiring a live database.
+- **Compile-time JPMS vs. Shaded Runtime:** `module-info.java` enforces module encapsulation at compile time. Surefire runs tests on the classpath (`useModulePath=false`), and Maven Shade strips `module-info.class` when producing fat JARs while merging `META-INF/services` entries via `ServicesResourceTransformer`.
 
 ---
 
@@ -80,7 +81,7 @@ Clients choose between **TCP Socket** and **Java RMI** at startup, while the ser
 | :--- | :--- | :--- |
 | **Connection Bootstrap** | `SocketServer` accept loop → fixed thread pool of `SocketClientHandler` workers | `IRmiFactory` bound in RMI registry → `connect()` exports a dedicated `RmiClientHandler` (`ClientToServer` stub) |
 | **Client → Server** | Polymorphic `ClientMessage` serialized to newline-delimited JSON via Jackson (`@JsonTypeInfo(use = NAME)`) | Direct remote method invocations on `ClientToServer` |
-| **Server → Client** | Synchronized `TCPConnection.sendServerMessage(...)` serializing `ServerMessage` to JSON | Remote `Callback` stub exported by `CallBackHandler` |
+| **Server → Client** | `TCPConnection` serializes each `ServerMessage` to newline-delimited JSON via `ServerUpdateMapper` and writes through the socket's `PrintWriter` | Remote `Callback` stub exported by `CallBackHandler` |
 | **Client Ingestion** | `SocketListener` thread enqueues `ServerMessage` into `MessageServerQueue` | RMI callback thread enqueues `ServerMessage` into the same `MessageServerQueue` |
 | **Server Discovery** | Automatic LAN discovery via `UdpDiscoveryServer` / `UdpDiscoveryClient` on UDP port `8888`, with automatic `localhost` fallback | Same UDP discovery + `localhost` fallback |
 
@@ -90,13 +91,14 @@ Clients choose between **TCP Socket** and **Java RMI** at startup, while the ser
 
 To avoid race conditions in game state mutations without coarse global locking across lobbies:
 
-1. **Multi-Lobby Isolation:** each `LobbyGame` runs its own sequential event loop (`EventQueue` + single consumer thread). All client requests arriving concurrently from Socket worker threads or RMI dispatch threads are converted into immutable `GameEvent` objects and pushed onto the lobby's thread-safe queue.
-2. **Thread-Safe Outbound Delivery:** `TCPConnection.sendServerMessage(...)` synchronizes writes per socket stream to prevent interleaved JSON frames; `RmiClientHandler` guards mutable session references with an internal lock.
+1. **Multi-Lobby Isolation & Lifecycle Coordination:** each `LobbyGame` runs its own sequential event loop (`EventQueue` + dedicated consumer thread) for gameplay moves, lobby joins, pings, and ready transitions. Lobby creation/lookup/removal in `LobbyGameManager` is guarded atomically so duplicate or invalid lobbies are rejected before starting any consumer thread. Connection lifecycle events (`onPlayerDisconnected`, `onPlayerReconnected`, `destroyLobby`) coordinate via thread-safe `SessionManager` state, per-session locks, and atomic one-shot teardown that interrupts only the lobby's own consumer thread.
+2. **Outbound Delivery & Session State:** `TCPConnection` writes newline-delimited JSON frames through `PrintWriter` (whose internal lock guards individual `println`/`flush` calls) without logging sensitive reconnection token IDs; `RmiClientHandler` guards mutable session references with an internal lock.
 3. **Client-Side Decoupling:** network I/O threads (`SocketListener` / RMI callback threads) never update UI state directly. They enqueue `ServerMessage` instances into a shared `MessageServerQueue`, consumed by a dedicated `ClientUpdateHandler` thread that updates `GameContext` and dispatches notifications to `CliFrontend` or `GuiFrontend` (marshaled onto the JavaFX Application Thread).
 4. **Liveness & Reconnection:**
    - Client-side `HeartbeatManager` periodically pings the server; missed `PONG` responses trigger connection error handling.
    - Server-side `TimeoutManager` (`ScheduledExecutorService`) monitors client inactivity via `SessionManager` and marks unresponsive players as disconnected.
-   - Active session tokens are persisted locally (`session.json`, configurable TTL in `config.properties`), allowing players to reconnect cleanly to an ongoing match.
+   - Active session tokens are persisted locally (`session.json`, overridable per process via `-Dmesos.session.file`, with client-side TTL filtering in `config.properties`), while the server validates active lobby and session state upon reconnection.
+   - Note: `config.properties` retains two legacy keys (`socket.timeout.ms`, `game.nthread`) that are not currently read at runtime; active timeouts and pools are controlled by `network.max.clients`, `network.client.inactive`, and `network.client.ping.timeout`.
 
 ```mermaid
 sequenceDiagram

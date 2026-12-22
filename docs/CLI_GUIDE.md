@@ -44,10 +44,10 @@ This guide covers starting a match and interacting with **Mesos** through the te
 
 | Command | Description |
 | :--- | :--- |
-| `board` | Renders the current board (Bidding Trail, Upper Row, Lower Row, active era). |
+| `board` | Renders the current board (`BIDDING TRAIL`, `UPPER ROW`, and `BOTTOM ROW`). |
 | `player <playerName>` | Displays the tribe cards, food, prestige points, and modifiers of a player. |
-| `position <cell>` | Places your totem on a cell of the Bidding Trail (e.g., `position A`). |
-| `pick <upper\|lower> <n>` | Picks card slot `n` from the upper or lower row (e.g., `pick upper 2`, `pick lower 1`, `pick lower 2 upper 3`). |
+| `position <cell>` | Places your totem on a cell of the Bidding Trail (e.g., `position B`; cell `A` is available in 5-player games). |
+| `pick <upper\|lower\|bottom> <n>` | Picks card slot `n` from the upper or bottom row (both `lower` and `bottom` aliases are accepted, e.g., `pick upper 2`, `pick lower 1`, `pick lower 2 upper 3`). |
 | `pick` | Performs an empty pick (skips drawing a card) when allowed: no Character cards are available, you placed your totem on cell `A` in a 5-player game, or you choose not to use an `ExtraTurn` building ability. |
 
 ---
@@ -57,8 +57,8 @@ This guide covers starting a match and interacting with **Mesos** through the te
 | Command | Description |
 | :--- | :--- |
 | `scoring <numOfPlayers>` | Queries the SQL leaderboard for matches with `<numOfPlayers>` players (requires database setup). |
-| `reconnect` | Reconnects to your most recent active session using the token stored in `session.json`. |
-| `reconnect <gameName> <playerName>` | Reconnects explicitly to a specific lobby and player name. |
+| `reconnect` | Reconnects to your most recent saved session using the configured session token file (`session.json` by default). |
+| `reconnect <gameName> <playerName>` | Reconnects explicitly to a specific lobby and player name (recommended when sharing a working directory). |
 | `quit` | Leaves the current match/lobby and returns to the Main Menu. |
 
 ---
@@ -75,7 +75,11 @@ This guide covers starting a match and interacting with **Mesos** through the te
 - Per-client RMI handlers (`RmiFactory`) and client-side callbacks (`CallBackHandler`) are exported on dynamic ephemeral ports, so firewall rules on a LAN must allow traffic between client and server hosts.
 - `ServerBootstrap` automatically sets `java.rmi.server.hostname` using the first active non-loopback IPv4 interface. Networking (plain TCP, UDP broadcast discovery, and standard RMI) is designed for trusted LAN/local environments.
 
+### Multiple local clients & reconnection tokens
+- Each client reads and writes reconnection tokens using the same configurable path: pass `-Dmesos.session.file=player1.json` (or launch each client from its own directory) to isolate sessions across local processes.
+- Session token TTL (`network.client.sessiontoken.seconds` in `config.properties`) is enforced client-side when loading tokens; the server independently verifies whether the target lobby and disconnected player session are still active.
+
 ### Leaderboard unavailable
-- Start MySQL with `docker compose up -d` (or run `mesos-persistence/src/main/resources/db/schema.sql` manually).
-- Copy `mesos-persistence/src/main/resources/.env.example` to `mesos-persistence/src/main/resources/.env`, update the credentials, and rebuild (`./mvnw package -DskipTests`). **Do not redistribute** a `mesos-server.jar` built while `.env` contains personal credentials, as Maven bundles classpath resources into the shaded JAR.
+- Start MySQL with `docker compose up -d` (bound to `127.0.0.1:3306`; or run `mesos-persistence/src/main/resources/db/schema.sql` manually).
+- Copy `mesos-persistence/src/main/resources/.env.example` to `.env` in the **server working directory** (e.g. repository root) with matching credentials, **or** set `DB_TYPE`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USER`, and `DB_PASSWORD` environment variables (alternatively pass `-Dmesos.db.env=/path/to/.env` or `MESOS_ENV_FILE`). No rebuild is needed, and `.env` is never packaged into `mesos-server.jar`.
 - Supported `db.type` values: `mysql`, `postgresql`.
