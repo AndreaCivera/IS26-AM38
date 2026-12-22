@@ -50,9 +50,11 @@ public class JoinLobbyController {
     private final JoinLobbyView view;
 
     /**
-     * The file used to store saved connection tokens.
+     * Resolves the configured session file path used to load saved connection tokens.
      */
-    private static final String SESSION_FILE = "session.json";
+    private static String sessionFile() {
+        return TokenLoader.resolveSessionFilePath();
+    }
 
     /**
      * Creates a new join lobby controller.
@@ -201,7 +203,7 @@ public class JoinLobbyController {
     public void handleReconnect(String gameId, String playerName) {
         System.out.println(gameId + playerName);
         try {
-            List<ConnectionToken> tokens = TokenLoader.loadTokens(SESSION_FILE);
+            List<ConnectionToken> tokens = TokenLoader.loadTokens(sessionFile());
 
             ConnectionToken selected = tokens.stream()
                     .filter(t ->
@@ -252,7 +254,7 @@ public class JoinLobbyController {
      */
     private void handleReconnectLast() {
         try {
-            List<ConnectionToken> tokens = TokenLoader.loadTokens(SESSION_FILE);
+            List<ConnectionToken> tokens = TokenLoader.loadTokens(sessionFile());
 
             ConnectionToken lastValid = tokens.stream()
                     .reduce((a, b) -> b)

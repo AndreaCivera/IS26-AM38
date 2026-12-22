@@ -109,8 +109,12 @@ public class CliBootstrap {
                     continue;
                 }
 
-                ParsedCommand parsedCommand = commandParser.parse(input);
-                controller.handleCommand(parsedCommand);
+                try {
+                    ParsedCommand parsedCommand = commandParser.parse(input);
+                    controller.handleCommand(parsedCommand);
+                } catch (RuntimeException e) {
+                    CLIConsole.error("Invalid command input: " + e.getMessage());
+                }
             }
 
         } catch (IOException e) {

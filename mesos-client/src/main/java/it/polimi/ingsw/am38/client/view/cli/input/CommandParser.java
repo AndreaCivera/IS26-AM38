@@ -280,7 +280,7 @@ public class CommandParser {
      * @return a {@link SelectGameCommand}, or an {@link InvalidCommand} if the syntax is invalid
      */
     private ParsedCommand parseSelect(String[] tokens) {
-        if (tokens.length != 3) {
+        if (tokens.length != 3 || !tokens[1].equalsIgnoreCase("game")) {
             return new InvalidCommand("Usage: select game <gameName>");
         }
         return new SelectGameCommand(tokens[2]);
@@ -323,11 +323,21 @@ public class CommandParser {
      * @return an {@link AddNewGameParametersControl}, or an {@link InvalidCommand} if the syntax is invalid
      */
     private ParsedCommand parseCreate(String[] tokens) {
-        if (tokens.length != 4) {
+        if (tokens.length != 4 || !tokens[1].equalsIgnoreCase("game")) {
             return new InvalidCommand("Usage: create game <gameName> <numberOfPlayers>");
         }
 
-        Integer numberOfPlayers = Integer.parseInt(tokens[3]);
+        int numberOfPlayers;
+        try {
+            numberOfPlayers = Integer.parseInt(tokens[3]);
+        } catch (NumberFormatException e) {
+            return new InvalidCommand("Invalid number of players: " + tokens[3]);
+        }
+
+        if (numberOfPlayers < 2 || numberOfPlayers > 5) {
+            return new InvalidCommand("The number of players must be between 2 and 5");
+        }
+
         return new AddNewGameParametersControl(new GameParameters(numberOfPlayers, tokens[2]));
     }
 

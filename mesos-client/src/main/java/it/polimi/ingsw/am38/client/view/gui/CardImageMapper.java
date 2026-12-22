@@ -23,7 +23,7 @@ public class CardImageMapper {
     /**
      * The resource path of the default fallback card image.
      */
-    private static final String DEFAULT_BACK_PATH = "/it/polimi/ingsw/am38/imagesCard/back/default.jpg";
+    private static final String DEFAULT_BACK_PATH = "/it/polimi/ingsw/am38/imagesCard/back/BACK_E1.jpg";
 
     /**
      * The cache containing already loaded card images.
@@ -103,6 +103,27 @@ public class CardImageMapper {
         }
 
         return fallbackImage;
+    }
+
+    /**
+     * Resolves the classpath resource URL for the given card identifier,
+     * falling back to {@link #DEFAULT_BACK_PATH} when {@code cardId} is
+     * {@code null} or has no dedicated front artwork.
+     *
+     * @param cardId the card identifier (may be {@code null})
+     * @return the resolved resource URL
+     */
+    public static java.net.URL resolveResourceUrl(CardId cardId) {
+        if (cardId != null) {
+            java.net.URL frontUrl = CardImageMapper.class.getResource(FRONT_BASE_PATH + cardId.name() + ".jpg");
+            if (frontUrl != null) {
+                return frontUrl;
+            }
+        }
+        return Objects.requireNonNull(
+                CardImageMapper.class.getResource(DEFAULT_BACK_PATH),
+                "Fallback image not found: " + DEFAULT_BACK_PATH
+        );
     }
 
     /**

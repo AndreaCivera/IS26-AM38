@@ -54,23 +54,20 @@ public class ClientApplication {
                             new InputStreamReader(System.in)
                     )
             );
-            while (true) {
-                try {
-                    ClientLaunchOptions options = startupTui.askLaunchOptions();
-                    if (options.viewType() == ViewType.CLI) {
-                        new CliBootstrap().start(options, configLoader);
-                    } else {
-                        new GuiBootstrap().start(options, configLoader);
-                    }
-                    break;
-                } catch (Exception e) {
-                    restartInNewProcess(args);
-                    System.exit(0);
-                }
+
+            ClientLaunchOptions options = startupTui.askLaunchOptions();
+            if (options.viewType() == ViewType.CLI) {
+                new CliBootstrap().start(options, configLoader);
+            } else {
+                new GuiBootstrap().start(options, configLoader);
             }
 
         } catch (IOException e) {
-            System.exit(0);
+            System.err.println("Client input closed or configuration unavailable: " + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Client terminated due to an unexpected error: " + e.getMessage());
+            e.printStackTrace(System.err);
+            System.exit(1);
         }
     }
 

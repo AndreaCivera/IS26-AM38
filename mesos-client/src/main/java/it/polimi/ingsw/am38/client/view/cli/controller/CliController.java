@@ -42,9 +42,11 @@ import java.util.function.Consumer;
 public class CliController {
 
     /**
-     * Name of the file used to store saved reconnection sessions.
+     * Resolves the configured session file path used to load saved reconnection tokens.
      */
-    private static final String SESSION_FILE = "session.json";
+    private static String sessionFile() {
+        return TokenLoader.resolveSessionFilePath();
+    }
 
     /**
      * CLI context containing the current CLI state and shared session data.
@@ -538,7 +540,7 @@ public class CliController {
      */
     private void handleReconnection(ReconnectCommand cmd) {
         try {
-            List<ConnectionToken> tokens = TokenLoader.loadTokens(SESSION_FILE);
+            List<ConnectionToken> tokens = TokenLoader.loadTokens(sessionFile());
 
             ConnectionToken selected = tokens.stream()
                     .filter(t ->
@@ -566,7 +568,7 @@ public class CliController {
      */
     private void handleReconnectLast() {
         try {
-            List<ConnectionToken> tokens = TokenLoader.loadTokens(SESSION_FILE);
+            List<ConnectionToken> tokens = TokenLoader.loadTokens(sessionFile());
 
             if (tokens.isEmpty()) {
                 CLIConsole.error("No saved sessions found.");
@@ -618,8 +620,9 @@ public class CliController {
      * @param dbScoringCommand the command containing the requested number of players
      */
     private void handleDBScoring(DBScoringCommand dbScoringCommand) {
-        if (cliContext.getState() != CliState.MAIN_MENU &&
-                cliContext.getState() != CliState.GAME_OVER) {
+        CliState currentState = cliContext.getState();
+        if (currentState != CliState.MAIN_MENU &&
+                currentState != CliState.GAME_OVER) {
             CLIConsole.error("You cannot request database scoring when you are in game.");
             return;
         }
@@ -630,6 +633,7 @@ public class CliController {
             return;
         }
 
+        cliContext.setReturnState(currentState);
         cliContext.setState(CliState.WAITING_SERVER);
         connectionToServer.showLeaderBoard(dbScoringCommand.numOfPlayer());
     }

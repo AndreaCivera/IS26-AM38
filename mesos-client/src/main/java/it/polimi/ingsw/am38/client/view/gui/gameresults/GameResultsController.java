@@ -167,7 +167,7 @@ public class GameResultsController {
         if (server != null) {
             server.showLeaderBoard(numPlayers);
         } else {
-            System.err.println("[DEBUG - Controller] ERRORE: Il riferimento al server Ã¨ NULL!");
+            System.err.println("[DEBUG - Controller] ERRORE: Il riferimento al server è NULL!");
         }
     }
 }

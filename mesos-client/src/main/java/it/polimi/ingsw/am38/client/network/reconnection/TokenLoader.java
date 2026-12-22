@@ -1,6 +1,7 @@
 package it.polimi.ingsw.am38.client.network.reconnection;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import it.polimi.ingsw.am38.utlis.ConfigLoader;
 
 import java.io.File;
 import java.io.IOException;
@@ -36,6 +37,40 @@ public class TokenLoader {
      * Stores the last known modification timestamp for each cached file.
      */
     private static final Map<String, Long> lastModifiedMap = new ConcurrentHashMap<>();
+
+    /**
+     * System property name allowing an explicit session file path per client process.
+     */
+    public static final String SESSION_FILE_PROPERTY = "mesos.session.file";
+
+    /**
+     * Default session token file path when no override is configured.
+     */
+    public static final String DEFAULT_SESSION_FILE = "session.json";
+
+    /**
+     * Resolves the session token file path consistently for both reads and writes.
+     * Priority: {@code -Dmesos.session.file} system property, then
+     * {@code network.client.sessionfile} in {@code config.properties}, then
+     * {@code session.json}.
+     *
+     * @return the resolved session file path
+     */
+    public static String resolveSessionFilePath() {
+        String override = System.getProperty(SESSION_FILE_PROPERTY);
+        if (override != null && !override.isBlank()) {
+            return override.trim();
+        }
+        try {
+            String configured = new ConfigLoader("config.properties")
+                    .getString("network.client.sessionfile");
+            if (configured != null && !configured.isBlank()) {
+                return configured.trim();
+            }
+        } catch (Exception ignored) {
+        }
+        return DEFAULT_SESSION_FILE;
+    }
 
     /**
      * Writes the specified connection token to the given file.
@@ -120,7 +155,7 @@ public class TokenLoader {
             return new ArrayList<>(tokens);
 
         } catch (IOException e) {
-            System.err.println("[TokenLoader] Error saving token");
+            System.err.println("[TokenLoader] Error loading token");
             e.printStackTrace();
             return new ArrayList<>();
         }

@@ -298,9 +298,7 @@ public class GameContext implements IView {
                     new ConfigLoader("config.properties")
                             .getInt("network.client.sessiontoken.seconds");
 
-            String fileName =
-                    new ConfigLoader("config.properties")
-                            .getString("network.client.sessionfile");
+            String fileName = TokenLoader.resolveSessionFilePath();
 
             TokenLoader.writeToken(
                     new ConnectionToken(totem, sessionContext.getGameName(), tokenSession),

@@ -199,6 +199,7 @@ public class CliFrontend implements ClientFrontend {
             Integer roundNumber,
             ScoringResultsDTO scoringResults
     ) {
+        cliContext.setReturnState(CliState.GAME_OVER);
         cliContext.setState(CliState.WAITING_SERVER);
         outPrinter.onEndGame(scoringResults);
         connectionToServer.showLeaderBoard(scoringResults.playerPointDTOS().size());
@@ -463,9 +464,17 @@ public class CliFrontend implements ClientFrontend {
             case LOBBY_FULL,
                  PLAYER_REQUEST_FAILED_SERVER_SIDE,
                  RECONNECTION_FAILED,
-                 GAME_LOBBY_NOT_FOUND ->
+                 GAME_LOBBY_NOT_FOUND,
+                 GAME_ALREADY_STARTED,
+                 LOBBY_ALREADY_EXISTS,
+                 INVALID_LOBBY_PARAMETERS ->
 
                     cliContext.setState(CliState.MAIN_MENU);
+
+            case DB_CONNECTION_FAILURE,
+                 QUIT_INVALID ->
+
+                    cliContext.restoreReturnState(CliState.MAIN_MENU);
         }
 
         outPrinter.onConnectionException(errorType);
@@ -491,8 +500,8 @@ public class CliFrontend implements ClientFrontend {
      */
     @Override
     public void onDatabaseScoring(List<GameResultEntry> scoringResults) {
-        if(!cliContext.getState().equals(CliState.WAITING_SERVER)){
-            cliContext.setState(CliState.MAIN_MENU);
+        if (cliContext.getState() == CliState.WAITING_SERVER) {
+            cliContext.restoreReturnState(CliState.MAIN_MENU);
         }
         outPrinter.onDatabaseScoring(scoringResults);
     }

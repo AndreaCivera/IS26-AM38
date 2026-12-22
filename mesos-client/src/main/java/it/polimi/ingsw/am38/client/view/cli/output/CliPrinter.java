@@ -83,7 +83,12 @@ public class CliPrinter implements UIUpdater {
             case PLAYER_REQUEST_FAILED_SERVER_SIDE -> CLIConsole.println("Request failed server side.");
             case PLAYER_NOT_IN_GAME -> CLIConsole.println("Player is not in game.");
             case GAME_LOBBY_NOT_FOUND -> CLIConsole.println("Game lobby not found.");
+            case GAME_ALREADY_STARTED -> CLIConsole.println("Game has already started.");
             case RECONNECTION_FAILED -> CLIConsole.println("Reconnection failed for invalid reconnection token.");
+            case DB_CONNECTION_FAILURE -> CLIConsole.println("Leaderboard database is currently unavailable.");
+            case LOBBY_ALREADY_EXISTS -> CLIConsole.println("A lobby with that name already exists.");
+            case INVALID_LOBBY_PARAMETERS -> CLIConsole.println("Invalid lobby parameters: name must be non-blank and players between 2 and 5.");
+            case QUIT_INVALID -> CLIConsole.println("Quit command is not valid in the current state.");
             default -> CLIConsole.println("Unknown connection error.");
         }
     }
@@ -161,7 +166,7 @@ public class CliPrinter implements UIUpdater {
 
         for (int i = 0; i < totems.size(); i++) {
             VirtualTotem t = totems.get(i);
-            String marker = t.compare(cliContext.getTotem()) ? " â† YOU" : "";
+            String marker = t.compare(cliContext.getTotem()) ? " ← YOU" : "";
 
             CLIConsole.println((i + 1) + ". " + t.getPlayerName() + " [" + t.getColorType() + "]" + marker);
         }

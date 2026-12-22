@@ -30,6 +30,11 @@ public class CliContext {
     private final AtomicReference<CliState> state;
 
     /**
+     * State to restore after an asynchronous request (such as leaderboard lookup) completes.
+     */
+    private final AtomicReference<CliState> returnState;
+
+    /**
      * Creates a new CLI context with the given initial state and session context.
      *
      * @param initialState   the initial CLI state
@@ -37,6 +42,7 @@ public class CliContext {
      */
     public CliContext(CliState initialState, ClientSessionContext sessionContext) {
         this.state = new AtomicReference<>(initialState);
+        this.returnState = new AtomicReference<>(initialState);
         this.sessionContext = sessionContext;
     }
 
@@ -56,6 +62,27 @@ public class CliContext {
      */
     public void setState(CliState state) {
         this.state.set(state);
+    }
+
+    /**
+     * Records the state to restore after a pending asynchronous server response finishes.
+     *
+     * @param previousState the state to restore
+     */
+    public void setReturnState(CliState previousState) {
+        this.returnState.set(previousState);
+    }
+
+    /**
+     * Restores and clears the saved return state, falling back to {@code fallback}
+     * if no non-waiting return state was recorded.
+     *
+     * @param fallback the default state to use when no return state is available
+     */
+    public void restoreReturnState(CliState fallback) {
+        CliState saved = this.returnState.getAndSet(null);
+        CliState target = (saved != null && saved != CliState.WAITING_SERVER) ? saved : fallback;
+        this.state.set(target);
     }
 
     /**
