@@ -26,11 +26,10 @@
         <maven.compiler.release>21</maven.compiler.release>
 
         <javafx.version>21.0.6</javafx.version>
-        <jackson.version>2.17.2</jackson.version>
+        <jackson.version>2.18.13</jackson.version>
         <mysql.version>8.3.0</mysql.version>
         <postgresql.version>42.7.5</postgresql.version>
         <junit.version>5.12.1</junit.version>
-        <mockito.version>5.12.0</mockito.version>
         <jacoco.version>0.8.14</jacoco.version>
     </properties>
 
@@ -111,12 +110,6 @@
                 <groupId>org.junit.jupiter</groupId>
                 <artifactId>junit-jupiter-params</artifactId>
                 <version>${junit.version}</version>
-                <scope>test</scope>
-            </dependency>
-            <dependency>
-                <groupId>org.mockito</groupId>
-                <artifactId>mockito-junit-jupiter</artifactId>
-                <version>${mockito.version}</version>
                 <scope>test</scope>
             </dependency>
         </dependencies>

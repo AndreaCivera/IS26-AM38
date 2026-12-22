@@ -71,10 +71,11 @@ This guide covers starting a match and interacting with **Mesos** through the te
 - When running locally on one machine, the client automatically falls back to `localhost`.
 
 ### RMI issues
-- Ensure ports `1099` (RMI registry) and `6969` (RMI exported object) in `mesos-common/src/main/resources/config.properties` are free.
-- `ServerBootstrap` automatically sets `java.rmi.server.hostname` using the detected local IPv4 address.
+- Ensure ports `1099` (RMI registry) and `6969` (RMI factory object) in `mesos-common/src/main/resources/config.properties` are free.
+- Per-client RMI handlers (`RmiFactory`) and client-side callbacks (`CallBackHandler`) are exported on dynamic ephemeral ports, so firewall rules on a LAN must allow traffic between client and server hosts.
+- `ServerBootstrap` automatically sets `java.rmi.server.hostname` using the first active non-loopback IPv4 interface. Networking (plain TCP, UDP broadcast discovery, and standard RMI) is designed for trusted LAN/local environments.
 
 ### Leaderboard unavailable
 - Start MySQL with `docker compose up -d` (or run `mesos-persistence/src/main/resources/db/schema.sql` manually).
-- Copy `mesos-persistence/src/main/resources/.env.example` to `mesos-persistence/src/main/resources/.env`, update the credentials, and rebuild (`mvn package`).
+- Copy `mesos-persistence/src/main/resources/.env.example` to `mesos-persistence/src/main/resources/.env`, update the credentials, and rebuild (`./mvnw package -DskipTests`). **Do not redistribute** a `mesos-server.jar` built while `.env` contains personal credentials, as Maven bundles classpath resources into the shaded JAR.
 - Supported `db.type` values: `mysql`, `postgresql`.

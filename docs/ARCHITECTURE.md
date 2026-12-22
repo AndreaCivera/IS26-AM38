@@ -94,7 +94,7 @@ To avoid race conditions in game state mutations without coarse global locking a
 2. **Thread-Safe Outbound Delivery:** `TCPConnection.sendServerMessage(...)` synchronizes writes per socket stream to prevent interleaved JSON frames; `RmiClientHandler` guards mutable session references with an internal lock.
 3. **Client-Side Decoupling:** network I/O threads (`SocketListener` / RMI callback threads) never update UI state directly. They enqueue `ServerMessage` instances into a shared `MessageServerQueue`, consumed by a dedicated `ClientUpdateHandler` thread that updates `GameContext` and dispatches notifications to `CliFrontend` or `GuiFrontend` (marshaled onto the JavaFX Application Thread).
 4. **Liveness & Reconnection:**
-   - Client-side `Heartbeat` periodically pings the server; missed `PONG` responses trigger connection error handling.
+   - Client-side `HeartbeatManager` periodically pings the server; missed `PONG` responses trigger connection error handling.
    - Server-side `TimeoutManager` (`ScheduledExecutorService`) monitors client inactivity via `SessionManager` and marks unresponsive players as disconnected.
    - Active session tokens are persisted locally (`session.json`, configurable TTL in `config.properties`), allowing players to reconnect cleanly to an ongoing match.
 
@@ -125,7 +125,7 @@ sequenceDiagram
 | Pattern | Implementation | Location |
 | :--- | :--- | :--- |
 | **Distributed MVC** | Strict split between authoritative server Model, client Virtual Model, and pluggable CLI/GUI Views | `mesos-common`, `mesos-server`, `mesos-client` |
-| **State Machine** | Explicit game phases (`IDLE`, `POSITIONING`, `PICKING`, `EVENT`, `END_GAME`) enforced by `TurnMachine` | `mesos-common/.../model/turnmachine/` |
+| **State Machine** | Explicit game phases (`INIT_GAME`, `CHOOSE_ACTION`, `PLAYER_TURN`, `EVENT_APPLICATION`, `NEXT_ROUND`, `END_GAME`, `IDLE`) enforced by `TurnMachine` | `mesos-common/.../model/turnmachine/` |
 | **Observer** | Modular observers for player turns, round transitions, event cards, and end-game scoring | `mesos-common/.../model/observers/` |
 | **Virtual View / Virtual Proxy** | `IVirtualView` on server and `IConnectionToServer` on client abstract away Socket vs. RMI | `mesos-common/.../model/API/`, `mesos-client/.../network/api/` |
 | **Command** | CLI user input parsed into strongly typed command objects | `mesos-client/.../view/cli/input/commands/` |
@@ -142,4 +142,4 @@ All original PlantUML class, sequence, thread, and per-package detail diagrams a
 - [`architecture_diagram.puml`](diagrams/architecture_diagram.puml) — High-level Distributed MVC overview
 - [`thread_diagram.puml`](diagrams/thread_diagram.puml) — Complete client & server concurrency diagram
 - [`sequence_general.puml`](diagrams/sequence_general.puml) — End-to-end match sequence flow
-- [`UML detail diagrams/`](diagrams/UML%20detail%20diagrams/) — Detailed UML per subsystem (`model`, `dto`, `database`, `network`, `client/cli`, `client/gui`, `client/virtual_model`)
+- [`UML detail diagrams/`](diagrams/UML%20detail%20diagrams/) — Detailed UML per subsystem (`model`, `network`, `client/cli`, `client/gui`, `client/virtual_model`)

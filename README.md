@@ -3,6 +3,7 @@
 ![Java 21](https://img.shields.io/badge/Java-21_JPMS-ED8B00?logo=openjdk&logoColor=white)
 ![Maven Multi-Module](https://img.shields.io/badge/Maven-4_Modules-C71A36?logo=apachemaven&logoColor=white)
 ![JavaFX 21](https://img.shields.io/badge/UI-JavaFX_21_%2B_CLI-007396)
+[![CI](https://github.com/AndreaCivera/IS26-AM38/actions/workflows/ci.yml/badge.svg)](https://github.com/AndreaCivera/IS26-AM38/actions/workflows/ci.yml)
 ![Tests](https://img.shields.io/badge/JUnit_5-562_Tests_Passing-2EA44F)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
@@ -16,11 +17,11 @@ The implementation fulfills the full specification tier (**Complete Rules + CLI 
 
 | JavaFX Main Menu | Active 4-Player Board (Bidding Trail & Card Rows) |
 | :---: | :---: |
-| ![Mesos Main Menu](docs/screenshots/gui-main-menu.png) | ![Mesos Active Board](docs/screenshots/gui-board.png) |
+| ![Mesos Main Menu](docs/screenshots/gui-main-menu.webp) | ![Mesos Active Board](docs/screenshots/gui-board.webp) |
 
 | Multi-Lobby Browser & Session Reconnection | Persistent SQL Leaderboard |
 | :---: | :---: |
-| ![Mesos Lobby Browser](docs/screenshots/gui-lobby.png) | ![Mesos SQL Leaderboard](docs/screenshots/gui-leaderboard.png) |
+| ![Mesos Lobby Browser](docs/screenshots/gui-lobby.webp) | ![Mesos SQL Leaderboard](docs/screenshots/gui-leaderboard.webp) |
 
 **Interactive Terminal CLI (TCP Socket / Java RMI):**
 
@@ -67,7 +68,7 @@ For the full Distributed MVC diagram, concurrency/threading sequence, and design
 
 ## Testing & Code Coverage
 
-Running `mvn test` executes **562 JUnit 5 + Mockito unit tests** (0 failures, 0 errors, 0 skipped):
+Running `./mvnw test` executes **562 JUnit 5 unit tests** (0 failures, 0 errors, 0 skipped):
 
 - **`mesos-common` (455 tests):** full coverage of the game engine, board rows, bidding trail, deck builder, character/building/event cards, turn state machine, and end-game/event/round observers.
 - **`mesos-client` (107 tests):** CLI command parser, lobby/gameplay controllers, and terminal rendering components.
@@ -109,7 +110,7 @@ Generate fresh JaCoCo HTML reports across all modules with:
 
 This compiles all 4 modules, executes all **562 unit tests**, and produces the two standalone runnable JARs:
 - `mesos-server/target/mesos-server.jar`
-- `mesos-client/target/mesos-client.jar`
+- `mesos-client/target/mesos-client.jar` *(bundles platform-specific JavaFX native libraries — build on the target OS)*
 
 ### 2. Optional: Start the Leaderboard Database
 
@@ -118,6 +119,8 @@ docker compose up -d
 ```
 
 Copy `mesos-persistence/src/main/resources/.env.example` to `mesos-persistence/src/main/resources/.env` with matching credentials (`mesos` / `mesos_pass` for the default `docker-compose.yml`), then rebuild (`./mvnw package -DskipTests`). The game also runs fully without a database configured.
+
+> **Security note:** Because the original course implementation loads `.env` from the classpath, Maven bundles it into `mesos-server.jar` when present locally. Never redistribute a `mesos-server.jar` built with personal database credentials. Networking (plain TCP sockets, UDP broadcast discovery, and standard Java RMI) is designed for trusted local/LAN environments.
 
 ### 3. Launch Server & Clients
 
@@ -154,9 +157,15 @@ See **[`docs/CLI_GUIDE.md`](docs/CLI_GUIDE.md)** for the complete CLI command re
 - **[Architecture & Concurrency Deep-Dive](docs/ARCHITECTURE.md)** — Multi-module boundaries, Distributed MVC, dual-transport protocol, threading model, and design patterns.
 - **[CLI Gameplay & Command Reference](docs/CLI_GUIDE.md)** — Match flow, lobby/game/reconnection commands, and troubleshooting.
 - **[Project Requirements (Politecnico di Milano, IT)](docs/references/project-requirements.pdf)** — Official Software Engineering 2025/2026 project specification and evaluation criteria.
-- **[Mesos Official Rulebook (IT)](docs/references/mesos-rules-it.pdf)** — Complete tabletop game rules, character/building abilities, events, and scoring reference.
+- **[Mesos Official Page & Rulebook (Cranio Creations)](https://craniocreations.it/product/mesos)** — Official publisher page with downloadable tabletop rulebooks, character/building abilities, events, and scoring reference.
 - **[UML Diagrams](docs/diagrams/)** — Original PlantUML class, sequence, thread, and package detail diagrams.
 - **[Screenshots](docs/screenshots/)** — Full-resolution captures of the JavaFX GUI and terminal CLI.
+
+---
+
+## Scope & Academic Snapshot
+
+To preserve the authenticity of the university submission, the core Java game engine, networking handlers, and UI implementation are kept intact as originally developed for the course. Post-submission work focused exclusively on repository hygiene, 4-module Maven + JPMS packaging, Dockerized DB setup, GitHub Actions CI, and English portfolio documentation. Accordingly, this repository targets **trusted LAN/local demonstrations** rather than internet-exposed production deployment.
 
 ---
 
@@ -164,7 +173,7 @@ See **[`docs/CLI_GUIDE.md`](docs/CLI_GUIDE.md)** for the complete CLI command re
 
 Built by a 4-student team for the **Ingegneria del Software** course at **Politecnico di Milano** (A.Y. 2025/2026):
 
-- **Marco** (`Marco-Was-Taken`) — Lead contributor (236 commits): client/view architecture (CLI & GUI integration), client/server networking layer (Socket/RMI handlers, protocol messages, virtual model, reconnection), core card & board domain components, and post-submission **4-module Maven + JPMS architecture refactoring & CI setup**.
+- **Marco** (`Marco-Was-Taken`) — Lead contributor: client/view architecture (CLI & GUI integration), client/server networking layer (Socket/RMI handlers, protocol messages, virtual model, reconnection), core card & board domain components, and post-submission **4-module Maven + JPMS architecture refactoring & CI setup**.
 - **Aurora Bramati** — Client views, card model, and testing.
 - **Andrea Civera** — Networking infrastructure, DTOs, and domain model.
 - **Tommaso Danese** — JavaFX GUI views, styling, and board assets.

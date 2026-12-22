@@ -22,16 +22,20 @@ jobs:
           cache: 'maven'
 
       - name: Compile and run all unit tests with JaCoCo coverage
-        run: mvn -B clean test -Pcoverage
+        run: ./mvnw -B clean test -Pcoverage
 
       - name: Package runnable server and client fat JARs
-        run: mvn -B package -DskipTests
+        run: ./mvnw -B package -DskipTests
 
       - name: Verify shaded JAR artifacts
         run: |
           ls -lh mesos-server/target/mesos-server.jar mesos-client/target/mesos-client.jar
           if jar tf mesos-server/target/mesos-server.jar | grep -q '^javafx/'; then
             echo "ERROR: Server JAR unexpectedly contains JavaFX classes!"
+            exit 1
+          fi
+          if jar tf mesos-server/target/mesos-server.jar | grep -qE '(^|/)\.env$'; then
+            echo "ERROR: Server JAR unexpectedly contains a .env secrets file!"
             exit 1
           fi
           if jar tf mesos-client/target/mesos-client.jar | grep -q 'ServerBootstrap\.class'; then
