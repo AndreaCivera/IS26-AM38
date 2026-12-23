@@ -61,10 +61,11 @@ public class SocketListener implements Runnable {
      * are enqueued for later processing, while malformed messages are ignored after
      * printing a warning.</p>
      *
-     * <p>When the server disconnects, the connection handler is closed. If a socket
-     * exception occurs because the socket was already closed, the method logs the
-     * normal closure. Other socket errors are reported to the view before closing the
-     * connection handler.</p>
+     * <p>If the server closes the connection unexpectedly (EOF) or an I/O error occurs
+     * while the connection handler has not been closed intentionally by the client, the
+     * connection handler is closed and the view is notified via
+     * {@link IView#onSocketConnectionError()}. Intentional local closures are logged
+     * without triggering error notifications.</p>
      */
     @Override
     public void run() {
@@ -82,21 +83,28 @@ public class SocketListener implements Runnable {
                 }
             }
 
-            System.out.println("[INFO] Server disconnected");
-            connectionHandler.close();
+            if (!connectionHandler.isClosed()) {
+                System.out.println("[INFO] Server disconnected");
+                connectionHandler.close();
+                view.onSocketConnectionError();
+            }
 
         } catch (java.net.SocketException e) {
-            if ("Socket closed".equals(e.getMessage())) {
+            if (connectionHandler.isClosed()) {
                 System.out.println("[INFO] Connection closed");
             } else {
                 System.out.println("[ERROR] Socket problem: " + e.getMessage());
-                view.onSocketConnectionError();
                 connectionHandler.close();
+                view.onSocketConnectionError();
             }
         } catch (Exception e) {
             System.out.println("[ERROR] Unexpected error: " + e.getMessage());
             e.printStackTrace();
+            boolean wasClosed = connectionHandler.isClosed();
             connectionHandler.close();
+            if (!wasClosed) {
+                view.onSocketConnectionError();
+            }
         } finally {
             try {
                 in.close();

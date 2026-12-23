@@ -52,7 +52,11 @@ public class ClientRuntime {
                 view
         );
 
-        this.heartbeatManager = new HeartbeatManager(connectionToServer, view);
+        this.heartbeatManager = new HeartbeatManager(
+                connectionToServer,
+                view,
+                options.connectionProtocol()
+        );
         this.clientUpdateHandler = new ClientUpdateHandler(messageServerQueue, view, heartbeatManager);
         this.executorService = Executors.newSingleThreadScheduledExecutor();
     }

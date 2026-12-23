@@ -143,4 +143,10 @@ public interface IConnection {
      * @return {@code true} if the connection is closed, {@code false} otherwise
      */
     Boolean isClosed();
+
+    /**
+     * Closes the underlying connection and releases associated resources.
+     */
+    default void close() {
+    }
 }

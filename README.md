@@ -118,9 +118,9 @@ This compiles all 4 modules, executes all **562 unit tests**, and produces the t
 docker compose up -d
 ```
 
-Copy `mesos-persistence/src/main/resources/.env.example` to `mesos-persistence/src/main/resources/.env` with matching credentials (`mesos` / `mesos_pass` for the default `docker-compose.yml`), then rebuild (`./mvnw package -DskipTests`). The game also runs fully without a database configured.
+Copy `mesos-persistence/src/main/resources/.env.example` to `.env` in the server working directory (e.g. repository root, next to `docker-compose.yml`) with matching credentials (`mesos` / `mesos_pass` for the default `docker-compose.yml`), or set `DB_*` environment variables (`DB_TYPE`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USER`, `DB_PASSWORD`; custom file path via `-Dmesos.db.env` or `MESOS_ENV_FILE`). No rebuild is needed, and the game also runs fully without a database configured.
 
-> **Security note:** Because the original course implementation loads `.env` from the classpath, Maven bundles it into `mesos-server.jar` when present locally. Never redistribute a `mesos-server.jar` built with personal database credentials. Networking (plain TCP sockets, UDP broadcast discovery, and standard Java RMI) is designed for trusted local/LAN environments.
+> **Security note:** Database credentials are loaded exclusively from external `.env` files or `DB_*` environment variables at runtime and are never packaged into `mesos-server.jar`. `docker-compose.yml` binds MySQL to `127.0.0.1:3306` only. Networking (plain TCP sockets, UDP broadcast discovery, and standard Java RMI) is designed for trusted local/LAN environments.
 
 ### 3. Launch Server & Clients
 
@@ -147,7 +147,7 @@ See **[`docs/CLI_GUIDE.md`](docs/CLI_GUIDE.md)** for the complete CLI command re
 | File | Purpose |
 | :--- | :--- |
 | [`mesos-common/src/main/resources/config.properties`](mesos-common/src/main/resources/config.properties) | Socket/RMI ports, UDP discovery timeout, heartbeat/inactivity timeouts, session token TTL, and default server lobbies. |
-| [`mesos-persistence/src/main/resources/.env.example`](mesos-persistence/src/main/resources/.env.example) | Database connection template (`mysql` or `postgresql`). Copy to `.env` (gitignored) for local DB persistence. |
+| [`mesos-persistence/src/main/resources/.env.example`](mesos-persistence/src/main/resources/.env.example) | Database connection template (`mysql` or `postgresql`). Copy to `.env` in the server working directory (gitignored) or configure via `DB_*` environment variables. |
 | [`mesos-persistence/src/main/resources/db/schema.sql`](mesos-persistence/src/main/resources/db/schema.sql) | Idempotent MySQL 8 schema for the `game_results` leaderboard table (PostgreSQL variant in `schema-postgres.sql`). |
 
 ---
@@ -165,7 +165,7 @@ See **[`docs/CLI_GUIDE.md`](docs/CLI_GUIDE.md)** for the complete CLI command re
 
 ## Scope & Academic Snapshot
 
-To preserve the authenticity of the university submission, the core Java game engine, networking handlers, and UI implementation are kept intact as originally developed for the course. Post-submission work focused exclusively on repository hygiene, 4-module Maven + JPMS packaging, Dockerized DB setup, GitHub Actions CI, and English portfolio documentation. Accordingly, this repository targets **trusted LAN/local demonstrations** rather than internet-exposed production deployment.
+To preserve the authenticity of the university submission, the core game rules and architecture remain faithful to the course project. Post-submission work focused on repository hygiene, 4-module Maven + JPMS packaging, Dockerized DB setup, GitHub Actions CI, English portfolio documentation, and targeted security, networking, concurrency, and GUI reliability fixes. Accordingly, this repository targets **trusted LAN/local demonstrations** rather than internet-exposed production deployment.
 
 ---
 
@@ -175,7 +175,7 @@ Built by a 4-student team for the **Ingegneria del Software** course at **Polite
 
 - **Marco** (`Marco-Was-Taken`) — Lead contributor: client/view architecture (CLI & GUI integration), client/server networking layer (Socket/RMI handlers, protocol messages, virtual model, reconnection), core card & board domain components, and post-submission **4-module Maven + JPMS architecture refactoring & CI setup**.
 - **Aurora Bramati** — Design and development of the command-line interface (CLI), including command handling and terminal rendering, and refactoring of the shared client architecture for CLI/GUI integration. Contributions to domain modeling and game logic, particularly character cards, event handling, scoring mechanisms and BiddingTrail, as well as DTO design, data mapping and JSON serialization. Extensive unit testing, debugging, refactoring and technical documentation.
-- **Andrea Civera** — Networking infrastructure, DTOs, and domain model.
+- **Andrea Civera** (`AndreaCivera` / `Cive04`) — Design and development of the core networking infrastructure, including dual TCP Socket and Java RMI server bootstrap, LAN auto-discovery via UDP broadcast with local network interface detection, client-to-server heartbeat (`Ping`), and session/connection handling. Contributions to the domain model and game logic—`CardOnBoard`, `BiddingTrail`, `Totem`, building effects, Visitor-pattern refactoring, and `PlayerTurn`/`Event` observers—alongside DTOs, end-of-round virtual state sync, and cross-stack Socket/RMI/CLI/GUI debugging. JavaFX GUI memory-optimization refactoring (image caching and resource disposal to prevent `OutOfMemoryError`), Maven fat-JAR & JPMS packaging, JUnit 5 unit tests (event cards, observers, and board/turn components), detailed PlantUML class diagrams, and codebase-wide Javadoc documentation.
 - **Tommaso Danese** — JavaFX GUI views, styling, and board assets.
 
 ---

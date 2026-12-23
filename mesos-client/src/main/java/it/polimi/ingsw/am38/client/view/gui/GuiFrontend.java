@@ -692,7 +692,7 @@ public class GuiFrontend implements ClientFrontend {
         runFx(() -> {
             guiModelContext.setRoundNumber(roundNumber);
             guiModelContext.setRunning(false);
-            guiModelContext.setState(GuiState.WAITING_FOR_SERVER);
+            guiModelContext.setState(GuiState.GAME_OVER);
 
             showInfoAlert("Fine Partita", buildEndGameMessage(scoringResults));
         });
@@ -719,7 +719,7 @@ public class GuiFrontend implements ClientFrontend {
         runFx(() -> {
             if (gamePhase == GamePhase.IN_LOBBY) {
                 showInfoAlert("Disconnessione",
-                        "Il player " + safePlayerName(totem) + " si Ã¨ disconnesso dalla lobby.");
+                        "Il player " + safePlayerName(totem) + " si è disconnesso dalla lobby.");
                 return;
             }
 
@@ -729,16 +729,16 @@ public class GuiFrontend implements ClientFrontend {
             String message;
             if (nextState == GuiState.CHOOSING_POSITION) {
                 message = "Il player " + safePlayerName(totem)
-                        + " si Ã¨ disconnesso dalla partita. Adesso tocca a te scegliere la posizione.";
+                        + " si è disconnesso dalla partita. Adesso tocca a te scegliere la posizione.";
             } else if (nextState == GuiState.CHOOSING_CARD) {
                 message = "Il player " + safePlayerName(totem)
-                        + " si Ã¨ disconnesso dalla partita. Adesso tocca a te scegliere le carte.";
+                        + " si è disconnesso dalla partita. Adesso tocca a te scegliere le carte.";
             } else if (nextState == GuiState.EXTRA_CARD_TURN) {
                 message = "Il player " + safePlayerName(totem)
-                        + " si Ã¨ disconnesso dalla partita. Adesso tocca a te: turno extra, puoi scegliere solo carte dalla riga superiore.";
+                        + " si è disconnesso dalla partita. Adesso tocca a te: turno extra, puoi scegliere solo carte dalla riga superiore.";
             } else {
                 message = "Il player " + safePlayerName(totem)
-                        + " si Ã¨ disconnesso dalla partita. Attendi il turno di un altro giocatore.";
+                        + " si è disconnesso dalla partita. Attendi il turno di un altro giocatore.";
             }
 
             guiModelContext.setState(nextState);
@@ -761,7 +761,7 @@ public class GuiFrontend implements ClientFrontend {
 
             showInfoAlert(
                     "Riconnessione",
-                    safePlayerName(totem) + " si Ã¨ riconnesso! SarÃ  l'ultimo ad eseguire la prossima mossa."
+                    safePlayerName(totem) + " si è riconnesso! Sarà l'ultimo ad eseguire la prossima mossa."
             );
         });
     }
@@ -810,9 +810,9 @@ public class GuiFrontend implements ClientFrontend {
             guiRouter.navigateTo(Screen.BOARD_GAME);
 
             String message = switch (nextState) {
-                case CHOOSING_POSITION -> "Sei rientrato nella partita. Ãˆ il tuo turno: scegli la posizione.";
-                case CHOOSING_CARD -> "Sei rientrato nella partita. Ãˆ il tuo turno: scegli le carte.";
-                case EXTRA_CARD_TURN -> "Sei rientrato nella partita. Ãˆ il tuo turno extra: puoi scegliere solo dalla riga superiore.";
+                case CHOOSING_POSITION -> "Sei rientrato nella partita. È il tuo turno: scegli la posizione.";
+                case CHOOSING_CARD -> "Sei rientrato nella partita. È il tuo turno: scegli le carte.";
+                case EXTRA_CARD_TURN -> "Sei rientrato nella partita. È il tuo turno extra: puoi scegliere solo dalla riga superiore.";
                 default -> "Sei rientrato nella partita. Attendi il tuo turno.";
             };
 
@@ -908,7 +908,7 @@ public class GuiFrontend implements ClientFrontend {
      */
     @Override
     public void onSocketConnectionError() {
-        System.out.println("Connection lost â†’ HARD RESTART (new JVM)");
+        System.out.println("Connection lost -> HARD RESTART (new JVM)");
 
         try {
             restartClientJvm();
@@ -924,7 +924,7 @@ public class GuiFrontend implements ClientFrontend {
      */
     @Override
     public void onRmiConnectionError() {
-        System.out.println("Connessione RMI persa â†’ HARD RESTART (new JVM)");
+        System.out.println("Connessione RMI persa -> HARD RESTART (new JVM)");
 
         try {
             restartClientJvm();
@@ -980,7 +980,7 @@ public class GuiFrontend implements ClientFrontend {
     private String buildEventAppliedMessage(List<EventEffect> events, CardId cardId) {
         StringBuilder message = new StringBuilder();
 
-        message.append(CardDescriptionCatalog.getDescription(cardId)).append(" Ã¨ stato attivato!");
+        message.append(CardDescriptionCatalog.getDescription(cardId)).append(" è stato attivato!");
 
         if (events == null || events.isEmpty()) {
             message.append("\n\nNessun effetto applicato.");
@@ -1128,11 +1128,11 @@ public class GuiFrontend implements ClientFrontend {
      */
     private String buildEndGameMessage(ScoringResultsDTO scoringResults) {
         if (scoringResults == null) {
-            return "La partita Ã¨ terminata, ma i risultati non sono disponibili.";
+            return "La partita è terminata, ma i risultati non sono disponibili.";
         }
 
         StringBuilder message = new StringBuilder();
-        message.append("La partita Ã¨ terminata!");
+        message.append("La partita è terminata!");
 
         message.append("\n\nVincitore/i: ");
         if (scoringResults.winners() == null || scoringResults.winners().isEmpty()) {

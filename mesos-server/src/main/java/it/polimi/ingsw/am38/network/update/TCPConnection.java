@@ -9,6 +9,7 @@ import it.polimi.ingsw.am38.network.servermessage.*;
 import it.polimi.ingsw.am38.network.servermessage.ServerUpdateMapper;
 import it.polimi.ingsw.am38.network.servermessage.messsageutils.EventEffect;
 
+import java.io.IOException;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.List;
@@ -21,12 +22,16 @@ import java.util.List;
  * serializes it to JSON through {@link ServerUpdateMapper} and writes it to the
  * socket output stream using the configured {@link PrintWriter}.</p>
  *
- * <p>The class does not perform advanced error handling while sending messages.
- * Socket lifecycle management is handled by the components that own the socket.</p>
+ * <p>Writes are synchronized per socket stream and checked via {@link PrintWriter#checkError()};
+ * if writing fails, the connection is marked as broken and an exception is raised so callers can
+ * handle disconnection. Calling {@link #close()} marks the connection closed and closes the
+ * underlying socket.</p>
  */
 public class TCPConnection implements IConnection {
     private final Socket socket;
     private final PrintWriter out;
+    private final Object writeLock = new Object();
+    private volatile boolean broken = false;
 
     /**
      * Creates a new TCP connection adapter.
@@ -40,16 +45,35 @@ public class TCPConnection implements IConnection {
     }
 
     /**
+     * Serializes and writes a server message to the client socket, failing fast if the
+     * connection is already closed or a write error occurs.
+     *
+     * @param message the server message to send
+     * @throws IllegalStateException if the connection is closed or writing fails
+     */
+    private void sendMessage(ServerMessage message) {
+        if (isClosed()) {
+            throw new IllegalStateException("TCP connection is closed");
+        }
+        String json = ServerUpdateMapper.convertServerMessage(message);
+        synchronized (writeLock) {
+            out.println(json);
+            out.flush();
+            if (out.checkError()) {
+                broken = true;
+                throw new IllegalStateException("TCP socket write failed");
+            }
+        }
+    }
+
+    /**
      * Sends the initial game state to the client when the game starts.
      *
      * @param gameStateDTO the DTO containing the initial game state
      */
     @Override
     public void updateStartGame(GameStateDTO gameStateDTO) {
-        StartGameUpdate startGameUpdate = new StartGameUpdate(gameStateDTO);
-        String json = ServerUpdateMapper.convertServerMessage(startGameUpdate);
-        out.println(json);
-        out.flush();
+        sendMessage(new StartGameUpdate(gameStateDTO));
     }
 
     /**
@@ -60,10 +84,7 @@ public class TCPConnection implements IConnection {
      */
     @Override
     public void updateSetPosition(TotemDTO totemDTO, Integer position) {
-        SetPositionUpdate setPositionUpdate = new SetPositionUpdate(position, totemDTO);
-        String json = ServerUpdateMapper.convertServerMessage(setPositionUpdate);
-        out.println(json);
-        out.flush();
+        sendMessage(new SetPositionUpdate(position, totemDTO));
     }
 
     /**
@@ -74,10 +95,7 @@ public class TCPConnection implements IConnection {
      */
     @Override
     public void updateRoundEnded(GameStateEndRoundDTO gameStateDTO, Integer roundNumber) {
-        RoundEndedUpdate roundEndedUpdate = new RoundEndedUpdate(gameStateDTO, roundNumber);
-        String json = ServerUpdateMapper.convertServerMessage(roundEndedUpdate);
-        out.println(json);
-        out.flush();
+        sendMessage(new RoundEndedUpdate(gameStateDTO, roundNumber));
     }
 
     /**
@@ -87,10 +105,7 @@ public class TCPConnection implements IConnection {
      */
     @Override
     public void updateEndGame(ScoringResultsDTO scoringResultsDTO) {
-        EndGameScoringUpdate endGameScoringUpdate = new EndGameScoringUpdate(scoringResultsDTO);
-        String json = ServerUpdateMapper.convertServerMessage(endGameScoringUpdate);
-        out.println(json);
-        out.flush();
+        sendMessage(new EndGameScoringUpdate(scoringResultsDTO));
     }
 
     /**
@@ -103,10 +118,7 @@ public class TCPConnection implements IConnection {
      */
     @Override
     public void updateChooseCard(TotemDTO totemDTO, List<CardDTO> cardDTOList, Integer newFoodPoints, Integer newPrestigePoints) {
-        ChooseCardUpdate chooseCardUpdate = new ChooseCardUpdate(cardDTOList, totemDTO, newFoodPoints, newPrestigePoints);
-        String json = ServerUpdateMapper.convertServerMessage(chooseCardUpdate);
-        out.println(json);
-        out.flush();
+        sendMessage(new ChooseCardUpdate(cardDTOList, totemDTO, newFoodPoints, newPrestigePoints));
     }
 
     /**
@@ -116,10 +128,7 @@ public class TCPConnection implements IConnection {
      */
     @Override
     public void updateAddNewPlayer(TotemDTO totemDTO) {
-        NewPlayerConnectedUpdate newPlayerConnectedUpdate = new NewPlayerConnectedUpdate(totemDTO);
-        String json = ServerUpdateMapper.convertServerMessage(newPlayerConnectedUpdate);
-        out.println(json);
-        out.flush();
+        sendMessage(new NewPlayerConnectedUpdate(totemDTO));
     }
 
     /**
@@ -130,10 +139,7 @@ public class TCPConnection implements IConnection {
      */
     @Override
     public void updatePlayerState(TotemDTO totemDTO, PlayerState playerState) {
-        NewPlayerStateUpdate newPlayerStateUpdate = new NewPlayerStateUpdate(playerState, totemDTO);
-        String json = ServerUpdateMapper.convertServerMessage(newPlayerStateUpdate);
-        out.println(json);
-        out.flush();
+        sendMessage(new NewPlayerStateUpdate(playerState, totemDTO));
     }
 
     /**
@@ -144,10 +150,7 @@ public class TCPConnection implements IConnection {
      */
     @Override
     public void updateEventApplied(List<EventEffect> eventEffects, CardDTO event) {
-        EventEffectUpdate eventEffectUpdate = new EventEffectUpdate(event, eventEffects);
-        String json = ServerUpdateMapper.convertServerMessage(eventEffectUpdate);
-        out.println(json);
-        out.flush();
+        sendMessage(new EventEffectUpdate(event, eventEffects));
     }
 
     /**
@@ -157,10 +160,7 @@ public class TCPConnection implements IConnection {
      */
     @Override
     public void updateNewPlayerTurn(List<PlayerTurnDTO> playerTurns) {
-        NewPlayerTurnUpdate newPlayerTurnUpdate = new NewPlayerTurnUpdate(playerTurns);
-        String json = ServerUpdateMapper.convertServerMessage(newPlayerTurnUpdate);
-        out.println(json);
-        out.flush();
+        sendMessage(new NewPlayerTurnUpdate(playerTurns));
     }
 
     /**
@@ -170,10 +170,7 @@ public class TCPConnection implements IConnection {
      */
     @Override
     public void updateError(GameException error) {
-        ErrorGameMessage errorGameMessage = new ErrorGameMessage(error);
-        String json = ServerUpdateMapper.convertServerMessage(errorGameMessage);
-        out.println(json);
-        out.flush();
+        sendMessage(new ErrorGameMessage(error));
     }
 
     /**
@@ -181,10 +178,7 @@ public class TCPConnection implements IConnection {
      */
     @Override
     public void updatePlayerWaitingForReconnecting() {
-        ReconnectionWaitingUpdate msg = new ReconnectionWaitingUpdate();
-        String json = ServerUpdateMapper.convertServerMessage(msg);
-        out.println(json);
-        out.flush();
+        sendMessage(new ReconnectionWaitingUpdate());
     }
 
     /**
@@ -194,10 +188,7 @@ public class TCPConnection implements IConnection {
      */
     @Override
     public void updatePlayerReconnected(TotemDTO totemDTO) {
-        PlayerReconnectedUpdate playerReconnectedUpdate = new PlayerReconnectedUpdate(totemDTO);
-        String json = ServerUpdateMapper.convertServerMessage(playerReconnectedUpdate);
-        out.println(json);
-        out.flush();
+        sendMessage(new PlayerReconnectedUpdate(totemDTO));
     }
 
     /**
@@ -208,20 +199,31 @@ public class TCPConnection implements IConnection {
      */
     @Override
     public void updatePlayerDisconnected(TotemDTO totemDTO, GamePhase gamePhase) {
-        PlayerDisconnectedUpdate playerDisconnectedUpdate = new PlayerDisconnectedUpdate(totemDTO, gamePhase);
-        String json = ServerUpdateMapper.convertServerMessage(playerDisconnectedUpdate);
-        out.println(json);
-        out.flush();
+        sendMessage(new PlayerDisconnectedUpdate(totemDTO, gamePhase));
     }
 
     /**
-     * Indicates whether the underlying socket is closed.
+     * Indicates whether the underlying socket is closed or encountered a write error.
      *
-     * @return {@code true} if the socket is closed, {@code false} otherwise
+     * @return {@code true} if the socket is closed or broken, {@code false} otherwise
      */
     @Override
     public Boolean isClosed() {
-        return socket.isClosed();
+        return broken || socket == null || socket.isClosed() || socket.isOutputShutdown();
+    }
+
+    /**
+     * Closes the underlying client socket.
+     */
+    @Override
+    public void close() {
+        broken = true;
+        try {
+            if (socket != null && !socket.isClosed()) {
+                socket.close();
+            }
+        } catch (IOException ignored) {
+        }
     }
 
     /**
@@ -231,10 +233,7 @@ public class TCPConnection implements IConnection {
      */
     @Override
     public void updateAcceptedConnection(Totem totem) {
-        AcceptedConnectionUpdate acceptedConnectionUpdate = new AcceptedConnectionUpdate(totem);
-        String json = ServerUpdateMapper.convertServerMessage(acceptedConnectionUpdate);
-        out.println(json);
-        out.flush();
+        sendMessage(new AcceptedConnectionUpdate(totem));
         System.out.println("Accepted connection for player: "
                 + totem.getPlayerName() + " [" + totem.getColor() + "]");
     }
@@ -244,10 +243,7 @@ public class TCPConnection implements IConnection {
      */
     @Override
     public void updatePong() {
-        Pong pong = new Pong();
-        String json = ServerUpdateMapper.convertServerMessage(pong);
-        out.println(json);
-        out.flush();
+        sendMessage(new Pong());
     }
 
     /**
@@ -261,9 +257,6 @@ public class TCPConnection implements IConnection {
      */
     @Override
     public void updatePlayerActivated(GameStateDTO gameStateDTO, Totem totem) {
-        ReconnectionAcceptedUpdate update = new ReconnectionAcceptedUpdate(totem, gameStateDTO);
-        String json = ServerUpdateMapper.convertServerMessage(update);
-        out.println(json);
-        out.flush();
+        sendMessage(new ReconnectionAcceptedUpdate(totem, gameStateDTO));
     }
 }

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.client.network.ping;
 
+import it.polimi.ingsw.am38.client.network.connection.ConnectionProtocol;
 import it.polimi.ingsw.am38.client.network.handlemessage.IView;
 import it.polimi.ingsw.am38.utlis.ConfigLoader;
 
@@ -27,6 +28,7 @@ public class HeartbeatManager {
 
     private final IView view;
     private final PingAction pingAction;
+    private final ConnectionProtocol protocol;
     private final Long timeoutMillis;
     private final Long playerInactiveMillis;
 
@@ -49,28 +51,37 @@ public class HeartbeatManager {
      * @param view the view notified when a connection loss is detected
      */
     public HeartbeatManager(PingAction pingAction, IView view) {
+        this(pingAction, view, null);
+    }
+
+    /**
+     * Creates a new heartbeat manager bound to a specific connection protocol.
+     *
+     * <p>The constructor initializes the heartbeat state and loads heartbeat
+     * configuration values from {@code config.properties}. If the configuration file
+     * cannot be read, default values are used.</p>
+     *
+     * @param pingAction the action used to send ping messages to the server
+     * @param view the view notified when a connection loss is detected
+     * @param protocol the active connection protocol, or {@code null} if unspecified
+     */
+    public HeartbeatManager(PingAction pingAction, IView view, ConnectionProtocol protocol) {
         this.pingAction = pingAction;
         this.view = view;
+        this.protocol = protocol;
         this.lastReceivedPong = System.currentTimeMillis();
 
-        long tempTimeout;
+        long pingTimeout = 5000L;
+        long inactiveTimeout = 5000L;
         try {
-            tempTimeout = new ConfigLoader("config.properties")
-                    .getLong("network.client.ping.timeout");
-        } catch (IOException e) {
-            System.err.println("Failed to load config properties, using default timeout");
-            tempTimeout = 5000;
+            ConfigLoader config = new ConfigLoader("config.properties");
+            pingTimeout = config.getLong("network.client.ping.timeout");
+            inactiveTimeout = config.getLong("network.client.inactive");
+        } catch (IOException | NumberFormatException e) {
+            System.err.println("Failed to load config properties, using default heartbeat timeouts");
         }
-        this.timeoutMillis = tempTimeout;
-
-        try {
-            tempTimeout = new ConfigLoader("config.properties")
-                    .getLong("network.client.inactive");
-        } catch (IOException e) {
-            System.err.println("Failed to load config properties, using default inactive timeout");
-            tempTimeout = 5000;
-        }
-        this.playerInactiveMillis = tempTimeout;
+        this.timeoutMillis = pingTimeout;
+        this.playerInactiveMillis = inactiveTimeout;
     }
 
     /**
@@ -127,17 +138,25 @@ public class HeartbeatManager {
      * shut down immediately. Calling this method multiple times is safe.</p>
      */
     public synchronized void stop() {
+        stopInternal(true);
+    }
+
+    private synchronized void stopInternal(boolean mayInterrupt) {
         if (!running.getAndSet(false)) {
             return;
         }
 
         if (heartbeatTask != null) {
-            heartbeatTask.cancel(true);
+            heartbeatTask.cancel(mayInterrupt);
             heartbeatTask = null;
         }
 
         if (scheduler != null) {
-            scheduler.shutdownNow();
+            if (mayInterrupt) {
+                scheduler.shutdownNow();
+            } else {
+                scheduler.shutdown();
+            }
             scheduler = null;
         }
     }
@@ -165,8 +184,8 @@ public class HeartbeatManager {
      * Handles a detected connection loss.
      *
      * <p>The connection-lost notification is executed only once. The method logs the
-     * connection loss, notifies the view about socket and RMI connection errors, and
-     * stops the heartbeat manager.</p>
+     * connection loss, stops the heartbeat scheduler without interrupting the current
+     * thread, and notifies the view callback matching the active connection protocol.</p>
      */
     private void onConnectionLost() {
         if (!connectionLost.compareAndSet(false, true)) {
@@ -174,16 +193,12 @@ public class HeartbeatManager {
         }
 
         System.err.println("Connection lost with the server!");
+        stopInternal(false);
 
-        try {
-            view.onSocketConnectionError();
-        } finally {
-            stop();
-        }
-        try {
+        if (protocol == ConnectionProtocol.RMI) {
             view.onRmiConnectionError();
-        } finally {
-            stop();
+        } else {
+            view.onSocketConnectionError();
         }
     }
 }

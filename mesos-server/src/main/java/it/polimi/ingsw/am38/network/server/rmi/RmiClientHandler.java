@@ -94,10 +94,14 @@ public class RmiClientHandler implements ClientToServer {
     private void handleDisconnection(Exception e) {
         System.err.println("⚠ Client disconnesso (RMI)");
         e.printStackTrace();
+        LobbyGame currentLobby;
+        Totem currentTotem;
         synchronized (lock) {
-            if (lobbyGame != null && totem != null) {
-                lobbyGame.addGameEvent(new PlayerDisconnected(totem));
-            }
+            currentLobby = lobbyGame;
+            currentTotem = totem;
+        }
+        if (currentLobby != null && currentTotem != null) {
+            currentLobby.addGameEvent(new PlayerDisconnected(currentTotem));
         }
     }
 
@@ -142,12 +146,7 @@ public class RmiClientHandler implements ClientToServer {
             lobby.addGameEvent(new ConnectRmiPlayer(this));
 
         } catch (ConnectionException e) {
-            safeCallback(() ->
-                    callback.onError(new ConnectionException(
-                            "Game not found",
-                            ConnectionErrorType.GAME_LOBBY_NOT_FOUND
-                    ))
-            );
+            safeCallback(() -> callback.onError(e));
         }
     }
 
@@ -163,10 +162,16 @@ public class RmiClientHandler implements ClientToServer {
     public void addPlayer(ColorType color, String name)
             throws ConnectionException {
 
-        checkLobby();
+        LobbyGame currentLobby;
+        Callback currentCallback;
+        synchronized (lock) {
+            checkLobby();
+            currentLobby = this.lobbyGame;
+            currentCallback = this.callback;
+        }
 
-        lobbyGame.addGameEvent(
-                new AddRmiPlayer(name, this, color, callback)
+        currentLobby.addGameEvent(
+                new AddRmiPlayer(name, this, color, currentCallback)
         );
     }
 
@@ -178,15 +183,26 @@ public class RmiClientHandler implements ClientToServer {
      */
     @Override
     public void readyToPlay() throws ConnectionException {
+        LobbyGame currentLobby = null;
+        Totem currentTotem = null;
+        ConnectionException error = null;
+
         synchronized (lock) {
             try {
                 checkPlayer();
+                currentLobby = this.lobbyGame;
+                currentTotem = this.totem;
             } catch (ConnectionException e) {
-                handleConnectionError(e);
+                error = e;
             }
         }
 
-        lobbyGame.addGameEvent(new ReadyToPlay(totem));
+        if (error != null) {
+            handleConnectionError(error);
+            return;
+        }
+
+        currentLobby.addGameEvent(new ReadyToPlay(currentTotem));
     }
 
     /**
@@ -213,8 +229,14 @@ public class RmiClientHandler implements ClientToServer {
      */
     @Override
     public void setPosition(Integer position) {
-        if (isPlayerReady()) {
-            lobbyGame.addGameEvent(new SetPosition(totem, position));
+        LobbyGame currentLobby;
+        Totem currentTotem;
+        synchronized (lock) {
+            currentLobby = this.lobbyGame;
+            currentTotem = this.totem;
+        }
+        if (currentLobby != null && currentTotem != null) {
+            currentLobby.addGameEvent(new SetPosition(currentTotem, position));
         }
     }
 
@@ -231,9 +253,15 @@ public class RmiClientHandler implements ClientToServer {
     public void chooseCard(List<CardDTO> characterCards,
                            List<CardDTO> buildingCards) {
 
-        if (isPlayerReady()) {
-            lobbyGame.addGameEvent(
-                    new ChooseCard(totem, characterCards, buildingCards)
+        LobbyGame currentLobby;
+        Totem currentTotem;
+        synchronized (lock) {
+            currentLobby = this.lobbyGame;
+            currentTotem = this.totem;
+        }
+        if (currentLobby != null && currentTotem != null) {
+            currentLobby.addGameEvent(
+                    new ChooseCard(currentTotem, characterCards, buildingCards)
             );
         }
     }
@@ -246,8 +274,14 @@ public class RmiClientHandler implements ClientToServer {
      */
     @Override
     public void ping() {
-        if (isPlayerReady()) {
-            lobbyGame.addGameEvent(new PingEvent(totem));
+        LobbyGame currentLobby;
+        Totem currentTotem;
+        synchronized (lock) {
+            currentLobby = this.lobbyGame;
+            currentTotem = this.totem;
+        }
+        if (currentLobby != null && currentTotem != null) {
+            currentLobby.addGameEvent(new PingEvent(currentTotem));
         }
     }
 
@@ -270,9 +304,23 @@ public class RmiClientHandler implements ClientToServer {
     public void showPlayerInLobby()
             throws ConnectionException {
 
-        List<PlayerInLobbyDTO> players = lobbyGame.getPlayers();
+        LobbyGame currentLobby;
+        Callback currentCallback;
+        synchronized (lock) {
+            if (this.lobbyGame == null) {
+                throw new ConnectionException(
+                        "Not connected to lobby",
+                        ConnectionErrorType.PLAYER_NOT_IN_GAME
+                );
+            }
+            currentLobby = this.lobbyGame;
+            currentCallback = this.callback;
+        }
 
-        safeCallback(() -> callback.onSelectedLobby(players));
+        List<PlayerInLobbyDTO> players = currentLobby.getPlayers();
+        if (currentCallback != null) {
+            safeCallback(() -> currentCallback.onSelectedLobby(players));
+        }
     }
 
     /**
@@ -369,13 +417,17 @@ public class RmiClientHandler implements ClientToServer {
      * @param lobbyGame the selected lobby game
      */
     public void acceptLobby(LobbyGame lobbyGame) {
+        Callback currentCallback;
         synchronized (lock) {
             this.lobbyGame = lobbyGame;
+            currentCallback = this.callback;
         }
 
-        safeCallback(() ->
-                callback.onSelectedLobby(lobbyGame.getPlayers())
-        );
+        if (currentCallback != null) {
+            safeCallback(() ->
+                    currentCallback.onSelectedLobby(lobbyGame.getPlayers())
+            );
+        }
     }
 
     /**
@@ -400,22 +452,33 @@ public class RmiClientHandler implements ClientToServer {
      */
     @Override
     public void quitFromGame() throws ConnectionException {
-        if (lobbyGame == null) {
-            throw new ConnectionException(
-                    "Quit invalid command",
-                    ConnectionErrorType.QUIT_INVALID
-            );
+        LobbyGame currentLobby;
+        Totem currentTotem;
+        Callback currentCallback;
+
+        synchronized (lock) {
+            if (this.lobbyGame == null) {
+                throw new ConnectionException(
+                        "Quit invalid command",
+                        ConnectionErrorType.QUIT_INVALID
+                );
+            }
+
+            currentLobby = this.lobbyGame;
+            currentTotem = this.totem;
+            currentCallback = this.callback;
+
+            this.lobbyGame = null;
+            this.totem = null;
         }
 
-        if (totem != null) {
-            lobbyGame.onPlayerDisconnected(totem);
+        if (currentTotem != null) {
+            currentLobby.onPlayerDisconnected(currentTotem);
         }
 
-        lobbyGame = null;
-        totem = null;
-        safeCallback(() ->
-                callback.onQuitGame()
-        );
+        if (currentCallback != null) {
+            safeCallback(currentCallback::onQuitGame);
+        }
     }
 
     /**
@@ -447,6 +510,9 @@ public class RmiClientHandler implements ClientToServer {
      * @param e the connection exception to send to the client
      */
     private void handleConnectionError(ConnectionException e) {
-        safeCallback(() -> callback.onError(e));
+        Callback currentCallback = getCallback();
+        if (currentCallback != null) {
+            safeCallback(() -> currentCallback.onError(e));
+        }
     }
 }

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.network.server;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.am38.DTO.GameResultEntry;
 import it.polimi.ingsw.am38.DTO.PlayerInLobbyDTO;
@@ -14,9 +15,11 @@ import it.polimi.ingsw.am38.network.update.TCPConnection;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.net.SocketException;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.util.HashMap;
 import java.util.List;
@@ -44,8 +47,8 @@ public class SocketClientHandler implements Runnable {
 
     private final LobbyGameManager lobbyGameManager;
 
-    private LobbyGame lobbyGame;
-    private Totem totem;
+    private volatile LobbyGame lobbyGame;
+    private volatile Totem totem;
 
     /**
      * Creates a new client handler for the specified socket.
@@ -61,8 +64,8 @@ public class SocketClientHandler implements Runnable {
         this.socket = socket;
         this.lobbyGameManager = lobbyGameManager;
 
-        this.in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-        this.out = new PrintWriter(socket.getOutputStream(), true);
+        this.in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+        this.out = new PrintWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8), true);
 
         this.handleMap = new HashMap<>();
         initHandlers();
@@ -90,6 +93,8 @@ public class SocketClientHandler implements Runnable {
                     dispatch(clientMessage);
                 } catch (ConnectionException e) {
                     handleConnectionError(e);
+                } catch (JsonProcessingException e) {
+                    System.err.println("[WARN] Invalid JSON message from client: " + e.getMessage());
                 }
             }
         } catch (SocketException e) {
@@ -98,8 +103,10 @@ public class SocketClientHandler implements Runnable {
             e.printStackTrace();
         } finally {
             System.out.println("CLEANUP CALLED");
-            if (lobbyGame != null && totem != null) {
-                lobbyGame.onPlayerDisconnected(totem);
+            LobbyGame currentLobby = lobbyGame;
+            Totem currentTotem = totem;
+            if (currentLobby != null && currentTotem != null) {
+                currentLobby.onPlayerDisconnected(currentTotem);
             }
             cleanup();
         }
@@ -133,9 +140,13 @@ public class SocketClientHandler implements Runnable {
      * @param msg the add-player message received from the client
      */
     private void handleAddPlayer(AddPlayerMessage msg) {
-        checkLobby();
+        LobbyGame currentLobby;
+        synchronized (this) {
+            checkLobby();
+            currentLobby = lobbyGame;
+        }
 
-        lobbyGame.addGameEvent(
+        currentLobby.addGameEvent(
                 new AddSocketPlayer(
                         msg.getColor(),
                         msg.getPlayerName(),
@@ -153,10 +164,16 @@ public class SocketClientHandler implements Runnable {
      * @param msg the ready-to-play message
      */
     private void handleReady(ReadyToPlayMessage msg) {
-        checkPlayer();
+        LobbyGame currentLobby;
+        Totem currentTotem;
+        synchronized (this) {
+            checkPlayer();
+            currentLobby = lobbyGame;
+            currentTotem = totem;
+        }
 
-        lobbyGame.addGameEvent(
-                new ReadyToPlay(totem)
+        currentLobby.addGameEvent(
+                new ReadyToPlay(currentTotem)
         );
     }
 
@@ -169,8 +186,10 @@ public class SocketClientHandler implements Runnable {
      * @param ping the ping message received from the client
      */
     private void handlePing(Ping ping) {
-        if (totem != null && lobbyGame != null) {
-            lobbyGame.addGameEvent(new PingEvent(totem));
+        LobbyGame currentLobby = lobbyGame;
+        Totem currentTotem = totem;
+        if (currentTotem != null && currentLobby != null) {
+            currentLobby.addGameEvent(new PingEvent(currentTotem));
         }
     }
 
@@ -183,10 +202,16 @@ public class SocketClientHandler implements Runnable {
      * @param msg the message containing the requested position
      */
     private void handleSetPosition(SetPositionMessage msg) {
-        checkPlayer();
+        LobbyGame currentLobby;
+        Totem currentTotem;
+        synchronized (this) {
+            checkPlayer();
+            currentLobby = lobbyGame;
+            currentTotem = totem;
+        }
 
-        lobbyGame.addGameEvent(
-                new SetPosition(totem, msg.getPosition())
+        currentLobby.addGameEvent(
+                new SetPosition(currentTotem, msg.getPosition())
         );
     }
 
@@ -199,11 +224,17 @@ public class SocketClientHandler implements Runnable {
      * @param msg the message containing the selected cards
      */
     private void handleChooseCard(ChooseCardMessage msg) {
-        checkPlayer();
+        LobbyGame currentLobby;
+        Totem currentTotem;
+        synchronized (this) {
+            checkPlayer();
+            currentLobby = lobbyGame;
+            currentTotem = totem;
+        }
 
-        lobbyGame.addGameEvent(
+        currentLobby.addGameEvent(
                 new ChooseCard(
-                        totem,
+                        currentTotem,
                         msg.getCharacterCard(),
                         msg.getBuildingCard()
                 )
@@ -259,8 +290,10 @@ public class SocketClientHandler implements Runnable {
 
             lobby.onPlayerReconnected(reconnectingTotem, newConnection);
 
-            this.lobbyGame = lobby;
-            this.totem = reconnectingTotem;
+            synchronized (this) {
+                this.lobbyGame = lobby;
+                this.totem = reconnectingTotem;
+            }
 
             System.out.println("[RECONNECT] "
                     + reconnectingTotem.getPlayerName()
@@ -298,7 +331,15 @@ public class SocketClientHandler implements Runnable {
      * @param message the request message
      */
     private void handleShowPlayerInLobby(ShowPlayerInLobbyMessage message) {
-        List<PlayerInLobbyDTO> players = lobbyGame.getPlayers();
+        LobbyGame currentLobby = lobbyGame;
+        if (currentLobby == null) {
+            throw new ConnectionException(
+                    "Not connected to lobby",
+                    ConnectionErrorType.PLAYER_NOT_IN_GAME
+            );
+        }
+
+        List<PlayerInLobbyDTO> players = currentLobby.getPlayers();
 
         for (PlayerInLobbyDTO p : players) {
             System.out.println(p);
@@ -423,23 +464,31 @@ public class SocketClientHandler implements Runnable {
      * @param message the quit request message
      */
     private void handleQuit(QuitFromGameMessage message) {
-        if (lobbyGame == null) {
-            ServerMessage serverMessage = new ErrorConnectionMessage(
-                    new ConnectionException(
-                            "Quit invalid command",
-                            ConnectionErrorType.QUIT_INVALID
-                    )
-            );
-            out.println(ServerUpdateMapper.convertServerMessage(serverMessage));
-            return;
+        LobbyGame currentLobby;
+        Totem currentTotem;
+
+        synchronized (this) {
+            if (lobbyGame == null) {
+                ServerMessage serverMessage = new ErrorConnectionMessage(
+                        new ConnectionException(
+                                "Quit invalid command",
+                                ConnectionErrorType.QUIT_INVALID
+                        )
+                );
+                out.println(ServerUpdateMapper.convertServerMessage(serverMessage));
+                return;
+            }
+
+            currentLobby = lobbyGame;
+            currentTotem = totem;
+            lobbyGame = null;
+            totem = null;
         }
 
-        if (totem != null) {
-            lobbyGame.onPlayerDisconnected(totem);
+        if (currentTotem != null) {
+            currentLobby.onPlayerDisconnected(currentTotem);
         }
 
-        lobbyGame = null;
-        totem = null;
         ServerMessage serverMessage = new QuitFromLobbyUpdate();
         out.println(ServerUpdateMapper.convertServerMessage(serverMessage));
     }

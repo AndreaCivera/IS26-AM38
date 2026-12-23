@@ -206,8 +206,8 @@ public class PlayerSession {
      * Marks this session as closed and disconnected.
      *
      * <p>The session state is set to {@link PlayerState#DISCONNECTED}, any pending
-     * reconnection is cleared and heartbeat timestamps are reset. If the current
-     * connection exists and is not closed, the connection reference is removed.</p>
+     * reconnection is cleared, heartbeat timestamps are reset, and any associated
+     * connection reference is cleared and closed via {@link IConnection#close()}.</p>
      */
     public synchronized void closeSession() {
         if (disconnected) {
@@ -218,9 +218,12 @@ public class PlayerSession {
         reconnectionPending = false;
         playerState = PlayerState.DISCONNECTED;
 
+        IConnection conn = connection;
+        connection = null;
+
         try {
-            if (connection != null && !connection.isClosed()) {
-                connection = null;
+            if (conn != null) {
+                conn.close();
             }
         } catch (Exception e) {
             System.out.println("[SESSION] Error closing connection for "

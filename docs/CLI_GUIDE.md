@@ -73,9 +73,9 @@ This guide covers starting a match and interacting with **Mesos** through the te
 ### RMI issues
 - Ensure ports `1099` (RMI registry) and `6969` (RMI factory object) in `mesos-common/src/main/resources/config.properties` are free.
 - Per-client RMI handlers (`RmiFactory`) and client-side callbacks (`CallBackHandler`) are exported on dynamic ephemeral ports, so firewall rules on a LAN must allow traffic between client and server hosts.
-- `ServerBootstrap` automatically sets `java.rmi.server.hostname` using the first active non-loopback IPv4 interface. Networking (plain TCP, UDP broadcast discovery, and standard RMI) is designed for trusted LAN/local environments.
+- `ServerBootstrap` automatically sets `java.rmi.server.hostname` to an active physical LAN IPv4 address (skipping loopback and common virtual adapters such as Docker, WSL, Hyper-V, VM bridges, and VPN interfaces, preferring site-local LAN ranges). Networking (plain TCP, UDP broadcast discovery, and standard RMI) is designed for trusted LAN/local environments.
 
 ### Leaderboard unavailable
 - Start MySQL with `docker compose up -d` (or run `mesos-persistence/src/main/resources/db/schema.sql` manually).
-- Copy `mesos-persistence/src/main/resources/.env.example` to `mesos-persistence/src/main/resources/.env`, update the credentials, and rebuild (`./mvnw package -DskipTests`). **Do not redistribute** a `mesos-server.jar` built while `.env` contains personal credentials, as Maven bundles classpath resources into the shaded JAR.
+- Copy `mesos-persistence/src/main/resources/.env.example` to `.env` in the server working directory (next to `docker-compose.yml`), or set `DB_*` environment variables (`DB_TYPE`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USER`, `DB_PASSWORD`; custom file path via `-Dmesos.db.env` or `MESOS_ENV_FILE`). No rebuild is required, and `.env` is never bundled into `mesos-server.jar`.
 - Supported `db.type` values: `mysql`, `postgresql`.

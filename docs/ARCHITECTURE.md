@@ -80,9 +80,9 @@ Clients choose between **TCP Socket** and **Java RMI** at startup, while the ser
 | :--- | :--- | :--- |
 | **Connection Bootstrap** | `SocketServer` accept loop → fixed thread pool of `SocketClientHandler` workers | `IRmiFactory` bound in RMI registry → `connect()` exports a dedicated `RmiClientHandler` (`ClientToServer` stub) |
 | **Client → Server** | Polymorphic `ClientMessage` serialized to newline-delimited JSON via Jackson (`@JsonTypeInfo(use = NAME)`) | Direct remote method invocations on `ClientToServer` |
-| **Server → Client** | Synchronized `TCPConnection.sendServerMessage(...)` serializing `ServerMessage` to JSON | Remote `Callback` stub exported by `CallBackHandler` |
-| **Client Ingestion** | `SocketListener` thread enqueues `ServerMessage` into `MessageServerQueue` | RMI callback thread enqueues `ServerMessage` into the same `MessageServerQueue` |
-| **Server Discovery** | Automatic LAN discovery via `UdpDiscoveryServer` / `UdpDiscoveryClient` on UDP port `8888`, with automatic `localhost` fallback | Same UDP discovery + `localhost` fallback |
+| **Server → Client** | Synchronized `TCPConnection.sendMessage(...)` (UTF-8 JSON + `PrintWriter.checkError()` broken-socket detection and `IConnection.close()`) | Remote `Callback` stub exported by `CallBackHandler` |
+| **Client Ingestion** | `SocketListener` thread enqueues `ServerMessage` into `MessageServerQueue` and reports unexpected EOF/socket errors to the view | RMI callback thread enqueues `ServerMessage` into the same `MessageServerQueue` |
+| **Server Discovery** | Automatic LAN discovery via `UdpDiscoveryServer` (reading RMI settings from `config.properties` in a daemon thread) / `UdpDiscoveryClient` (validating the `MESOS_SERVER;` header until timeout) on UDP port `8888`, with `ServerBootstrap.getLocalIp()` filtering virtual adapters (Docker/WSL/VPN/VM) and `localhost` fallback | Same UDP discovery + `localhost` fallback |
 
 ---
 
@@ -90,12 +90,12 @@ Clients choose between **TCP Socket** and **Java RMI** at startup, while the ser
 
 To avoid race conditions in game state mutations without coarse global locking across lobbies:
 
-1. **Multi-Lobby Isolation:** each `LobbyGame` runs its own sequential event loop (`EventQueue` + single consumer thread). All client requests arriving concurrently from Socket worker threads or RMI dispatch threads are converted into immutable `GameEvent` objects and pushed onto the lobby's thread-safe queue.
-2. **Thread-Safe Outbound Delivery:** `TCPConnection.sendServerMessage(...)` synchronizes writes per socket stream to prevent interleaved JSON frames; `RmiClientHandler` guards mutable session references with an internal lock.
+1. **Multi-Lobby Isolation:** each `LobbyGame` runs its own sequential event loop (`EventQueue` + single consumer thread). All client requests arriving concurrently from Socket worker threads or RMI dispatch threads are converted into immutable `GameEvent` objects and pushed onto the lobby's thread-safe queue. When a lobby empties out, `destroyLobby()` executes idempotently and interrupts the lobby's consumer thread cleanly (stopping `TimeoutManager` without leaking threads).
+2. **Thread-Safe Outbound Delivery & Handler State:** `TCPConnection.sendMessage(...)` synchronizes writes per socket stream (preventing interleaved JSON frames and failing fast on `PrintWriter.checkError()`), `SocketClientHandler` uses explicit `UTF-8` streams with `volatile`/synchronized session fields, and `RmiClientHandler` guards mutable lobby/totem/callback state with an internal lock (invoking remote callbacks outside the lock).
 3. **Client-Side Decoupling:** network I/O threads (`SocketListener` / RMI callback threads) never update UI state directly. They enqueue `ServerMessage` instances into a shared `MessageServerQueue`, consumed by a dedicated `ClientUpdateHandler` thread that updates `GameContext` and dispatches notifications to `CliFrontend` or `GuiFrontend` (marshaled onto the JavaFX Application Thread).
 4. **Liveness & Reconnection:**
-   - Client-side `HeartbeatManager` periodically pings the server; missed `PONG` responses trigger connection error handling.
-   - Server-side `TimeoutManager` (`ScheduledExecutorService`) monitors client inactivity via `SessionManager` and marks unresponsive players as disconnected.
+   - Client-side `HeartbeatManager` periodically pings the server and is protocol-aware (`SOCKET` vs. `RMI`), stopping its scheduler cleanly and notifying only the error handler matching the active transport on connection loss.
+   - Server-side `TimeoutManager` (`ScheduledExecutorService`) monitors client inactivity via `SessionManager` and marks unresponsive players as disconnected, closing underlying `IConnection` resources via `PlayerSession.closeSession()`.
    - Active session tokens are persisted locally (`session.json`, configurable TTL in `config.properties`), allowing players to reconnect cleanly to an ongoing match.
 
 ```mermaid
@@ -127,6 +127,7 @@ sequenceDiagram
 | **Distributed MVC** | Strict split between authoritative server Model, client Virtual Model, and pluggable CLI/GUI Views | `mesos-common`, `mesos-server`, `mesos-client` |
 | **State Machine** | Explicit game phases (`INIT_GAME`, `CHOOSE_ACTION`, `PLAYER_TURN`, `EVENT_APPLICATION`, `NEXT_ROUND`, `END_GAME`, `IDLE`) enforced by `TurnMachine` | `mesos-common/.../model/turnmachine/` |
 | **Observer** | Modular observers for player turns, round transitions, event cards, and end-game scoring | `mesos-common/.../model/observers/` |
+| **Visitor** | Type-safe dispatch across `Card`, `CardOnBoard`, building effects, and event observers without `instanceof` chains (`ICardVisitor`, `IBuildingOnPlayVisitor`, `IBuildingOnEventVisitor`) | `mesos-common/.../model/board/cardOnBoard/`, `.../observers/` |
 | **Virtual View / Virtual Proxy** | `IVirtualView` on server and `IConnectionToServer` on client abstract away Socket vs. RMI | `mesos-common/.../model/API/`, `mesos-client/.../network/api/` |
 | **Command** | CLI user input parsed into strongly typed command objects | `mesos-client/.../view/cli/input/commands/` |
 | **Factory** | `ConnectionFactory`, `RmiFactory`, `DatabaseConfigFactory` | `mesos-client`, `mesos-server`, `mesos-persistence` |
