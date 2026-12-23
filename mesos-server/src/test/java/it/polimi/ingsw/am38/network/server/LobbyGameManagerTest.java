@@ -13,6 +13,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
@@ -98,28 +99,30 @@ class LobbyGameManagerTest {
     }
 
     @Test
-    void tcpConnectionDoesNotLogReconnectionTokenIdToStdout() {
+    void tcpConnectionDoesNotLogReconnectionTokenIdToStdout() throws Exception {
         Totem totem = new Totem("Alice", ColorType.WHITE);
         StringWriter socketOut = new StringWriter();
-        TCPConnection tcpConnection = new TCPConnection(null, new PrintWriter(socketOut, true));
+        try (Socket socket = new Socket()) {
+            TCPConnection tcpConnection = new TCPConnection(socket, new PrintWriter(socketOut, true));
 
-        PrintStream originalOut = System.out;
-        ByteArrayOutputStream capturedOut = new ByteArrayOutputStream();
-        try {
-            System.setOut(new PrintStream(capturedOut, true, StandardCharsets.UTF_8));
-            tcpConnection.updateAcceptedConnection(totem);
-        } finally {
-            System.setOut(originalOut);
+            PrintStream originalOut = System.out;
+            ByteArrayOutputStream capturedOut = new ByteArrayOutputStream();
+            try {
+                System.setOut(new PrintStream(capturedOut, true, StandardCharsets.UTF_8));
+                tcpConnection.updateAcceptedConnection(totem);
+            } finally {
+                System.setOut(originalOut);
+            }
+
+            String wirePayload = socketOut.toString();
+            String stdoutLog = capturedOut.toString(StandardCharsets.UTF_8);
+
+            assertTrue(wirePayload.contains(totem.getId().toString()),
+                    "Client socket wire message must still carry the assigned totem ID");
+            assertFalse(stdoutLog.contains(totem.getId().toString()),
+                    "Server stdout log must never expose the reconnection token ID");
+            assertTrue(stdoutLog.contains("Alice"));
         }
-
-        String wirePayload = socketOut.toString();
-        String stdoutLog = capturedOut.toString(StandardCharsets.UTF_8);
-
-        assertTrue(wirePayload.contains(totem.getId().toString()),
-                "Client socket wire message must still carry the assigned totem ID");
-        assertFalse(stdoutLog.contains(totem.getId().toString()),
-                "Server stdout log must never expose the reconnection token ID");
-        assertTrue(stdoutLog.contains("Alice"));
     }
 
     private static void waitUntil(java.util.function.BooleanSupplier condition, long timeoutMs) throws InterruptedException {
