@@ -178,7 +178,11 @@ public class DatabaseConfigFactory {
         if (isSet(envVal)) {
             return envVal;
         }
-        return properties.getProperty(propKey);
+        String propVal = properties.getProperty(propKey);
+        if (isSet(propVal)) {
+            return propVal;
+        }
+        return properties.getProperty(envKey);
     }
 
     private static boolean isSet(String value) {

@@ -63,6 +63,21 @@ class PersistenceHardeningTest {
         );
         assertEquals("env_user", overridden.getUser());
         assertEquals("env_pass", overridden.getPassword());
+
+        Path composeEnvFile = tempDir.resolve(".env.compose");
+        Files.writeString(composeEnvFile, """
+                DB_TYPE=mysql
+                DB_HOST=127.0.0.1
+                DB_PORT=3306
+                DB_DATABASE=mesos_db
+                DB_USER=compose_user
+                DB_PASSWORD=compose_pass
+                """);
+
+        DatabaseConfig fromComposeEnv = DatabaseConfigFactory.fromEnvironmentAndFile(composeEnvFile, Map.of());
+        assertEquals("compose_user", fromComposeEnv.getUser());
+        assertEquals("compose_pass", fromComposeEnv.getPassword());
+        assertTrue(fromComposeEnv.getJdbcUrl().startsWith("jdbc:mysql://127.0.0.1:3306/mesos_db"));
     }
 
     @Test
