@@ -28,9 +28,11 @@ import it.polimi.ingsw.am38.network.update.TCPConnection;
 import it.polimi.ingsw.am38.model.turnmachine.GameConfiguration;
 
 import java.io.IOException;
+import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.math.BigInteger;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -58,8 +60,8 @@ public class LobbyGame implements Runnable {
     private final GameParameters gameParameters;
     private final IGameEventReceiver messageReceiver;
     private final ConnectionBroadcaster connectionBroadcaster;
-    private boolean gameStarted = false;
-    private TimeoutManager timeoutManager;
+    private volatile boolean gameStarted = false;
+    private volatile TimeoutManager timeoutManager;
 
     private final LobbyGameManager lobbyGameManager;
 
@@ -126,17 +128,18 @@ public class LobbyGame implements Runnable {
      * Runs the lobby event-processing loop.
      *
      * <p>The method waits for events from the internal queue and dispatches each event
-     * to the registered handler. The loop stops when the thread is interrupted or when
-     * a connection error requires the lobby loop to terminate.</p>
+     * to the registered handler. The loop stops when the lobby is destroyed or its
+     * thread is interrupted.</p>
      *
-     * <p>RMI and socket connection errors are reported to the corresponding client when
-     * possible. Unexpected exceptions cause the lobby to be destroyed.</p>
+     * <p>Isolated client connection errors ({@link ConnectionException}, {@link RmiException},
+     * {@link SocketException}) are logged or reported to the affected client without
+     * terminating the lobby. Unexpected exceptions cause the lobby to be destroyed.</p>
      */
     @Override
     public void run() {
         consumerThread = Thread.currentThread();
         try {
-            while (!destroyed.get()) {
+            while (!destroyed.get() && !Thread.currentThread().isInterrupted()) {
                 try {
                     GameEvent gameEvent = eventQueue.take();
                     if (destroyed.get()) {
@@ -149,8 +152,8 @@ public class LobbyGame implements Runnable {
                     }
                     break;
                 } catch (ConnectionException e) {
-                    System.err.println("Connection error: " + e.getMessage());
-                    break;
+                    System.err.println("Connection error in lobby "
+                            + gameParameters.gameName() + ": " + e.getMessage());
                 } catch (RmiException e) {
                     Callback callback = e.getCallback();
                     try {
@@ -161,7 +164,10 @@ public class LobbyGame implements Runnable {
                 } catch (SocketException e) {
                     Socket socket = e.getSocket();
                     try {
-                        PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+                        PrintWriter out = new PrintWriter(
+                                new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8),
+                                true
+                        );
                         out.println(ServerUpdateMapper.convertServerMessage(new ErrorConnectionMessage(new ConnectionException(e.getMessage(), e.getErrorType()))));
                         out.flush();
                     } catch (IOException ex) {
@@ -170,6 +176,7 @@ public class LobbyGame implements Runnable {
                 } catch (Exception e) {
                     e.printStackTrace();
                     destroyLobby();
+                    break;
                 }
             }
         } finally {
@@ -553,6 +560,8 @@ public class LobbyGame implements Runnable {
      * Destroys this lobby once, stops its timeout scheduler, removes it from the
      * owning {@link LobbyGameManager}, and terminates its event-loop consumer
      * thread without interrupting unrelated caller threads.
+     *
+     * <p>This operation is idempotent.</p>
      */
     void destroyLobby() {
         if (!destroyed.compareAndSet(false, true)) {
@@ -561,8 +570,9 @@ public class LobbyGame implements Runnable {
 
         System.out.println("[LOBBY] Destroying lobby: " + gameParameters.gameName());
 
-        if (timeoutManager != null) {
-            timeoutManager.stop();
+        TimeoutManager tm = timeoutManager;
+        if (tm != null) {
+            tm.stop();
         }
 
         lobbyGameManager.removeLobby(gameParameters, this);

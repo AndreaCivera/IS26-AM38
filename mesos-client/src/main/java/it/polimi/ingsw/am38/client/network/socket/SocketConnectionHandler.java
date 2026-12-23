@@ -95,6 +95,15 @@ public class SocketConnectionHandler implements IConnectionToServer {
     }
 
     /**
+     * Indicates whether this connection handler has been closed.
+     *
+     * @return {@code true} if the connection is closed, {@code false} otherwise
+     */
+    public boolean isClosed() {
+        return closed || socket.isClosed();
+    }
+
+    /**
      * Closes this socket connection handler.
      *
      * <p>The method marks the handler as closed, interrupts the listener thread if it

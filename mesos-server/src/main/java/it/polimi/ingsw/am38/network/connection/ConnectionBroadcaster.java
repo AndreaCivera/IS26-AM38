@@ -86,14 +86,7 @@ public class ConnectionBroadcaster implements IVirtualView {
      */
     @Override
     public void updateStartGame(GameStateDTO dto) {
-        broadcast(conn -> {
-            try {
-                conn.updateStartGame(dto);
-            } catch (Exception e) {
-                System.out.println("Error sending updateStartGame: " + e.getMessage());
-                e.printStackTrace();
-            }
-        });
+        broadcast(conn -> conn.updateStartGame(dto));
     }
 
     /**
@@ -148,7 +141,24 @@ public class ConnectionBroadcaster implements IVirtualView {
      */
     @Override
     public void updateGameException(GameException ex) {
-        sessionManager.getConnection(ex.getTotem()).updateError(ex);
+        if (ex == null || ex.getTotem() == null) {
+            return;
+        }
+
+        IConnection conn = sessionManager.getConnection(ex.getTotem());
+        if (conn == null || conn.isClosed()) {
+            return;
+        }
+
+        try {
+            conn.updateError(ex);
+        } catch (Exception e) {
+            System.out.println("[Broadcast ERROR] Failed to send game exception: " + e.getMessage());
+            PlayerSession session = sessionManager.getPlayerSession(ex.getTotem());
+            if (session != null) {
+                session.setDisconnected(true);
+            }
+        }
     }
 
     /**
@@ -161,15 +171,25 @@ public class ConnectionBroadcaster implements IVirtualView {
      */
     public void updateNewPlayer(Totem totem) {
         for (PlayerSession session : sessionManager.getAllSessions()) {
-            if (session.getTotem() == null) {
+            if (session == null || session.getTotem() == null) {
                 System.out.println("Skipping NULL session");
                 continue;
             }
 
-            if (session.getTotem().equals(totem)) {
-                session.getConnection().updateAcceptedConnection(totem);
-            } else {
-                session.getConnection().updateAddNewPlayer(new TotemDTO(totem));
+            IConnection conn = session.getConnection();
+            if (conn == null || conn.isClosed()) {
+                continue;
+            }
+
+            try {
+                if (session.getTotem().equals(totem)) {
+                    conn.updateAcceptedConnection(totem);
+                } else {
+                    conn.updateAddNewPlayer(new TotemDTO(totem));
+                }
+            } catch (Exception e) {
+                System.out.println("[Broadcast ERROR] " + e.getMessage());
+                session.setDisconnected(true);
             }
         }
     }

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.am38.utlis;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
@@ -11,8 +12,8 @@ import java.util.Properties;
  * in a {@link Properties} instance. It provides convenience methods to retrieve
  * configuration values as {@link String}, {@code int} or {@code long}.</p>
  *
- * <p>If the resource cannot be found or an error occurs while loading it, a
- * {@link RuntimeException} is thrown.</p>
+ * <p>If the resource cannot be found or an I/O error occurs while loading it, an
+ * {@link IOException} is thrown.</p>
  */
 public class ConfigLoader {
     private final Properties properties = new Properties();
@@ -24,20 +25,16 @@ public class ConfigLoader {
      * such as {@code "config.properties"}.</p>
      *
      * @param path the classpath path of the properties resource to load
-     * @throws IOException declared by the constructor signature; loading errors are
-     *                     wrapped in a {@link RuntimeException} by the current implementation
-     * @throws RuntimeException if the resource is not found or cannot be loaded
+     * @throws IOException if the resource is not found or cannot be read
      */
     public ConfigLoader(String path) throws IOException {
         try (InputStream in = ConfigLoader.class
                 .getClassLoader()
                 .getResourceAsStream(path)) {
             if (in == null) {
-                throw new RuntimeException(path + " not found");
+                throw new FileNotFoundException(path + " not found");
             }
             properties.load(in);
-        } catch (Exception e) {
-            throw new RuntimeException("Loading error", e);
         }
     }
 

@@ -692,7 +692,7 @@ public class GuiFrontend implements ClientFrontend {
         runFx(() -> {
             guiModelContext.setRoundNumber(roundNumber);
             guiModelContext.setRunning(false);
-            guiModelContext.setState(GuiState.WAITING_FOR_SERVER);
+            guiModelContext.setState(GuiState.GAME_OVER);
 
             showInfoAlert("Fine Partita", buildEndGameMessage(scoringResults));
         });
@@ -916,7 +916,7 @@ public class GuiFrontend implements ClientFrontend {
      */
     @Override
     public void onSocketConnectionError() {
-        System.out.println("Connection lost → HARD RESTART (new JVM)");
+        System.out.println("Connection lost -> HARD RESTART (new JVM)");
 
         try {
             restartClientJvm();
@@ -932,7 +932,7 @@ public class GuiFrontend implements ClientFrontend {
      */
     @Override
     public void onRmiConnectionError() {
-        System.out.println("Connessione RMI persa → HARD RESTART (new JVM)");
+        System.out.println("Connessione RMI persa -> HARD RESTART (new JVM)");
 
         try {
             restartClientJvm();

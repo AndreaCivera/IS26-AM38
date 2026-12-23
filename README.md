@@ -128,7 +128,7 @@ Provide database credentials at runtime using **either** approach (no rebuild re
 1. Copy `mesos-persistence/src/main/resources/.env.example` to `.env` in your **server working directory** (e.g. repository root, next to `docker-compose.yml`) and set matching credentials (`mesos` / `mesos_pass` for the default compose setup), **or**
 2. Export `DB_TYPE`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USER`, and `DB_PASSWORD` as environment variables (you can also point to a custom `.env` file via `-Dmesos.db.env=/path/to/.env` or `MESOS_ENV_FILE`).
 
-`.env` files are gitignored and explicitly excluded from Maven resources and shaded JARs. The game also runs fully without a database configured.
+> **Security note:** Database credentials are loaded exclusively from external `.env` files or `DB_*` environment variables at runtime, are gitignored, and are never packaged into `mesos-server.jar`. The game also runs fully without a database configured.
 
 ### 3. Launch Server & Clients
 
@@ -157,7 +157,7 @@ See **[`docs/CLI_GUIDE.md`](docs/CLI_GUIDE.md)** for the complete CLI command re
 | File | Purpose |
 | :--- | :--- |
 | [`mesos-common/src/main/resources/config.properties`](mesos-common/src/main/resources/config.properties) | Socket/RMI ports, UDP discovery timeout, heartbeat/inactivity timeouts, client session token TTL, and default server lobbies. |
-| [`mesos-persistence/src/main/resources/.env.example`](mesos-persistence/src/main/resources/.env.example) | External database configuration template (`mysql` or `postgresql`). Copy to `./.env` (gitignored, never packaged) or pass `DB_*` env vars. |
+| [`mesos-persistence/src/main/resources/.env.example`](mesos-persistence/src/main/resources/.env.example) | External database configuration template (`mysql` or `postgresql`). Copy to `.env` in the server working directory (gitignored, never packaged) or configure via `DB_*` environment variables. |
 | [`mesos-persistence/src/main/resources/db/schema.sql`](mesos-persistence/src/main/resources/db/schema.sql) | Idempotent MySQL 8 schema for the `game_results` leaderboard table (PostgreSQL variant in `schema-postgres.sql`). |
 
 ---
@@ -174,9 +174,9 @@ See **[`docs/CLI_GUIDE.md`](docs/CLI_GUIDE.md)** for the complete CLI command re
 
 ## Scope & Post-Submission Refinement
 
-The core game rules, board model, turn state machine, networking protocols, and JavaFX/CLI interfaces reflect the university capstone developed for the course. Post-submission portfolio work focused on:
+To preserve the authenticity of the university submission, the core game rules, board model, turn state machine, networking protocols, and JavaFX/CLI interfaces remain faithful to the course project. Post-submission portfolio work focused on:
 - Splitting the codebase into 4 clean Maven + JPMS modules with automated GitHub Actions CI and Dockerized MySQL setup.
-- Targeted security, concurrency, and stability hardening (externalizing `.env` loading, redacting reconnection tokens from server logs, transactional leaderboard persistence and JDBC connection cleanup, atomic lobby creation/validation and consumer thread shutdown, CLI parser/state-recovery fixes, UTF-8 restoration, and JDBC driver updates) backed by regression tests.
+- Targeted security, networking, concurrency, CLI, and GUI reliability fixes (externalizing `.env` loading, redacting reconnection tokens from server logs, transactional leaderboard persistence and JDBC connection cleanup, synchronized UTF-8 socket framing and protocol-aware heartbeats, virtual-adapter filtering for LAN RMI/UDP discovery, atomic lobby creation/validation and consumer thread shutdown, CLI parser/state-recovery fixes, UTF-8 restoration, and JDBC driver updates) backed by regression tests.
 
 Accordingly, this repository targets **trusted LAN/local demonstrations** rather than internet-exposed production deployment.
 
@@ -187,8 +187,8 @@ Accordingly, this repository targets **trusted LAN/local demonstrations** rather
 Built by a 4-student team for the **Ingegneria del Software** course at **Politecnico di Milano** (A.Y. 2025/2026):
 
 - **Marco** (`Marco-Was-Taken`) — Lead contributor: client/view architecture (CLI & GUI integration), client/server networking layer (Socket/RMI handlers, protocol messages, virtual model, reconnection), core card & board domain components, and post-submission **4-module Maven + JPMS architecture refactoring, hardening & CI setup**.
-- **Aurora Bramati** — Client views, card model, and testing.
-- **Andrea Civera** — Networking infrastructure, DTOs, and domain model.
+- **Aurora Bramati** — Design and development of the command-line interface (CLI), including command handling and terminal rendering, and refactoring of the shared client architecture for CLI/GUI integration. Contributions to domain modeling and game logic, particularly character cards, event handling, scoring mechanisms and BiddingTrail, as well as DTO design, data mapping and JSON serialization. Extensive unit testing, debugging, refactoring and technical documentation.
+- **Andrea Civera** (`AndreaCivera` / `Cive04`) — Design and development of the core networking infrastructure, including dual TCP Socket and Java RMI server bootstrap, LAN auto-discovery via UDP broadcast with local network interface detection, client-to-server heartbeat (`Ping`), and session/connection handling. Contributions to the domain model and game logic—`CardOnBoard`, `BiddingTrail`, `Totem`, building effects, Visitor-pattern refactoring, and `PlayerTurn`/`Event` observers—alongside DTOs, end-of-round virtual state sync, and cross-stack Socket/RMI/CLI/GUI debugging. JavaFX GUI memory-optimization refactoring (image caching and resource disposal to prevent `OutOfMemoryError`), Maven fat-JAR & JPMS packaging, JUnit 5 unit tests (event cards, observers, and board/turn components), detailed PlantUML class diagrams, and codebase-wide Javadoc documentation.
 - **Tommaso Danese** — JavaFX GUI views, styling, and board assets.
 
 ---

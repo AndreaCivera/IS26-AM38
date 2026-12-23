@@ -267,6 +267,14 @@ public class RMIConnection implements IConnection {
     }
 
     /**
+     * Marks this RMI connection as closed so no further callbacks are invoked.
+     */
+    @Override
+    public void close() {
+        closed = true;
+    }
+
+    /**
      * Notifies the client that a player has reconnected.
      *
      * @param totemDTO the DTO representing the reconnected player

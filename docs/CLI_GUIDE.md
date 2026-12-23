@@ -73,7 +73,7 @@ This guide covers starting a match and interacting with **Mesos** through the te
 ### RMI issues
 - Ensure ports `1099` (RMI registry) and `6969` (RMI factory object) in `mesos-common/src/main/resources/config.properties` are free.
 - Per-client RMI handlers (`RmiFactory`) and client-side callbacks (`CallBackHandler`) are exported on dynamic ephemeral ports, so firewall rules on a LAN must allow traffic between client and server hosts.
-- `ServerBootstrap` automatically sets `java.rmi.server.hostname` using the first active non-loopback IPv4 interface. Networking (plain TCP, UDP broadcast discovery, and standard RMI) is designed for trusted LAN/local environments.
+- `ServerBootstrap` automatically sets `java.rmi.server.hostname` to an active physical LAN IPv4 address (skipping loopback and common virtual adapters such as Docker, WSL, Hyper-V, VM bridges, and VPN interfaces, preferring site-local LAN ranges). Networking (plain TCP, UDP broadcast discovery, and standard RMI) is designed for trusted LAN/local environments.
 
 ### Multiple local clients & reconnection tokens
 - Each client reads and writes reconnection tokens using the same configurable path: pass `-Dmesos.session.file=player1.json` (or launch each client from its own directory) to isolate sessions across local processes.
@@ -81,5 +81,5 @@ This guide covers starting a match and interacting with **Mesos** through the te
 
 ### Leaderboard unavailable
 - Start MySQL with `docker compose up -d` (bound to `127.0.0.1:3306`; or run `mesos-persistence/src/main/resources/db/schema.sql` manually).
-- Copy `mesos-persistence/src/main/resources/.env.example` to `.env` in the **server working directory** (e.g. repository root) with matching credentials, **or** set `DB_TYPE`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USER`, and `DB_PASSWORD` environment variables (alternatively pass `-Dmesos.db.env=/path/to/.env` or `MESOS_ENV_FILE`). No rebuild is needed, and `.env` is never packaged into `mesos-server.jar`.
+- Copy `mesos-persistence/src/main/resources/.env.example` to `.env` in the **server working directory** (e.g. repository root, next to `docker-compose.yml`) with matching credentials, **or** set `DB_TYPE`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USER`, and `DB_PASSWORD` environment variables (custom file path via `-Dmesos.db.env` or `MESOS_ENV_FILE`). No rebuild is required, and `.env` is never packaged into `mesos-server.jar`.
 - Supported `db.type` values: `mysql`, `postgresql`.
