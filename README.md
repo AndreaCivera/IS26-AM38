@@ -174,7 +174,7 @@ To preserve the authenticity of the university submission, the core Java game en
 Built by a 4-student team for the **Ingegneria del Software** course at **Politecnico di Milano** (A.Y. 2025/2026):
 
 - **Marco** (`Marco-Was-Taken`) — Lead contributor: client/view architecture (CLI & GUI integration), client/server networking layer (Socket/RMI handlers, protocol messages, virtual model, reconnection), core card & board domain components, and post-submission **4-module Maven + JPMS architecture refactoring & CI setup**.
-- **Aurora Bramati** — Client views, card model, and testing.
+- **Aurora Bramati** — Design and development of the command-line interface (CLI), including command handling and terminal rendering, and refactoring of the shared client architecture for CLI/GUI integration. Contributions to domain modeling and game logic, particularly character cards, event handling, scoring mechanisms and BiddingTrail, as well as DTO design, data mapping and JSON serialization. Extensive unit testing, debugging, refactoring and technical documentation.
 - **Andrea Civera** — Networking infrastructure, DTOs, and domain model.
 - **Tommaso Danese** — JavaFX GUI views, styling, and board assets.
 
